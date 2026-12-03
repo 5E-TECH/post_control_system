@@ -206,6 +206,48 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
   }
 
   /**
+   * ALMASHTIRISH BEKOR BO'LSA ESKI BUYURTMANI BO'SHATISH.
+   *
+   * ⚠️ 2026-12-03 audit (orders-7): eski (almashtirilayotgan) buyurtmadagi
+   * `is_replacement_return` faqat `true` ga o'rnatilardi, hech qachon
+   * tozalanmasdi. Yangi buyurtma bekor qilinsa yoki o'chirilsa, eski
+   * buyurtma "qaytarilishi kutilmoqda" ro'yxatida ABADIY qolar, uni qayta
+   * almashtirib bo'lmas ("allaqachon belgilangan") va admin ham tozalay
+   * olmasdi.
+   *
+   * Faqat eski mahsulot HALI MIJOZDAN OLINMAGAN bo'lsa (`AWAITING_OLD_PICKUP`)
+   * bo'shatiladi. Kuryer uni allaqachon olgan bo'lsa (`OLD_COLLECTED`),
+   * mahsulot jismonan yo'lda — uni marketga qaytarish SHART, belgi qoladi.
+   */
+  private async releaseReplacementIfNotCollected(
+    manager: EntityManager,
+    newOrder: Pick<
+      OrderEntity,
+      'id' | 'replacement_of_order_id' | 'replacement_state'
+    >,
+  ): Promise<boolean> {
+    if (!newOrder.replacement_of_order_id) return false;
+    if (newOrder.replacement_state !== Replacement_state.AWAITING_OLD_PICKUP) {
+      return false;
+    }
+    const oldOrder = await manager.findOne(OrderEntity, {
+      where: { id: newOrder.replacement_of_order_id },
+      lock: { mode: 'pessimistic_write' },
+    });
+    if (
+      !oldOrder ||
+      !oldOrder.is_replacement_return ||
+      oldOrder.replacement_state !== Replacement_state.AWAITING_OLD_PICKUP
+    ) {
+      return false;
+    }
+    oldOrder.is_replacement_return = false;
+    oldOrder.replacement_state = null;
+    await manager.save(oldOrder);
+    return true;
+  }
+
+  /**
    * Market guruhiga Telegram xabari — tranzaksiya commit bo'lgandan KEYIN,
    * `await`SIZ. Telegram sekin yoki ishlamasa ham buyurtma oqimi kutmaydi
    * va qulflar ushlab turilmaydi; xato faqat jurnalga yoziladi.
@@ -3712,6 +3754,9 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
         cancelled_at: Date.now(),
       });
       await queryRunner.manager.save(order);
+      // Almashtirish buyurtmasi bekor bo'ldi — eski buyurtma "qaytarish
+      // kutilmoqda" ro'yxatida osilib qolmasin (audit orders-7).
+      await this.releaseReplacementIfNotCollected(queryRunner.manager, order);
 
       /**
        * KECHIKKAN BELGILASH — shtraf/bonus daftariga yozuv.
@@ -6610,6 +6655,10 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
 
       // Post ID ni olish (oddiy post yoki canceled post)
       const postId = order.post_id || order.canceled_post_id;
+
+      // Almashtirish buyurtmasi o'chirilyapti — eski buyurtmani bo'shatamiz
+      // (audit orders-7).
+      await this.releaseReplacementIfNotCollected(queryRunner.manager, order);
 
       // Orderni soft-delete qilish (deleted_at = NOW). Fizik o'chirilmaydi —
       // moliyaviy audit va activity log uchun saqlanib qoladi.
