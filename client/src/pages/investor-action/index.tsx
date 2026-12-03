@@ -2,7 +2,7 @@ import { memo, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
-import { DatePicker, message } from "antd";
+import { DatePicker, Modal, message } from "antd";
 import type { Dayjs } from "dayjs";
 import {
   ArrowLeft,
@@ -143,25 +143,50 @@ const InvestorAction = () => {
     const dateMs = date?.valueOf();
     const noteVal = note || undefined;
     if (meta.kind === "ownership") {
-      const pct = Number(ownershipPct);
+      /**
+       * ⚠️ 2026-12-03 audit (client-10): bo'sh maydon yoki vergulli son
+       * ("2,5") `Number('') === 0` bo'lib, investor ulushi jimgina 0% ga
+       * tushardi. Endi vergul nuqtaga almashtiriladi, bo'sh qiymat rad
+       * etiladi, 0% esa alohida tasdiq bilan saqlanadi.
+       */
+      const raw = String(ownershipPct ?? "").trim().replace(",", ".");
+      if (raw === "")
+        return message.error(t("ownershipRequired", "Ulushni kiriting"));
+      const pct = Number(raw);
       if (Number.isNaN(pct) || pct < 0 || pct > 100)
         return message.error(t("ownershipRange", "Ulush 0..100 oralig'ida"));
-      setLoading(true);
-      // Basis bu yerda o'zgarmaydi (joriy saqlanadi) — u faqat investor tasdig'i orqali.
-      setOwnership.mutate(
-        {
-          id,
-          body: {
-            ownership_bps: Math.round(pct * 100),
-            effective_from: dateMs,
-            note: noteVal,
-            // Asosni FAQAT dastlabki o'rnatishда yuboramiz; mavjud investorда
-            // asos o'zgarishi investor tasdig'i orqali (backend himoyalaydi).
-            ...(s.hasOpenStake ? {} : { profit_basis: basis }),
+      const saveOwnership = () => {
+        setLoading(true);
+        // Basis bu yerda o'zgarmaydi (joriy saqlanadi) — u faqat investor tasdig'i orqali.
+        setOwnership.mutate(
+          {
+            id,
+            body: {
+              ownership_bps: Math.round(pct * 100),
+              effective_from: dateMs,
+              note: noteVal,
+              // Asosni FAQAT dastlabki o'rnatishда yuboramiz; mavjud investorда
+              // asos o'zgarishi investor tasdig'i orqali (backend himoyalaydi).
+              ...(s.hasOpenStake ? {} : { profit_basis: basis }),
+            },
           },
-        },
-        { onSuccess: done("ownershipSet"), onError: err },
-      );
+          { onSuccess: done("ownershipSet"), onError: err },
+        );
+      };
+      if (pct === 0) {
+        Modal.confirm({
+          title: t("ownershipZeroTitle", "Ulush 0% bo'ladi"),
+          content: t(
+            "ownershipZeroText",
+            "Investorning ulushi 0% qilib qo'yiladi va u keyingi foyda taqsimotida ishtirok etmaydi. Davom etasizmi?",
+          ),
+          okText: t("yes", "Ha"),
+          cancelText: t("no", "Yo'q"),
+          onOk: saveOwnership,
+        });
+        return;
+      }
+      saveOwnership();
       return;
     }
     if (amountNum <= 0) return message.error(t("enterAmount", "Miqdorni kiriting"));
@@ -220,8 +245,9 @@ const InvestorAction = () => {
                 </label>
                 <div className="relative">
                   <Percent className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                  <input type="number" step="0.01" min={0} max={100} value={ownershipPct}
-                    onChange={(e) => setOwnershipPct(e.target.value)} className={field} placeholder="5" />
+                  <input type="text" inputMode="decimal" value={ownershipPct}
+                    onChange={(e) => setOwnershipPct(e.target.value.replace(/[^\d.,]/g, ""))}
+                    className={field} placeholder="5" />
                 </div>
               </div>
               {!s.hasOpenStake ? (

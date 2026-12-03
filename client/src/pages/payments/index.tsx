@@ -32,6 +32,7 @@ import HistoryPopup from "./components/historyPopup";
 import { debounce } from "../../shared/helpers/DebounceFunc";
 import { useTranslation } from "react-i18next";
 import PaymentPopup from "../../shared/ui/paymentPopup";
+import LoadErrorBanner from "../../shared/components/load-error-banner";
 
 export interface IPaymentFilter {
   operationType?: string | null;
@@ -126,7 +127,7 @@ const Payments = () => {
   const { getParam, setParam, removeParam } = useParamsHook();
   const page = Number(getParam("page") || 1);
   const limit = Number(getParam("limit") || 10);
-  const { data: cashBoxData, refetch } = getCashBoxInfo(
+  const { data: cashBoxData, refetch, isError: cashBoxError } = getCashBoxInfo(
     role === "superadmin" || role === "admin",
     {
       operationType: paymentFilter.operationType,
@@ -292,6 +293,7 @@ const Payments = () => {
 
   return (
     <div className="bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E]">
+      <LoadErrorBanner show={cashBoxError} onRetry={() => refetch()} />
       <div className="max-w-screen-2xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6">
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">

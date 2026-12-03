@@ -40,6 +40,7 @@ import {
   transliterateLatin,
   scanCharFromKeyEvent,
 } from "../../shared/helpers/transliterateLatin";
+import { api } from "../../shared/api";
 
 // API base URL - VITE_BASE_URL dan olinadi
 const API_BASE = import.meta.env.VITE_BASE_URL?.replace(/\/api\/v1\/?$/, "") || "";
@@ -667,25 +668,52 @@ const ExternalOrdersTab = () => {
     }
 
     try {
-      // Backend proxy orqali integratsiya API siga so'rov yuborish
-      const proxyEndpoint = `/api/v1/external-proxy/${integrationSlug}`;
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 15000); // 15s timeout
+      /**
+       * Backend proxy orqali integratsiya API siga so'rov.
+       *
+       * ⚠️ 2026-12-03 audit (client-11): avval xom `fetch` ishlatilardi va
+       * HAR QANDAY xato javob (token muddati tugagan 401, 403, hamkor sayti
+       * ishlamay qolgan 5xx) "tashqi saytda topilmadi" deb ko'rsatilib, bo'sh
+       * 0 so'mlik buyurtma qo'shish taklif qilinardi. Endi umumiy `api`
+       * (token o'zi yangilanadi) va faqat HAQIQIY "topilmadi" shu oynani
+       * ochadi; qolgan xatolar qayta urinish ro'yxatiga tushadi.
+       */
+      let status = 0;
+      let data: any = null;
+      try {
+        const res = await api.post(
+          `external-proxy/${integrationSlug}/qrorder/find`,
+          { qr_code: scannedCode },
+          { timeout: 15000 },
+        );
+        status = res.status;
+        data = res.data;
+      } catch (reqErr: any) {
+        if (!reqErr?.response) throw reqErr; // tarmoq xatosi — pastdagi catch qayta urinadi
+        status = reqErr.response.status;
+        data = reqErr.response.data;
+      }
+      const ok = status >= 200 && status < 300;
+      const notFound = (ok && data?.success === false) || status === 404;
 
-      const response = await fetch(`${API_BASE}${proxyEndpoint}/qrorder/find`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${getAuthToken()}`,
-        },
-        body: JSON.stringify({ qr_code: scannedCode }),
-        signal: controller.signal,
-      });
+      if (!ok && !notFound) {
+        playErrorSound();
+        showVisualFeedback('error', 'Xatolik!');
+        const errorMsg =
+          status === 401 || status === 403
+            ? "Kirish muddati tugagan — qayta kiring"
+            : `Server xatosi (${status})`;
+        setFailedScans(prev => {
+          const existing = prev.find(f => f.code === scannedCode);
+          if (existing) {
+            return prev.map(f => f.code === scannedCode ? { ...f, attempts: attemptNumber, error: errorMsg } : f);
+          }
+          return [...prev, { code: scannedCode, error: errorMsg, attempts: attemptNumber }];
+        });
+        return false;
+      }
 
-      clearTimeout(timeoutId);
-      const data = await response.json();
-
-      if (response.ok && data.success !== false) {
+      if (ok && data?.success !== false) {
         // SUCCESS - API javobidan data ni olish
         const orderData = data.data || data;
 
@@ -781,7 +809,11 @@ const ExternalOrdersTab = () => {
         return true; // No retry needed for "not found"
       }
     } catch (err: any) {
-      const isNetworkError = err.name === 'AbortError' || err.message?.includes('network') || err.message?.includes('Failed to fetch');
+      const isNetworkError =
+        err.name === 'AbortError' ||
+        err.code === 'ECONNABORTED' ||
+        err.code === 'ERR_NETWORK' ||
+        /network|Failed to fetch/i.test(err.message || '');
 
       if (isNetworkError && attemptNumber < MAX_RETRY_ATTEMPTS) {
         // Retry
@@ -793,7 +825,10 @@ const ExternalOrdersTab = () => {
       // Max retry reached yoki boshqa xatolik
       playErrorSound();
       showVisualFeedback('error', 'Xatolik!');
-      const errorMsg = err.name === 'AbortError' ? 'Timeout' : (err.message || "Noma'lum xatolik");
+      const errorMsg =
+        err.name === 'AbortError' || err.code === 'ECONNABORTED'
+          ? 'Timeout'
+          : (err.message || "Noma'lum xatolik");
 
       // Failed scans ga qo'shish
       setFailedScans(prev => {
