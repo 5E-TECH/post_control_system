@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   FileText,
   Lock,
+  Bot,
 } from "lucide-react";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../app/store";
@@ -88,6 +89,14 @@ const GROUPS: NavGroup[] = [
         description: "Tashqi sayt va provayderlar",
         accent: "blue",
         roles: ["admin", "superadmin"],
+      },
+      {
+        to: "/settings/telegram-bots",
+        icon: Bot,
+        label: "Telegram botlar",
+        description: "Token, yoqish/o'chirish, holat",
+        accent: "cyan",
+        roles: ["superadmin"],
       },
     ],
   },

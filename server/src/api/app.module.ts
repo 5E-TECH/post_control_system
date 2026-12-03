@@ -20,6 +20,7 @@ import { DashboardModule } from './dashboard/dashboard.module';
 import { PrinterModule } from './printer/printer.module';
 import { BotModule } from './bots/notify-bot/bot.module';
 import { OrderBotModule } from './bots/order_create-bot/order-bot.module';
+import { TelegramBotsModule } from './bots/bot-settings/telegram-bots.module';
 import { ExternalProxyModule } from './external-proxy/external-proxy.module';
 import { ExternalIntegrationModule } from './external-integration/external-integration.module';
 import { IntegrationSyncModule } from './integration-sync/integration-sync.module';
@@ -82,6 +83,8 @@ import { CarrierModule } from './carrier/carrier.module';
     AiBalanceModule,
     BotModule,
     OrderBotModule,
+    // Botlarni platformadan boshqarish (token, yoqish/o'chirish, qayta ishga tushirish).
+    TelegramBotsModule,
     DashboardModule,
     LoggerModule,
     PrinterModule,

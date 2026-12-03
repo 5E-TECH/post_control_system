@@ -44,6 +44,7 @@ import {
   historyLabel,
 } from './utils/user-history-guard.util';
 import { verifyTelegramInitData } from 'src/common/utils/telegram-init-data.util';
+import { TelegramBotsService } from 'src/api/bots/bot-settings/telegram-bots.service';
 import { Request, Response } from 'express';
 import { UserRepository } from 'src/core/repository/user.repository';
 import { CashEntity } from 'src/core/entity/cash-box.entity';
@@ -129,6 +130,7 @@ export class UserService implements OnModuleInit {
     private readonly jwtService: JwtService,
     private readonly dataSource: DataSource,
     private readonly activityLog: ActivityLogService,
+    private readonly telegramBots: TelegramBotsService,
   ) {}
 
   // Test for CI/CD
@@ -2495,12 +2497,18 @@ export class UserService implements OnModuleInit {
    * ⚠️ `initData` ga faqat Telegram imzosi to'g'ri bo'lsa ishoniladi.
    * Avval `user.id` imzosiz qabul qilinardi va Telegram ID raqamini bilgan
    * har kim do'kon/operator akkauntiga parolsiz kirardi (audit security-1).
+   *
+   * ⚠️ AMALDAGI tokenlar (`TelegramBotsService`): superadmin tokenni
+   * platformadan almashtirsa, Telegram `initData` ni YANGI token bilan
+   * imzolaydi — env'dagi eski token bilan tekshirilsa Telegram orqali kirish
+   * butunlay to'xtardi. Bazada token bo'lsa env tokeni qabul QILINMAYDI:
+   * sizib chiqqan eski token bilan soxta `initData` yasab bo'lmaydi.
    */
   private verifiedTelegramUser(initData: TelegramInitData) {
-    const result = verifyTelegramInitData(initData?.data, [
-      config.ORDER_BOT_TOKEN,
-      config.BOT_TOKEN,
-    ]);
+    const result = verifyTelegramInitData(
+      initData?.data,
+      this.telegramBots.getWebAppVerificationTokens(),
+    );
     if (!result.valid) {
       this.logger.warn(`Telegram initData rad etildi: ${result.reason}`);
       throw new UnauthorizedException(

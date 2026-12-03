@@ -15,14 +15,15 @@ import config from 'src/config';
         token: config.BOT_TOKEN,
         include: [BotModule],
         /**
-         * ⚠️ `false` bo'lsa `bot.launch()` CHAQIRILMAYDI — polling
-         * boshlanmaydi va lokal nusxa Telegram'dan kelayotgan xabarlarni
-         * o'ziga tortib olmaydi. Chiquvchi tomon `muteBotOutbound` bilan
-         * yopiladi (src/common/utils/bot-mute.util.ts).
+         * ⚠️ HAR DOIM `false`: nestjs-telegraf botni O'ZI ishga tushirmaydi.
+         * Pollingni `TelegramBotsService` (src/api/bots/bot-settings)
+         * boshqaradi — token bazadan (superadmin almashtirgan) yoki env'dan
+         * olinadi, bot redeploysiz to'xtatiladi va qayta yoqiladi.
+         * `BOTS_ENABLED=false` (lokal) bo'lsa servis ham ishga tushirmaydi;
+         * chiquvchi tomon `muteBotOutbound` bilan yopiladi
+         * (src/common/utils/bot-mute.util.ts).
          */
-        launchOptions: config.BOTS_ENABLED
-          ? { dropPendingUpdates: true }
-          : false,
+        launchOptions: false,
         options: {
           handlerTimeout: 90_000,
           telegram: {

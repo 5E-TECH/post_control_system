@@ -39,6 +39,7 @@ const SendMessage = lazy(() => import("../pages/send-message"));
 const LogsPage = lazy(() => import("../pages/logs-page"));
 const Payments = lazy(() => import("../pages/payments"));
 const RolesPermissions = lazy(() => import("../pages/roles-permissions"));
+const TelegramBotsSettings = lazy(() => import("../pages/settings/telegram-bots"));
 const MarketplaceIntake = lazy(() => import("../pages/marketplace-intake"));
 const Profile = lazy(() => import("../pages/profile"));
 const CreateUser = lazy(() => import("../pages/users/create-user"));
@@ -531,6 +532,14 @@ const AppRouters = () => {
                   element: (
                     <RequireRole roles={["admin", "superadmin"]}>
                       <Integrations />
+                    </RequireRole>
+                  ),
+                },
+                {
+                  path: "telegram-bots",
+                  element: (
+                    <RequireRole roles={["superadmin"]}>
+                      <TelegramBotsSettings />
                     </RequireRole>
                   ),
                 },
