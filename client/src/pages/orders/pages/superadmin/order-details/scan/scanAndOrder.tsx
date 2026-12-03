@@ -41,7 +41,7 @@ import {
 import type { FieldType } from "../../../../components/courier/waiting-orders";
 import { useOrder } from "../../../../../../shared/api/hooks/useOrder";
 import { useApiNotification } from "../../../../../../shared/hooks/useApiNotification";
-import { BASE_URL } from "../../../../../../shared/const";
+import { api } from "../../../../../../shared/api";
 import ExtraCostProofField, {
   type ProofFieldValue,
 } from "../../../../../../shared/components/ExtraCostProofField";
@@ -122,41 +122,41 @@ export default function ScanAndOrder() {
       setOrder(null);
 
       try {
-        let url = token.includes("post_")
-          ? `${BASE_URL}post/scan/${token.replace("post_", "")}`
-          : `${BASE_URL}order/qr-code/${token}`;
+        const path = token.includes("post_")
+          ? `post/scan/${token.replace("post_", "")}`
+          : `order/qr-code/${token}`;
 
-        const res = await fetch(url, {
-          method: "GET",
-          headers: {
-            Authorization: authToken ? `Bearer ${authToken}` : "",
-          },
-        });
-
-        if (!res.ok) {
-          const json = await res.json().catch(() => ({}));
-          let message = "Xatolik: server javob bermadi";
-
-          if (json?.message) message = json.message;
-          else if (typeof json?.error === "string") message = json.error;
-          else if (typeof json?.error?.message === "string")
-            message = json.error.message;
-
-          throw new Error(message);
-        }
-
-        const data = await res.json();
-        setOrder(data);
+        /**
+         * ⚠️ XOM `fetch` EMAS — umumiy `api`.
+         *
+         * Avval token Redux'dan olinardi. Interceptor fonda tokenni
+         * yangilaganda u `localStorage` ga yozadi, Redux esa eski tokenda
+         * qolardi: kuryer skanerlaganda "ruxsat yo'q" chiqar va sahifa to'liq
+         * yangilanmaguncha skan ishlamasdi (audit client-7). `api` har
+         * so'rovda tokenni `localStorage` dan oladi va 401 da o'zi
+         * yangilaydi.
+         */
+        const res = await api.get(path);
+        setOrder(res.data);
 
       } catch (err: any) {
-        setError(err.message || "Xatolik yuz berdi");
+        const data = err?.response?.data;
+        let message = err?.response
+          ? "Xatolik: server javob bermadi"
+          : "Internet aloqasini tekshiring";
+        if (typeof data?.message === "string") message = data.message;
+        else if (Array.isArray(data?.message)) message = data.message.join(", ");
+        else if (typeof data?.error === "string") message = data.error;
+        else if (typeof data?.error?.message === "string")
+          message = data.error.message;
+        setError(message);
       } finally {
         setLoading(false);
       }
     };
 
     fetchOrder();
-  }, [token, authToken]);
+  }, [token, authToken]); // authToken: qayta kirishda (yangi sessiya) qayta yuklash
 
   const {
     sellOrder,

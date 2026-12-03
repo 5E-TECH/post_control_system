@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { memo, useCallback, useState } from "react";
+import { memo, useCallback, useRef, useState } from "react";
 import type { RootState } from "../../../../../app/store";
 import { useOrder } from "../../../../../shared/api/hooks/useOrder";
 import OrderItems from "../../../components/order-items";
@@ -61,7 +61,19 @@ const CreateOrder = () => {
     null
   );
 
+  /**
+   * ⚠️ Yuborish jarayonida qayta yuborish yo'q.
+   *
+   * Tugma `isPending` da o'chadi, lekin Enter klaviaturadan keladi va
+   * tugmani chetlab o'tadi. Enter tez ikki marta bosilsa (yoki ushlab
+   * turilsa) `isPending` hali yangilanmagan bo'ladi va bir xil buyurtma
+   * ikki-uch marta yaratilardi (audit client-5). `ref` darhol o'zgaradi —
+   * keyingi render'ni kutmaydi.
+   */
+  const submittingRef = useRef(false);
+
   const handleClick = () => {
+    if (submittingRef.current || createOrder.isPending) return;
     if (
       !orderItems ||
       orderItems.length === 0 ||
@@ -149,7 +161,11 @@ const CreateOrder = () => {
       // Almashtirish (kafolat-swap): tanlangan eski buyurtma ID si
       replaced_order_id: replacement?.id,
     };
+    submittingRef.current = true;
     createOrder.mutate(newOrder, {
+      onSettled: () => {
+        submittingRef.current = false;
+      },
       onSuccess: () => {
         dispatch(setCustomerData(null));
         dispatch(resetOrderItems());
