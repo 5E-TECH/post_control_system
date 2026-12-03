@@ -39,6 +39,10 @@ import { Token } from 'src/infrastructure/lib/token-generator/token';
 import { writeToCookie } from 'src/infrastructure/lib/write-to-cookie/writeToCookie';
 import { parseDurationToMs } from 'src/common/utils/parse-duration.util';
 import { extractRequestMeta } from 'src/common/utils/request-meta.util';
+import {
+  findUserHistory,
+  historyLabel,
+} from './utils/user-history-guard.util';
 import { verifyTelegramInitData } from 'src/common/utils/telegram-init-data.util';
 import { Request, Response } from 'express';
 import { UserRepository } from 'src/core/repository/user.repository';
@@ -2156,6 +2160,19 @@ export class UserService implements OnModuleInit {
       }
       if (user.role === Roles.SUPERADMIN) {
         throw new BadRequestException('Super admin can not be deleted!');
+      }
+      /**
+       * ⚠️ QATTIQ O'CHIRISH BUTUN TARIXNI O'CHIRADI (ON DELETE CASCADE):
+       * buyurtmalar, kassa tarixi, investor hisoblari... Tarixi bor
+       * foydalanuvchi o'chirilmaydi — bloklanadi (audit data-3).
+       */
+      const history = await findUserHistory(this.dataSource.manager, id);
+      if (history.length) {
+        throw new ConflictException(
+          `«${user.name}» ni o'chirib bo'lmaydi: tizimda uning tarixi bor ` +
+            `(${history.map(historyLabel).join(', ')}). O'chirish bu ` +
+            `yozuvlarni ham butunlay yo'q qiladi. Uning o'rniga foydalanuvchini bloklang.`,
+        );
       }
       await this.userRepo.delete({ id });
       this.activityLog.log({
