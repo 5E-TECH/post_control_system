@@ -66,7 +66,10 @@ export class DistrictController {
   }
 
   @UseGuards(JwtGuard, RolesGuard)
-  @AcceptRoles(Roles.ADMIN, Roles.SUPERADMIN, Roles.COURIER, Roles.MARKET)
+  // ⚠️ Tumanning hududi buyurtmalar qaysi kuryerga ketishini va tarifni
+  // belgilaydi — faqat admin o'zgartiradi. Avval kuryer va do'kon ham API
+  // orqali istalgan tumanni boshqa hududga o'tkaza olardi (audit security-3).
+  @AcceptRoles(Roles.ADMIN, Roles.SUPERADMIN)
   @Patch(':id')
   update(
     @Param('id') id: string,

@@ -296,11 +296,18 @@ export class OrderController {
   @Get('market/:id')
   newOrdersByMarketId(
     @Param('id') id: string,
+    @CurrentUser() user: JwtPayload,
     @Query('search') search?: string,
     @Query('page') page: number = 1,
     @Query('limit') limit: number = 10,
   ) {
-    return this.orderService.newOrdersByMarketId(id, search, page, limit);
+    return this.orderService.newOrdersByMarketId(
+      id,
+      search,
+      page,
+      limit,
+      user,
+    );
   }
 
   // Almashtirish pickeri uchun — MUHIM: bu STATIC route '@Get(:id)' dan OLDIN
