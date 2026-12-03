@@ -6,6 +6,20 @@ export const order = "order";
 export const useOrder = () => {
   const client = useQueryClient();
 
+  /**
+   * Sotish/bekor qilish/qaytarish kassani o'zgartiradi.
+   *
+   * ⚠️ 2026-12-03 audit (client-13): avval faqat `order` keshi yangilanardi —
+   * kassa va statistika kartalari 2 daqiqagacha (global `staleTime`) eski
+   * summani ko'rsatardi, kuryer va kassir shu eski balansga qarab pul
+   * topshirardi. Endi ular ham yangilanadi.
+   */
+  const refreshAfterMoneyChange = () => {
+    client.invalidateQueries({ queryKey: [order], refetchType: "active" });
+    client.invalidateQueries({ queryKey: ["cashbox"] });
+    client.invalidateQueries({ queryKey: ["chart"] });
+  };
+
   const createOrder = useMutation({
     mutationFn: (data: any) => api.post("order", data),
     onSuccess: () => client.invalidateQueries({ queryKey: [order] }),
@@ -19,30 +33,26 @@ export const useOrder = () => {
   const sellOrder = useMutation({
     mutationFn: ({ id, data }: { id: string; data?: any }) =>
       api.post(`order/sell/${id}`, data).then((res) => res.data),
-    onSuccess: () =>
-      client.invalidateQueries({ queryKey: [order], refetchType: "active" }),
+    onSuccess: refreshAfterMoneyChange,
   });
 
   const cancelOrder = useMutation({
     mutationFn: ({ id, data }: { id: string; data?: any }) =>
       api.post(`order/cancel/${id}`, data).then((res) => res.data),
-    onSuccess: () =>
-      client.invalidateQueries({ queryKey: [order], refetchType: "active" }),
+    onSuccess: refreshAfterMoneyChange,
   });
 
   // Bulk operatsiyalar — kuryer ofisda kompyuter+skaner bilan ishlaydi
   const bulkSellOrders = useMutation({
     mutationFn: (data: { order_ids: string[]; comment?: string }) =>
       api.post(`order/bulk/sell`, data).then((res) => res.data),
-    onSuccess: () =>
-      client.invalidateQueries({ queryKey: [order], refetchType: "active" }),
+    onSuccess: refreshAfterMoneyChange,
   });
 
   const bulkCancelOrders = useMutation({
     mutationFn: (data: { order_ids: string[]; comment?: string }) =>
       api.post(`order/bulk/cancel`, data).then((res) => res.data),
-    onSuccess: () =>
-      client.invalidateQueries({ queryKey: [order], refetchType: "active" }),
+    onSuccess: refreshAfterMoneyChange,
   });
 
   // Skan paytida tezkor tekshirish
@@ -60,13 +70,13 @@ export const useOrder = () => {
       api
         .post(`order/rollback/${id}`, { target_status })
         .then((res) => res.data),
-    onSuccess: () => client.invalidateQueries({ queryKey: [order] }),
+    onSuccess: refreshAfterMoneyChange,
   });
 
   const partlySellOrder = useMutation({
     mutationFn: ({ id, data }: { id: string; data: any }) =>
       api.post(`order/partly-sell/${id}`, data).then((res) => res.data),
-    onSuccess: () => client.invalidateQueries({ queryKey: [order] }),
+    onSuccess: refreshAfterMoneyChange,
   });
 
   const receiveOrderByScanerById = useMutation({
