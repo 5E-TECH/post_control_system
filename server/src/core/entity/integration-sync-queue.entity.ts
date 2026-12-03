@@ -7,7 +7,15 @@ import { OrderEntity } from './order.entity';
 export type SyncAction = 'sold' | 'canceled' | 'paid' | 'rollback' | 'waiting';
 
 // Sync status types
-export type SyncStatus = 'pending' | 'processing' | 'success' | 'failed';
+// `superseded` — shu buyurtma uchun YANGIROQ holat navbatga qo'yilgan, bu eski
+// job hamkorga yuborilmaydi (audit integrations-9). Ustun varchar(20) —
+// migratsiya kerak emas.
+export type SyncStatus =
+  | 'pending'
+  | 'processing'
+  | 'success'
+  | 'failed'
+  | 'superseded';
 
 @Entity('integration_sync_queue')
 @Index('IDX_SYNC_QUEUE_STATUS', ['status'])

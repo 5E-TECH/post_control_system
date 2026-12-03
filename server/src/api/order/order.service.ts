@@ -57,6 +57,10 @@ import {
   detectFeeBasisChange,
 } from '../marketplace/utils/marketplace-guard.util';
 import { normalizeQrToken } from 'src/infrastructure/lib/qr-token/normalize';
+import {
+  pickQrCandidate,
+  QR_CANDIDATE_LIMIT,
+} from 'src/common/utils/qr-candidates.util';
 import { ProductRepository } from 'src/core/repository/product.repository';
 import { ProductEntity } from 'src/core/entity/product.entity';
 import { BaseService } from 'src/infrastructure/lib/baseServise';
@@ -203,6 +207,48 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
   private getFieldValue(obj: any, fieldPath: string): any {
     if (!fieldPath || !obj) return undefined;
     return fieldPath.split('.').reduce((o, k) => o?.[k], obj);
+  }
+
+  /**
+   * ALMASHTIRISH BEKOR BO'LSA ESKI BUYURTMANI BO'SHATISH.
+   *
+   * ⚠️ 2026-12-03 audit (orders-7): eski (almashtirilayotgan) buyurtmadagi
+   * `is_replacement_return` faqat `true` ga o'rnatilardi, hech qachon
+   * tozalanmasdi. Yangi buyurtma bekor qilinsa yoki o'chirilsa, eski
+   * buyurtma "qaytarilishi kutilmoqda" ro'yxatida ABADIY qolar, uni qayta
+   * almashtirib bo'lmas ("allaqachon belgilangan") va admin ham tozalay
+   * olmasdi.
+   *
+   * Faqat eski mahsulot HALI MIJOZDAN OLINMAGAN bo'lsa (`AWAITING_OLD_PICKUP`)
+   * bo'shatiladi. Kuryer uni allaqachon olgan bo'lsa (`OLD_COLLECTED`),
+   * mahsulot jismonan yo'lda — uni marketga qaytarish SHART, belgi qoladi.
+   */
+  private async releaseReplacementIfNotCollected(
+    manager: EntityManager,
+    newOrder: Pick<
+      OrderEntity,
+      'id' | 'replacement_of_order_id' | 'replacement_state'
+    >,
+  ): Promise<boolean> {
+    if (!newOrder.replacement_of_order_id) return false;
+    if (newOrder.replacement_state !== Replacement_state.AWAITING_OLD_PICKUP) {
+      return false;
+    }
+    const oldOrder = await manager.findOne(OrderEntity, {
+      where: { id: newOrder.replacement_of_order_id },
+      lock: { mode: 'pessimistic_write' },
+    });
+    if (
+      !oldOrder ||
+      !oldOrder.is_replacement_return ||
+      oldOrder.replacement_state !== Replacement_state.AWAITING_OLD_PICKUP
+    ) {
+      return false;
+    }
+    oldOrder.is_replacement_return = false;
+    oldOrder.replacement_state = null;
+    await manager.save(oldOrder);
+    return true;
   }
 
   /**
@@ -1487,7 +1533,9 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
 
   async findByQrCode(token: string, user?: JwtPayload) {
     try {
-      const order = await this.orderRepo.findOne({
+      // ⚠️ QR token NOYOB EMAS (audit data-4) — barcha nomzodlar olinadi va
+      // chaqiruvchiga mosi tanlanadi (`pickQrCandidate`).
+      const candidates = await this.orderRepo.find({
         where: { qr_code_token: normalizeQrToken(token) },
         relations: [
           'customer',
@@ -1497,11 +1545,11 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
           'items',
           'items.product',
         ],
+        order: { created_at: 'DESC' },
+        take: QR_CANDIDATE_LIMIT,
       });
-      if (!order) {
-        throw new NotFoundException('Order not found');
-      }
       // Do'kon/operator faqat O'Z buyurtmasini ko'radi (audit security-7).
+      let scoped = candidates;
       if (user?.role === Roles.MARKET || user?.role === Roles.OPERATOR) {
         let marketId = user.id;
         if (user.role === Roles.OPERATOR) {
@@ -1511,9 +1559,20 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
           });
           marketId = op?.market_id ?? '';
         }
-        if (order.user_id !== marketId) {
-          throw new NotFoundException('Order not found');
-        }
+        scoped = candidates.filter((o) => o.user_id === marketId);
+      }
+      // Hali jarayondagi buyurtma yopilgan/to'langanidan ustun; yopilganlar
+      // orasida tanlov bo'lsa — eng yangisi.
+      const order = pickQrCandidate(
+        scoped,
+        (o) =>
+          o.status === Order_status.CLOSED || o.status === Order_status.PAID
+            ? 1
+            : 0,
+        { tieAllowedFromRank: 1 },
+      );
+      if (!order) {
+        throw new NotFoundException('Order not found');
       }
       // Tariflar maxfiy — `findOne` dagi bilan bir xil qoida.
       const role = user?.role;
@@ -3712,6 +3771,9 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
         cancelled_at: Date.now(),
       });
       await queryRunner.manager.save(order);
+      // Almashtirish buyurtmasi bekor bo'ldi — eski buyurtma "qaytarish
+      // kutilmoqda" ro'yxatida osilib qolmasin (audit orders-7).
+      await this.releaseReplacementIfNotCollected(queryRunner.manager, order);
 
       /**
        * KECHIKKAN BELGILASH — shtraf/bonus daftariga yozuv.
@@ -6611,6 +6673,10 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
       // Post ID ni olish (oddiy post yoki canceled post)
       const postId = order.post_id || order.canceled_post_id;
 
+      // Almashtirish buyurtmasi o'chirilyapti — eski buyurtmani bo'shatamiz
+      // (audit orders-7).
+      await this.releaseReplacementIfNotCollected(queryRunner.manager, order);
+
       // Orderni soft-delete qilish (deleted_at = NOW). Fizik o'chirilmaydi —
       // moliyaviy audit va activity log uchun saqlanib qoladi.
       await queryRunner.manager.softDelete(OrderEntity, { id });
@@ -8948,14 +9014,29 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
    */
   async findByQrTokenForCourier(token: string, user: JwtPayload) {
     try {
-      const order = await this.orderRepo
+      // ⚠️ QR token NOYOB EMAS (audit data-4): avval `getOne()` ixtiyoriy
+      // qatorni olardi va kuryer o'z posilkasini "sizga tegishli emas" deb
+      // ko'rardi. Endi kuryerning o'z (sotuvga tayyor) buyurtmasi ustun.
+      const candidates = await this.orderRepo
         .createQueryBuilder('order')
         .leftJoinAndSelect('order.customer', 'customer')
         .leftJoinAndSelect('order.post', 'post')
         .where('order.qr_code_token = :token', {
           token: normalizeQrToken(token),
         })
-        .getOne();
+        .orderBy('order.created_at', 'DESC')
+        .take(QR_CANDIDATE_LIMIT)
+        .getMany();
+      const order = pickQrCandidate(
+        candidates,
+        (o) => {
+          const mine = o.post?.courier_id === user.id;
+          if (mine && o.status === Order_status.WAITING) return 0;
+          return mine ? 1 : 2;
+        },
+        // Hammasi boshqa kuryerniki bo'lsa — baribir "sizniki emas" deyiladi.
+        { tieAllowedFromRank: 2 },
+      );
 
       if (!order) {
         throw new NotFoundException('Buyurtma topilmadi');

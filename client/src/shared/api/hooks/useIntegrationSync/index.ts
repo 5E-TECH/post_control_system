@@ -4,7 +4,14 @@ import { api } from "../..";
 const SYNC_KEY = "integration-sync";
 
 // Sync status types
-export type SyncStatus = 'pending' | 'processing' | 'success' | 'failed';
+// `superseded` — shu buyurtma uchun yangiroq holat navbatga qo'yilgan, bu eski
+// holat hamkorga yuborilmaydi.
+export type SyncStatus =
+  | 'pending'
+  | 'processing'
+  | 'success'
+  | 'failed'
+  | 'superseded';
 export type SyncAction = 'sold' | 'canceled' | 'paid' | 'rollback' | 'waiting';
 
 // Pagination interface

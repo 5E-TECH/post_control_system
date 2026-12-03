@@ -39,6 +39,10 @@ import { ReceivePostDto } from './dto/receive-post.dto';
 import { JwtPayload } from 'src/common/utils/types/user.type';
 import { generateCustomToken } from 'src/infrastructure/lib/qr-token/qr.token';
 import { normalizeQrToken } from 'src/infrastructure/lib/qr-token/normalize';
+import {
+  pickQrCandidate,
+  QR_CANDIDATE_LIMIT,
+} from 'src/common/utils/qr-candidates.util';
 import { PostDto } from './dto/postId.dto';
 import { ActivityLogService } from '../activity-log/activity-log.service';
 import { LdgShipmentService } from '../ldg-cargo/ldg-shipment.service';
@@ -1632,14 +1636,45 @@ export class PostService {
    * QR token oladi — frontend skanerdan to'g'ridan-to'g'ri token kelganda qulay.
    */
   async receiveOrderByQrTokenForCourier(token: string, user: JwtPayload) {
+    /**
+     * ⚠️ QR token NOYOB EMAS (2026-12-03 audit, data-4). `findOne` ixtiyoriy
+     * qatorni olardi: shu token boshqa kuryerning (yoki eski) buyurtmasida
+     * ham bo'lsa, kuryer O'Z posilkasini "sizga tegishli emas" deb qabul
+     * qila olmasdi. Token takrorlangan bo'lsagina nomzodlar saralanadi —
+     * kuryerning jo'natilgan pochtasidagi buyurtma ustun. Oddiy holat
+     * (bitta buyurtma) o'zgarmaydi.
+     */
+    const candidates =
+      (await this.orderRepo.find({
+        where: { qr_code_token: normalizeQrToken(token) },
+        relations: ['post'],
+        order: { created_at: 'DESC' },
+        take: QR_CANDIDATE_LIMIT,
+      })) ?? [];
+    const preferred =
+      candidates.length > 1
+        ? pickQrCandidate(
+            candidates,
+            (o) => {
+              const mine = o.post?.courier_id === user.id;
+              if (mine && o.post?.status === Post_status.SENT) return 0;
+              return mine ? 1 : 2;
+            },
+            // Hammasi boshqanikida bo'lsa — keyingi tekshiruv "sizniki emas"
+            // deydi, tanlov muhim emas.
+            { tieAllowedFromRank: 2 },
+          )
+        : null;
     return this.receiveSingleOrderForCourier(
       // Tokenga qarab buyurtmani topamiz — faqat qaysi pochta ekanini bilish
       // uchun (Caps Lock / RU layout uchun normalize). Lock keyin postda.
       (manager) =>
-        manager.findOne(OrderEntity, {
-          where: { qr_code_token: normalizeQrToken(token) },
-          select: ['id', 'post_id'],
-        }),
+        preferred
+          ? Promise.resolve(preferred)
+          : manager.findOne(OrderEntity, {
+              where: { qr_code_token: normalizeQrToken(token) },
+              select: ['id', 'post_id'],
+            }),
       user,
       {
         notFoundMessage: 'QR koddagi buyurtma topilmadi',

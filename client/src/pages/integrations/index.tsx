@@ -1365,6 +1365,7 @@ const SyncJobItem = ({
     processing: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
     success: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
     failed: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
+    superseded: "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400",
   };
 
   const actionLabels: Record<string, string> = {
@@ -1389,7 +1390,11 @@ const SyncJobItem = ({
               </span>
             ) : null}
             <span className={`text-xs px-2 py-0.5 rounded ${statusColors[job.status]}`}>
-              {job.status === "success" ? "✓" : job.status}
+              {job.status === "success"
+                ? "✓"
+                : job.status === "superseded"
+                  ? "eskirgan"
+                  : job.status}
             </span>
             <span className="text-xs px-2 py-0.5 rounded bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">
               {actionLabels[job.action] || job.action}
