@@ -133,6 +133,18 @@ export class IntegrationSyncService {
         payload[orderIdField] = order.external_id;
       }
 
+      /**
+       * ⚠️ ESKI JOBLAR ESKIRADI (2026-12-03 audit, integrations-9).
+       *
+       * Avval har yangi holat mustaqil job edi. "Sotildi" jobi hamkor
+       * xatosi tufayli qayta urinishga qolsa-yu, buyurtma shu orada orqaga
+       * qaytarilsa, yangi "qaytarildi" jobi oldin yetib borar, keyin eski
+       * "sotildi" qayta urinishda muvaffaqiyatli bo'lib, hamkorda NOTO'G'RI
+       * holat qolardi. Endi shu buyurtma+integratsiya uchun hali
+       * yuborilmagan eski joblar `superseded` bo'ladi.
+       */
+      await this.supersedeOlderJobs(orderId, integration.id);
+
       // Queue ga qo'shish
       const syncJob = this.syncQueueRepo.create({
         order_id: orderId,
@@ -313,6 +325,59 @@ export class IntegrationSyncService {
   }
 
   /**
+   * Shu buyurtma+integratsiya uchun hali yuborilmagan (`pending`/`failed`)
+   * eski joblarni `superseded` qiladi. `processing` dagilarga tegmaydi —
+   * ular yuborish arafasida `hasNewerJob` bilan o'zi to'xtaydi.
+   */
+  private async supersedeOlderJobs(
+    orderId: string,
+    integrationId: string,
+  ): Promise<number> {
+    const res = await this.syncQueueRepo
+      .createQueryBuilder()
+      .update(IntegrationSyncQueueEntity)
+      .set({
+        status: 'superseded' as const,
+        next_retry_at: null as any,
+        last_error: "Yangiroq holat navbatga qo'yilgan — bu holat yuborilmadi",
+        updated_at: () => String(Date.now()),
+      })
+      .where('order_id = :orderId', { orderId })
+      .andWhere('integration_id = :integrationId', { integrationId })
+      .andWhere('status IN (:...statuses)', {
+        statuses: ['pending', 'failed'],
+      })
+      .execute();
+    return res.affected ?? 0;
+  }
+
+  /** Shu buyurtma+integratsiya uchun bu jobdan KEYIN yaratilgan job bormi. */
+  private async hasNewerJob(job: IntegrationSyncQueueEntity): Promise<boolean> {
+    const newer = await this.syncQueueRepo
+      .createQueryBuilder('s')
+      .where('s.order_id = :orderId', { orderId: job.order_id })
+      .andWhere('s.integration_id = :integrationId', {
+        integrationId: job.integration_id,
+      })
+      .andWhere('s.id != :id', { id: job.id })
+      .andWhere('s.created_at > :createdAt', { createdAt: job.created_at })
+      .getCount();
+    return newer > 0;
+  }
+
+  /**
+   * Qayta yuborishda tanlanmaydigan joblar: shu buyurtma+integratsiya uchun
+   * undan yangiroq job bor (eskirgan holat). SQL sharti — `retryAll` va
+   * `bulkRetry` da ishlatiladi.
+   */
+  private static readonly NOT_SUPERSEDED_SQL = `NOT EXISTS (
+      SELECT 1 FROM "integration_sync_queue" n
+       WHERE n."order_id" = "integration_sync_queue"."order_id"
+         AND n."integration_id" = "integration_sync_queue"."integration_id"
+         AND n."created_at" > "integration_sync_queue"."created_at"
+    )`;
+
+  /**
    * Bitta job ni process qilish
    */
   private async processJob(job: IntegrationSyncQueueEntity): Promise<void> {
@@ -330,6 +395,19 @@ export class IntegrationSyncService {
     // o'tkazilgan va attempts oshirilgan. Bu yerda qaytadan o'zgartirmaymiz —
     // shu tariqa multi-instans xavfsizligi va attempts'ning to'g'ri sanalishi
     // saqlanadi.
+
+    // ⚠️ Yangiroq holat navbatda bo'lsa, eski holat hamkorga YUBORILMAYDI
+    // (audit integrations-9). Bu qayta urinish va qo'lda "qayta yuborish"
+    // yo'llarini ham qamraydi: eski job qanday qilib `pending` ga qaytgan
+    // bo'lmasin, u eskirgan holatni hamkorga yozib yubormaydi.
+    if (await this.hasNewerJob(job)) {
+      job.status = 'superseded';
+      job.last_error = "Yangiroq holat navbatga qo'yilgan — bu holat yuborilmadi";
+      job.next_retry_at = null;
+      job.processing_started_at = null;
+      await this.syncQueueRepo.save(job);
+      return;
+    }
 
     try {
       // Token olish
@@ -706,23 +784,33 @@ export class IntegrationSyncService {
    */
   async bulkRetrySyncJobs(jobIds: string[]) {
     try {
-      await this.syncQueueRepo.update(
-        { id: In(jobIds) },
-        {
+      // ⚠️ Eskirgan joblar (shu buyurtma uchun yangiroq holat bor) qayta
+      // yuborilmaydi — aks holda hamkorga eski holat yozilardi
+      // (audit integrations-9).
+      const result = await this.syncQueueRepo
+        .createQueryBuilder()
+        .update(IntegrationSyncQueueEntity)
+        .set({
           status: 'pending' as const,
           attempts: 0,
           next_retry_at: null as any,
           last_error: null as any,
-        },
-      );
+        })
+        .where('id IN (:...ids)', { ids: jobIds })
+        .andWhere(IntegrationSyncService.NOT_SUPERSEDED_SQL)
+        .execute();
+      const count = result.affected ?? 0;
 
       // Worker ni trigger qilish
       this.triggerWorker();
 
       return successRes(
-        { count: jobIds.length },
+        { count, skipped_stale: jobIds.length - count },
         200,
-        `${jobIds.length} ta sync job qayta queue ga qo'shildi`,
+        `${count} ta sync job qayta queue ga qo'shildi` +
+          (jobIds.length > count
+            ? ` (${jobIds.length - count} tasi eskirgan — yuborilmaydi)`
+            : ''),
       );
     } catch (error) {
       return catchError(error);
@@ -744,7 +832,9 @@ export class IntegrationSyncService {
           last_error: null as any,
         })
         .where('status = :status', { status: 'failed' })
-        .andWhere('attempts >= max_attempts');
+        .andWhere('attempts >= max_attempts')
+        // Eskirgan joblar qayta yuborilmaydi (audit integrations-9).
+        .andWhere(IntegrationSyncService.NOT_SUPERSEDED_SQL);
 
       if (integrationId) {
         queryBuilder.andWhere('integration_id = :integrationId', {
