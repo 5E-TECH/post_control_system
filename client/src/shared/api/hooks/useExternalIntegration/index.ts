@@ -48,12 +48,17 @@ export interface ExternalIntegration {
   name: string;
   slug: string;
   api_url: string;
-  api_key?: string;
-  api_secret?: string;
+  /**
+   * ⚠️ Server `api_key`, `api_secret`, `password` qiymatlarini QAYTARMAYDI —
+   * faqat kiritilgan-kiritilmaganini bildiradi (audit security-4).
+   * Tahrirlashda bo'sh qoldirilgan maydon yuborilmaydi va eski qiymat qoladi.
+   */
+  api_key_set?: boolean;
+  api_secret_set?: boolean;
+  password_set?: boolean;
   auth_type: AuthType;
   auth_url?: string;
   username?: string;
-  password?: string;
   market_id: string;
   is_active: boolean;
   field_mapping: FieldMapping;
