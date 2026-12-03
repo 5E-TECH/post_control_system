@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Controller,
   Get,
   Post,
@@ -51,9 +52,47 @@ const storage = diskStorage({
   },
   filename: (req, file, cb) => {
     const unique = Date.now() + '-' + Math.round(Math.random() * 1e9);
-    cb(null, `${unique}${extname(file.originalname)}`);
+    // ⚠️ Kengaytmani SERVER belgilaydi (fayl turidan), foydalanuvchi bergan
+    // nomdan emas — `rasm.html` yuklab, sayt manzilida sahifa sifatida
+    // ochib bo'lmasin.
+    const ext =
+      PRODUCT_IMAGE_TYPES[file.mimetype] ?? extname(file.originalname);
+    cb(null, `${unique}${ext}`);
   },
 });
+
+/**
+ * MAHSULOT RASMI — FAQAT RASM, CHEKLANGAN HAJM (2026-12-03 audit, security-8).
+ *
+ * Avval istalgan fayl (HTML, skript, juda katta fayl) qabul qilinar va
+ * `uploads/` dan sayt manzilida berilardi: do'kon rasm o'rniga zararli
+ * sahifa yuklab adminga havola yuborishi yoki diskni to'ldirishi mumkin edi.
+ */
+export const PRODUCT_IMAGE_TYPES: Record<string, string> = {
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+  'image/gif': '.gif',
+};
+export const PRODUCT_IMAGE_MAX_BYTES = 10 * 1024 * 1024;
+
+export const productImageUpload = {
+  storage,
+  limits: { fileSize: PRODUCT_IMAGE_MAX_BYTES, files: 1 },
+  fileFilter: (
+    _req: unknown,
+    file: Express.Multer.File,
+    cb: (error: Error | null, accept: boolean) => void,
+  ) => {
+    if (PRODUCT_IMAGE_TYPES[file.mimetype]) return cb(null, true);
+    cb(
+      new BadRequestException(
+        'Faqat rasm yuklash mumkin (jpg, png, webp, gif)',
+      ),
+      false,
+    );
+  },
+};
 
 @ApiTags('Products')
 @ApiBearerAuth()
@@ -85,7 +124,7 @@ export class ProductController {
     Roles.OPERATOR,
   )
   @Post()
-  @UseInterceptors(FileInterceptor('image', { storage }))
+  @UseInterceptors(FileInterceptor('image', productImageUpload))
   @HttpCode(HttpStatus.CREATED)
   async create(
     @UploadedFile() file: Express.Multer.File,
@@ -174,7 +213,7 @@ export class ProductController {
   @UseGuards(JwtGuard, RolesGuard)
   @AcceptRoles(Roles.SUPERADMIN, Roles.ADMIN, Roles.REGISTRATOR)
   @Patch(':id')
-  @UseInterceptors(FileInterceptor('image', { storage }))
+  @UseInterceptors(FileInterceptor('image', productImageUpload))
   async update(
     @Param('id') id: string,
     @CurrentUser() currentUser: JwtPayload,
@@ -204,7 +243,7 @@ export class ProductController {
   @UseGuards(JwtGuard, RolesGuard)
   @AcceptRoles(Roles.MARKET, Roles.OPERATOR)
   @Patch('my/:id') // ✅ DIFFERENT ROUTE
-  @UseInterceptors(FileInterceptor('image', { storage }))
+  @UseInterceptors(FileInterceptor('image', productImageUpload))
   async updateOwnProduct(
     @Param('id') id: string,
     @CurrentUser() currentUser: JwtPayload,

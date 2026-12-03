@@ -124,7 +124,7 @@ export class OrderController {
     return this.aiOrderService.getGeo();
   }
 
-  @ApiOperation({ summary: 'AI karta uchun market mahsulotlari ro\'yxati' })
+  @ApiOperation({ summary: "AI karta uchun market mahsulotlari ro'yxati" })
   @UseGuards(JwtGuard, RolesGuard)
   @AcceptRoles(
     Roles.ADMIN,
@@ -141,7 +141,9 @@ export class OrderController {
     return this.aiOrderService.getMarketProducts(user, marketId);
   }
 
-  @ApiOperation({ summary: 'AI matnni tahlil qilish (bir/bir nechta buyurtma)' })
+  @ApiOperation({
+    summary: 'AI matnni tahlil qilish (bir/bir nechta buyurtma)',
+  })
   @UseGuards(JwtGuard, RolesGuard)
   @AcceptRoles(
     Roles.ADMIN,
@@ -306,10 +308,10 @@ export class OrderController {
   // Almashtirish pickeri uchun — MUHIM: bu STATIC route '@Get(:id)' dan OLDIN
   // turishi shart, aks holda ':id' uni yutib yuboradi.
   @ApiOperation({
-    summary: 'Almashtirish uchun almashtirib bo\'ladigan buyurtmalar',
+    summary: "Almashtirish uchun almashtirib bo'ladigan buyurtmalar",
     description:
-      'q berilsa market bo\'ylab telefon/ism/raqam bo\'yicha qidiradi (boshqa ' +
-      'mijoz ham); aks holda customer_id bo\'yicha shu mijoz buyurtmalari.',
+      "q berilsa market bo'ylab telefon/ism/raqam bo'yicha qidiradi (boshqa " +
+      "mijoz ham); aks holda customer_id bo'yicha shu mijoz buyurtmalari.",
   })
   @ApiQuery({ name: 'market_id', required: false })
   @ApiQuery({ name: 'customer_id', required: false })
@@ -360,17 +362,26 @@ export class OrderController {
   @ApiOperation({ summary: 'Get order by QR code' })
   @ApiParam({ name: 'id', description: 'Order TOKEN' })
   @ApiResponse({ status: 200, description: 'Order data' })
-  // @UseGuards(JwtGuard, RolesGuard)
+  /**
+   * ⚠️ HIMOYA QAYTARILDI (2026-12-03 audit, security-7). Guard 2025-10 da
+   * kommentga olingan edi va global guard yo'q — manzil TOKENSIZ va
+   * cheklovsiz ochiq edi. Posilka yorlig'idagi QR'ni ko'rgan har kim
+   * mijozning ismi, telefoni, manzili va maxfiy tariflarini olardi.
+   * Saytdagi ikkala chaqiruvchi (skan sahifasi `Auth` ichida) token yuboradi.
+   */
+  @UseGuards(JwtGuard, RolesGuard)
   @AcceptRoles(
     Roles.ADMIN,
     Roles.SUPERADMIN,
     Roles.COURIER,
     Roles.MARKET,
     Roles.REGISTRATOR,
+    Roles.LOGIST,
+    Roles.OPERATOR,
   )
   @Get('qr-code/:token')
-  findByQR(@Param('token') token: string) {
-    return this.orderService.findByQrCode(token);
+  findByQR(@Param('token') token: string, @CurrentUser() user: JwtPayload) {
+    return this.orderService.findByQrCode(token, user);
   }
 
   // Get my orders Market yoki Kurier uchun
@@ -614,9 +625,9 @@ export class OrderController {
   // ============== ALMASHTIRISH (kafolat-swap) QAYTISHLARI ==============
 
   @ApiOperation({
-    summary: 'Almashtirish qaytishlari ro\'yxati',
+    summary: "Almashtirish qaytishlari ro'yxati",
     description:
-      'Eski (almashtirilayotgan) mahsulotlar ro\'yxati. state: pending|collected|returned',
+      "Eski (almashtirilayotgan) mahsulotlar ro'yxati. state: pending|collected|returned",
   })
   @ApiQuery({ name: 'state', required: false })
   @ApiQuery({ name: 'page', required: false, type: Number })
@@ -643,14 +654,14 @@ export class OrderController {
   @ApiOperation({
     summary: 'Almashtirish: eski mahsulot marketga topshirildi (OLD_RETURNED)',
   })
-  @ApiParam({ name: 'id', description: 'Eski (almashtirilayotgan) buyurtma ID' })
+  @ApiParam({
+    name: 'id',
+    description: 'Eski (almashtirilayotgan) buyurtma ID',
+  })
   @UseGuards(JwtGuard, RolesGuard)
   @AcceptRoles(Roles.SUPERADMIN, Roles.ADMIN, Roles.REGISTRATOR)
   @Post('replacement/:id/returned')
-  confirmOldReturned(
-    @CurrentUser() user: JwtPayload,
-    @Param('id') id: string,
-  ) {
+  confirmOldReturned(@CurrentUser() user: JwtPayload, @Param('id') id: string) {
     return this.orderService.confirmOldReturned(user, id);
   }
 
