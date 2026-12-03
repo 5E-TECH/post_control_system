@@ -39,6 +39,7 @@ import { Token } from 'src/infrastructure/lib/token-generator/token';
 import { writeToCookie } from 'src/infrastructure/lib/write-to-cookie/writeToCookie';
 import { parseDurationToMs } from 'src/common/utils/parse-duration.util';
 import { extractRequestMeta } from 'src/common/utils/request-meta.util';
+import { verifyTelegramInitData } from 'src/common/utils/telegram-init-data.util';
 import { Request, Response } from 'express';
 import { UserRepository } from 'src/core/repository/user.repository';
 import { CashEntity } from 'src/core/entity/cash-box.entity';
@@ -2473,22 +2474,31 @@ export class UserService implements OnModuleInit {
     }
   }
 
+  /**
+   * ⚠️ `initData` ga faqat Telegram imzosi to'g'ri bo'lsa ishoniladi.
+   * Avval `user.id` imzosiz qabul qilinardi va Telegram ID raqamini bilgan
+   * har kim do'kon/operator akkauntiga parolsiz kirardi (audit security-1).
+   */
+  private verifiedTelegramUser(initData: TelegramInitData) {
+    const result = verifyTelegramInitData(initData?.data, [
+      config.ORDER_BOT_TOKEN,
+      config.BOT_TOKEN,
+    ]);
+    if (!result.valid) {
+      this.logger.warn(`Telegram initData rad etildi: ${result.reason}`);
+      throw new UnauthorizedException(
+        "Telegram ma'lumoti tasdiqlanmadi. Botni qayta oching.",
+      );
+    }
+    return result.user;
+  }
+
   async linkTelegramAccount(
     initData: TelegramInitData,
     currentUser: JwtPayload,
   ) {
     try {
-      const { data } = initData;
-      const params = new URLSearchParams(data);
-      const userStr = params.get('user');
-      if (!userStr) {
-        throw new BadRequestException('No initData found');
-      }
-      const tgUser = JSON.parse(userStr);
-      const telegramId = Number(tgUser?.id);
-      if (!telegramId) {
-        throw new BadRequestException('Telegram user id missing');
-      }
+      const telegramId = this.verifiedTelegramUser(initData).id;
 
       const user = await this.userRepo.findOne({
         where: { id: currentUser.id, is_deleted: false },
@@ -2529,13 +2539,7 @@ export class UserService implements OnModuleInit {
 
   async loginTelegram(initData: TelegramInitData, req?: Request) {
     try {
-      const { data } = initData;
-      const params = new URLSearchParams(data);
-      const userStr = params.get('user');
-      if (!userStr) {
-        throw new BadRequestException('No initData found');
-      }
-      const user = JSON.parse(userStr);
+      const user = this.verifiedTelegramUser(initData);
 
       /**
        * ⚠️ BU YO'L AVVAL HECH NARSANI TEKSHIRMASDI.
@@ -2677,9 +2681,38 @@ export class UserService implements OnModuleInit {
   }
 
   /**
+   * Mijoz qidiruvi va mijoz tarixi qaysi do'kon doirasida ishlashini SERVER
+   * belgilaydi.
+   *
+   * ⚠️ Avval faqat MARKET majburan o'z do'koniga cheklanardi. OPERATOR
+   * `market_id` yubormasa admin yo'liga tushib, butun platformadagi
+   * mijozlarni (ism, telefon, manzil) va ularning boshqa do'konlardagi
+   * buyurtmalarini ko'rardi; yuborsa — istalgan do'konnikini. Do'kon o'z
+   * operatorini o'zi ochadi, ya'ni har qanday do'kon raqobatchilarning
+   * mijoz bazasini yig'ib olardi (audit security-2).
+   */
+  private async resolveCustomerScopeMarketId(
+    user: JwtPayload,
+    requestedMarketId?: string,
+  ): Promise<string | undefined> {
+    if (user.role === Roles.MARKET) return user.id;
+    if (user.role === Roles.OPERATOR) {
+      const operator = await this.userRepo.findOne({
+        where: { id: user.id, is_deleted: false },
+        select: ['id', 'market_id'],
+      });
+      if (!operator?.market_id) {
+        throw new ForbiddenException("Operator do'konga biriktirilmagan");
+      }
+      return operator.market_id;
+    }
+    return requestedMarketId || undefined;
+  }
+
+  /**
    * Search customers by phone number
-   * For market role: only shows customers who have ordered from this market
-   * For other roles: shows all matching customers
+   * MARKET / OPERATOR: only customers linked to their own market
+   * Admin roles: all customers, or the market from `market_id`
    */
   async suggestCustomerByPhone(
     user: JwtPayload,
@@ -2694,14 +2727,12 @@ export class UserService implements OnModuleInit {
       // Clean phone number - remove spaces and special characters
       const cleanPhone = phone.replace(/\D/g, '');
 
-      // Determine which market_id to use
-      // For OPERATOR role, use their market_id from the user object
-      let effectiveMarketId = market_id;
-      if (user.role === Roles.MARKET) {
-        effectiveMarketId = user.id;
-      }
+      const effectiveMarketId = await this.resolveCustomerScopeMarketId(
+        user,
+        market_id,
+      );
 
-      if (user.role === Roles.MARKET || effectiveMarketId) {
+      if (effectiveMarketId) {
         // For market role or when market_id is provided:
         // Only show customers who have been linked to this market
         const customers = await this.userRepo
@@ -2766,9 +2797,33 @@ export class UserService implements OnModuleInit {
         throw new NotFoundException('Customer not found');
       }
 
-      // Determine which market_id to use
-      const effectiveMarketId =
-        user.role === Roles.MARKET ? user.id : market_id;
+      const effectiveMarketId = await this.resolveCustomerScopeMarketId(
+        user,
+        market_id,
+      );
+      // ⚠️ Do'kon va operator faqat O'Z mijozining kartasini ko'radi.
+      // Aks holda mijoz id'si orqali begona mijozning ismi, telefoni va
+      // manzili qaytardi.
+      if (
+        effectiveMarketId &&
+        (user.role === Roles.MARKET || user.role === Roles.OPERATOR)
+      ) {
+        const linked = await this.customerMarketRepo.count({
+          where: { customer_id: customerId, market_id: effectiveMarketId },
+        });
+        const hasOrder =
+          linked > 0 ||
+          (await this.dataSource.getRepository(OrderEntity).count({
+            where: { customer_id: customerId, user_id: effectiveMarketId },
+          })) > 0;
+        if (!hasOrder) {
+          throw new NotFoundException('Customer not found');
+        }
+      }
+      // ⚠️ Kuryer faqat o'ziga biriktirilgan pochtalardagi buyurtmalarni
+      // ko'radi — avval filtr '1=1' bo'lib, mijozning barcha do'konlardagi
+      // buyurtmalari ochiq edi.
+      const courierId = user.role === Roles.COURIER ? user.id : undefined;
 
       // Base query builder for orders
       const baseQb = this.dataSource
@@ -2777,11 +2832,15 @@ export class UserService implements OnModuleInit {
         .where('order.customer_id = :customerId', { customerId })
         .andWhere('order.deleted_at IS NULL');
 
-      // If market role or market_id provided, filter by market
       if (effectiveMarketId) {
         baseQb.andWhere('order.user_id = :marketId', {
           marketId: effectiveMarketId,
         });
+      }
+      if (courierId) {
+        baseQb
+          .innerJoin('order.post', 'scope_post')
+          .andWhere('scope_post.courier_id = :courierId', { courierId });
       }
 
       // Get statistics for ALL orders (not limited)
@@ -2789,6 +2848,11 @@ export class UserService implements OnModuleInit {
       const allOrders = await statsQb
         .select(['order.status', 'order.total_price'])
         .getMany();
+      // Kuryerning pochtalarida bu mijozning buyurtmasi bo'lmasa, mijoz
+      // kartasi ham ko'rsatilmaydi.
+      if (courierId && allOrders.length === 0) {
+        throw new NotFoundException('Customer not found');
+      }
 
       const stats = {
         total: allOrders.length,
@@ -2816,7 +2880,7 @@ export class UserService implements OnModuleInit {
       }
 
       // Get paginated orders with full details
-      const orders = await this.dataSource
+      const ordersQb = this.dataSource
         .getRepository(OrderEntity)
         .createQueryBuilder('order')
         .leftJoinAndSelect('order.items', 'items')
@@ -2826,7 +2890,13 @@ export class UserService implements OnModuleInit {
         .andWhere('order.deleted_at IS NULL')
         .andWhere(effectiveMarketId ? 'order.user_id = :marketId' : '1=1', {
           marketId: effectiveMarketId,
-        })
+        });
+      if (courierId) {
+        ordersQb
+          .innerJoin('order.post', 'scope_post')
+          .andWhere('scope_post.courier_id = :courierId', { courierId });
+      }
+      const orders = await ordersQb
         .orderBy('order.created_at', 'DESC')
         .getMany();
 

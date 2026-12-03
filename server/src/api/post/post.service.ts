@@ -674,6 +674,12 @@ export class PostService {
       if (!post) {
         throw new NotFoundException('Post not found');
       }
+      // IDOR himoyasi: `getRejectedPostsOrders` dagi bilan bir xil. Avval
+      // kuryer istalgan pochtaning id'si bilan undagi barcha buyurtmalarni
+      // (mijoz ismi, telefoni, manzili) ko'rardi (audit orders-1).
+      if (user?.role === Roles.COURIER && post.courier_id !== user.id) {
+        throw new ForbiddenException('Bu pochta sizga tegishli emas');
+      }
       let allOrdersByPostId = await this.orderRepo.find({
         where: [{ post_id: id }, { canceled_post_id: id }],
         relations: [

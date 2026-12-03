@@ -9,6 +9,28 @@ import * as QRCode from 'qrcode';
 
 const PDFDocument = require('pdfkit');
 
+/**
+ * HTML maxsus belgilarini zararsizlantiradi.
+ *
+ * ⚠️ Chek HTML'i klientda `window.open('')` + `document.write(html)` bilan
+ * ochiladi — bu oyna SAYT MANZILIDA ishlaydi. Avval mijoz ismi, izoh,
+ * manzil, operator, do'kon va mahsulot nomlari HTML'ga tozalanmasdan
+ * qo'yilardi: do'kon izohga `<img src=x onerror=...>` yozsa, admin chekni
+ * chop etganda shu kod admin brauzerida ishga tushib, uning kirish kalitini
+ * o'g'irlardi (audit integrations-2 / client-2).
+ *
+ * Qoida: foydalanuvchi yoki tashqi tizimdan keladigan HAR BIR qiymat
+ * shablonga faqat `escapeHtml()` orqali qo'yiladi.
+ */
+export function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 @Injectable()
 export class PrinterService {
   constructor(
@@ -78,27 +100,30 @@ export class PrinterService {
       const receipts: string[] = [];
 
       for (const order of orders) {
-        const customerName = order.customer?.name ?? 'N/A';
-        const customerPhone = this.formatPhoneNumber(
-          order.customer?.phone_number ?? '',
+        // ⚠️ Pastdagi barcha matnlar HTML'ga qo'yiladi — `escapeHtml` SHART.
+        const customerName = escapeHtml(order.customer?.name ?? 'N/A');
+        const customerPhone = escapeHtml(
+          this.formatPhoneNumber(order.customer?.phone_number ?? ''),
         );
         const extraNumber = order.customer?.extra_number
-          ? this.formatPhoneNumber(order.customer.extra_number)
+          ? escapeHtml(this.formatPhoneNumber(order.customer.extra_number))
           : '';
         const orderPrice = this.formatCurrency(order.total_price);
-        const region = this.formatRegionName(
-          order.customer?.district?.assignedToRegion?.name,
+        const region = escapeHtml(
+          this.formatRegionName(
+            order.customer?.district?.assignedToRegion?.name,
+          ),
         );
-        const district = order.customer?.district?.name ?? 'N/A';
-        const address = order.customer?.address ?? '-';
-        const comment = order.comment ?? '-';
-        const market = order.market?.name ?? 'N/A';
-        const operator = order.operator ?? '-';
+        const district = escapeHtml(order.customer?.district?.name ?? 'N/A');
+        const address = escapeHtml(order.customer?.address ?? '-');
+        const comment = escapeHtml(order.comment ?? '-');
+        const market = escapeHtml(order.market?.name ?? 'N/A');
+        const operator = escapeHtml(order.operator ?? '-');
         const operatorPhone = order.operator_phone
-          ? this.formatPhoneNumber(order.operator_phone)
+          ? escapeHtml(this.formatPhoneNumber(order.operator_phone))
           : '';
         const secondaryOperatorPhone = order.secondary_operator_phone
-          ? this.formatPhoneNumber(order.secondary_operator_phone)
+          ? escapeHtml(this.formatPhoneNumber(order.secondary_operator_phone))
           : '';
         // "Muammo bo'lsa:" qatori — qaysi raqamlar mavjud bo'lsa shular chiqariladi
         const phoneListHtml = [operatorPhone, secondaryOperatorPhone].filter(
@@ -141,7 +166,10 @@ export class PrinterService {
         const logistName = logist?.name ?? '';
 
         const productStr = (order.items || [])
-          .map((i) => `${i.product?.name ?? 'N/A'}-${i.quantity ?? 1}`)
+          .map(
+            (i) =>
+              `${escapeHtml(i.product?.name ?? 'N/A')}-${escapeHtml(i.quantity ?? 1)}`,
+          )
           .join(', ');
 
         let qrDataUrl = '';

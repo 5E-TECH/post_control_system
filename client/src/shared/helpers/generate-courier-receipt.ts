@@ -9,6 +9,15 @@ interface CourierReceiptData {
   date?: string | number;
 }
 
+function escapeHtml(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function formatPhone(phone: string): string {
   const cleaned = phone.replace(/\D/g, "");
   if (cleaned.startsWith("998") && cleaned.length === 12) {
@@ -37,14 +46,18 @@ export async function generateCourierReceipt(data: CourierReceiptData): Promise<
    * QR'ida ham bor edi).
    */
   const qrDataUrl = await QRCode.toDataURL(qrValue, { width: 200, margin: 4 });
-  const phone = formatPhone(data.courierPhone);
+  // ⚠️ HTML `document.write` bilan SAYT MANZILIDAGI oynaga yoziladi —
+  // matnlar tozalanmasa ulardagi kod admin brauzerida ishga tushadi.
+  const phone = escapeHtml(formatPhone(data.courierPhone));
+  const courierName = escapeHtml(data.courierName);
+  const regionName = escapeHtml(data.regionName);
   const date = data.date ? formatDate(data.date) : formatDate(Date.now());
 
   const html = `<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
-<title>Pochta cheki - ${data.regionName}</title>
+<title>Pochta cheki - ${regionName}</title>
 <style>
   @page {
     size: 100mm 60mm landscape;
@@ -165,7 +178,7 @@ export async function generateCourierReceipt(data: CourierReceiptData): Promise<
       <div class="date">${date}</div>
     </div>
     <div class="divider"></div>
-    <div class="courier-name">${data.courierName}</div>
+    <div class="courier-name">${courierName}</div>
     <div class="courier-phone">${phone}</div>
     <div class="bottom">
       <div class="qr-box">
@@ -175,11 +188,11 @@ export async function generateCourierReceipt(data: CourierReceiptData): Promise<
       <div class="details">
         <div class="detail-row">
           <span class="detail-label">Viloyat:</span>
-          <span class="detail-value">${data.regionName}</span>
+          <span class="detail-value">${regionName}</span>
         </div>
         <div class="detail-row">
           <span class="detail-label">Buyurtma:</span>
-          <span class="detail-value count">${data.orderCount || 0} ta</span>
+          <span class="detail-value count">${Number(data.orderCount) || 0} ta</span>
         </div>
       </div>
     </div>

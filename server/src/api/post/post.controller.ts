@@ -46,6 +46,7 @@ export class PostController {
   )
   @Get()
   findAll(
+    @CurrentUser() user: JwtPayload,
     @Query('page') page: number = 1,
     @Query('limit') limit: number = 8,
     @Query('region_id') region_id?: string,
@@ -56,7 +57,8 @@ export class PostController {
   ) {
     return this.postService.findAll(Number(page), Number(limit), {
       region_id,
-      courier_id,
+      // ⚠️ Kuryer faqat o'z pochtalarini ko'radi (audit orders-1).
+      courier_id: user?.role === Roles.COURIER ? user.id : courier_id,
       status,
       startDate,
       endDate,
