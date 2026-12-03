@@ -74,10 +74,31 @@ npm run db:check-cashbox
 npm run migration:revert
 
 # 2. Agar ma'lumot buzilgan bo'lsa — backupdan tiklang
-gunzip -c backups/db-backup-YYYYMMDD-HHMMSS.sql.gz | psql "$DB_URL"
+#    ⚠️ ON_ERROR_STOP + --single-transaction SHART: busiz psql xatoni
+#    o'tkazib yuborib davom etadi va ba'zi jadvallar (masalan kassa tarixi)
+#    jimgina bo'sh qolishi mumkin. Shu bayroqlar bilan birinchi xatoda
+#    to'xtaydi va hech narsa yarim-yorti tiklanmaydi.
+gunzip -c backups/db-backup-YYYYMMDD-HHMMSS.sql.gz \
+  | psql "$DB_URL" -v ON_ERROR_STOP=1 --single-transaction
 
 # 3. AWS backup oxirgi chora
 ```
+
+### Zaxirani muntazam tekshirish
+
+Zaxira faqat tiklab ko'rilganda ishonchli. Haftada bir marta (yoki har katta
+migratsiyadan oldin) eng yangi zaxirani ALOHIDA bo'sh bazaga tiklab ko'ring:
+
+```bash
+createdb pcs_restore_check
+VERIFY_DB_URL=postgres://USER:PASS@localhost:5432/pcs_restore_check npm run db:verify-backup
+dropdb pcs_restore_check
+```
+
+Skript prod bazasiga tegmaydi (`VERIFY_DB_URL` asosiy `DB_URL` bilan bir xil
+bo'lsa to'xtaydi), arxiv butunligini, xatosiz tiklanishini va asosiy jadvallar
+(`users`, `cash_box`, `cashbox_history`, `order`, `typeorm_migrations`) bo'sh
+emasligini tekshiradi.
 
 ---
 
