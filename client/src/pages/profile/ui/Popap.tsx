@@ -21,6 +21,7 @@ interface FormValues {
   name?: string;
   phone_number?: string;
   password?: string;
+  current_password?: string;
 }
 
 const EditProfileModal = ({
@@ -47,6 +48,8 @@ const EditProfileModal = ({
       const cleanedValues = {
         ...values,
         phone_number: phone_number ? "+" + phone_number : undefined,
+        password: values.password || undefined,
+        current_password: values.current_password || undefined,
       };
 
       await updateProfil.mutateAsync({
@@ -60,7 +63,16 @@ const EditProfileModal = ({
       onClose();
       form.resetFields();
     } catch (error) {
-      message.error("Xatolik yuz berdi, qayta urinib ko'ring!");
+      // Server sababini ko'rsatamiz ("Joriy parol noto'g'ri" va h.k.).
+      const apiMessage = (error as { response?: { data?: { message?: unknown } } })
+        ?.response?.data?.message;
+      message.error(
+        typeof apiMessage === "string"
+          ? apiMessage
+          : Array.isArray(apiMessage)
+            ? apiMessage.join(", ")
+            : "Xatolik yuz berdi, qayta urinib ko'ring!",
+      );
       console.error(error);
     }
   };
@@ -185,13 +197,62 @@ const EditProfileModal = ({
             </span>
           }
           name="password"
-          className="mb-6"
+          className="mb-4"
+          rules={[
+            { min: 6, message: "Parol kamida 6 belgidan iborat bo'lishi kerak" },
+          ]}
         >
           <Input.Password
             placeholder="Yangi parol kiriting"
             size="large"
             className="rounded-lg"
+            autoComplete="new-password"
           />
+        </Form.Item>
+
+        {/* ⚠️ Parol yoki telefon o'zgarsa joriy parol majburiy (server ham
+            tekshiradi) — begona odam ochiq qolgan sessiyadan egasini
+            chiqarib yubora olmasin. */}
+        <Form.Item
+          noStyle
+          shouldUpdate={(prev, cur) =>
+            prev.password !== cur.password ||
+            prev.phone_number !== cur.phone_number
+          }
+        >
+          {({ getFieldValue }) => {
+            const digits = (v?: string) => (v || "").replace(/\D/g, "");
+            const phoneChanged =
+              digits(getFieldValue("phone_number")).length > 3 &&
+              digits(getFieldValue("phone_number")) !==
+                digits(user?.phone_number);
+            const needsCurrent = !!getFieldValue("password") || phoneChanged;
+            return needsCurrent ? (
+              <Form.Item
+                label={
+                  <span className="flex items-center gap-2 text-gray-600 dark:text-gray-400 text-sm">
+                    <Lock className="w-4 h-4" />
+                    Joriy parol
+                  </span>
+                }
+                name="current_password"
+                className="mb-6"
+                rules={[
+                  {
+                    required: true,
+                    message: "Parol yoki telefonni o'zgartirish uchun joriy parolni kiriting",
+                  },
+                ]}
+              >
+                <Input.Password
+                  placeholder="Hozirgi parolingiz"
+                  size="large"
+                  className="rounded-lg"
+                  autoComplete="current-password"
+                />
+              </Form.Item>
+            ) : null;
+          }}
         </Form.Item>
 
         <div className="flex gap-3 pt-4 border-t border-gray-100 dark:border-gray-700">

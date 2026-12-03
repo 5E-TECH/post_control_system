@@ -13,6 +13,9 @@ import { RolesGuard } from 'src/common/guards/roles.guard';
 import { AcceptRoles } from 'src/common/decorator/roles.decorator';
 import { Roles } from 'src/common/enums';
 
+/** Bir sahifadagi jurnal yozuvlari chegarasi (audit data-6). */
+const ACTIVITY_LOG_MAX_LIMIT = 200;
+
 @ApiTags('Activity Logs')
 @ApiBearerAuth()
 @Controller('activity-log')
@@ -43,7 +46,8 @@ export class ActivityLogController {
       fromDate,
       toDate,
       page: Number(page) || 1,
-      limit: Number(limit) || 50,
+      // Sahifa hajmi cheklanadi (audit data-6) — sayt eng ko'pi 200 so'raydi.
+      limit: Math.min(Number(limit) || 50, ACTIVITY_LOG_MAX_LIMIT),
     });
   }
 
@@ -66,7 +70,7 @@ export class ActivityLogController {
       type,
       id,
       Number(page) || 1,
-      Number(limit) || 50,
+      Math.min(Number(limit) || 50, ACTIVITY_LOG_MAX_LIMIT),
     );
   }
 }

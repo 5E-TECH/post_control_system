@@ -27,7 +27,12 @@ export class CashboxHistoryService {
 
   async findAll() {
     try {
-      const cashboxHistories = await this.cashboxRepo.find();
+      // ⚠️ Avval butun jadval bir martada qaytarilardi (audit data-6) —
+      // kassa tarixi eng tez o'sadigan jadvallardan biri. Endi oxirgi 500 ta.
+      const cashboxHistories = await this.cashboxRepo.find({
+        order: { created_at: 'DESC' },
+        take: 500,
+      });
       return successRes(cashboxHistories);
     } catch (error) {
       return catchError(error.message);

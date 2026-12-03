@@ -1,3 +1,4 @@
+import { redactedJson } from 'src/common/utils/redact-pii.util';
 import { truncatedPayload } from 'src/common/utils/webhook-payload.util';
 import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -303,7 +304,7 @@ export class LdgWebhookService {
       // qaysi maydonlarni yuborayotgani aniq ko'rinsin (debug + tuzatish uchun).
       const msg = `Shipment topilmadi (ldg_order_id=${ref.ldg_order_id} tracking=${ref.tracking_number} ext=${ref.external_order_id})`;
       this.logger.warn(
-        `LDG webhook: ${msg} | data=${JSON.stringify(data).slice(0, 500)}`,
+        `LDG webhook: ${msg} | data=${redactedJson(data, 500)}`,
       );
       return { status: 'skipped', message: msg };
     }
@@ -320,7 +321,7 @@ export class LdgWebhookService {
     const newStatusCode = ref.status_code;
     if (!newStatusCode) {
       this.logger.warn(
-        `LDG webhook: status.code yo'q, event=${envelope.type} | data=${JSON.stringify(data).slice(0, 300)}`,
+        `LDG webhook: status.code yo'q, event=${envelope.type} | data=${redactedJson(data, 300)}`,
       );
       return { status: 'skipped', message: "status.code yo'q" };
     }
