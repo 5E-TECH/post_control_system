@@ -6,10 +6,16 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { pgReturningNumber } from 'src/common/database/pg-returning.util';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, EntityManager, Repository } from 'typeorm';
 import { randomUUID } from 'node:crypto';
 import { JwtPayload } from 'src/common/utils/types/user.type';
-import { Cashbox_type, Operation_type, Source_type } from 'src/common/enums';
+import {
+  Cashbox_type,
+  Operation_type,
+  PaymentMethod,
+  Source_type,
+} from 'src/common/enums';
+import { CashboxCardEntity } from 'src/core/entity/cashbox-card.entity';
 import { CashEntity } from 'src/core/entity/cash-box.entity';
 import { applyCashboxDelta } from 'src/common/database/cashbox-delta.util';
 import { MarketplaceIntegrationEntity } from 'src/core/entity/marketplace-integration.entity';
@@ -67,6 +73,76 @@ export class MarketplaceSettlementService {
    * Bitta tranzaksiyada: asosiy kassadan chiqim → marketplace market
    * kassasidan chiqim → daftar yozuvi → `settlement.paid` hodisasi.
    */
+  /**
+   * Asosiy kassaning naqd yoki karta qismidan to'lov summasini ayiradi.
+   *
+   * Naqd → `balance_cash`. Karta / bank o'tkazmasi → asosiy (default)
+   * virtual karta va `balance_card` BIRGA (invariant:
+   * `SUM(karta.balance) == balance_card`, xuddi `CashBoxService.applyCardDelta`
+   * dagi kabi). Ikkalasida ham yetarli pul bo'lmasa to'lov rad etiladi.
+   * Asosiy kassa qatori chaqiruvchida allaqachon qulflangan bo'lishi SHART.
+   */
+  private async debitMainCashboxSplit(
+    manager: EntityManager,
+    mainCashbox: CashEntity,
+    method: MarketplaceSettlementMethod,
+    amount: number,
+  ): Promise<{
+    paymentMethod: PaymentMethod;
+    cardId: string | null;
+    balanceCashAfter: number;
+    balanceCardAfter: number;
+  }> {
+    const fmt = (n: number) => Number(n || 0).toLocaleString('uz-UZ');
+    if (method === MarketplaceSettlementMethod.CASH) {
+      const available = Number(mainCashbox.balance_cash) || 0;
+      if (available < amount) {
+        throw new BadRequestException(
+          `Naqd kassada yetarli mablag' yo'q! Mavjud: ${fmt(available)} so'm, So'ralgan: ${fmt(amount)} so'm`,
+        );
+      }
+      mainCashbox.balance_cash = available - amount;
+      await manager.query(
+        `UPDATE "cash_box" SET "balance_cash" = "balance_cash" - $1 WHERE "id" = $2`,
+        [amount, mainCashbox.id],
+      );
+      return {
+        paymentMethod: PaymentMethod.CASH,
+        cardId: null,
+        balanceCashAfter: mainCashbox.balance_cash,
+        balanceCardAfter: Number(mainCashbox.balance_card) || 0,
+      };
+    }
+
+    const card = await manager.findOne(CashboxCardEntity, {
+      where: { cashbox_id: mainCashbox.id, is_default: true },
+      lock: { mode: 'pessimistic_write' },
+    });
+    if (!card) {
+      throw new BadRequestException(
+        "Asosiy karta topilmadi — karta orqali to'lab bo'lmaydi",
+      );
+    }
+    if ((Number(card.balance) || 0) < amount) {
+      throw new BadRequestException(
+        `"${card.name}" kartasida yetarli mablag' yo'q! Mavjud: ${fmt(card.balance)} so'm, So'ralgan: ${fmt(amount)} so'm`,
+      );
+    }
+    card.balance = Number(card.balance) - amount;
+    await manager.save(card);
+    mainCashbox.balance_card = (Number(mainCashbox.balance_card) || 0) - amount;
+    await manager.query(
+      `UPDATE "cash_box" SET "balance_card" = "balance_card" - $1 WHERE "id" = $2`,
+      [amount, mainCashbox.id],
+    );
+    return {
+      paymentMethod: PaymentMethod.CLICK,
+      cardId: card.id,
+      balanceCashAfter: Number(mainCashbox.balance_cash) || 0,
+      balanceCardAfter: mainCashbox.balance_card,
+    };
+  }
+
   async pay(slug: string, input: SettlementInput, user: JwtPayload) {
     const integration = await this.integrationRepo.findOne({ where: { slug } });
     if (!integration) {
@@ -122,9 +198,19 @@ export class MarketplaceSettlementService {
           (input.reference ? ` (${input.reference})` : '');
 
       // ── 1. Asosiy kassadan chiqim ──
-      // ⚠️ `balance_cash`/`balance_card` ajratimi bu yerda YURITILMAYDI —
-      // u alohida ish (MAIN kassa kartalar invariantiga bog'langan).
-      await applyCashboxDelta(qr.manager, {
+      // ⚠️ Avval faqat umumiy `balance` kamayardi, `balance_cash` /
+      // `balance_card` esa o'zgarmasdi (audit money-4): ekranda naqd yoki
+      // karta puli haqiqatdagidan ko'p ko'rinar, tizim aslida yo'q naqdni
+      // chiqim qilishga ruxsat berar, smena hisobotida esa sababsiz
+      // «konvertatsiya» farqi chiqardi. Yetarli pul borligi ham
+      // tekshirilmasdi. Endi to'lov usuliga qarab tegishli qoldiq kamayadi.
+      const split = await this.debitMainCashboxSplit(
+        qr.manager,
+        mainCashbox,
+        input.method,
+        amount,
+      );
+      const mainWrite = await applyCashboxDelta(qr.manager, {
         cashbox: mainCashbox,
         delta: -amount,
         operation: Operation_type.EXPENSE,
@@ -133,7 +219,19 @@ export class MarketplaceSettlementService {
         source_user_id: integration.market_id,
         comment,
         created_by: user.id,
+        payment_method: split.paymentMethod,
       });
+      await qr.manager.query(
+        `UPDATE "cashbox_history"
+            SET "card_id" = $1, "balance_after_cash" = $2, "balance_after_card" = $3
+          WHERE "id" = $4`,
+        [
+          split.cardId,
+          split.balanceCashAfter,
+          split.balanceCardAfter,
+          mainWrite.history_id,
+        ],
+      );
 
       // ── 2. Marketplace market kassasidan chiqim (qarz kamayadi) ──
       const marketWrite = await applyCashboxDelta(qr.manager, {

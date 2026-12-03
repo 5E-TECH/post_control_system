@@ -4,9 +4,21 @@ import { MarketplaceSettlementMethod } from './marketplace.enums';
 import { JwtPayload } from 'src/common/utils/types/user.type';
 
 const USER = { id: 'admin-1', role: 'admin' } as JwtPayload;
-const INTEGRATION = { id: 'int-1', slug: 'uzum', name: 'Uzum', market_id: 'market-1' };
+const INTEGRATION = {
+  id: 'int-1',
+  slug: 'uzum',
+  name: 'Uzum',
+  market_id: 'market-1',
+};
 
-function build(opts: { integration?: any; balances?: any[] } = {}) {
+function build(
+  opts: {
+    integration?: any;
+    balances?: any[];
+    cash?: number;
+    cardBalance?: number;
+  } = {},
+) {
   const saved: any[] = [];
   const sql: string[] = [];
   const manager = {
@@ -14,8 +26,22 @@ function build(opts: { integration?: any; balances?: any[] } = {}) {
       const n = entity?.name ?? '';
       if (n === 'CashEntity') {
         return q?.where?.cashbox_type === 'main'
-          ? { id: 'main-1', balance: 9_000_000 }
+          ? {
+              id: 'main-1',
+              balance: 9_000_000,
+              balance_cash: opts.cash ?? 1_000_000,
+              balance_card: 9_000_000,
+            }
           : { id: 'mcb-1', balance: 42_350_000 };
+      }
+      if (n === 'CashboxCardEntity') {
+        return {
+          id: 'card-1',
+          name: 'Asosiy karta',
+          cashbox_id: 'main-1',
+          is_default: true,
+          balance: opts.cardBalance ?? 9_000_000,
+        };
       }
       return null;
     }),
@@ -45,7 +71,9 @@ function build(opts: { integration?: any; balances?: any[] } = {}) {
   };
   const ledger = {
     appendEntry: jest.fn(async (_m: any, i: any) => ({
-      id: 'le-1', balance_after: 2_350_000, ...i,
+      id: 'le-1',
+      balance_after: 2_350_000,
+      ...i,
     })),
     balancesBySeller: jest.fn(async () => opts.balances ?? []),
     // ⚠️ Qarz endi AYNAN shu `cashbox_balance` dan olinadi — sotuvchilar
@@ -59,7 +87,9 @@ function build(opts: { integration?: any; balances?: any[] } = {}) {
   };
   const repo = (found: any) => ({ findOne: jest.fn(async () => found) });
   const svc = new MarketplaceSettlementService(
-    repo(opts.integration === undefined ? INTEGRATION : opts.integration) as any,
+    repo(
+      opts.integration === undefined ? INTEGRATION : opts.integration,
+    ) as any,
     repo(null) as any,
     { createQueryRunner: () => qr } as any,
     ledger as any,
@@ -69,12 +99,16 @@ function build(opts: { integration?: any; balances?: any[] } = {}) {
 }
 
 const pay = (svc: MarketplaceSettlementService, over: any = {}) =>
-  svc.pay('uzum', {
-    amount: 8_520_000,
-    method: MarketplaceSettlementMethod.BANK_TRANSFER,
-    reference: 'TXN-1',
-    ...over,
-  }, USER);
+  svc.pay(
+    'uzum',
+    {
+      amount: 8_520_000,
+      method: MarketplaceSettlementMethod.BANK_TRANSFER,
+      reference: 'TXN-1',
+      ...over,
+    },
+    USER,
+  );
 
 describe('MarketplaceSettlementService.pay', () => {
   it("to'lovni amalga oshiradi: ikki kassa + daftar + hodisa", async () => {
@@ -106,7 +140,42 @@ describe('MarketplaceSettlementService.pay', () => {
     expect(ev.aggregate_type).toBe('settlement');
   });
 
+  /**
+   * ⚠️ 2026-12-03 audit (money-4): avval faqat umumiy `balance` kamayardi —
+   * `balance_cash`/`balance_card` o'zgarmas va yetarlilik tekshirilmasdi.
+   */
+  it("karta/bank o'tkazmasi: asosiy karta va balance_card birga kamayadi", async () => {
+    const { svc, saved, sql } = build();
+    await pay(svc);
+    const card = saved.find((x) => x.id === 'card-1');
+    expect(card.balance).toBe(9_000_000 - 8_520_000);
+    expect(
+      sql.some((q) => /SET "balance_card" = "balance_card" - \$1/.test(q)),
+    ).toBe(true);
+    expect(sql.some((q) => /"balance_cash" = "balance_cash"/.test(q))).toBe(
+      false,
+    );
+  });
 
+  it("karta qoldig'i yetmasa to'lov rad etiladi va tranzaksiya qaytariladi", async () => {
+    const { svc, qr } = build({ cardBalance: 100 });
+    await expect(pay(svc)).rejects.toThrow(/yetarli mablag'/);
+    expect(qr.rollbackTransaction).toHaveBeenCalled();
+    expect(qr.commitTransaction).not.toHaveBeenCalled();
+  });
+
+  it('naqd: balance_cash kamayadi, yetmasa rad etiladi', async () => {
+    const ok = build({ cash: 9_000_000 });
+    await pay(ok.svc, { method: MarketplaceSettlementMethod.CASH });
+    expect(
+      ok.sql.some((q) => /SET "balance_cash" = "balance_cash" - \$1/.test(q)),
+    ).toBe(true);
+
+    const poor = build({ cash: 1_000 });
+    await expect(
+      pay(poor.svc, { method: MarketplaceSettlementMethod.CASH }),
+    ).rejects.toThrow(/Naqd kassada yetarli mablag'/);
+  });
 
   it('manfiy yoki nol summani rad etadi', async () => {
     const { svc, qr } = build();
@@ -118,7 +187,7 @@ describe('MarketplaceSettlementService.pay', () => {
 });
 
 describe('MarketplaceSettlementService.suggestAllocation', () => {
-  it('QARZ kassadan olinadi, sotuvchilar ro\'yxati QAYTARILMAYDI', async () => {
+  it("QARZ kassadan olinadi, sotuvchilar ro'yxati QAYTARILMAYDI", async () => {
     /**
      * ⚠️ Biz ularning sotuvchilarini BILMAYMIZ va ular bizga faqat ID
      * yuborishi mumkin. `SLR-77` qatorini adminga ko'rsatish foydasiz
