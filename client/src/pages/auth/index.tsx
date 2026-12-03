@@ -19,6 +19,9 @@ const Auth = () => {
   );
   const [loading, setLoading] = useState(true);
   const [valid, setValid] = useState(false);
+  // Server/tarmoq xatosi (token emas) — foydalanuvchi chiqarib yuborilmaydi.
+  const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!token) {
@@ -26,6 +29,8 @@ const Auth = () => {
       return;
     }
 
+    setLoading(true);
+    setLoadError(false);
     api
       .get("user/profile") // 🔑 backendda token tekshirish
       .then((res) => {
@@ -83,17 +88,53 @@ const Auth = () => {
           }
         }
       })
-      .catch(() => {
-        dispatch(setToken(null)); // ❌ noto‘g‘ri token → localStorage va reduxdan o‘chir
-        setValid(false);
+      .catch((err) => {
+        /**
+         * ⚠️ FAQAT "token yaroqsiz" bo'lsa chiqarib yuboriladi.
+         *
+         * Avval HAR QANDAY xato (server qayta ishga tushayotgani, internet
+         * bir lahza uzilgani, 500) tokenni o'chirib, login sahifasiga
+         * otardi: har deploy paytida hamma qayta parol kiritardi, parolini
+         * unutgan kuryer esa ishlay olmay qolardi (audit client-9).
+         * 401 ni interceptor o'zi hal qiladi (refresh yoki login).
+         */
+        const status = err?.response?.status;
+        if (status === 401 || status === 403) {
+          dispatch(setToken(null));
+          setValid(false);
+        } else {
+          setLoadError(true);
+        }
       })
       .finally(() => setLoading(false));
-  }, [token, dispatch]);
+  }, [token, dispatch, attempt]);
 
   if (loading)
     return (
       <div>
         <Suspensee />
+      </div>
+    );
+
+  if (loadError)
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6">
+        <div className="max-w-sm text-center space-y-3">
+          <p className="text-lg font-semibold text-gray-800 dark:text-white">
+            Server bilan aloqa yo'q
+          </p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            Internet aloqasini tekshiring yoki birozdan keyin qayta urinib
+            ko'ring. Tizimdan chiqarilmadingiz.
+          </p>
+          <button
+            type="button"
+            onClick={() => setAttempt((n) => n + 1)}
+            className="px-4 py-2 rounded-lg bg-[#8C57FF] text-white font-medium"
+          >
+            Qayta urinish
+          </button>
+        </div>
       </div>
     );
 

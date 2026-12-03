@@ -44,29 +44,55 @@ api.interceptors.request.use((config) => {
  * 401 -> `user/refresh` -> qayta urinish. Muvaffaqiyatsiz bo'lsa: tokenlar
  * tozalanadi va foydalanuvchi login sahifasiga chiqariladi.
  *
- * ⚠️ Bloklash shu yerda kuchga kiradi. `JwtGuard` bazaga qaramaydi — access
- * token 1 kun yashaydi, ya'ni admin marketni (yoki operatorni) bloklaganda
- * mavjud sessiya O'SHA ZAHOTI uzilmaydi. Lekin `user/refresh` backendda
- * market darvozasidan (`isMarketUsable`) o'tadi va rad etiladi, shuning
- * uchun birinchi 401 dayoq bu blok foydalanuvchini tashqariga chiqaradi.
- *
- * Xulosa: bloklangan foydalanuvchi keyingi so'rovidayoq uziladi. Buni
- * darhol uzilishga aylantirish uchun `JwtGuard` ga baza tekshiruvi kerak
- * bo'lardi — har so'rovga bitta qo'shimcha SELECT, ataylab qilinmagan.
+ * Bloklash: `JwtGuard` foydalanuvchi holatini bazadan tekshiradi (30 soniya
+ * kesh), `user/refresh` esa market darvozasidan (`isMarketUsable`) ham
+ * o'tadi. Bloklangan foydalanuvchi birinchi 401 dayoq shu blok orqali
+ * tashqariga chiqariladi.
  */
+/**
+ * Kirish sahifasi — ilova `/admin/` ostida ishlaydi (vite `base`).
+ *
+ * ⚠️ Avval `window.location.href = "/login"` edi: bu ilovadan TASHQARIDAGI
+ * `/login` manziliga olib chiqardi (oq yoki "topilmadi" sahifa), foydalanuvchi
+ * kirish sahifasini o'zi qidirib topishi kerak edi (audit client-8).
+ */
+export const LOGIN_URL = `${import.meta.env.BASE_URL || "/"}login`;
+
+const redirectToLogin = () => {
+    localStorage.removeItem("x-auth-token");
+    localStorage.removeItem("refresh_token_expires_at");
+    window.location.href = LOGIN_URL;
+};
+
+/**
+ * Kirish so'rovlarining o'zi. Ularning 401 javobi "token eskirdi" EMAS,
+ * balki "parol/Telegram tasdiqlanmadi" degani — refresh va login'ga
+ * yo'naltirish ularga qo'llanmaydi, xato chaqiruvchiga qaytadi.
+ *
+ * ⚠️ `user/telegram/signin` avval bu ro'yxatda yo'q edi: Telegram'ga hali
+ * bog'lanmagan do'kon 401 olganda interceptor refresh'ga urinib, keyin
+ * `/login` ga otib yuborardi — bot ichidagi "telefon + parol" formasi
+ * hech qachon ko'rinmasdi (audit client-6).
+ */
+const AUTH_ENDPOINTS = ['user/refresh', 'user/signin', 'user/telegram/signin'];
+const isAuthEndpoint = (url?: string) =>
+    !!url && AUTH_ENDPOINTS.some((p) => url.includes(p));
+
 api.interceptors.response.use(
     (response) => response,
     async (error: AxiosError) => {
         const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
         const status = error.response?.status;
 
-        // Only attempt refresh for 401 errors on non-refresh, non-signin requests
+        if (isAuthEndpoint(originalRequest?.url)) {
+            return Promise.reject(error);
+        }
+
+        // Only attempt refresh for 401 errors on non-auth requests
         if (
             status === 401 &&
             originalRequest &&
-            !originalRequest._retry &&
-            !originalRequest.url?.includes('user/refresh') &&
-            !originalRequest.url?.includes('user/signin')
+            !originalRequest._retry
         ) {
             if (isRefreshing) {
                 // If already refreshing, queue this request
@@ -103,9 +129,7 @@ api.interceptors.response.use(
                 return api(originalRequest);
             } catch (refreshError) {
                 processQueue(refreshError, null);
-                localStorage.removeItem("x-auth-token");
-                localStorage.removeItem("refresh_token_expires_at");
-                window.location.href = "/login";
+                redirectToLogin();
                 return Promise.reject(refreshError);
             } finally {
                 isRefreshing = false;
@@ -114,9 +138,7 @@ api.interceptors.response.use(
 
         // For non-401 errors or already retried requests, reject normally
         if (status === 401) {
-            localStorage.removeItem("x-auth-token");
-            localStorage.removeItem("refresh_token_expires_at");
-            window.location.href = "/login";
+            redirectToLogin();
         }
 
         return Promise.reject(error);

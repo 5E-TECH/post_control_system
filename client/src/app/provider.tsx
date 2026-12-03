@@ -6,6 +6,20 @@ import { store } from "./store";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import Suspensee from "../shared/ui/Suspensee";
 import { NotificationProvider } from "../shared/components/notification-provider";
+import AppErrorBoundary, {
+  reloadOnceForNewVersion,
+} from "../shared/components/app-error-boundary";
+
+/**
+ * Vite dinamik import fayli topilmasa (deploydan keyin eski fayl o'chgan)
+ * `vite:preloadError` hodisasini chiqaradi. Xatoni React'ga yetkazmay,
+ * sahifani bir marta yangilab yangi versiyani yuklaymiz (audit client-4).
+ */
+if (typeof window !== "undefined") {
+  window.addEventListener("vite:preloadError", (event) => {
+    if (reloadOnceForNewVersion()) event.preventDefault();
+  });
+}
 
 const client = new QueryClient({
   defaultOptions: {
@@ -71,7 +85,9 @@ const AppProvider = ({ children }: { children: ReactNode }) => {
         <QueryClientProvider client={client}>
           <ThemedShell>
             <NotificationProvider>
-              <Suspense fallback={<Suspensee />}>{children}</Suspense>
+              <AppErrorBoundary>
+                <Suspense fallback={<Suspensee />}>{children}</Suspense>
+              </AppErrorBoundary>
             </NotificationProvider>
           </ThemedShell>
         </QueryClientProvider>
