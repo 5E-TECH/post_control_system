@@ -13,6 +13,7 @@ import { CustomerMarketEntity } from 'src/core/entity/customer-market.entity';
 import { OperatorEarningEntity } from 'src/core/entity/operator-earning.entity';
 import { OperatorPaymentEntity } from 'src/core/entity/operator-payment.entity';
 import { CourierRegionEntity } from 'src/core/entity/courier-region.entity';
+import { TelegramBotsModule } from 'src/api/bots/bot-settings/telegram-bots.module';
 
 @Module({
   imports: [
@@ -27,6 +28,8 @@ import { CourierRegionEntity } from 'src/core/entity/courier-region.entity';
       OperatorPaymentEntity,
       CourierRegionEntity,
     ]),
+    // WebApp `initData` amaldagi (bazadagi yoki env) bot tokeni bilan tekshiriladi.
+    TelegramBotsModule,
   ],
   controllers: [UsersController],
   providers: [UserService, BcryptEncryption, Token],
