@@ -59,13 +59,17 @@ function buildSvc(
       return Promise.resolve(x);
     }),
   };
+  // `insert` — asosiy yo'l (takror kalitda xato beradi); `save` — faqat
+  // imzo xatosi / o'chirilgan holat jurnali (`writeLog`).
+  const persist = (x: any) => {
+    if (over.logSaveError) return Promise.reject(over.logSaveError);
+    savedLogs.push({ ...x });
+    return Promise.resolve(x);
+  };
   svc.logRepo = {
     create: jest.fn((x: unknown) => ({ ...(x as object) })),
-    save: jest.fn((x: any) => {
-      if (over.logSaveError) return Promise.reject(over.logSaveError);
-      savedLogs.push({ ...x });
-      return Promise.resolve(x);
-    }),
+    save: jest.fn(persist),
+    insert: jest.fn(persist),
     findOne: jest.fn().mockResolvedValue(over.existingLog ?? null),
     update: jest.fn((where: any, patch: any) => {
       logUpdates.push({ where, patch });
@@ -117,6 +121,20 @@ describe('ElchiWebhookService — imzo', () => {
     expect(savedLogs[0]).toMatchObject({
       status: 'invalid_signature',
       signature_valid: false,
+    });
+  });
+
+  // ⚠️ Audit integrations-5: imzosiz so'rovning to'liq tanasi (5 MB gacha)
+  // saqlanardi — diskni to'ldirish yo'li.
+  it("imzosi xato so'rovning faqat qisqa parchasi saqlanadi", async () => {
+    const { svc, savedLogs } = buildSvc();
+    const body = payload({ junk: 'x'.repeat(50_000) });
+    await svc.process({ rawBody: body, signatureHeader: 'deadbeef' });
+    const stored = JSON.stringify(savedLogs[0].raw_payload);
+    expect(stored.length).toBeLessThan(3_000);
+    expect(savedLogs[0].raw_payload).toMatchObject({
+      _truncated: true,
+      size: body.length,
     });
   });
 
@@ -186,6 +204,43 @@ describe('ElchiWebhookService — takror himoyasi', () => {
 
     expect(res.http_status).toBe(200);
     expect(svc.orderService.markDeliveredByElchi).toHaveBeenCalledTimes(1);
+  });
+
+  /**
+   * ⚠️ 2026-12-03 audit (integrations-6): asosiy yozuv `save()` bilan
+   * qilinardi — u PK bo'yicha UPDATE qiladi va takror kalitda xato
+   * BERMASDI, ya'ni bu himoya umuman ishlamasdi.
+   */
+  it('asosiy jurnal yozuvi insert() bilan — takror kalitda xato chiqadi', async () => {
+    const { svc } = buildSvc();
+    const body = payload();
+    await svc.process({ rawBody: body, signatureHeader: sign(body) });
+    expect(svc.logRepo.insert).toHaveBeenCalledTimes(1);
+    expect(svc.logRepo.insert.mock.calls[0][0]).toMatchObject({
+      event_id: 'ev-1',
+      signature_valid: true,
+    });
+  });
+
+  /**
+   * ⚠️ Imzosi XATO soxta so'rov haqiqiy hodisa id'sini oldindan egallab
+   * qo'ysa, haqiqiy hodisa "takror" deb tashlab yuborilmasligi kerak.
+   */
+  it("imzosi xato oldingi qator haqiqiy hodisani to'smaydi", async () => {
+    const { svc, logUpdates } = buildSvc({
+      logSaveError: uniqueViolation,
+      existingLog: {
+        event_id: 'ev-1',
+        status: 'invalid_signature',
+        signature_valid: false,
+      },
+    });
+    const body = payload();
+    const res = await svc.process({ rawBody: body, signatureHeader: sign(body) });
+    expect(res.http_status).toBe(200);
+    expect(svc.orderService.markDeliveredByElchi).toHaveBeenCalledTimes(1);
+    // Soxta qator haqiqiy ma'lumot bilan almashtiriladi.
+    expect(logUpdates[0].patch).toMatchObject({ signature_valid: true });
   });
 
   it("event_id yo'q -> xom tana hashidan zaxira kalit yasaydi", async () => {

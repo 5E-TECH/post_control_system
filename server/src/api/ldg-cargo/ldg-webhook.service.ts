@@ -1,3 +1,4 @@
+import { truncatedPayload } from 'src/common/utils/webhook-payload.util';
 import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, In, Not, Repository } from 'typeorm';
@@ -6,10 +7,7 @@ import { LdgConfigEntity } from 'src/core/entity/ldg-config.entity';
 import { LdgShipmentEntity } from 'src/core/entity/ldg-shipment.entity';
 import { OrderEntity } from 'src/core/entity/order.entity';
 import { LdgShipmentService } from './ldg-shipment.service';
-import {
-  LdgPackageEventData,
-  LdgWebhookEnvelope,
-} from './dto/ldg-webhook.dto';
+import { LdgPackageEventData, LdgWebhookEnvelope } from './dto/ldg-webhook.dto';
 import { mapLdgStatus, ldgStatusLabel } from './utils/ldg-status.mapper';
 import {
   LDG_FINAL_ORDER_STATUSES,
@@ -61,13 +59,14 @@ export class LdgWebhookService {
    *   4. Hammasini ldg_webhook_log ga yozib qo'yish (audit)
    */
   async process(args: ProcessWebhookArgs): Promise<ProcessWebhookResult> {
-    const { rawBody, signatureHeader, deliveryIdHeader, eventTypeHeader } = args;
+    const { rawBody, signatureHeader, deliveryIdHeader, eventTypeHeader } =
+      args;
 
     // Headersiz so'rov — to'g'ridan-to'g'ri 400
     if (!signatureHeader || !deliveryIdHeader) {
       return {
         http_status: 400,
-        message: 'Sarlavhalar yo\'q (signature/delivery-id)',
+        message: "Sarlavhalar yo'q (signature/delivery-id)",
       };
     }
 
@@ -102,8 +101,15 @@ export class LdgWebhookService {
 
     // 2) Replay protection — log yozishga harakat qilamiz, agar delivery_id mavjud
     //    bo'lsa unique violation bo'ladi va biz 200 qaytaramiz (idempotent)
+    //
+    // ⚠️ Faqat IMZOSI TO'G'RI qator takror hisoblanadi (2026-12-03 audit,
+    // integrations-10). Avval imzo xatosi bilan rad etilgan birinchi urinish
+    // (masalan kalit almashtirilgan kuni) keyingi TO'G'RI urinishlarni
+    // "allaqachon ishlangan" deb jimgina tashlab yuborardi — "yetkazildi"
+    // xabarlari yo'qolardi. Begona odam ham delivery_id'ni oldindan
+    // egallab qo'ya olardi.
     const alreadyProcessed = await this.logRepo.findOne({
-      where: { delivery_id: envelope.delivery_id },
+      where: { delivery_id: envelope.delivery_id, signature_valid: true },
     });
     if (alreadyProcessed) {
       this.logger.log(
@@ -118,7 +124,7 @@ export class LdgWebhookService {
         envelope,
         signatureValid: false,
         status: 'invalid_signature',
-        errorMessage: verifyResult.reason ?? 'imzo noto\'g\'ri',
+        errorMessage: verifyResult.reason ?? "imzo noto'g'ri",
       });
       return {
         http_status: 401,
@@ -127,8 +133,7 @@ export class LdgWebhookService {
     }
 
     // 4) Event tipini aniqlash va boshqarish
-    const eventType =
-      eventTypeHeader || envelope.type || 'unknown';
+    const eventType = eventTypeHeader || envelope.type || 'unknown';
 
     try {
       let resultStatus: 'success' | 'skipped' | 'mismatch' | 'failed' =
@@ -142,16 +147,21 @@ export class LdgWebhookService {
         // MASTER SWITCH: integratsiya o'chirilgan — LDG webhook orqali buyurtma
         // statuslarini O'ZGARTIRA OLMAYDI (faqat log). "Uzib qo'yish" shu.
         this.logger.warn(
-          'LDG webhook keldi, lekin integratsiya o\'chirilgan (is_active=false) — status qo\'llanmaydi',
+          "LDG webhook keldi, lekin integratsiya o'chirilgan (is_active=false) — status qo'llanmaydi",
         );
         resultStatus = 'skipped';
-        errorMsg = 'integratsiya o\'chirilgan (is_active=false)';
+        errorMsg = "integratsiya o'chirilgan (is_active=false)";
       } else if (config.webhook_enabled === false) {
         // Admin webhook qabulini o'chirib qo'ygan — faqat log, status o'zgartirilmaydi.
-        this.logger.warn('LDG webhook o\'chirilgan (webhook_enabled=false) — skip');
+        this.logger.warn(
+          "LDG webhook o'chirilgan (webhook_enabled=false) — skip",
+        );
         resultStatus = 'skipped';
-        errorMsg = 'webhook qabul qilish o\'chirilgan';
-      } else if (eventType.startsWith('package.') || eventType.startsWith('order.')) {
+        errorMsg = "webhook qabul qilish o'chirilgan";
+      } else if (
+        eventType.startsWith('package.') ||
+        eventType.startsWith('order.')
+      ) {
         const outcome = await this.handlePackageEvent(envelope);
         resultStatus = outcome.status;
         errorMsg = outcome.message ?? null;
@@ -191,12 +201,15 @@ export class LdgWebhookService {
    * qo'lda qayta ishga tushirish uchun ishlatiladi.
    */
   async reprocessFromLog(deliveryId: string): Promise<ProcessWebhookResult> {
-    const log = await this.logRepo.findOne({ where: { delivery_id: deliveryId } });
+    const log = await this.logRepo.findOne({
+      where: { delivery_id: deliveryId },
+    });
     if (!log) {
       return { http_status: 404, message: 'Webhook log topilmadi' };
     }
 
-    const envelope = log.raw_payload as unknown as LdgWebhookEnvelope<LdgPackageEventData>;
+    const envelope =
+      log.raw_payload as unknown as LdgWebhookEnvelope<LdgPackageEventData>;
     if (!envelope || !envelope.type) {
       return { http_status: 400, message: 'Saqlangan payload nuqsonli' };
     }
@@ -209,7 +222,8 @@ export class LdgWebhookService {
     if (!cfg?.is_active) {
       return {
         http_status: 503,
-        message: 'LDG integratsiyasi o\'chirilgan — avval yoqing (is_active=false)',
+        message:
+          "LDG integratsiyasi o'chirilgan — avval yoqing (is_active=false)",
       };
     }
 
@@ -239,9 +253,9 @@ export class LdgWebhookService {
           resultStatus === 'success'
             ? 'Qayta ishlandi (success)'
             : resultStatus === 'mismatch'
-              ? 'MISMATCH — LDG status bilan bizning status to\'qnashadi (qo\'lda tekshiring)'
+              ? "MISMATCH — LDG status bilan bizning status to'qnashadi (qo'lda tekshiring)"
               : resultStatus === 'failed'
-                ? `Xato — biznes oqim bajarilmadi: ${errorMsg ?? 'noma\'lum'} (reconcile qayta uradi)`
+                ? `Xato — biznes oqim bajarilmadi: ${errorMsg ?? "noma'lum"} (reconcile qayta uradi)`
                 : 'Qayta ishlandi, lekin amal bajarilmadi (skipped) — shipment yoki status mosligini tekshiring',
       };
     } catch (err) {
@@ -250,7 +264,9 @@ export class LdgWebhookService {
       log.error_message = msg;
       log.processed_at = Date.now();
       await this.logRepo.save(log);
-      this.logger.error(`LDG webhook qayta ishlovda xato (${deliveryId}): ${msg}`);
+      this.logger.error(
+        `LDG webhook qayta ishlovda xato (${deliveryId}): ${msg}`,
+      );
       return { http_status: 200, message: `Qayta ishlashda xato: ${msg}` };
     }
   }
@@ -306,7 +322,7 @@ export class LdgWebhookService {
       this.logger.warn(
         `LDG webhook: status.code yo'q, event=${envelope.type} | data=${JSON.stringify(data).slice(0, 300)}`,
       );
-      return { status: 'skipped', message: 'status.code yo\'q' };
+      return { status: 'skipped', message: "status.code yo'q" };
     }
 
     const changedAt = ref.changed_at ? new Date(ref.changed_at) : new Date();
@@ -321,19 +337,27 @@ export class LdgWebhookService {
       case 'unchanged':
         return { status: 'success' };
       case 'skipped':
-        return { status: 'skipped', message: 'order allaqachon terminal holatda' };
+        return {
+          status: 'skipped',
+          message: 'order allaqachon terminal holatda',
+        };
       case 'mismatch':
         return {
           status: 'mismatch',
-          message: shipment.mismatch_reason ?? 'LDG status order status bilan to\'qnashadi',
+          message:
+            shipment.mismatch_reason ??
+            "LDG status order status bilan to'qnashadi",
         };
       case 'unknown_status':
-        return { status: 'skipped', message: `noma'lum LDG status: ${newStatusCode}` };
+        return {
+          status: 'skipped',
+          message: `noma'lum LDG status: ${newStatusCode}`,
+        };
       case 'error':
         // Biznes oqim xato berdi — reconcile keyinroq qayta uradi.
         return {
           status: 'failed',
-          message: shipment.last_error ?? 'LDG status qo\'llashda xato',
+          message: shipment.last_error ?? "LDG status qo'llashda xato",
         };
     }
   }
@@ -430,7 +454,12 @@ export class LdgWebhookService {
     statusCode: string,
     changedAt: Date,
   ): Promise<
-    'applied' | 'unchanged' | 'skipped' | 'mismatch' | 'unknown_status' | 'error'
+    | 'applied'
+    | 'unchanged'
+    | 'skipped'
+    | 'mismatch'
+    | 'unknown_status'
+    | 'error'
   > {
     // LDG "Filialda" statusining code'i raqamli ("8") — JSON'da string yoki number
     // bo'lib kelishi mumkin, shuning uchun stringga keltiramiz (crash oldini olish).
@@ -674,9 +703,10 @@ export class LdgWebhookService {
       });
       // raw_payload jsonb (Record<string, unknown>) — TypeORM partial type
       // ozgina noaniqligi uchun alohida belgilaymiz
-      entity.raw_payload = JSON.parse(
-        JSON.stringify(args.envelope),
-      ) as Record<string, unknown>;
+      // ⚠️ Imzosiz so'rovning to'liq tanasi saqlanmaydi (audit integrations-5).
+      entity.raw_payload = args.signatureValid
+        ? (JSON.parse(JSON.stringify(args.envelope)) as Record<string, unknown>)
+        : truncatedPayload(JSON.stringify(args.envelope));
       await this.logRepo.save(entity);
     } catch (err) {
       // delivery_id unique violation — biz allaqachon bu webhookni ishlaganmiz.

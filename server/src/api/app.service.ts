@@ -158,14 +158,16 @@ export default class Application {
     // Bu express.json() dan OLDIN turishi shart.
     app.use(
       '/api/v1/ldg/webhook',
-      express.raw({ type: 'application/json', limit: '5mb' }),
+      // Bitta hodisa bir necha KB — 1 MB yetarli (audit integrations-5).
+      express.raw({ type: 'application/json', limit: '1mb' }),
     );
 
     // ✅ Elchi webhook uchun ham RAW body — xuddi shu sabab (HMAC-SHA256 imzo
     // original byte streamni talab qiladi). Bu ham express.json() dan OLDIN.
     app.use(
       '/api/v1/elchi/webhook',
-      express.raw({ type: 'application/json', limit: '5mb' }),
+      // Bitta hodisa bir necha KB — 1 MB yetarli (audit integrations-5).
+      express.raw({ type: 'application/json', limit: '1mb' }),
     );
 
     // ✅ Body size limit (katta JSON payloadlar uchun - external orders)
