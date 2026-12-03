@@ -224,6 +224,7 @@ export class OrderController {
   )
   @Get()
   findAll(
+    @CurrentUser() user: JwtPayload,
     @Query('status') status?: string | string[],
     @Query('marketId') marketId?: string,
     @Query('regionId') regionId?: string,
@@ -239,7 +240,13 @@ export class OrderController {
       status,
       marketId,
       regionId,
-      courierId,
+      /**
+       * ⚠️ Kuryer faqat O'Z pochtalaridagi buyurtmalarni oladi.
+       * Avval `courierId` ixtiyoriy edi va kuryer `fetchAll=true` bilan
+       * butun platformadagi buyurtmalarni (mijoz ismi, telefoni, manzili)
+       * bitta so'rovda yuklab olardi (audit orders-1).
+       */
+      courierId: user?.role === Roles.COURIER ? user.id : courierId,
       search,
       startDate,
       endDate,
