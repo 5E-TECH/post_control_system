@@ -93,9 +93,15 @@ const OrderView = () => {
   } = useGlobalScanner(refetch, { enabled: canScanReceive });
 
   useEffect(() => {
-    if (data?.data?.total === 0 && searchData == null) {
-      navigate(-1);
-    }
+    if (data?.data?.total !== 0 || searchData != null) return;
+    // ⚠️ Market/operator uchun ro'yxat sahifasi YO'Q — u yana shu yerga
+    // yo'naltiradi. Avval bu yerda `navigate(-1)` edi va bo'sh holatda
+    // ro'yxat ↔ shu sahifa orasida aylanma hosil bo'lardi. Ular bo'sh
+    // holatni (pastdagi «buyurtma yo'q») shu yerda ko'radi.
+    if (user.role === "market" || user.role === "operator") return;
+    // Xodim: tarixga emas, aniq ro'yxatga (URL to'g'ridan-to'g'ri ochilganda
+    // `navigate(-1)` ilovadan chiqib ketardi).
+    navigate(buildAdminPath("order/markets/new-orders"), { replace: true });
   }, [data]);
 
   useEffect(() => {

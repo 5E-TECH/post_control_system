@@ -871,7 +871,7 @@ const Payments = () => {
           <div className="px-4 sm:px-6 py-4 border-b border-gray-100 dark:border-gray-700/50">
             <h2 className="text-sm sm:text-base font-semibold text-gray-700 dark:text-gray-200 flex items-center gap-2">
               <Clock className="w-4 h-4" />
-              {t("history") || "Tarix"}
+              {t("history")}
             </h2>
           </div>
 

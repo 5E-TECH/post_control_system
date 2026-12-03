@@ -11,12 +11,15 @@ interface Props {
 const statusColors: Record<string, string> = {
   new: "bg-blue-500",
   received: "bg-green-500",
+  // Server qiymatlari bo'shliq bilan keladi (Order_status enum).
+  "on the road": "bg-yellow-500",
   on_the_road: "bg-yellow-500",
   waiting: "bg-orange-500",
   sold: "bg-purple-500",
   cancelled: "bg-red-500",
   paid: "bg-cyan-500",
   partly_paid: "bg-pink-500",
+  "cancelled (sent)": "bg-gray-500",
   cancelled_sent: "bg-gray-500",
   closed: "bg-black",
 };

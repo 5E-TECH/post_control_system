@@ -339,8 +339,11 @@ const SalesChart = memo(
             <div>
               <h3 className="text-base sm:text-lg font-semibold">{title}</h3>
               <p className="text-xs text-gray-500 dark:text-gray-400">
-                {data.length}{" "}
-                {type === "markets" ? t("topMarkets").split(" ")[1] : t("topCouriers").split(" ")[1]}
+                {/* Avval `t("topMarkets").split(" ")[1]` edi — "Top 10 Marketlar"
+                    dan 2-so'z "10" bo'lib, sarlavha ostida "10 10" chiqardi. */}
+                {t(type === "markets" ? "marketsCount" : "couriersCount", {
+                  n: data.length,
+                })}
               </p>
             </div>
           </div>

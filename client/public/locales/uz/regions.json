@@ -59,5 +59,6 @@
   "couriers": "Kuryerlar",
   "clickForDetails": "Batafsil ko'rish uchun bosing",
   "unassigned": "Biriktirilmagan",
-  "unassignedHint": "Kuryer biriktirilmagan (NEW pochta)"
+  "unassignedHint": "Kuryer biriktirilmagan (NEW pochta)",
+  "removeLogist": "Logistni olib tashlash"
 }

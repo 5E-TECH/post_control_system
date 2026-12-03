@@ -94,5 +94,7 @@
     "badgeMinutes": "{{count}} daqiqa qoldi",
     "badgeTitle": "Muddat {{days}} kun · shtraf boshlanadi: {{date}}",
     "columnDeadline": "Muddat"
-  }
+  },
+  "start": "Boshlanish",
+  "end": "Tugash"
 }

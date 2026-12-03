@@ -94,5 +94,7 @@
     "badgeMinutes": "{{count}} minutes left",
     "badgeTitle": "Deadline {{days}} days · penalty starts: {{date}}",
     "columnDeadline": "Deadline"
-  }
+  },
+  "start": "Start",
+  "end": "End"
 }

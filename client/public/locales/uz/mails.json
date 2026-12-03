@@ -23,5 +23,6 @@
   "center": "Markazgacha",
   "address": "Uygacha",
   "accept":"Pochtani qabul qilish",
-  "orders":"tu buyurtmalar"
+  "orders":"tu buyurtmalar",
+  "returnRequests": "Qaytarish"
 }

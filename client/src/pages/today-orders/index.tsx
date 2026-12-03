@@ -1803,15 +1803,29 @@ const TodayOrders = () => {
   const role = useSelector((state: RootState) => state.roleSlice);
   const canSeeTotal = role.role === "superadmin" || role.role === "admin";
 
+  const normalizedPathname =
+    base && pathname.startsWith(base)
+      ? pathname.slice(base.length) || "/"
+      : pathname;
+  const isOnChildRoute = normalizedPathname.startsWith(
+    "/order/markets/new-orders/",
+  );
+
   useEffect(() => {
-    if (role.role === "market") {
-      navigate(`${role.id}`);
+    // ⚠️ `replace` + faqat RO'YXAT sahifasida. Avval `navigate(id)` (push)
+    // edi: market o'z sahifasiga o'tgach «orqaga» bosilsa yana shu ro'yxatga
+    // qaytib, qayta yo'naltirilardi; bo'sh holatda `OrderView` ham
+    // `navigate(-1)` qilardi — ikkisi aylanma (redirect loop) hosil qilardi.
+    if (isOnChildRoute) return;
+    if (role.role === "market" && role.id) {
+      navigate(`${role.id}`, { replace: true });
     }
     // Operator uchun market_id ga redirect
     if (role.role === "operator" && role.market_id) {
-      navigate(`${role.market_id}`);
+      navigate(`${role.market_id}`, { replace: true });
     }
-  }, [pathname]);
+    // Rol/id profil yuklangach keladi — shunda ham yo'naltirish ishlasin.
+  }, [pathname, role.role, role.id, role.market_id]);
 
   const handleProps = (id: string) => {
     navigate(`${id}`);
@@ -1832,12 +1846,7 @@ const TodayOrders = () => {
     }
   }, [pathname]);
 
-  const normalizedPathname =
-    base && pathname.startsWith(base)
-      ? pathname.slice(base.length) || "/"
-      : pathname;
-
-  if (normalizedPathname.startsWith("/order/markets/new-orders/")) {
+  if (isOnChildRoute) {
     return <Outlet />;
   }
 

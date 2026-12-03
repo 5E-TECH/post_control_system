@@ -215,7 +215,7 @@ export default function ScanPage() {
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center">
             <QrCode className="w-5 h-5 text-white" />
           </div>
-          <span className="text-white font-semibold text-lg">QR Scanner</span>
+          <span className="text-white font-semibold text-lg">QR skaner</span>
         </div>
 
         <button

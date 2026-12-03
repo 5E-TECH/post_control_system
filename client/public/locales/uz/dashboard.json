@@ -52,5 +52,7 @@
     "selectedPeriodOrdersInfo": "Tanlangan kun oralig'idagi sotilgan buyurtmalar soni",
     "todayRevenueInfo": "Bugungi sotilgan buyurtmalardan olingan daromad",
     "todayOrdersInfo": "Bugun sotilgan buyurtmalar soni",
-    "weekRevenueInfo": "Joriy haftaning dushanbasidan bugunga qadar olingan daromad"
+    "weekRevenueInfo": "Joriy haftaning dushanbasidan bugunga qadar olingan daromad",
+    "marketsCount": "{{n}} ta market",
+    "couriersCount": "{{n}} ta kuryer"
 }

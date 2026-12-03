@@ -465,7 +465,7 @@ const CustomerInfocomp = () => {
           <div>
             <label className="flex items-center gap-1.5 text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
               <Phone className="w-3.5 h-3.5" />
-              {t("Qoshimcha raqam")}
+              {t("extraPhone")}
             </label>
             <input
               name="extra_number"

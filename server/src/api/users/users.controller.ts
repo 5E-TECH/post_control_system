@@ -517,8 +517,10 @@ export class UsersController {
   @ApiQuery({
     name: 'role',
     required: false,
-    enum: [Roles.SUPERADMIN, Roles.ADMIN, Roles.COURIER],
-    description: 'Filter by role (only SUPERADMIN, ADMIN, COURIER)',
+    enum: Object.values(Roles).filter(
+      (r) => r !== Roles.MARKET && r !== Roles.CUSTOMER,
+    ),
+    description: 'Filter by role (any role except MARKET and CUSTOMER)',
   })
   @ApiQuery({
     name: 'page',

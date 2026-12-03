@@ -59,5 +59,6 @@
   "couriers": "Couriers",
   "clickForDetails": "Click for details",
   "unassigned": "Unassigned",
-  "unassignedHint": "No courier assigned (NEW post)"
+  "unassignedHint": "No courier assigned (NEW post)",
+  "removeLogist": "Remove logist"
 }

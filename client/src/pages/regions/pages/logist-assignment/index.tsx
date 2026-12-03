@@ -97,6 +97,14 @@ const LogistAssignment = () => {
       {
         onSuccess: () => {
           handleSuccess(t("logistRemoved"));
+          // Tanlangan logistning o'z viloyati bo'lsa — belgisi ham olinadi,
+          // aks holda «Saqlash» uni qayta biriktirib yuborardi.
+          setSelectedRegions((prev) => {
+            if (!prev.has(regionId)) return prev;
+            const next = new Set(prev);
+            next.delete(regionId);
+            return next;
+          });
         },
         onError: (err: any) => {
           handleApiError(err, t("errorOccurred"));
@@ -296,17 +304,22 @@ const LogistAssignment = () => {
                               >
                                 {region.logist.name}
                               </span>
-                              {!selectedLogist && (
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleRemoveLogist(region.id);
-                                  }}
-                                  className="w-5 h-5 rounded-full bg-red-100 dark:bg-red-900/30 text-red-500 flex items-center justify-center hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors"
-                                >
-                                  <X className="w-3 h-3" />
-                                </button>
-                              )}
+                              {/* Avval `!selectedLogist` sharti bor edi, ro'yxat
+                                  esa faqat logist tanlanganda chiqadi — tugma
+                                  hech qachon ko'rinmasdi (o'lik kod). */}
+                              <button
+                                type="button"
+                                aria-label={t("removeLogist")}
+                                title={t("removeLogist")}
+                                disabled={assignLogist.isPending}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleRemoveLogist(region.id);
+                                }}
+                                className="w-5 h-5 rounded-full bg-red-100 dark:bg-red-900/30 text-red-500 flex items-center justify-center hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors disabled:opacity-50"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
                             </div>
                           )}
                         </div>

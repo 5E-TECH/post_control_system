@@ -154,14 +154,22 @@ const CustomerDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { role } = useSelector((state: RootState) => state.roleSlice);
+  const roleState = useSelector((state: RootState) => state.roleSlice);
+  const { role } = roleState;
 
   const page = Number(searchParams.get("page") || 1);
   const limit = Number(searchParams.get("limit") || 10);
 
-  // Get market_id from localStorage for market role
-  const market = JSON.parse(localStorage.getItem("market") ?? "null");
-  const market_id = market?.id;
+  // ⚠️ Do'kon ROLDAN olinadi, `localStorage.market` dan EMAS. U kalitni
+  // faqat xodim buyurtma yaratish oqimida (choose-market) yozadi: market
+  // rolida u yo'q edi (blok hech chiqmasdi), xodimda esa eskirgan qiymat
+  // qolib, mijoz tarixini boshqa do'kon bilan filtrlab qo'yardi.
+  const market_id =
+    role === "market"
+      ? roleState.id ?? undefined
+      : role === "operator"
+        ? roleState.market_id ?? undefined
+        : undefined;
   const isMarketRole = role === "market";
   const isCourierRole = role === "courier";
   const needsHistoryForCustomer = isMarketRole || isCourierRole;
@@ -192,9 +200,14 @@ const CustomerDetail = () => {
   const cancelledOrders = serverStats?.cancelled || 0;
   const pendingOrders = serverStats?.pending || 0;
 
-  // Marketning yangi buyurtmalarini olish
-  const { getMarketNewOrders } = useOrder();
-  const { data: newOrdersData, isLoading: newOrdersLoading } = getMarketNewOrders(market_id, !!market_id);
+  // Marketning yangi buyurtmalari — faqat market/operator uchun. Market
+  // `order/market/:id` ga kira olmaydi (server uni faqat xodim/operatorga
+  // ochgan), shuning uchun ikkalasi ham `order/market/my-new-orders` dan
+  // oladi: do'kon server tomonda TOKENDAN aniqlanadi.
+  const showMarketNewOrders = isMarketRole || role === "operator";
+  const { getMarketsByMyNewOrders } = useOrder();
+  const { data: newOrdersData, isLoading: newOrdersLoading } =
+    getMarketsByMyNewOrders({ limit: 0 }, showMarketNewOrders);
   const marketNewOrders = newOrdersData?.data?.data || [];
 
   // Get district info
@@ -552,8 +565,8 @@ const CustomerDetail = () => {
 
           {/* Right Column - Order History */}
           <div className="lg:col-span-2 space-y-6">
-            {/* Marketning yangi buyurtmalari (faqat market role uchun) */}
-            {market_id && (
+            {/* Marketning yangi buyurtmalari (faqat market/operator uchun) */}
+            {showMarketNewOrders && (
               <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden border-2 border-emerald-200 dark:border-emerald-800/50">
                 {/* Header */}
                 <div className="p-5 border-b border-emerald-100 dark:border-emerald-800/30 bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-900/20 dark:to-teal-900/20">

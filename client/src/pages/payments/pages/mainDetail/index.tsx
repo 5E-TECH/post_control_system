@@ -517,7 +517,7 @@ const MainDetail = () => {
                   </div>
                 </div>
                 <span className="text-[10px] sm:text-xs font-semibold text-gray-600 dark:text-gray-300 text-center max-w-[60px] leading-tight">
-                  {t("investorgaTolash") || "Investor"}
+                  {t("investorgaTolash")}
                 </span>
               </button>
 

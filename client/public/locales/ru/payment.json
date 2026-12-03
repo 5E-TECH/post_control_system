@@ -143,5 +143,9 @@
     "startAndContinue": "Открыть смену"
   },
   "karta": "Карта",
-  "kartalar": "Карты"
+  "kartalar": "Карты",
+  "umumiyBalans": "Общий баланс",
+  "investorgaTolash": "Выплата инвестору",
+  "noHistory": "История пуста",
+  "history": "История"
 }

@@ -143,5 +143,9 @@
     "startAndContinue": "Start Shift"
   },
   "karta": "Card",
-  "kartalar": "Cards"
+  "kartalar": "Cards",
+  "umumiyBalans": "Total balance",
+  "investorgaTolash": "Pay investor",
+  "noHistory": "No history yet",
+  "history": "History"
 }

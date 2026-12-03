@@ -70,7 +70,18 @@ const Users = () => {
 
   if (isChecked) return <Outlet />;
 
-  const roles = ["superadmin", "admin", "registrator", "market", "courier", "investor"];
+  // Ro'yxat serverdagi `user` / `user/except-market` qaytaradigan rollar bilan
+  // bir xil bo'lishi kerak (logist va operator ilgari filtrda yo'q edi).
+  const roles = [
+    "superadmin",
+    "admin",
+    "registrator",
+    "logist",
+    "market",
+    "operator",
+    "courier",
+    "investor",
+  ];
   const status = ["active", "inactive"];
 
   const handleFilterChange = (name: keyof IUserFilter, value: string) => {

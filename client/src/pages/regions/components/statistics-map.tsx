@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { useRegion } from "../../../shared/api/hooks/useRegion/useRegion";
 import { Package, TrendingUp, Loader2, MapPin } from "lucide-react";
 import type { RootState } from "../../../app/store";
+import { HC_KEY_UZ_LABEL } from "../lib/regionNames";
 
 // SATO kodi -> Highcharts hc-key mapping
 // Bu mapping SATO kodlari asosida ishlaydi - nomlardan ko'ra ishonchli
@@ -106,6 +107,8 @@ const StatisticsMap: React.FC<StatisticsMapProps> = ({
       const hcKey = getRegionHcKey(region.satoCode);
       return {
         "hc-key": hcKey,
+        // Xaritadagi yorliq — o'zbekcha (topologiya nomlari inglizcha).
+        uzLabel: (hcKey && HC_KEY_UZ_LABEL[hcKey]) || region.name,
         value: region.totalOrders,
         regionId: region.id,
         regionName: region.name,
@@ -244,7 +247,9 @@ const StatisticsMap: React.FC<StatisticsMapProps> = ({
           borderWidth: 1,
           dataLabels: {
             enabled: true,
-            format: "{point.name}",
+            // `{point.name}` topologiyadan inglizcha nom berardi
+            // («Samarkand», «Ferghana»…) — `uzLabel` o'zbekcha.
+            format: "{point.uzLabel}",
             style: {
               color: "#374151",
               textOutline: "2px white",

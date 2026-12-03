@@ -94,5 +94,7 @@
     "badgeMinutes": "осталось {{count}} мин.",
     "badgeTitle": "Срок {{days}} дн. · штраф начнётся: {{date}}",
     "columnDeadline": "Срок"
-  }
+  },
+  "start": "Начало",
+  "end": "Конец"
 }
