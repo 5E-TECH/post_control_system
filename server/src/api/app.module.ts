@@ -1,4 +1,5 @@
 // Beepost - Server App Module v3
+import { HealthController } from './health/health.controller';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ScheduleModule } from '@nestjs/schedule';
@@ -99,6 +100,7 @@ import { CarrierModule } from './carrier/carrier.module';
     // Tashqi yetkazuvchi (Carrier API, `/api/v1/carrier/*`) — Elchi bilan bir xil kontrakt.
     CarrierModule,
   ],
+  controllers: [HealthController],
   providers: [OrderGateaway],
 })
 export class AppModule {}

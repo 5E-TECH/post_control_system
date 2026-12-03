@@ -248,6 +248,20 @@ export default class Application {
       );
     }
 
+    /**
+     * ⚠️ YUMSHOQ TO'XTASH (audit ops-6). systemd restart SIGTERM yuboradi;
+     * avval jarayon darhol o'lib, yarim bajarilgan so'rovlar uzilardi.
+     * Endi Nest ulanishlarni yopadi, cron/botlarni to'xtatadi va bazadan
+     * toza uziladi. Biror ilgak osilib qolsa ham restart cho'zilmasligi
+     * uchun 15 soniyadan keyin majburan chiqiladi.
+     */
+    app.enableShutdownHooks();
+    for (const signal of ['SIGTERM', 'SIGINT'] as const) {
+      process.once(signal, () => {
+        setTimeout(() => process.exit(0), 15_000).unref();
+      });
+    }
+
     // Start
     await app.listen(config.PORT);
     myLogger.log(
