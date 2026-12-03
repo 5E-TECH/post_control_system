@@ -2,7 +2,7 @@ import { memo, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useOrder } from "../../../../shared/api/hooks/useOrder";
 import { useDispatch, useSelector } from "react-redux";
-import { Pagination, type PaginationProps, Empty } from "antd";
+import { Pagination, type PaginationProps } from "antd";
 import { useParamsHook } from "../../../../shared/hooks/useParams";
 import {
   returnStageDisplay,
@@ -25,7 +25,9 @@ import {
   ChevronRight,
   Truck,
   Home,
+  PackageSearch,
 } from "lucide-react";
+import { EmptyState, IconTile, TABLE, cx } from "../../../../shared/ui/bp";
 
 // Status colors with better contrast
 const statusConfig: Record<
@@ -35,62 +37,62 @@ const statusConfig: Record<
   new: {
     bg: "bg-sky-100",
     text: "text-sky-700",
-    darkBg: "dark:bg-sky-900/30",
-    darkText: "dark:text-sky-400",
+    darkBg: "dark:bg-sky-500/15",
+    darkText: "dark:text-sky-300",
   },
   received: {
     bg: "bg-green-100",
     text: "text-green-700",
-    darkBg: "dark:bg-green-900/30",
-    darkText: "dark:text-green-400",
+    darkBg: "dark:bg-green-500/15",
+    darkText: "dark:text-green-300",
   },
   "on the road": {
     bg: "bg-amber-100",
     text: "text-amber-700",
-    darkBg: "dark:bg-amber-900/30",
-    darkText: "dark:text-amber-400",
+    darkBg: "dark:bg-amber-500/15",
+    darkText: "dark:text-amber-300",
   },
   waiting: {
     bg: "bg-orange-100",
     text: "text-orange-700",
-    darkBg: "dark:bg-orange-900/30",
-    darkText: "dark:text-orange-400",
+    darkBg: "dark:bg-orange-500/15",
+    darkText: "dark:text-orange-300",
   },
   sold: {
     bg: "bg-violet-100",
     text: "text-violet-700",
-    darkBg: "dark:bg-violet-900/30",
-    darkText: "dark:text-violet-400",
+    darkBg: "dark:bg-violet-500/18",
+    darkText: "dark:text-violet-300",
   },
   cancelled: {
     bg: "bg-red-100",
     text: "text-red-700",
-    darkBg: "dark:bg-red-900/30",
-    darkText: "dark:text-red-400",
+    darkBg: "dark:bg-red-500/15",
+    darkText: "dark:text-red-300",
   },
   paid: {
     bg: "bg-emerald-100",
     text: "text-emerald-700",
-    darkBg: "dark:bg-emerald-900/30",
-    darkText: "dark:text-emerald-400",
+    darkBg: "dark:bg-emerald-500/15",
+    darkText: "dark:text-emerald-300",
   },
   partly_paid: {
     bg: "bg-teal-100",
     text: "text-teal-700",
-    darkBg: "dark:bg-teal-900/30",
-    darkText: "dark:text-teal-400",
+    darkBg: "dark:bg-teal-500/15",
+    darkText: "dark:text-teal-300",
   },
   "cancelled (sent)": {
     bg: "bg-gray-100",
     text: "text-gray-700",
-    darkBg: "dark:bg-gray-800",
-    darkText: "dark:text-gray-400",
+    darkBg: "dark:bg-gray-500/25",
+    darkText: "dark:text-gray-300",
   },
   closed: {
     bg: "bg-zinc-100",
     text: "text-zinc-700",
-    darkBg: "dark:bg-zinc-800",
-    darkText: "dark:text-zinc-400",
+    darkBg: "dark:bg-zinc-500/25",
+    darkText: "dark:text-zinc-300",
   },
 };
 
@@ -154,7 +156,7 @@ const StatusBadge = ({
     return (
       <span
         title={st(stage.titleKey)}
-        className={`inline-flex items-center rounded-lg px-2.5 py-1 text-xs font-semibold ${stage.tone}`}
+        className={`inline-flex h-6 items-center whitespace-nowrap rounded-bp-pill px-2.5 text-xs font-semibold ${stage.tone}`}
       >
         {st(stage.labelKey)}
       </span>
@@ -166,7 +168,7 @@ const StatusBadge = ({
   return (
     <span
       className={`
-        inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold
+        inline-flex h-6 items-center whitespace-nowrap rounded-bp-pill px-2.5 text-xs font-semibold
         ${config.bg} ${config.text} ${config.darkBg} ${config.darkText}
       `}
     >
@@ -190,32 +192,30 @@ const OrderCard = ({
   return (
     <div
       onClick={onClick}
-      className="bg-white dark:bg-[#2A2640] rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-800 active:scale-[0.98] transition-transform cursor-pointer"
+      className="rounded-bp-card border border-bp-border bg-bp-card p-4 shadow-bp-card active:scale-[0.98] transition-transform cursor-pointer"
     >
       {/* Header: Status + Order number */}
       <div className="flex items-center justify-between mb-3">
         <StatusBadge status={item?.status} order={item} />
-        <span className="text-xs font-bold text-indigo-600 dark:text-indigo-300">
+        <span className="text-xs font-bold text-bp-brand-ink tabular-nums">
           {item?.order_number != null ? `#${item.order_number}` : `#${index + 1}`}
         </span>
       </div>
 
       {/* Customer info - full width */}
       <div className="flex items-center gap-3 mb-3">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-500 flex items-center justify-center flex-shrink-0">
-          <User className="w-5 h-5 text-white" />
-        </div>
+        <IconTile icon={<User />} />
         <div className="flex-1 min-w-0">
-          <h3 className="font-bold text-base text-gray-800 dark:text-white">
+          <h3 className="m-0 font-bold text-base text-bp-text">
             {item?.customer?.name || "Noma'lum"}
           </h3>
           <ReplacementBadge order={item} className="my-0.5" />
           <a
             href={`tel:${item?.customer?.phone_number}`}
             onClick={(e) => e.stopPropagation()}
-            className="inline-flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400"
+            className="inline-flex items-center gap-1.5 text-sm text-bp-muted tabular-nums hover:text-bp-brand-ink"
           >
-            <Phone className="w-3.5 h-3.5 text-green-500 flex-shrink-0" />
+            <Phone className="w-3.5 h-3.5 text-bp-ok flex-shrink-0" />
             <span>{formatPhone(item?.customer?.phone_number)}</span>
           </a>
         </div>
@@ -225,57 +225,57 @@ const OrderCard = ({
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-3 text-sm">
         {/* Location */}
         <div className="flex items-center gap-1.5">
-          <MapPin className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
-          <span className="text-gray-600 dark:text-gray-300">
+          <MapPin className="w-3.5 h-3.5 text-bp-faint flex-shrink-0" />
+          <span className="text-bp-muted">
             {item?.district?.name || item?.customer?.district?.name || "-"}
           </span>
         </div>
 
         {/* Market */}
         <div className="flex items-center gap-1.5">
-          <Store className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
-          <span className="text-gray-600 dark:text-gray-300">
+          <Store className="w-3.5 h-3.5 text-bp-faint flex-shrink-0" />
+          <span className="text-bp-muted">
             {item?.market?.name || "-"}
           </span>
         </div>
 
         {/* Date */}
         <div className="flex items-center gap-1.5">
-          <Calendar className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
-          <span className="text-gray-600 dark:text-gray-300">
+          <Calendar className="w-3.5 h-3.5 text-bp-faint flex-shrink-0" />
+          <span className="text-bp-muted tabular-nums">
             {formatDate(item?.created_at)}
           </span>
         </div>
       </div>
 
       {/* Footer: Price + Delivery + Arrow */}
-      <div className="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-700">
+      <div className="flex items-center justify-between pt-3 border-t border-bp-border">
         <div className="flex items-center gap-4">
           {/* Price */}
           <div>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="m-0 text-xs font-semibold tracking-[0.02em] text-bp-muted">
               {t("price")}
             </p>
-            <p className="font-bold text-gray-800 dark:text-white">
+            <p className="m-0 font-bold text-bp-text tabular-nums">
               {formatPrice(item?.total_price)}{" "}
-              <span className="text-xs font-normal text-gray-500">so'm</span>
+              <span className="text-xs font-medium text-bp-muted">so'm</span>
             </p>
           </div>
 
           {/* Delivery type */}
-          <div className="flex items-center gap-1 px-2 py-1 rounded-md bg-gray-100 dark:bg-gray-800">
+          <div className="flex items-center gap-1 px-2 py-1 rounded-bp-seg bg-bp-sub">
             {item?.where_deliver === "address" ? (
               <Home className="w-3.5 h-3.5 text-orange-500" />
             ) : (
               <Truck className="w-3.5 h-3.5 text-blue-500" />
             )}
-            <span className="text-xs text-gray-600 dark:text-gray-400">
+            <span className="text-xs font-medium text-bp-muted">
               {t(`${item?.where_deliver}`)}
             </span>
           </div>
         </div>
 
-        <ChevronRight className="w-5 h-5 text-gray-400" />
+        <ChevronRight className="w-5 h-5 text-bp-faint" />
       </div>
     </div>
   );
@@ -283,35 +283,35 @@ const OrderCard = ({
 
 // Loading Skeleton for Mobile
 const MobileCardSkeleton = () => (
-  <div className="bg-white dark:bg-[#2A2640] rounded-xl p-4 animate-pulse">
+  <div className="rounded-bp-card border border-bp-border bg-bp-card p-4 animate-pulse">
     <div className="flex items-start justify-between mb-3">
       <div className="flex items-center gap-2">
-        <div className="w-8 h-8 rounded-lg bg-gray-200 dark:bg-gray-700" />
+        <div className="w-8 h-8 rounded-bp-seg bg-bp-sub" />
         <div>
-          <div className="h-4 w-24 bg-gray-200 dark:bg-gray-700 rounded" />
-          <div className="h-3 w-8 bg-gray-200 dark:bg-gray-700 rounded mt-1" />
+          <div className="h-4 w-24 bg-bp-sub rounded" />
+          <div className="h-3 w-8 bg-bp-sub rounded mt-1" />
         </div>
       </div>
-      <div className="h-6 w-16 bg-gray-200 dark:bg-gray-700 rounded-lg" />
+      <div className="h-6 w-16 bg-bp-sub rounded-bp-pill" />
     </div>
     <div className="grid grid-cols-2 gap-2 mb-3">
       {[...Array(4)].map((_, i) => (
-        <div key={i} className="h-4 bg-gray-200 dark:bg-gray-700 rounded" />
+        <div key={i} className="h-4 bg-bp-sub rounded" />
       ))}
     </div>
-    <div className="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-700">
-      <div className="h-8 w-24 bg-gray-200 dark:bg-gray-700 rounded" />
-      <div className="h-5 w-5 bg-gray-200 dark:bg-gray-700 rounded" />
+    <div className="flex items-center justify-between pt-3 border-t border-bp-border">
+      <div className="h-8 w-24 bg-bp-sub rounded" />
+      <div className="h-5 w-5 bg-bp-sub rounded" />
     </div>
   </div>
 );
 
 // Loading Skeleton for Desktop
 const TableRowSkeleton = () => (
-  <tr className="animate-pulse">
+  <tr className="animate-pulse border-t border-bp-border">
     {[...Array(8)].map((_, i) => (
-      <td key={i} className="px-4 py-4">
-        <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-full" />
+      <td key={i} className={TABLE.td}>
+        <div className="h-4 bg-bp-sub rounded w-full" />
       </td>
     ))}
   </tr>
@@ -540,15 +540,15 @@ const OrderView = () => {
   }, [triggerDownload, dispatch, cleanedFilters, user?.role]);
 
   return (
-    <div className="w-full">
+    <div className="w-full lg:overflow-hidden lg:rounded-bp-card lg:border lg:border-bp-border lg:bg-bp-card lg:shadow-bp-card">
       {/* Mobile View - Card Layout */}
       <div className="block lg:hidden">
-        <div className="p-3 space-y-3">
+        <div className="space-y-3">
           {isLoading ? (
             [...Array(5)].map((_, i) => <MobileCardSkeleton key={i} />)
           ) : myNewOrders.length === 0 ? (
-            <div className="py-12">
-              <Empty description="Buyurtmalar topilmadi" />
+            <div className="rounded-bp-card border border-bp-border bg-bp-card">
+              <EmptyState icon={<PackageSearch />} title="Buyurtmalar topilmadi" />
             </div>
           ) : (
             myNewOrders.map((item: any, index: number) => (
@@ -564,44 +564,44 @@ const OrderView = () => {
       </div>
 
       {/* Desktop View - Table Layout */}
-      <div className="hidden lg:block bg-white dark:bg-[#2A2640] rounded-xl overflow-hidden shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full">
+      <div className="hidden lg:block">
+        <div className={TABLE.wrap}>
+          <table className={cx(TABLE.table, "min-w-[900px]")}>
             <thead>
-              <tr className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white">
-                <th className="px-4 py-4 text-left text-sm font-semibold w-12">
+              <tr className={TABLE.headRow}>
+                <th className={cx(TABLE.th, "w-12")}>
                   #
                 </th>
-                <th className="px-4 py-4 text-left text-sm font-semibold min-w-[180px] max-w-[250px]">
+                <th className={cx(TABLE.th, "min-w-[180px] max-w-[250px]")}>
                   {t("customer")}
                 </th>
-                <th className="px-4 py-4 text-left text-sm font-semibold whitespace-nowrap">
+                <th className={cx(TABLE.th, "whitespace-nowrap")}>
                   {t("phone")}
                 </th>
-                <th className="px-4 py-4 text-left text-sm font-semibold min-w-[100px]">
+                <th className={cx(TABLE.th, "min-w-[100px]")}>
                   {t("district")}
                 </th>
-                <th className="px-4 py-4 text-left text-sm font-semibold min-w-[100px]">
+                <th className={cx(TABLE.th, "min-w-[100px]")}>
                   {t("market")}
                 </th>
-                <th className="px-4 py-4 text-left text-sm font-semibold whitespace-nowrap">
+                <th className={cx(TABLE.th, "whitespace-nowrap")}>
                   {t("status")}
                 </th>
-                <th className="px-4 py-4 text-right text-sm font-semibold whitespace-nowrap">
+                <th className={cx(TABLE.th, "text-right whitespace-nowrap")}>
                   {t("price")}
                 </th>
-                <th className="px-4 py-4 text-left text-sm font-semibold whitespace-nowrap">
+                <th className={cx(TABLE.th, "whitespace-nowrap")}>
                   {t("createdAt")}
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+            <tbody>
               {isLoading ? (
                 [...Array(10)].map((_, i) => <TableRowSkeleton key={i} />)
               ) : myNewOrders.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="py-12">
-                    <Empty description="Buyurtmalar topilmadi" />
+                <tr className="border-t border-bp-border">
+                  <td colSpan={8}>
+                    <EmptyState icon={<PackageSearch />} title="Buyurtmalar topilmadi" />
                   </td>
                 </tr>
               ) : (
@@ -609,50 +609,48 @@ const OrderView = () => {
                   <tr
                     key={item.id}
                     onClick={() => navigate(`order-detail/${item.id}`)}
-                    className="hover:bg-purple-50 dark:hover:bg-[#3d3759] cursor-pointer transition-colors group"
+                    className={cx(TABLE.row, "cursor-pointer group")}
                   >
-                    <td className="px-4 py-4 text-sm text-gray-500 dark:text-gray-400">
+                    <td className={cx(TABLE.td, "text-bp-faint tabular-nums")}>
                       {(page - 1) * limit + index + 1}
                     </td>
-                    <td className="px-4 py-4 max-w-[250px]">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-indigo-500 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
-                          <User className="w-4 h-4 text-white" />
-                        </div>
+                    <td className={cx(TABLE.td, "max-w-[250px]")}>
+                      <div className="flex items-center gap-2.5">
+                        <IconTile icon={<User />} size="sm" />
                         <div className="min-w-0">
-                          <span className="font-medium text-gray-800 dark:text-white truncate block" title={item?.customer?.name}>
+                          <span className="font-semibold text-bp-text truncate block" title={item?.customer?.name}>
                             {item?.customer?.name}
                           </span>
                           {item?.order_number != null && (
-                            <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-300">
+                            <span className="text-xs font-semibold text-bp-brand-ink tabular-nums">
                               #{item.order_number}
                             </span>
                           )}
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-300 whitespace-nowrap">
+                    <td className={cx(TABLE.td, "text-bp-muted whitespace-nowrap tabular-nums")}>
                       {formatPhone(item?.customer?.phone_number)}
                     </td>
-                    <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-300">
+                    <td className={cx(TABLE.td, "text-bp-text")}>
                       <div className="flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
+                        <MapPin className="w-3.5 h-3.5 text-bp-faint flex-shrink-0" />
                         <span className="truncate">{item?.district?.name || item?.customer?.district?.name || "-"}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-300">
+                    <td className={cx(TABLE.td, "text-bp-muted")}>
                       <span className="truncate block">{item?.market?.name}</span>
                     </td>
-                    <td className="px-4 py-4">
+                    <td className={TABLE.td}>
                       <StatusBadge status={item?.status} order={item} />
                     </td>
-                    <td className="px-4 py-4 text-right">
-                      <span className="font-semibold text-gray-800 dark:text-white">
+                    <td className={cx(TABLE.td, "text-right whitespace-nowrap tabular-nums")}>
+                      <span className="font-semibold text-bp-text">
                         {formatPrice(item?.total_price)}
                       </span>
-                      <span className="text-xs text-gray-500 ml-1">so'm</span>
+                      <span className="text-xs font-medium text-bp-muted ml-1">so'm</span>
                     </td>
-                    <td className="px-4 py-4 text-sm text-gray-500 dark:text-gray-400">
+                    <td className={cx(TABLE.td, "text-bp-muted whitespace-nowrap tabular-nums")}>
                       {formatDate(item?.created_at)}
                     </td>
                   </tr>
@@ -665,14 +663,14 @@ const OrderView = () => {
 
       {/* Pagination */}
       {total > 0 && (
-        <div className="flex justify-center py-4">
+        <div className="flex justify-center pt-4 lg:border-t lg:border-bp-border lg:py-3.5">
           <Pagination
             showSizeChanger
             current={page}
             total={total}
             pageSize={limit}
             onChange={onChange}
-            className="[&_.ant-pagination-item-active]:bg-purple-600 [&_.ant-pagination-item-active]:border-purple-600 [&_.ant-pagination-item-active_a]:text-white"
+            className="tabular-nums [&_.ant-pagination-item]:rounded-bp-seg! [&_.ant-pagination-item-active]:bp-gradient! [&_.ant-pagination-item-active]:border-transparent! [&_.ant-pagination-item-active_a]:text-white! dark:[&_.ant-select-selector]:border-bp-line! dark:[&_.ant-select-selector]:bg-bp-card! dark:[&_.ant-select-selector]:text-bp-text! dark:[&_.ant-select-arrow]:text-bp-faint!"
           />
         </div>
       )}
