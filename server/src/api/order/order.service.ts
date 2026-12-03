@@ -205,6 +205,21 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
     return fieldPath.split('.').reduce((o, k) => o?.[k], obj);
   }
 
+  /**
+   * Market guruhiga Telegram xabari — tranzaksiya commit bo'lgandan KEYIN,
+   * `await`SIZ. Telegram sekin yoki ishlamasa ham buyurtma oqimi kutmaydi
+   * va qulflar ushlab turilmaydi; xato faqat jurnalga yoziladi.
+   */
+  private sendGroupNoticeAfterCommit(groupId: string | null, text: string) {
+    void Promise.resolve()
+      .then(() => this.botService.sendMessageToGroup(groupId, text))
+      .catch((err) =>
+        this.logger.warn(
+          `Telegram guruh xabari yuborilmadi: ${err instanceof Error ? err.message : String(err)}`,
+        ),
+      );
+  }
+
   private formatPrice(value: number | string) {
     const numeric = Number(value) || 0;
     return numeric.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -3731,8 +3746,14 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
       );
 
       // Bulk amalda har order uchun alohida xabar yuborilmaydi
+      // ⚠️ Xabar matni SHU YERDA tayyorlanadi, yuborish esa commit'dan KEYIN
+      // (pastda) — `await`siz. Avval Telegram javobi tranzaksiya ichida
+      // kutilardi: buyurtma va kassa qatorlari qulfda turardi va Telegram
+      // sekinlashsa har bir bekor qilish tizimni ushlab turardi (audit
+      // integrations-8 / data-5).
+      let cancelNotice: [string | null, string] | null = null;
       if (!options?.skipNotification) {
-        await this.botService.sendMessageToGroup(
+        cancelNotice = [
           telegramGroup?.group_id || null,
           `*❌ Buyurtma bekor qilindi!*\n\n` +
             `👤 *Mijoz:* ${customer?.name}\n` +
@@ -3750,10 +3771,11 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
             `📞 *Kurier bilan aloqa:* ${post?.courier?.phone_number || '-'}\n` +
             `👨‍💼 *Operator:* ${order.operator || '-'}\n\n` +
             `📝 *Izoh:* ${order.comment || '-'}\n`,
-        );
+        ];
       }
 
       await queryRunner.commitTransaction();
+      if (cancelNotice) this.sendGroupNoticeAfterCommit(...cancelNotice);
       // Marketga xabar — commit'dan KEYIN, `await`SIZ. Telegram sekin yoki
       // ishlamay qolsa ham sotuv oqimi TO'XTAMASLIGI kerak.
       this.extraCostRequests.notifyMarketAboutRequest(
@@ -4423,6 +4445,10 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
         marketId,
         Group_type.CANCEL,
       );
+      // ⚠️ Telegram xabarlari shu yerda YIG'ILADI va commit'dan KEYIN
+      // `await`siz yuboriladi (audit integrations-8 / data-5): avval ular
+      // buyurtma va kassa qatorlari qulfda turganda kutilardi.
+      const groupNotices: Array<[string | null, string]> = [];
 
       // 🔟 ✅ To‘g‘rilangan cancel order logikasi
       if (totalNewQty < totalOldQty) {
@@ -4491,7 +4517,7 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
             relations: ['items', 'items.product'],
           });
 
-          await this.botService.sendMessageToGroup(
+          groupNotices.push([
             telegramGroup?.group_id || null,
             `*⚠️❌ Qisman bekor qilindi!*\n\n` +
               `👤 *Mijoz:* ${customer?.name}\n` +
@@ -4509,11 +4535,11 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
               `📞 *Kurier bilan aloqa:* ${post?.courier?.phone_number || '-'}\n` +
               `👨‍💼 *Operator:* ${order.operator || '-'}\n\n` +
               `📝 *Izoh:* ${canceled?.comment || '-'}\n`,
-          );
+          ]);
         }
       }
 
-      await this.botService.sendMessageToGroup(
+      groupNotices.push([
         telegramGroup?.group_id || null,
         `*⚠️ Buyurtma arzonroq sotildi!*\n\n` +
           `👤 *Mijoz:* ${customer?.name}\n` +
@@ -4532,9 +4558,12 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
           `📞 *Kurier bilan aloqa:* ${post?.courier?.phone_number || '-'}\n` +
           `👨‍💼 *Operator:* ${order.operator || '-'}\n\n` +
           `📝 *Izoh:* ${order.comment || '-'}\n`,
-      );
+      ]);
 
       await queryRunner.commitTransaction();
+      for (const notice of groupNotices) {
+        this.sendGroupNoticeAfterCommit(...notice);
+      }
       // Marketga xabar — commit'dan KEYIN, `await`SIZ. Telegram sekin yoki
       // ishlamay qolsa ham sotuv oqimi TO'XTAMASLIGI kerak.
       this.extraCostRequests.notifyMarketAboutRequest(

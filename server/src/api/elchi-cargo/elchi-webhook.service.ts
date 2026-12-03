@@ -1,3 +1,5 @@
+import { truncatedPayload } from 'src/common/utils/webhook-payload.util';
+import { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -144,23 +146,35 @@ export class ElchiWebhookService {
     const { eventId, synthesized } = this.resolveEventId(payload, args.rawBody);
 
     // ===== 3. JURNALGA INSERT — takrorni shu yerda tutamiz =====
+    /**
+     * ⚠️ `insert`, `save` EMAS (2026-12-03 audit, integrations-6).
+     *
+     * `save()` PK bo'yicha avval SELECT qiladi va qator bo'lsa UPDATE
+     * qiladi — unique violation HECH QACHON chiqmasdi, ya'ni pastdagi takror
+     * himoyasi umuman ishlamasdi: Elchi bir hodisani qayta yuborsa, u qayta
+     * bajarilardi (rollbackdan keyin eski "sotildi" kelsa buyurtma yana
+     * sotilardi). `insert()` takror kalitda xato beradi.
+     */
     let logRow: ElchiWebhookLogEntity;
     try {
-      logRow = await this.logRepo.save(
-        this.logRepo.create({
-          event_id: eventId,
-          synthesized_key: synthesized,
-          event_type: payload.event ?? null,
-          elchi_shipment_id:
-            payload.shipment_id != null ? String(payload.shipment_id) : null,
-          external_order_id: payload.external_order_id ?? null,
-          elchi_status: payload.status ?? null,
-          signature_valid: true,
-          status: 'success',
-          raw_payload: payload as unknown as Record<string, unknown>,
-          received_at: Date.now(),
-          processed_at: null,
-        }),
+      logRow = this.logRepo.create({
+        event_id: eventId,
+        synthesized_key: synthesized,
+        event_type: payload.event ?? null,
+        elchi_shipment_id:
+          payload.shipment_id != null ? String(payload.shipment_id) : null,
+        external_order_id: payload.external_order_id ?? null,
+        elchi_status: payload.status ?? null,
+        signature_valid: true,
+        status: 'success',
+        raw_payload: payload as unknown as Record<string, unknown>,
+        received_at: Date.now(),
+        processed_at: null,
+      });
+      // `insert` ning tipi jsonb (`raw_payload`) ni chuqur qisman tur deb
+      // talqin qiladi — qiymat aynan entity, shuning uchun aniq tur beramiz.
+      await this.logRepo.insert(
+        logRow as QueryDeepPartialEntity<ElchiWebhookLogEntity>,
       );
     } catch (error) {
       if (!this.isUniqueViolation(error)) throw error;
@@ -168,11 +182,35 @@ export class ElchiWebhookService {
       // Ayni `event_id` allaqachon bor. Agar oldingi urinish MUVAFFAQIYATSIZ
       // bo'lgan bo'lsa — qayta ishlashga ruxsat beramiz (aks holda vaqtinchalik
       // xato hodisani abadiy yo'q qilardi). Aks holda — haqiqiy takror.
+      //
+      // ⚠️ Imzosi XATO qator ham takror hisoblanmaydi: aks holda begona
+      // odam haqiqiy hodisa id'si bilan soxta so'rov yuborib, kalitni oldindan
+      // egallab qo'yardi va keyin kelgan HAQIQIY hodisa "takror" deb
+      // tashlab yuborilardi.
       const existing = await this.logRepo.findOne({
         where: { event_id: eventId },
       });
-      if (existing && existing.status !== 'failed') {
+      if (
+        existing &&
+        existing.status !== 'failed' &&
+        existing.signature_valid !== false
+      ) {
         return { http_status: 200, message: 'Takror (allaqachon ishlangan)' };
+      }
+      if (existing && existing.signature_valid === false) {
+        // Soxta qatorni haqiqiy hodisa ma'lumoti bilan almashtiramiz.
+        await this.logRepo.update({ event_id: eventId }, {
+          signature_valid: true,
+          status: 'success',
+          error_message: null,
+          event_type: payload.event ?? null,
+          elchi_shipment_id:
+            payload.shipment_id != null ? String(payload.shipment_id) : null,
+          external_order_id: payload.external_order_id ?? null,
+          elchi_status: payload.status ?? null,
+          raw_payload: payload as unknown as Record<string, unknown>,
+          received_at: Date.now(),
+        } as never);
       }
       logRow =
         existing ??
@@ -601,7 +639,12 @@ export class ElchiWebhookService {
           signature_valid: args.signatureValid,
           status: args.status,
           error_message: args.errorMessage,
-          raw_payload: args.payload as unknown as Record<string, unknown>,
+          // ⚠️ Imzosiz so'rovning to'liq tanasi saqlanmaydi — begona odam
+          // ko'p katta so'rov yuborib diskni to'ldira olardi (audit
+          // integrations-5). Tashxis uchun qisqa parcha yetarli.
+          raw_payload: args.signatureValid
+            ? (args.payload as unknown as Record<string, unknown>)
+            : truncatedPayload(args.rawBody),
           received_at: Date.now(),
           processed_at: Date.now(),
         }),
