@@ -5020,7 +5020,24 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
       // === ROLLBACK FOR PARTLY PAID (superadmin) ===
 
       if (order.status === Order_status.PARTLY_PAID && isSuperAdmin) {
-        const marketDiff = Number(order.paid_amount || 0);
+        /**
+         * ⚠️ SOTUVDA YOZILGAN TO'LIQ SUMMA QAYTARILADI — `paid_amount` EMAS.
+         *
+         * Sotuvda market kassasiga `total_price − tarif` (masalan 170 000)
+         * yoziladi; to'lovda kassadan to'langan qism (masalan 100 000)
+         * ayriladi. Avval rollback FAQAT `paid_amount` ni ayirardi: sotuv
+         * bekor bo'lsa ham to'lanmagan 70 000 marketning hisobida qolib
+         * ketardi, buyurtma qayta sotilganda esa yana 170 000 yozilardi —
+         * bitta sotuv uchun marketga ortiqcha pul (2026-12-03 audit,
+         * money-2). Elchi sotuvni bekor qilganda ham shu yo'l ishlaydi.
+         *
+         * To'g'ri natija PAID shoxi bilan bir xil: sotuv krediti to'liq
+         * qaytariladi, ya'ni market faqat AYNAN o'ziga to'langan summaga
+         * qarzdor bo'lib qoladi (170 000 − 100 000 − 170 000 = −100 000).
+         * Qarzdan avtomatik yopilgan to'lov (`autoPay`) holatida ham shu
+         * to'g'ri: qarz sotuvdan oldingi holatiga qaytadi.
+         */
+        const marketDiff = Number(order.total_price) - Number(marketTarif);
         const courierDiff = Math.max(
           Number(order.total_price) - Number(courierTarif),
           0,
@@ -5029,9 +5046,8 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
         /**
          * ⚠️ SOLD/PAID shoxi bilan BIR XIL NAQSH.
          *
-         * Bu yerda ishoralar hozircha doim manfiy: `marketDiff` =
-         * `paid_amount` (>= 0), `courierDiff` esa `Math.max(..., 0)` bilan
-         * qisilgan. Ya'ni `EXPENSE` bugun TO'G'RI chiqadi.
+         * `marketDiff` endi SOLD/PAID shoxidagi kabi `total_price − tarif`
+         * (ishorali), `courierDiff` esa `Math.max(..., 0)` bilan qisilgan.
          *
          * Shunga qaramay yo'nalish baribir `delta` dan hosil qilinadi va
          * `source_type` ham `ROLLBACK_CORRECTION` ga ko'chiriladi:
@@ -5042,7 +5058,7 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
         const marketDelta = -marketDiff;
         const courierDelta = -courierDiff;
 
-        // Market kassasidan aynan paid_amount miqdorini ayiramiz
+        // Market kassasidan sotuvda yozilgan to'liq summani ayiramiz
         // ⚠️ ATOMIK (bloker B1)
         {
           const res = await applyCashboxDelta(queryRunner.manager, {
