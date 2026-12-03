@@ -1,9 +1,7 @@
 import { memo } from "react";
 import { House, ShoppingBag, Apple, Calendar1, CreditCard, Users, Bot, Receipt, PackageCheck } from "lucide-react";
-import SidebarLink from "./SidebarLink";
+import SidebarNav from "./SidebarNav";
 import { useTranslation } from "react-i18next";
-import { useSelector } from "react-redux";
-import type { RootState } from "../../app/store";
 import { useExtraCost } from "../../shared/api/hooks/useExtraCost";
 import { useMarketHandover } from "../../shared/api/hooks/useMarketHandover";
 
@@ -52,19 +50,8 @@ const MarketSidebar = () => {
     { to: "/market-operators", icon: <Users />, label: t("market_operators") },
     { to: "/ai-balance", icon: <Bot />, label: t("ai_balance") },
   ];
-      const sidebarRedux = useSelector((state: RootState) => state.sidebar);
 
-  return (
-    <div className="bg-[var(--color-bg-py)] pt-6 dark:bg-[var(--color-dark-bg-py)] dark:text-[#E7E3FCE5] h-full">
-      <ul className={`flex flex-col gap-1.5 mr-4 ${!sidebarRedux.isOpen ? "w-[60px] transition-all duration-300 ease-in-out" : "w-61"}`}>
-        {links.map((link, i) => (
-          <li key={i}>
-            <SidebarLink {...link} />
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
+  return <SidebarNav links={links} />;
 };
 
 export default memo(MarketSidebar);

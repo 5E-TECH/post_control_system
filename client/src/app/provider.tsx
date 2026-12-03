@@ -67,9 +67,22 @@ const ThemedShell = ({ children }: { children: ReactNode }) => {
         algorithm: isDark
           ? antdTheme.darkAlgorithm
           : antdTheme.defaultAlgorithm,
+        // «Brend» dizayn tizimi bilan bir xil qiymatlar
+        // (shared/styles/brand.css). Balandlik (controlHeight) ataylab
+        // o'zgartirilmagan: zich jadvallar buzilmasin; sahifalar yangi
+        // dizaynga o'tganda `size="large"` (40 px) ni o'zi tanlaydi.
         token: {
-          // Loyihaning brand rangiga moslashtirish — purple/indigo
           colorPrimary: "#7C3AED",
+          fontFamily:
+            '"Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif',
+          borderRadius: 10,
+          borderRadiusLG: 16,
+          borderRadiusSM: 8,
+          colorBorder: isDark ? "#3A3550" : "#E4E1EE",
+          colorBorderSecondary: isDark ? "#312C44" : "#ECEAF3",
+          colorBgLayout: isDark ? "#14121C" : "#F4F5FA",
+          colorBgContainer: isDark ? "#221F2F" : "#FFFFFF",
+          colorBgElevated: isDark ? "#272436" : "#FFFFFF",
         },
       }}
     >

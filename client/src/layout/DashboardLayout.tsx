@@ -60,20 +60,20 @@ const DashboardLayout = () => {
     const sidebarRedux = useSelector((state: RootState) => state.sidebar);
 
   return (
-    <div className={`h-screen grid grid-rows-[auto_1fr_auto] max-[650px]:grid-cols-[1fr] bg-[#F4F5FA] dark:bg-[var(--color-dark-bg-py)] dark:text-[#E7E3FCE5] pr-4 relative transition-all duration-300 ease-in-out ${!sidebarRedux.isOpen ? "grid-cols-[60px_1fr]" : "grid-cols-[250px_1fr]" }`}>
+    <div className={`h-screen grid grid-rows-[auto_1fr_auto] max-[650px]:grid-cols-[1fr] bg-bp-page text-bp-text relative transition-all duration-300 ease-in-out ${!sidebarRedux.isOpen ? "grid-cols-[80px_1fr]" : "grid-cols-[244px_1fr]" }`}>
       {/* Navbar */}
       <div className="col-span-2">
         <Header />
       </div>
 
       {/* Sidebar */}
-      <aside className="row-span-1 overflow-y-auto bg-[#F4F5FA] dark:bg-[var(--color-dark-bg-py)] max-[650px]:hidden">
+      <aside className="row-span-1 overflow-y-auto bg-bp-page max-[650px]:hidden">
         {sidebar}
       </aside>
 
       {/* Dashboard container */}
-      <div className="overflow-y-auto bg-[#F4F5FA] dark:bg-[var(--color-dark-bg-py)] pl-4 pb-8 max-[650px]:pb-[calc(6rem+env(safe-area-inset-bottom,0px))]">
-        <main ref={mainRef} className="w-full h-full bg-[#fff] dark:bg-[#312d48] rounded-4xl overflow-y-auto [&>*]:min-h-full">
+      <div className="overflow-y-auto bg-bp-page pl-4 pr-4 pt-4 pb-8 max-[650px]:pb-[calc(6rem+env(safe-area-inset-bottom,0px))]">
+        <main ref={mainRef} className="w-full h-full bg-bp-main border border-transparent dark:border-bp-border rounded-bp-main shadow-bp-main overflow-y-auto [&>*]:min-h-full">
           <Suspense fallback={<Suspensee />}>
             <Outlet />
           </Suspense>

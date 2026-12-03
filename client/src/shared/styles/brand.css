@@ -1,0 +1,152 @@
+/*
+ * BEEPOST «BREND» DIZAYN TIZIMI — yagona manba.
+ *
+ * Ranglar, burchaklar, soyalar va shrift shu yerda. Sahifalar xom HEX
+ * yozmaydi — `bg-bp-card`, `text-bp-muted`, `rounded-bp-card`,
+ * `shadow-bp-card`, `bp-gradient` kabi klasslardan foydalanadi.
+ * Tungi rejim `<html class="dark">` orqali: o'zgaruvchilar qayta
+ * belgilanadi, klasslar bir xil qoladi (`dark:` yozish shart emas).
+ *
+ * Gradient (binafsha → indigo) faqat uch joyda: asosiy tugma, menyudagi
+ * tanlangan bo'lim va sahifa sarlavhasi belgisi. Qolgan hamma narsa oq
+ * karta + yumshoq soya.
+ */
+
+:root {
+  --bp-page: #f4f5fa;
+  --bp-main: #ffffff;
+  --bp-card: #ffffff;
+  --bp-card-2: #fbfafe;
+  --bp-strip: #faf8ff;
+  --bp-sub: #f3f1fa;
+  --bp-border: #eceaf3;
+  --bp-line: #e4e1ee;
+  --bp-text: #1e1b2e;
+  --bp-muted: #635e77;
+  --bp-faint: #8a859c;
+  --bp-nav: #3b3650;
+
+  --bp-brand: #7c3aed;
+  --bp-brand-soft: #f1ebff;
+  --bp-brand-ink: #6d28d9;
+  --bp-focus: #8b5cf6;
+  --bp-head: #f6f2ff;
+  --bp-head-ink: #5b21b6;
+
+  --bp-ok: #15803d;
+  --bp-ok-soft: #dcfce7;
+  --bp-bad: #b91c1c;
+  --bp-bad-soft: #fee2e2;
+  --bp-warn: #b45309;
+  --bp-warn-soft: #fef3c7;
+  --bp-info: #1d4ed8;
+  --bp-info-soft: #dbeafe;
+  --bp-danger: #dc2626;
+  --bp-danger-line: #fca5a5;
+
+  --bp-shadow-main: 0 1px 2px rgba(23, 16, 54, 0.04), 0 10px 30px rgba(23, 16, 54, 0.06);
+  --bp-shadow-card: 0 1px 2px rgba(23, 16, 54, 0.04), 0 6px 18px rgba(76, 29, 149, 0.06);
+  --bp-shadow-brand: 0 6px 16px rgba(91, 60, 230, 0.28);
+  --bp-shadow-seg: 0 1px 3px rgba(23, 16, 54, 0.12);
+  --bp-shadow-pop: 0 12px 32px rgba(23, 16, 54, 0.14);
+  --bp-ring: 0 0 0 3px rgba(139, 92, 246, 0.15);
+}
+
+.dark {
+  --bp-page: #14121c;
+  --bp-main: #1c1a27;
+  --bp-card: #221f2f;
+  --bp-card-2: #272436;
+  --bp-strip: #201d2c;
+  --bp-sub: #2a2639;
+  --bp-border: #312c44;
+  --bp-line: #3a3550;
+  --bp-text: #eeebf7;
+  --bp-muted: #a7a2bc;
+  --bp-faint: #7e7994;
+  --bp-nav: #dad6e8;
+
+  --bp-brand-soft: rgba(140, 87, 255, 0.18);
+  --bp-brand-ink: #d2c1ff;
+  --bp-head: rgba(140, 87, 255, 0.12);
+  --bp-head-ink: #d2c1ff;
+
+  --bp-ok: #86efac;
+  --bp-ok-soft: rgba(34, 197, 94, 0.15);
+  --bp-bad: #fca5a5;
+  --bp-bad-soft: rgba(239, 68, 68, 0.15);
+  --bp-warn: #fcd34d;
+  --bp-warn-soft: rgba(245, 158, 11, 0.15);
+  --bp-info: #93c5fd;
+  --bp-info-soft: rgba(59, 130, 246, 0.15);
+  --bp-danger: #f87171;
+  --bp-danger-line: #7f1d1d;
+
+  --bp-shadow-main: none;
+  --bp-shadow-card: none;
+  --bp-shadow-brand: none;
+  --bp-shadow-seg: none;
+  --bp-shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-bp-main: 20px;
+  --radius-bp-card: 16px;
+  --radius-bp-in: 12px;
+  --radius-bp-ctl: 10px;
+  --radius-bp-seg: 8px;
+  --radius-bp-pill: 8px;
+}
+
+@theme inline {
+  --color-bp-page: var(--bp-page);
+  --color-bp-main: var(--bp-main);
+  --color-bp-card: var(--bp-card);
+  --color-bp-card-2: var(--bp-card-2);
+  --color-bp-strip: var(--bp-strip);
+  --color-bp-sub: var(--bp-sub);
+  --color-bp-border: var(--bp-border);
+  --color-bp-line: var(--bp-line);
+  --color-bp-text: var(--bp-text);
+  --color-bp-muted: var(--bp-muted);
+  --color-bp-faint: var(--bp-faint);
+  --color-bp-nav: var(--bp-nav);
+  --color-bp-brand: var(--bp-brand);
+  --color-bp-brand-soft: var(--bp-brand-soft);
+  --color-bp-brand-ink: var(--bp-brand-ink);
+  --color-bp-focus: var(--bp-focus);
+  --color-bp-head: var(--bp-head);
+  --color-bp-head-ink: var(--bp-head-ink);
+  --color-bp-ok: var(--bp-ok);
+  --color-bp-ok-soft: var(--bp-ok-soft);
+  --color-bp-bad: var(--bp-bad);
+  --color-bp-bad-soft: var(--bp-bad-soft);
+  --color-bp-warn: var(--bp-warn);
+  --color-bp-warn-soft: var(--bp-warn-soft);
+  --color-bp-info: var(--bp-info);
+  --color-bp-info-soft: var(--bp-info-soft);
+  --color-bp-danger: var(--bp-danger);
+  --color-bp-danger-line: var(--bp-danger-line);
+
+  --shadow-bp-main: var(--bp-shadow-main);
+  --shadow-bp-card: var(--bp-shadow-card);
+  --shadow-bp-brand: var(--bp-shadow-brand);
+  --shadow-bp-seg: var(--bp-shadow-seg);
+  --shadow-bp-pop: var(--bp-shadow-pop);
+  --shadow-bp-ring: var(--bp-ring);
+}
+
+/* Brend gradienti — faqat asosiy tugma, tanlangan menyu va sarlavha belgisi. */
+@utility bp-gradient {
+  background-image: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+}
+
+/* Klaviatura bilan yurganda aniq ko'rinadigan fokus halqasi. */
+@utility bp-focus {
+  &:focus-visible {
+    outline: 2px solid var(--bp-focus);
+    outline-offset: 2px;
+  }
+}
