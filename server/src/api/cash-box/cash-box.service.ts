@@ -1173,6 +1173,9 @@ export class CashBoxService
 
       const mainCashbox = await transaction.manager.findOne(CashEntity, {
         where: { cashbox_type: Cashbox_type.MAIN },
+        // ⚠️ Qator qulfi: ikki kassa amali bir vaqtda o'qib-yozsa, biri
+        // ikkinchisining summasini o'chirib yuborardi (audit money-1).
+        lock: { mode: 'pessimistic_write' },
       });
       if (!mainCashbox) {
         throw new NotFoundException('Main cashbox not found');
@@ -1466,6 +1469,9 @@ export class CashBoxService
 
       const mainCashbox = await queryRunner.manager.findOne(CashEntity, {
         where: { cashbox_type: Cashbox_type.MAIN },
+        // ⚠️ Qator qulfi: ikki kassa amali bir vaqtda o'qib-yozsa, biri
+        // ikkinchisining summasini o'chirib yuborardi (audit money-1).
+        lock: { mode: 'pessimistic_write' },
       });
       if (!mainCashbox) throw new NotFoundException('Main cashbox not found');
 
@@ -2196,6 +2202,9 @@ export class CashBoxService
       await this.requireOpenShift();
       const mainCashbox = await queryRunner.manager.findOne(CashEntity, {
         where: { cashbox_type: Cashbox_type.MAIN },
+        // ⚠️ Qator qulfi: ikki kassa amali bir vaqtda o'qib-yozsa, biri
+        // ikkinchisining summasini o'chirib yuborardi (audit money-1).
+        lock: { mode: 'pessimistic_write' },
       });
       if (!mainCashbox) {
         throw new NotFoundException('Main cashbox not found');
@@ -2289,6 +2298,9 @@ export class CashBoxService
       await this.requireOpenShift();
       const mainCashbox = await queryRunner.manager.findOne(CashEntity, {
         where: { cashbox_type: Cashbox_type.MAIN },
+        // ⚠️ Qator qulfi: ikki kassa amali bir vaqtda o'qib-yozsa, biri
+        // ikkinchisining summasini o'chirib yuborardi (audit money-1).
+        lock: { mode: 'pessimistic_write' },
       });
       if (!mainCashbox) {
         throw new NotFoundException('Main cashbox not found');
@@ -2382,6 +2394,9 @@ export class CashBoxService
       }
       const mainCashbox = await queryRunner.manager.findOne(CashEntity, {
         where: { cashbox_type: Cashbox_type.MAIN },
+        // ⚠️ Qator qulfi: ikki kassa amali bir vaqtda o'qib-yozsa, biri
+        // ikkinchisining summasini o'chirib yuborardi (audit money-1).
+        lock: { mode: 'pessimistic_write' },
       });
       if (!mainCashbox) {
         throw new NotFoundException('Main cashbox not found');
@@ -2503,6 +2518,9 @@ export class CashBoxService
       }
       const mainCashbox = await queryRunner.manager.findOne(CashEntity, {
         where: { cashbox_type: Cashbox_type.MAIN },
+        // ⚠️ Qator qulfi: ikki kassa amali bir vaqtda o'qib-yozsa, biri
+        // ikkinchisining summasini o'chirib yuborardi (audit money-1).
+        lock: { mode: 'pessimistic_write' },
       });
       if (!mainCashbox) throw new NotFoundException('Main cashbox not found');
 
