@@ -259,6 +259,14 @@ export class CashBoxService
     cardId: string,
     delta: number,
   ): Promise<CashboxCardEntity> {
+    /**
+     * ⚠️ Bo'sh `cardId` — xato (2026-12-03 audit, money-6). TypeORM
+     * `where: { id: null }` shartini JIMGINA tashlab yuboradi va birinchi
+     * uchragan kartani (hatto arxivlanganini ham) qulflab o'zgartirardi.
+     */
+    if (!cardId) {
+      throw new BadRequestException("Karta tanlanmagan — to'lov turini tekshiring");
+    }
     const card = await manager.findOne(CashboxCardEntity, {
       where: { id: cardId },
       lock: { mode: 'pessimistic_write' },
@@ -2199,6 +2207,9 @@ export class CashBoxService
     await queryRunner.connect();
     await queryRunner.startTransaction();
     try {
+      // To'lov turi ko'rsatilmasa — NAQD (audit money-6). Avval bo'sh tur
+      // karta shoxiga tushib, tasodifiy kartani o'zgartirardi.
+      updateCashboxDto.type = updateCashboxDto.type ?? PaymentMethod.CASH;
       await this.requireOpenShift();
       const mainCashbox = await queryRunner.manager.findOne(CashEntity, {
         where: { cashbox_type: Cashbox_type.MAIN },
@@ -2295,6 +2306,9 @@ export class CashBoxService
     await queryRunner.connect();
     await queryRunner.startTransaction();
     try {
+      // To'lov turi ko'rsatilmasa — NAQD (audit money-6). Avval bo'sh tur
+      // karta shoxiga tushib, tasodifiy kartani o'zgartirardi.
+      updateCashboxDto.type = updateCashboxDto.type ?? PaymentMethod.CASH;
       await this.requireOpenShift();
       const mainCashbox = await queryRunner.manager.findOne(CashEntity, {
         where: { cashbox_type: Cashbox_type.MAIN },
@@ -2384,6 +2398,9 @@ export class CashBoxService
     await queryRunner.connect();
     await queryRunner.startTransaction();
     try {
+      // To'lov turi ko'rsatilmasa — NAQD (audit money-6). Avval bo'sh tur
+      // karta shoxiga tushib, tasodifiy kartani o'zgartirardi.
+      salaryDto.type = salaryDto.type ?? PaymentMethod.CASH;
       await this.requireOpenShift();
       const { user_id, amount } = salaryDto;
       const staff = await queryRunner.manager.findOne(UserEntity, {
@@ -4117,40 +4134,60 @@ export class CashBoxService
    */
   async openShift(user: JwtPayload) {
     try {
-      // Check if there's already an open shift
-      const existingOpenShift = await this.shiftRepo.findOne({
-        where: { status: ShiftStatus.OPEN },
-      });
+      /**
+       * ⚠️ BIR VAQTDA FAQAT BITTA OCHIQ SMENA (2026-12-03 audit, data-7).
+       *
+       * Avval "ochiq smena bormi?" tekshiruvi va yangi smena yozuvi alohida
+       * edi: ikki xodim bir vaqtda bossa, ikkalasi ham "yo'q" deb ko'rib
+       * ikkita ochiq smena yaratardi — keyin hisobotlar ixtiyoriy birini
+       * olardi. Endi tekshiruv va yozuv bitta tranzaksiyada, tranzaksiya
+       * qulfi ostida — ikkinchi so'rov birinchisi tugashini kutadi.
+       */
+      const { shift, openingCash, openingCard } =
+        await this.dataSource.transaction(async (manager) => {
+          await manager.query('SELECT pg_advisory_xact_lock(hashtext($1))', [
+            'cashbox_shift_open',
+          ]);
+          const shifts = manager.withRepository(this.shiftRepo);
 
-      if (existingOpenShift) {
-        throw new BadRequestException('Ochiq smena mavjud. Avval uni yoping!');
-      }
+          // Check if there's already an open shift
+          const existingOpenShift = await shifts.findOne({
+            where: { status: ShiftStatus.OPEN },
+          });
 
-      // Get main cashbox balance
-      const mainCashbox = await this.cashboxRepo.findOne({
-        where: { cashbox_type: Cashbox_type.MAIN },
-      });
+          if (existingOpenShift) {
+            throw new BadRequestException(
+              'Ochiq smena mavjud. Avval uni yoping!',
+            );
+          }
 
-      if (!mainCashbox) {
-        throw new NotFoundException('Main cashbox not found');
-      }
+          // Get main cashbox balance
+          const mainCashbox = await manager.findOne(CashEntity, {
+            where: { cashbox_type: Cashbox_type.MAIN },
+          });
 
-      // Kassaning hozirgi haqiqiy balansini olish
-      // balance_cash va balance_card har bir tranzaksiyada yangilanadi,
-      // shuning uchun smenalar orasida bo'lgan tranzaksiyalar ham hisobga olinadi
-      const openingCash = mainCashbox.balance_cash ?? 0;
-      const openingCard = mainCashbox.balance_card ?? 0;
+          if (!mainCashbox) {
+            throw new NotFoundException('Main cashbox not found');
+          }
 
-      // Create new shift
-      const shift = this.shiftRepo.create({
-        opened_by: user.id,
-        opened_at: Date.now(),
-        status: ShiftStatus.OPEN,
-        opening_balance_cash: openingCash,
-        opening_balance_card: openingCard,
-      });
+          // Kassaning hozirgi haqiqiy balansini olish
+          // balance_cash va balance_card har bir tranzaksiyada yangilanadi,
+          // shuning uchun smenalar orasida bo'lgan tranzaksiyalar ham hisobga olinadi
+          const cash = mainCashbox.balance_cash ?? 0;
+          const card = mainCashbox.balance_card ?? 0;
 
-      await this.shiftRepo.save(shift);
+          // Create new shift
+          const created = shifts.create({
+            opened_by: user.id,
+            opened_at: Date.now(),
+            status: ShiftStatus.OPEN,
+            opening_balance_cash: cash,
+            opening_balance_card: card,
+          });
+
+          await shifts.save(created);
+          return { shift: created, openingCash: cash, openingCard: card };
+        });
 
       this.activityLog.log({
         entity_type: 'shift',

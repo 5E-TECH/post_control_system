@@ -60,9 +60,9 @@ export class UserEntity extends BaseEntity {
    * shu bois to'siq ORM qatlamiga ko'chirildi: endi ustun SELECT ga
    * umuman qo'shilmaydi.
    *
-   * Hash butun serverda FAQAT bitta joyda o'qiladi — `signIn`
-   * (`bcrypt.compare`), u yerda `addSelect('user.password')` bilan
-   * ATAYLAB so'raladi.
+   * Hash butun serverda FAQAT ikki joyda o'qiladi — `signIn` va
+   * `selfUpdate` (joriy parolni tekshirish), ikkalasida ham
+   * `addSelect('user.password')` bilan ATAYLAB so'raladi.
    *
    * ⚠️ YOZISHGA ta'sir qilmaydi: `user.password = ...` + `save()`
    * avvalgidek ishlaydi. Yuklanganda `undefined` bo'lgan maydonni TypeORM

@@ -1,3 +1,4 @@
+import { redactedJson } from 'src/common/utils/redact-pii.util';
 import {
   HttpException,
   Injectable,
@@ -302,9 +303,11 @@ export class LdgApiService {
       `LDG so'rov muvaffaqiyatsiz: ${method} ${path} - ${status ?? 'no-status'}${errCode} - ${message} (req=${reqId})${errorsStr}`,
     );
 
-    // Body'ni ham log qilamiz (debug uchun) — sezgir maydonlar yo'q
+    // Body tuzilmasi (debug uchun). ⚠️ Avval to'liq tana yozilardi — unda
+    // qabul qiluvchining ismi, telefoni va manzili bor edi (audit
+    // integrations-13). Endi shaxsiy qiymatlar `***` bilan yashiriladi.
     if (status === 422 && body) {
-      this.logger.error(`LDG so'rov body (422 debug): ${JSON.stringify(body)}`);
+      this.logger.error(`LDG so'rov body (422 debug): ${redactedJson(body)}`);
     }
 
     if (status) {

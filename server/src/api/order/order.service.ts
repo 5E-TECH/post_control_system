@@ -818,6 +818,9 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
       return toNew();
     }
 
+    // Yuborishdan OLDINGI holat — yakuniy yozuv faqat shu holat o'zgarmagan
+    // bo'lsagina statusni qo'yadi (pastga qarang).
+    const entryStatus = order.status;
     // Guruhga yuboriladigan xabar CREATED (tasdiq kutilmoqda) holatini ko'rsatsin.
     order.status = Order_status.CREATED;
     const sendResults = await Promise.all(
@@ -839,18 +842,39 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
       return toNew();
     }
 
-    // Yuborildi — CREATED (tasdiq kutilmoqda) + xabar havolalari.
-    await this.dataSource.manager.update(
-      OrderEntity,
-      { id: order.id },
-      {
+    /**
+     * Yuborildi — CREATED (tasdiq kutilmoqda) + xabar havolalari.
+     *
+     * ⚠️ Status FAQAT yuborish davomida o'zgarmagan bo'lsa qo'yiladi
+     * (2026-12-03 audit, orders-12). Guruhlarga yuborish `Promise.all` bilan
+     * vaqt oladi: birinchi guruhda ✅ bosilib buyurtma NEW bo'lsa-yu, keyin
+     * bu yozuv uni so'zsiz CREATED ga qaytarsa, buyurtma ro'yxatlardan
+     * yo'qolar, Telegram esa "tasdiqlandi" ko'rsatardi.
+     */
+    const createBotMessages = [
+      ...(order.create_bot_messages || []),
+      ...messageRefs,
+    ];
+    const statusSet = await this.dataSource.manager
+      .createQueryBuilder()
+      .update(OrderEntity)
+      .set({
         status: Order_status.CREATED,
-        create_bot_messages: [
-          ...(order.create_bot_messages || []),
-          ...messageRefs,
-        ],
-      },
-    );
+        create_bot_messages: createBotMessages,
+      })
+      .where('id = :id', { id: order.id })
+      .andWhere('status = :entryStatus', { entryStatus })
+      .execute();
+    if (!statusSet.affected) {
+      // Kimdir allaqachon tasdiqladi/bekor qildi — holatga tegmaymiz,
+      // faqat xabar havolalarini saqlaymiz (keyingi tahrirlar uchun kerak).
+      await this.dataSource.manager.update(
+        OrderEntity,
+        { id: order.id },
+        { create_bot_messages: createBotMessages },
+      );
+      return 'new';
+    }
     return 'created';
   }
 
@@ -1236,6 +1260,9 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
     limit: number = 10,
   ) {
     try {
+      // Sahifa hajmi cheklanadi — `limit` avval cheksiz edi (audit data-6).
+      page = Math.max(1, Number(page) || 1);
+      limit = Math.min(Math.max(1, Number(limit) || 10), 100);
       // Operator uchun market_id ni olish
       let effectiveUserId = user.id;
       if (user.role === Roles.OPERATOR) {
@@ -2106,6 +2133,27 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
 
     try {
       const { order_ids } = ordersArray;
+
+      /**
+       * ⚠️ OMMAVIY QABUL NAVBAT BILAN (2026-12-03 audit, orders-9).
+       *
+       * Avval NEW buyurtmalar va hududning NEW pochtasi qulfsiz o'qilib,
+       * keyin hisoblagichlar "o'qi-o'zgartir-yoz" qilinardi. Tugma ikki marta
+       * bosilsa yoki ikki registrator bir vaqtda qabul qilsa, ikkalasi ham
+       * NEW tekshiruvidan o'tib, bo'sh "arvoh" pochta yaratar yoki
+       * hisoblagichlarni ikki marta qo'shardi. Endi: (1) ommaviy qabul
+       * tranzaksiya qulfi bilan ketma-ket, (2) tanlangan buyurtma qatorlari
+       * qulflanadi — ikkinchi so'rov ularni endi NEW emas deb ko'radi.
+       */
+      await queryRunner.query('SELECT pg_advisory_xact_lock(hashtext($1))', [
+        'receive_new_orders',
+      ]);
+      if (order_ids?.length) {
+        await queryRunner.query(
+          'SELECT id FROM "order" WHERE id = ANY($1::uuid[]) FOR UPDATE',
+          [order_ids],
+        );
+      }
 
       // this.logger.log(`receiveNewOrders: ${order_ids}`, 'Order service');
 
@@ -3285,10 +3333,14 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
         });
         const commVal = Number(operatorUser?.commission_value ?? 0);
         if (operatorUser?.commission_type && commVal > 0) {
-          const earningAmount: number =
+          // ⚠️ Butun so'mga yaxlitlanadi (audit data-9): boshqa barcha pullar
+          // butun so'mda, foiz esa 1234,56 kabi kasr berardi — operator
+          // balansi hech qachon aniq 0 ga tushmasdi.
+          const earningAmount: number = Math.round(
             operatorUser.commission_type === Commission_type.PERCENT
-              ? (order.total_price * commVal) / 100
-              : commVal;
+              ? (Number(order.total_price) * commVal) / 100
+              : commVal,
+          );
 
           const existing = await queryRunner.manager.findOne(
             OperatorEarningEntity,
@@ -4382,10 +4434,12 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
         });
         const commValPs = Number(operatorUserPs?.commission_value ?? 0);
         if (operatorUserPs?.commission_type && commValPs > 0) {
-          const earningAmount: number =
+          // Butun so'mga yaxlitlanadi (audit data-9).
+          const earningAmount: number = Math.round(
             operatorUserPs.commission_type === Commission_type.PERCENT
-              ? (price * commValPs) / 100
-              : commValPs;
+              ? (Number(price) * commValPs) / 100
+              : commValPs,
+          );
 
           const existingEarning = await queryRunner.manager.findOne(
             OperatorEarningEntity,

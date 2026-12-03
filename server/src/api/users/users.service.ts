@@ -1967,20 +1967,23 @@ export class UserService implements OnModuleInit {
       if (!customer) throw new NotFoundException('Customer not found');
 
       /**
-       * 2️⃣ Mijozning buyurtmasini topish
-       */
-      const order = await queryRunner.manager.findOne(OrderEntity, {
-        where: { customer_id: customer.id },
-      });
-      if (!order) throw new NotFoundException('User order not found');
-
-      /**
+       * 2️⃣ Mijozning O'ZGARTIRIB BO'LADIGAN eng yangi buyurtmasini topish
+       *
+       * ⚠️ Avval `findOne({ customer_id })` tartibsiz IXTIYORIY buyurtmani
+       * olardi (audit orders-10): doimiy mijozda bu eski, allaqachon
+       * sotilgan buyurtma bo'lib chiqib "o'zgartirib bo'lmaydi" xatosi
+       * berar yoki boshqa buyurtmani ko'chirib yuborardi.
+       *
        * 3️⃣ Faqat NEW yoki RECEIVED holatdagi buyurtmada manzilni o‘zgartirish mumkin
        */
       const editableStatuses = [Order_status.NEW, Order_status.RECEIVED];
-      if (!editableStatuses.includes(order.status)) {
+      const order = await queryRunner.manager.findOne(OrderEntity, {
+        where: { customer_id: customer.id, status: In(editableStatuses) },
+        order: { created_at: 'DESC' },
+      });
+      if (!order) {
         throw new BadRequestException(
-          'You can not change the address for this order',
+          "Bu mijozning manzilini o'zgartirib bo'ladigan (yangi yoki omborda turgan) buyurtmasi yo'q",
         );
       }
 
@@ -2044,28 +2047,43 @@ export class UserService implements OnModuleInit {
         });
         if (!oldPost) throw new NotFoundException('Old post not found');
 
-        // 🔹 Buyurtmani yangi postga o‘tkazamiz
-        order.post_id = newPost.id;
-        await queryRunner.manager.save(order);
+        // ⚠️ Hudud o'zgarmagan bo'lsa ko'chirish YO'Q (audit orders-10):
+        // avval bir xil pochta ikki marta yuklanib, hisoblagichlar ikki
+        // marta qo'shilardi.
+        if (oldPost.id !== newPost.id) {
+          // 🔹 Buyurtmani yangi postga o‘tkazamiz
+          order.post_id = newPost.id;
+          await queryRunner.manager.save(order);
 
-        // 🔹 Eski postni yangilaymiz yoki o‘chiramiz
-        const remainingTotal =
-          Number(oldPost.post_total_price) - Number(order.total_price);
-        const remainingQuantity = oldPost.order_quantity - 1;
+          /**
+           * 🔹 Eski postni yangilaymiz yoki o‘chiramiz.
+           *
+           * ⚠️ Avval summa yoki son 0 ga tushsa pochta QATTIQ o'chirilardi —
+           * hatto unda boshqa (masalan 0 so'mlik) buyurtmalar qolgan bo'lsa
+           * ham. FK `SET NULL` ularni hech qaysi pochtaga tegishli bo'lmagan
+           * holda qoldirar va ular kuryerga jo'natilmay unutilardi. Endi
+           * pochtada haqiqatan buyurtma qolmagandagina o'chiriladi.
+           */
+          const stillInOldPost = await queryRunner.manager.count(OrderEntity, {
+            where: { post_id: oldPost.id },
+          });
+          if (stillInOldPost === 0) {
+            await queryRunner.manager.delete(PostEntity, { id: oldPost.id });
+          } else {
+            oldPost.post_total_price = Math.max(
+              0,
+              Number(oldPost.post_total_price) - Number(order.total_price),
+            );
+            oldPost.order_quantity = Math.max(0, oldPost.order_quantity - 1);
+            await queryRunner.manager.save(oldPost);
+          }
 
-        if (remainingQuantity <= 0 || remainingTotal <= 0) {
-          await queryRunner.manager.delete(PostEntity, { id: oldPost.id });
-        } else {
-          oldPost.post_total_price = remainingTotal;
-          oldPost.order_quantity = remainingQuantity;
-          await queryRunner.manager.save(oldPost);
+          // 🔹 Yangi postni yangilaymiz
+          newPost.post_total_price =
+            Number(newPost.post_total_price) + Number(order.total_price);
+          newPost.order_quantity += 1;
+          await queryRunner.manager.save(newPost);
         }
-
-        // 🔹 Yangi postni yangilaymiz
-        newPost.post_total_price =
-          Number(newPost.post_total_price) + Number(order.total_price);
-        newPost.order_quantity += 1;
-        await queryRunner.manager.save(newPost);
       }
 
       /**
@@ -2084,9 +2102,39 @@ export class UserService implements OnModuleInit {
 
   async selfUpdate(user: JwtPayload, selfUpdateDto: UpdateSelfDto) {
     try {
-      const { password, ...otherFields } = selfUpdateDto;
+      const { password, current_password, ...otherFields } = selfUpdateDto;
       const myProfile = await this.userRepo.findOne({ where: { id: user.id } });
       if (!myProfile) throw new NotFoundException('Your infos not found');
+      /**
+       * ⚠️ PAROL YOKI KIRISH TELEFONI — FAQAT JORIY PAROL BILAN
+       * (2026-12-03 audit, security-10). Avval ochiq qolgan kompyuter yoki
+       * o'g'irlangan token bilan parol va telefonni almashtirib, egasini
+       * akkauntidan butunlay chiqarib yuborish mumkin edi. Forma telefonni
+       * har doim yuboradi — shuning uchun faqat haqiqatan BOSHQA raqam
+       * tekshiriladi.
+       */
+      const changingPhone =
+        !!otherFields.phone_number &&
+        otherFields.phone_number !== myProfile.phone_number;
+      if (password || changingPhone) {
+        if (!current_password) {
+          throw new BadRequestException(
+            "Parol yoki telefonni o'zgartirish uchun joriy parolni kiriting",
+          );
+        }
+        // Parol ustuni `select: false` — hash faqat shu yerda ataylab o'qiladi.
+        const withHash = await this.userRepo
+          .createQueryBuilder('user')
+          .addSelect('user.password')
+          .where('user.id = :id', { id: user.id })
+          .getOne();
+        const matches =
+          !!withHash?.password &&
+          (await this.bcrypt.compare(current_password, withHash.password));
+        if (!matches) {
+          throw new BadRequestException("Joriy parol noto'g'ri");
+        }
+      }
       /**
        * ⚠️ Carrier kuryerining qonuniy UI sessiyasi YO'Q. Bog'lashdan oldin
        * ochilib qolgan access token bilan bu yerda eski parolsiz yangi parol
