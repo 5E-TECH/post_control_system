@@ -1485,7 +1485,7 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
     }
   }
 
-  async findByQrCode(token: string) {
+  async findByQrCode(token: string, user?: JwtPayload) {
     try {
       const order = await this.orderRepo.findOne({
         where: { qr_code_token: normalizeQrToken(token) },
@@ -1501,7 +1501,29 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
       if (!order) {
         throw new NotFoundException('Order not found');
       }
-      return successRes(order, 200, 'Order by QR code');
+      // Do'kon/operator faqat O'Z buyurtmasini ko'radi (audit security-7).
+      if (user?.role === Roles.MARKET || user?.role === Roles.OPERATOR) {
+        let marketId = user.id;
+        if (user.role === Roles.OPERATOR) {
+          const op = await this.userRepo.findOne({
+            where: { id: user.id },
+            select: ['id', 'market_id'],
+          });
+          marketId = op?.market_id ?? '';
+        }
+        if (order.user_id !== marketId) {
+          throw new NotFoundException('Order not found');
+        }
+      }
+      // Tariflar maxfiy — `findOne` dagi bilan bir xil qoida.
+      const role = user?.role;
+      const isAdminLike = role === Roles.ADMIN || role === Roles.SUPERADMIN;
+      const payload: Record<string, unknown> = { ...order };
+      if (!(isAdminLike || role === Roles.MARKET)) delete payload.market_tariff;
+      if (!(isAdminLike || role === Roles.COURIER)) {
+        delete payload.courier_tariff;
+      }
+      return successRes(payload, 200, 'Order by QR code');
     } catch (error) {
       return catchError(error);
     }
