@@ -37,7 +37,10 @@ const Mails = () => {
 
         {/* Tabs */}
         <div className="flex-shrink-0 mb-4">
-          <ChooseMail role={isCourier ? "courier" : "superadmin"} />
+          {/* Haqiqiy rol uzatiladi: avval har bir xodimga "superadmin"
+              berilardi va registrator/logist «Qaytarish» tabini ko'rib,
+              RequireRole bloklagan sahifaga tushardi. */}
+          <ChooseMail role={role ?? ""} />
         </div>
 
         {/* Content */}

@@ -143,5 +143,9 @@
     "opening": "Ochilmoqda...",
     "startAndContinue": "Smenani boshlash"
   },
-  "sotuv": "Sotuv"
+  "sotuv": "Sotuv",
+  "umumiyBalans": "Umumiy balans",
+  "investorgaTolash": "Investorga to'lash",
+  "noHistory": "Tarix mavjud emas",
+  "history": "Tarix"
 }

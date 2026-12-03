@@ -13,6 +13,7 @@ import { useSelector } from "react-redux";
 import type { RootState } from "../../../../app/store";
 import { Navigate } from "react-router-dom";
 import { buildAdminPath } from "../../../../shared/const";
+import { shortRegionName } from "../../lib/regionNames";
 
 interface DistrictType {
   id: string;
@@ -339,9 +340,7 @@ const Districts = () => {
                           setEditingRegionName(region.name);
                         }}
                       >
-                        {region.name.length > 15
-                          ? region.name.split(" ")[0]
-                          : region.name}
+                        {shortRegionName(region.name, 15)}
                       </span>
                     </Tooltip>
                   )}

@@ -239,6 +239,16 @@ const MailDetail = () => {
 
   const { data, isLoading, refetch } = getPostById(id as string, endpoint, condition);
   const postData = data?.data?.allOrdersByPostId || data?.data;
+  // Sarlavha uchun viloyat: ro'yxatdan kelganda `state` da bor; to'g'ridan-
+  // to'g'ri ochilganda (yangilash, havola) `state` yo'q — buyurtmalarning
+  // tumani orqali olinadi (server `district.region` ni qaytaradi).
+  type WithRegion = { district?: { region?: { name?: string } } };
+  const titleRegion: string | undefined =
+    regionName ||
+    (Array.isArray(postData)
+      ? (postData as WithRegion[]).find((o) => o?.district?.region?.name)
+          ?.district?.region?.name
+      : undefined);
 
   // Filter locally by name or phone
   const filteredPostData = useMemo(() => {
@@ -709,7 +719,9 @@ const MailDetail = () => {
                   <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg flex-shrink-0">
                     <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                   </div>
-                  <span className="truncate">{regionName} {t("buyurtmalari")}</span>
+                  <span className="truncate">
+                    {titleRegion ? `${titleRegion} ${t("buyurtmalari")}` : t("buyurtmalari")}
+                  </span>
                 </h1>
                 <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1 ml-10 sm:ml-13">
                   {filteredPostData?.length || 0} ta buyurtma mavjud

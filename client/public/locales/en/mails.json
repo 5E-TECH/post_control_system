@@ -23,5 +23,6 @@
   "center": "To the center",
   "address": "Up to home",
   "accept": "Receive mail",
-  "orders":"orders"
+  "orders":"orders",
+  "returnRequests": "Returns"
 }

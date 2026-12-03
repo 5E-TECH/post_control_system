@@ -68,9 +68,6 @@ const AiCreateOrder = lazy(
   () => import("../pages/orders/pages/superadmin/ai-create-order")
 );
 const MarketAiBalance = lazy(() => import("../pages/ai-balance"));
-const OrderDetail = lazy(
-  () => import("../pages/orders/pages/superadmin/orderDetail")
-);
 const CashDetail = lazy(() => import("../pages/payments/pages/cashDetail"));
 const CardDetail = lazy(() => import("../pages/payments/pages/cardDetail"));
 const CashDetailMarketCourier = lazy(
@@ -232,10 +229,6 @@ const AppRouters = () => {
                 },
                 { path: "confirm", element: <CreateOrder /> },
                 {
-                  path: "customer/detail",
-                  element: <OrderDetail />,
-                },
-                {
                   path: "order-detail/:id",
                   element: <OrderDetails />,
                 },
@@ -367,12 +360,22 @@ const AppRouters = () => {
               path: "mails/:id",
               element: <MailDetail />,
             },
-            { path: "mails/refused/mails/:id", element: <RefusedMailDetail /> },
+            {
+              // Rad etilgan pochta ichi — «Rad etilganlar» tabi bilan bir xil
+              // rollar (server `post/orders/rejected/:id` ham shularga ochiq).
+              path: "mails/refused/mails/:id",
+              element: (
+                <RequireRole
+                  roles={["superadmin", "admin", "registrator", "logist"]}
+                >
+                  <RefusedMailDetail />
+                </RequireRole>
+              ),
+            },
             // «Markazda — market kutilmoqda» navbati va topshirish ekrani.
             // ⚠️ `RequireRole`: topshirish ekrani JISMONIY custody qarorini
             // qabul qiladi (posilka marketga o'tadi) — URL orqali kirishni
-            // ham bloklash kerak. Qiyos: `mails/refused/mails/:id` guardsiz
-            // chiqib ketgan (mavjud bo'shliq, bu yerda takrorlanmaydi).
+            // ham bloklash kerak.
             // ⚠️ YO'L ATAYLAB `mails/*` DAN TASHQARIDA. `SidebarLink` da
             // `end` kommentga olingan, ya'ni NavLink PREFIKS bo'yicha mos
             // keladi — `/mails/awaiting-market` da «Pochtalar» punkti ham

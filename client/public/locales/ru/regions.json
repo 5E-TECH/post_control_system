@@ -59,5 +59,6 @@
   "couriers": "Курьеры",
   "clickForDetails": "Нажмите для просмотра",
   "unassigned": "Не назначен",
-  "unassignedHint": "Курьер не назначен (новая почта)"
+  "unassignedHint": "Курьер не назначен (новая почта)",
+  "removeLogist": "Снять логиста"
 }

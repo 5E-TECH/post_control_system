@@ -42,6 +42,7 @@ import {
 } from "@hello-pangea/dnd";
 import { useRegion } from "../../../../shared/api/hooks/useRegion/useRegion";
 import { useDistrict } from "../../../../shared/api/hooks/useDistrict";
+import { shortRegionName } from "../../lib/regionNames";
 
 interface MatchedItem {
   dbId: string;
@@ -977,9 +978,7 @@ const SatoManagement = () => {
                             }
                           }}
                         >
-                          {region.name.length > 12
-                            ? region.name.split(" ")[0]
-                            : region.name}
+                          {shortRegionName(region.name, 12)}
                         </span>
                       </Tooltip>
                     )}

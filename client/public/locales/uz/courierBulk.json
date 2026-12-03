@@ -12,7 +12,7 @@
   "scan_zone_ready_cancel": "Skaner zonasi — BEKOR rejimida tayyor",
   "scan_zone_ready_keep": "Skaner zonasi — ERTAGA rejimida tayyor",
   "orders_list_title": "Buyurtmalar",
-  "orders_total": "{{count}} ta WAITING",
+  "orders_total": "{{count}} ta kutilmoqda",
   "no_orders": "Hech qanday kutilayotgan buyurtma yo'q",
   "loading": "Yuklanmoqda...",
 

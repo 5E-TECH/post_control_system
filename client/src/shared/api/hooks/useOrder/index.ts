@@ -123,13 +123,16 @@ export const useOrder = () => {
       queryFn: () => api.get(`order/qr-code/${token}`).then((res) => res.data),
     });
 
-  const getMarketsByMyNewOrders = (params?: any) =>
+  const getMarketsByMyNewOrders = (params?: any, enabled = true) =>
     useQuery({
-      queryKey: [order, params],
+      // Alohida kalit: `[order, params]` ni `getOrders`/`getCourierOrders`
+      // ham ishlatadi — bir xil params bilan boshqa endpoint keshini olardi.
+      queryKey: [order, "my-new-orders", params],
       queryFn: () =>
         api
           .get("order/market/my-new-orders", { params })
           .then((res) => res.data),
+      enabled,
     });
 
   // Marketning yangi (NEW) statusdagi buyurtmalarini olish

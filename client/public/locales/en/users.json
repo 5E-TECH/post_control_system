@@ -52,5 +52,9 @@
   "ownershipRange": "Ownership must be 0..100",
   "startDate": "Start date",
   "selectDate": "Select date",
-  "startDateHint": "Enter a past date — the system auto-computes profit from that day"
+  "startDateHint": "Enter a past date — the system auto-computes profit from that day",
+  "title": "Users",
+  "superadmin": "Superadmin",
+  "logist": "Logist",
+  "operator": "Operator"
 }

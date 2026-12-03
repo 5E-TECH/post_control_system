@@ -738,11 +738,15 @@ export class UserService implements OnModuleInit {
       const { search, status, role, page = 1, fetchAll = false } = filters;
       const limit = getSafeLimit(filters.limit, fetchAll);
 
+      // ⚠️ SUPERADMIN ham ro'yxatda. Avval chiqarib tashlanardi, lekin
+      // «Xodimlar» jadvali (`allUsersExceptMarket`) superadminni ko'rsatardi:
+      // «Barchasi» tabida rol filtri «superadmin» bo'sh natija berardi va
+      // «Xodimlar» soni jadvaldagidan farq qilardi.
       const qb = this.userRepo
         .createQueryBuilder('user')
         .leftJoinAndSelect('user.region', 'region')
         .where('user.role NOT IN (:...excludedRoles)', {
-          excludedRoles: [Roles.CUSTOMER, Roles.SUPERADMIN],
+          excludedRoles: [Roles.CUSTOMER],
         });
 
       // 🔎 Search filter
@@ -866,7 +870,14 @@ export class UserService implements OnModuleInit {
       const { search, status, role, page = 1, fetchAll = false } = filters;
       const limit = getSafeLimit(filters.limit, fetchAll);
 
-      const allowedRoles = [Roles.SUPERADMIN, Roles.ADMIN, Roles.COURIER];
+      // ⚠️ Nomiga mos: MARKET (va mijoz) DAN TASHQARI hamma. Avval faqat
+      // SUPERADMIN/ADMIN/COURIER qaytarilardi — registrator, logist, investor
+      // va operator «Xodimlar» jadvalida hech qachon ko'rinmasdi, holbuki
+      // «Xodimlar» soni (`allUsers` dan) ularni sanardi.
+      const excludedRoles = [Roles.MARKET, Roles.CUSTOMER];
+      const allowedRoles = Object.values(Roles).filter(
+        (r) => !excludedRoles.includes(r),
+      );
 
       const qb = this.userRepo
         .createQueryBuilder('user')
@@ -907,7 +918,7 @@ export class UserService implements OnModuleInit {
           totalPages: Math.ceil(total / limit),
         },
         200,
-        'All users with roles: SUPERADMIN, ADMIN, COURIER',
+        'All users except MARKET',
       );
     } catch (error) {
       return catchError(error);
@@ -3932,8 +3943,14 @@ export class UserService implements OnModuleInit {
             commission_type: operatorUser.commission_type,
             commission_value: operatorUser.commission_value,
           },
+          // `total_*` — sana filtri bo'yicha (filtr yo'q bo'lsa butun davr).
           total_earned,
           total_paid,
+          // `all_*` — HAR DOIM butun davr. Sahifadagi «Jami ishlab topildi»
+          // shu qiymatni ko'rsatadi; ilgari filtrlangan `total_earned`
+          // ko'rsatilardi va sana tanlanganda «jami» kichrayib qolardi.
+          all_earned: allEarned,
+          all_paid: allPaid,
           balance,
           earnings: earningsWithOrders,
           payments,

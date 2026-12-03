@@ -52,5 +52,9 @@
   "ownershipRange": "Ulush 0..100 oralig'ida",
   "startDate": "Boshlanish sanasi",
   "selectDate": "Sanani tanlang",
-  "startDateHint": "O'tmish sanani kiriting — tizim o'sha kundan foydani avtomatik hisoblaydi"
+  "startDateHint": "O'tmish sanani kiriting — tizim o'sha kundan foydani avtomatik hisoblaydi",
+  "title": "Foydalanuvchilar",
+  "superadmin": "Superadmin",
+  "logist": "Logist",
+  "operator": "Operator"
 }

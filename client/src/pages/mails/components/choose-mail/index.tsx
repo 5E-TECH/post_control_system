@@ -10,11 +10,18 @@ interface Props {
 const ChooseMail: FC<Props> = ({ role }) => {
   const { t } = useTranslation("mails");
 
+  // «Qaytarish» faqat superadmin/admin uchun — `routes.tsx` dagi
+  // `RequireRole` bilan bir xil. Registrator va logist qolgan uch tabni ko'radi.
+  const canSeeReturnRequests = role === "superadmin" || role === "admin";
+  const isStaff = canSeeReturnRequests || role === "registrator" || role === "logist";
+
   const links =
-    role === "superadmin" || role === "admin"
+    isStaff
       ? [
           { to: "/mails", label: t("todayMails"), icon: Package, color: "emerald" },
-          { to: "/mails/return-requests", label: "Qaytarish", icon: RotateCcw, color: "amber" },
+          ...(canSeeReturnRequests
+            ? [{ to: "/mails/return-requests", label: t("returnRequests"), icon: RotateCcw, color: "amber" }]
+            : []),
           { to: "/mails/refused", label: t("refusedMails"), icon: AlertTriangle, color: "red" },
           { to: "/mails/old", label: t("oldMails"), icon: Clock, color: "blue" },
         ]

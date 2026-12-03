@@ -23,5 +23,6 @@
     "address": "До дома",
     "delivery": "До какого",
     "accept": "Получить почту",
-    "orders": "Заказы"
+    "orders": "Заказы",
+    "returnRequests": "Возврат"
 }

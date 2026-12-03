@@ -71,5 +71,6 @@
         "comment": "Comment (optional)",
         "commentPlaceholder": "Keep your account secure with authentication step"
     },
-    "noComment": "No comment available"
+    "noComment": "No comment available",
+    "extraPhone": "Additional number"
 }

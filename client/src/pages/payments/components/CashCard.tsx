@@ -69,7 +69,7 @@ export const CashboxCard = ({
           <div className="mt-6">
             <p className="text-sm text-white/60 mb-1 flex items-center gap-2">
               <Wallet size={16} />
-              {t("umumiyBalans") || "Umumiy balans"}
+              {t("umumiyBalans")}
             </p>
             <p className="text-2xl sm:text-4xl font-bold tracking-tight">
               {show ? (

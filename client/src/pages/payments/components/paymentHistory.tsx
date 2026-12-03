@@ -281,7 +281,7 @@ const CashboxHistoryComponent: React.FC<Props> = ({
                 </>
               ) : (
                 <>
-                  <p className="text-sm font-medium">{t("noHistory") || "Tarix mavjud emas"}</p>
+                  <p className="text-sm font-medium">{t("noHistory")}</p>
                   <p className="text-xs text-gray-300 dark:text-gray-600 mt-1">Hozircha operatsiyalar yo'q</p>
                 </>
               )}

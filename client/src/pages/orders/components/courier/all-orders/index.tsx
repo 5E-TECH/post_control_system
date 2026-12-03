@@ -62,6 +62,15 @@ const statusConfig: Record<
     darkBg: "dark:bg-amber-900/30",
     darkText: "dark:text-amber-400",
   },
+  // ⚠️ Server statusi BO'SHLIQ bilan: "on the road" (Order_status.ON_THE_ROAD).
+  // Ilgari faqat `on_the_road` kaliti bor edi — «Yo'lda» rangsiz (closed
+  // rangida) chiqardi. Eski kalit zarar qilmagani uchun qoldirildi.
+  "on the road": {
+    bg: "bg-indigo-100",
+    text: "text-indigo-700",
+    darkBg: "dark:bg-indigo-900/30",
+    darkText: "dark:text-indigo-400",
+  },
   on_the_road: {
     bg: "bg-indigo-100",
     text: "text-indigo-700",
@@ -97,6 +106,13 @@ const statusConfig: Record<
     text: "text-yellow-700",
     darkBg: "dark:bg-yellow-900/30",
     darkText: "dark:text-yellow-400",
+  },
+  // Server qiymati — "cancelled (sent)" (Order_status.CANCELLED_SENT).
+  "cancelled (sent)": {
+    bg: "bg-gray-100",
+    text: "text-gray-700",
+    darkBg: "dark:bg-gray-900/30",
+    darkText: "dark:text-gray-400",
   },
   cancelled_sent: {
     bg: "bg-gray-100",

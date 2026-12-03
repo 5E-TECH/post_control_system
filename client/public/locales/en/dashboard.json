@@ -52,5 +52,7 @@
     "selectedPeriodOrdersInfo": "Number of sold orders for the selected period",
     "todayRevenueInfo": "Revenue from today's sold orders",
     "todayOrdersInfo": "Number of sold orders today",
-    "weekRevenueInfo": "Revenue from Monday of the current week to today"
+    "weekRevenueInfo": "Revenue from Monday of the current week to today",
+    "marketsCount": "Markets: {{n}}",
+    "couriersCount": "Couriers: {{n}}"
 }

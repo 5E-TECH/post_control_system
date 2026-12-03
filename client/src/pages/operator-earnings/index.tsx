@@ -102,8 +102,13 @@ const OperatorEarnings = () => {
   }
 
   const balance = earnings.balance || 0;
+  // Sana filtri bo'yicha (sana tanlanmasa — butun davr, «Bugun» EMAS).
   const totalEarned = earnings.total_earned || 0;
   const totalPaid = earnings.total_paid || 0;
+  // Butun davr — balans kartasi ostidagi «Jami ishlab topildi» / «To'langan».
+  // Eski server `all_*` bermaydi: unda filtrsiz `total_*` butun davrga teng.
+  const allEarned = earnings.all_earned ?? totalEarned;
+  const allPaid = earnings.all_paid ?? totalPaid;
   const commission = earnings.operator;
 
   return (
@@ -189,7 +194,7 @@ const OperatorEarnings = () => {
               <div className="min-w-0">
                 <p className="text-[10px] text-gray-400 leading-none mb-0.5">Jami ishlab topildi</p>
                 <p className="text-xs font-bold text-gray-700 dark:text-gray-200 truncate">
-                  {showBalance ? `${fmt(totalEarned)} so'm` : "●●●●"}
+                  {showBalance ? `${fmt(allEarned)} so'm` : "●●●●"}
                 </p>
               </div>
             </div>
@@ -200,7 +205,7 @@ const OperatorEarnings = () => {
               <div className="min-w-0">
                 <p className="text-[10px] text-gray-400 leading-none mb-0.5">To'langan</p>
                 <p className="text-xs font-bold text-gray-700 dark:text-gray-200 truncate">
-                  {showBalance ? `${fmt(totalPaid)} so'm` : "●●●●"}
+                  {showBalance ? `${fmt(allPaid)} so'm` : "●●●●"}
                 </p>
               </div>
             </div>
@@ -240,10 +245,12 @@ const OperatorEarnings = () => {
                   <Clock size={18} className="text-white" />
                 </div>
                 <div>
+                  {/* Sana tanlanmaganda server BUTUN DAVRni qaytaradi —
+                      avval bu yerda «Bugun / Bugungi operatsiyalar» deyilardi. */}
                   {!fromDate ? (
                     <>
-                      <h3 className="font-bold text-gray-800 dark:text-white">Bugun</h3>
-                      <p className="text-xs text-gray-400">Bugungi operatsiyalar</p>
+                      <h3 className="font-bold text-gray-800 dark:text-white">Barcha vaqt</h3>
+                      <p className="text-xs text-gray-400">Barcha operatsiyalar</p>
                     </>
                   ) : fromDate === toDate ? (
                     <>
@@ -303,7 +310,7 @@ const OperatorEarnings = () => {
                       <ArrowDownLeft className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                     </div>
                     <span className="text-xs sm:text-sm text-white/80 font-medium">
-                      {fromDate ? "Davrdagi daromad" : "Bugungi daromad"}
+                      {fromDate ? "Davrdagi daromad" : "Jami daromad"}
                     </span>
                   </div>
                   <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-white/60" />
@@ -325,7 +332,7 @@ const OperatorEarnings = () => {
                       <ArrowUpRight className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                     </div>
                     <span className="text-xs sm:text-sm text-white/80 font-medium">
-                      {fromDate ? "Davrdagi to'lov" : "Bugungi to'lov"}
+                      {fromDate ? "Davrdagi to'lov" : "Jami to'lov"}
                     </span>
                   </div>
                   <CreditCard className="w-4 h-4 sm:w-5 sm:h-5 text-white/60" />
