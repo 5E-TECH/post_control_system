@@ -15,7 +15,7 @@ import {
   StatusMapping,
 } from 'src/core/entity/external-integration.entity';
 import { OrderEntity } from 'src/core/entity/order.entity';
-import { Order_status } from 'src/common/enums';
+import { Order_status, Roles } from 'src/common/enums';
 import { ExternalIntegrationService } from '../external-integration/external-integration.service';
 import { statusSyncUrl } from '../external-integration/utils/integration-url.util';
 import { successRes, catchError } from 'src/infrastructure/lib/response';
@@ -570,8 +570,16 @@ export class IntegrationSyncService {
   /**
    * Buyurtma bo'yicha sync tarixini olish
    */
-  async getSyncsByOrder(orderId: string) {
+  async getSyncsByOrder(orderId: string, user?: JwtPayload) {
     try {
+      // ⚠️ Do'kon faqat O'Z buyurtmasining sinxron tarixini ko'radi — unda
+      // mijoz ismi va telefoni bor (audit security-6 / integrations-12).
+      if (user?.role === Roles.MARKET) {
+        const own = await this.orderRepo.count({
+          where: { id: orderId, user_id: user.id },
+        });
+        if (!own) throw new NotFoundException('Buyurtma topilmadi');
+      }
       const rows = await this.baseSyncQuery()
         .where('sync.order_id = :orderId', { orderId })
         .orderBy('sync.created_at', 'DESC')

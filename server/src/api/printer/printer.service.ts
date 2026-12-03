@@ -4,7 +4,9 @@ import { CreatePrinterDto } from './dto/create-printer.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { OrderEntity } from 'src/core/entity/order.entity';
 import { OrderRepository } from 'src/core/repository/order.repository';
-import { Where_deliver } from 'src/common/enums';
+import { Roles, Where_deliver } from 'src/common/enums';
+import { JwtPayload } from 'src/common/utils/types/user.type';
+import { UserEntity } from 'src/core/entity/users.entity';
 import * as QRCode from 'qrcode';
 
 const PDFDocument = require('pdfkit');
@@ -68,8 +70,29 @@ export class PrinterService {
     return regionName.trim();
   }
 
-  private async fetchOrdersForPrint(orderIds: string[]) {
-    return this.orderRepo
+  /**
+   * ⚠️ Do'kon va operator faqat O'Z do'konining buyurtmalarini chop etadi.
+   * Avval chek/yorliq istalgan buyurtma id'si bilan chiqarilardi — boshqa
+   * do'kon mijozining ismi, telefoni va manzili bilan (audit security-6).
+   * `null` — cheklov yo'q (admin, registrator).
+   */
+  private async printScopeMarketId(user?: JwtPayload): Promise<string | null> {
+    if (!user) return null;
+    if (user.role === Roles.MARKET) return user.id;
+    if (user.role === Roles.OPERATOR) {
+      const op = await this.orderRepo.manager.findOne(UserEntity, {
+        where: { id: user.id },
+        select: ['id', 'market_id'],
+      });
+      // Do'konsiz operator hech narsa chop eta olmaydi.
+      return op?.market_id ?? '00000000-0000-0000-0000-000000000000';
+    }
+    return null;
+  }
+
+  private async fetchOrdersForPrint(orderIds: string[], user?: JwtPayload) {
+    const marketId = await this.printScopeMarketId(user);
+    const qb = this.orderRepo
       .createQueryBuilder('order')
       .leftJoinAndSelect('order.customer', 'customer')
       .leftJoinAndSelect('customer.district', 'district')
@@ -81,18 +104,24 @@ export class PrinterService {
       // Almashtirish (kafolat-swap): chek bannerida ESKI buyurtma #raqam + sanasi
       // ko'rsatish uchun eski buyurtmani ham yuklaymiz.
       .leftJoinAndSelect('order.replacementOf', 'replacementOf')
-      .where('order.id IN (:...ids)', { ids: orderIds })
-      .getMany();
+      .where('order.id IN (:...ids)', { ids: orderIds });
+    if (marketId) {
+      qb.andWhere('order.user_id = :marketId', { marketId });
+    }
+    return qb.getMany();
   }
 
-  async generateReceiptHtml(ordersInfoDto: CreatePrinterDto) {
+  async generateReceiptHtml(
+    ordersInfoDto: CreatePrinterDto,
+    user?: JwtPayload,
+  ) {
     try {
       const { orderIds } = ordersInfoDto;
       if (!orderIds || orderIds.length === 0) {
         throw new BadRequestException('No orders provided');
       }
 
-      const orders = await this.fetchOrdersForPrint(orderIds);
+      const orders = await this.fetchOrdersForPrint(orderIds, user);
       if (!orders.length) {
         throw new BadRequestException('Hech qanday buyurtma topilmadi');
       }
@@ -489,13 +518,14 @@ ${pages.join('\n')}
    */
   async generateThermalReceiptPdf(
     ordersInfoDto: CreatePrinterDto,
+    user?: JwtPayload,
   ): Promise<Buffer> {
     const { orderIds } = ordersInfoDto;
     if (!orderIds || orderIds.length === 0) {
       throw new BadRequestException('No orders provided');
     }
 
-    const orders = await this.fetchOrdersForPrint(orderIds);
+    const orders = await this.fetchOrdersForPrint(orderIds, user);
     if (!orders.length) {
       throw new BadRequestException('Hech qanday buyurtma topilmadi');
     }

@@ -37,6 +37,34 @@ export default class Application {
     }
 
     /**
+     * ⚠️ JWT KALITLARI MAJBURIY (2026-12-03 audit, ops-9).
+     *
+     * `config` qiymatni `String(process.env.X)` bilan o'qiydi — o'zgaruvchi
+     * yo'q bo'lsa kalit AYNAN `'undefined'` satriga aylanadi. Server jimgina
+     * ko'tarilib, tokenlarni shu hammaga ma'lum "kalit" bilan imzolardi:
+     * istalgan odam o'zini superadmin qilib token yasay olardi. Serverni
+     * ko'chirishda bitta qator unutilsa yetarli edi.
+     *
+     * Faqat kalit UMUMAN yo'q bo'lsa to'xtatamiz; qisqa kalit — ogohlantirish
+     * (prodni to'satdan ko'tarilmay qolishiga olib kelmaslik uchun).
+     */
+    for (const name of ['ACCESS_TOKEN_KEY', 'REFRESH_TOKEN_KEY']) {
+      const value = (process.env[name] ?? '').trim();
+      if (!value || value === 'undefined' || value === 'null') {
+        console.error(
+          `❌ FATAL: ${name} o'rnatilmagan. Busiz tokenlar taxmin qilinadigan ` +
+            "kalit bilan imzolanadi — server ko'tarilmaydi.",
+        );
+        process.exit(1);
+      }
+      if (value.length < 32) {
+        console.warn(
+          `⚠️  ${name} qisqa (${value.length} belgi). Kamida 32 belgili tasodifiy kalit tavsiya etiladi.`,
+        );
+      }
+    }
+
+    /**
      * ⚠️ PRODDA BOTLAR JIMGINA O'CHIB QOLMASIN — yuqoridagilar bilan
      * bir xil sabab: jimgina noto'g'ri ishlashdan ko'ra umuman
      * ko'tarilmagan yaxshi.

@@ -91,8 +91,11 @@ export class IntegrationSyncController {
    */
   @Get('order/:orderId')
   @AcceptRoles(Roles.SUPERADMIN, Roles.ADMIN, Roles.MARKET)
-  async getSyncsByOrder(@Param('orderId') orderId: string) {
-    return this.syncService.getSyncsByOrder(orderId);
+  async getSyncsByOrder(
+    @Param('orderId') orderId: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.syncService.getSyncsByOrder(orderId, user);
   }
 
   /**

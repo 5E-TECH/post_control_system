@@ -1233,13 +1233,43 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
     }
   }
 
+  /**
+   * Do'kon yoki operator qaysi do'kon doirasida ishlaydi.
+   * MARKET → o'zi; OPERATOR → biriktirilgan do'koni; boshqalar → `null`
+   * (cheklov yo'q). Do'konsiz operator hech narsani ko'rmasligi uchun
+   * mavjud bo'lmagan id qaytariladi.
+   */
+  private async actorMarketScope(user?: JwtPayload): Promise<string | null> {
+    if (!user) return null;
+    if (user.role === Roles.MARKET) return user.id;
+    if (user.role === Roles.OPERATOR) {
+      const op = await this.userRepo.findOne({
+        where: { id: user.id },
+        select: ['id', 'market_id'],
+      });
+      return op?.market_id ?? '00000000-0000-0000-0000-000000000000';
+    }
+    return null;
+  }
+
   async newOrdersByMarketId(
     id: string,
     search?: string,
     page: number = 1,
     limit: number = 10,
+    user?: JwtPayload,
   ) {
     try {
+      // ⚠️ Operator faqat O'Z do'konining yangi buyurtmalarini ko'radi.
+      // Avval begona do'kon id'si bilan uning mijozlari va tariflari ochilardi
+      // (audit security-6 / orders-6).
+      const scope = await this.actorMarketScope(user);
+      if (scope && scope !== id) {
+        throw new ForbiddenException("Bu do'kon sizga tegishli emas");
+      }
+      // Sahifa hajmi cheklanadi — `limit` avval cheksiz edi.
+      page = Math.max(1, Number(page) || 1);
+      limit = Math.min(Math.max(1, Number(limit) || 10), 100);
       const market = await this.userRepo.findOne({ where: { id } });
       if (!market) {
         throw new NotFoundException('Market not found');
@@ -1313,11 +1343,18 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
       }
 
       // Kurier faqat o'ziga biriktirilgan buyurtma detalini ko'ra oladi.
-      // Admin/operator/registrator uchun cheklov yo'q.
+      // Admin/registrator uchun cheklov yo'q.
       if (
         user?.role === Roles.COURIER &&
         newOrder.post?.courier_id !== user.id
       ) {
+        throw new ForbiddenException('Bu buyurtma sizga tegishli emas');
+      }
+      // ⚠️ Do'kon va operator faqat O'Z do'konining buyurtmasini ochadi.
+      // Avval begona buyurtma id'si bilan mijoz, mahsulotlar va (do'kon
+      // uchun) boshqa do'konning tarifi ham ko'rinardi (audit security-6).
+      const marketScope = await this.actorMarketScope(user);
+      if (marketScope && newOrder.user_id !== marketScope) {
         throw new ForbiddenException('Bu buyurtma sizga tegishli emas');
       }
 

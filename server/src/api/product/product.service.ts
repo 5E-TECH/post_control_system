@@ -486,6 +486,12 @@ export class ProductService {
       if (!product) {
         throw new NotFoundException(`Product not found by id: ${id}`);
       }
+      // ⚠️ Do'kon faqat O'Z mahsulotini o'chiradi. Avval mahsulot id'sini
+      // bilgan har qanday do'kon raqobatchining mahsulotini o'chirib, rasm
+      // faylini ham diskdan yo'q qila olardi (audit security-6 / orders-11).
+      if (actor?.role === Roles.MARKET && product.user_id !== actor.id) {
+        throw new NotFoundException(`Product not found by id: ${id}`);
+      }
       const originalName = product.name;
 
       // 🟡 Faylni o‘chirish
