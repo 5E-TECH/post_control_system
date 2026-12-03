@@ -65,7 +65,10 @@ describe('GET /order/qr-code/:token', () => {
   function makeSvc(order: Record<string, unknown>) {
     const svc = Object.create(OrderService.prototype) as OrderService;
     Object.assign(svc as unknown as Record<string, unknown>, {
-      orderRepo: { findOne: jest.fn().mockResolvedValue(order) },
+      orderRepo: {
+        findOne: jest.fn().mockResolvedValue(order),
+        find: jest.fn().mockResolvedValue([order]),
+      },
       userRepo: {
         findOne: jest
           .fn()

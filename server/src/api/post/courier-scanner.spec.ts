@@ -69,6 +69,9 @@ describe('PostService — Courier Scanner & Return Request (yangi qo\'shilgan)',
     dataSourceMock = { createQueryRunner: jest.fn() };
     orderRepoMock = {
       findOne: jest.fn(),
+      // QR token takrorlanishini tekshirish (audit data-4) — sukut bo'yicha
+      // takror yo'q, ya'ni avvalgi `findOne` yo'li ishlaydi.
+      find: jest.fn().mockResolvedValue([]),
       save: jest.fn((entity: any) => Promise.resolve(entity)),
     };
     activityLogMock = { log: jest.fn() };

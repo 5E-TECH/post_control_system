@@ -57,6 +57,10 @@ import {
   detectFeeBasisChange,
 } from '../marketplace/utils/marketplace-guard.util';
 import { normalizeQrToken } from 'src/infrastructure/lib/qr-token/normalize';
+import {
+  pickQrCandidate,
+  QR_CANDIDATE_LIMIT,
+} from 'src/common/utils/qr-candidates.util';
 import { ProductRepository } from 'src/core/repository/product.repository';
 import { ProductEntity } from 'src/core/entity/product.entity';
 import { BaseService } from 'src/infrastructure/lib/baseServise';
@@ -1529,7 +1533,9 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
 
   async findByQrCode(token: string, user?: JwtPayload) {
     try {
-      const order = await this.orderRepo.findOne({
+      // ⚠️ QR token NOYOB EMAS (audit data-4) — barcha nomzodlar olinadi va
+      // chaqiruvchiga mosi tanlanadi (`pickQrCandidate`).
+      const candidates = await this.orderRepo.find({
         where: { qr_code_token: normalizeQrToken(token) },
         relations: [
           'customer',
@@ -1539,11 +1545,11 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
           'items',
           'items.product',
         ],
+        order: { created_at: 'DESC' },
+        take: QR_CANDIDATE_LIMIT,
       });
-      if (!order) {
-        throw new NotFoundException('Order not found');
-      }
       // Do'kon/operator faqat O'Z buyurtmasini ko'radi (audit security-7).
+      let scoped = candidates;
       if (user?.role === Roles.MARKET || user?.role === Roles.OPERATOR) {
         let marketId = user.id;
         if (user.role === Roles.OPERATOR) {
@@ -1553,9 +1559,20 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
           });
           marketId = op?.market_id ?? '';
         }
-        if (order.user_id !== marketId) {
-          throw new NotFoundException('Order not found');
-        }
+        scoped = candidates.filter((o) => o.user_id === marketId);
+      }
+      // Hali jarayondagi buyurtma yopilgan/to'langanidan ustun; yopilganlar
+      // orasida tanlov bo'lsa — eng yangisi.
+      const order = pickQrCandidate(
+        scoped,
+        (o) =>
+          o.status === Order_status.CLOSED || o.status === Order_status.PAID
+            ? 1
+            : 0,
+        { tieAllowedFromRank: 1 },
+      );
+      if (!order) {
+        throw new NotFoundException('Order not found');
       }
       // Tariflar maxfiy — `findOne` dagi bilan bir xil qoida.
       const role = user?.role;
@@ -8997,14 +9014,29 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
    */
   async findByQrTokenForCourier(token: string, user: JwtPayload) {
     try {
-      const order = await this.orderRepo
+      // ⚠️ QR token NOYOB EMAS (audit data-4): avval `getOne()` ixtiyoriy
+      // qatorni olardi va kuryer o'z posilkasini "sizga tegishli emas" deb
+      // ko'rardi. Endi kuryerning o'z (sotuvga tayyor) buyurtmasi ustun.
+      const candidates = await this.orderRepo
         .createQueryBuilder('order')
         .leftJoinAndSelect('order.customer', 'customer')
         .leftJoinAndSelect('order.post', 'post')
         .where('order.qr_code_token = :token', {
           token: normalizeQrToken(token),
         })
-        .getOne();
+        .orderBy('order.created_at', 'DESC')
+        .take(QR_CANDIDATE_LIMIT)
+        .getMany();
+      const order = pickQrCandidate(
+        candidates,
+        (o) => {
+          const mine = o.post?.courier_id === user.id;
+          if (mine && o.status === Order_status.WAITING) return 0;
+          return mine ? 1 : 2;
+        },
+        // Hammasi boshqa kuryerniki bo'lsa — baribir "sizniki emas" deyiladi.
+        { tieAllowedFromRank: 2 },
+      );
 
       if (!order) {
         throw new NotFoundException('Buyurtma topilmadi');
