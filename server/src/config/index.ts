@@ -61,7 +61,6 @@ export default {
   BOT_NAME: String(process.env.BOT_NAME),
   ORDER_BOT_TOKEN: String(process.env.ORDER_BOT_TOKEN),
   ORDER_BOT_NAME: String(process.env.ORDER_BOT_NAME),
-  NGROK_AUTHTOKEN: String(process.env.NGROK_AUTHTOKEN),
   PRINTER_LOCAL_URL: String(process.env.PRINTER_LOCAL_URL),
   UPLOAD_URL: String(process.env.UPLOAD_URL),
   WEB_APP_URL: String(
