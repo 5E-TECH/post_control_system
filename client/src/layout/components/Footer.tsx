@@ -13,7 +13,6 @@ const Footer = () => {
   useTranslation();
   const dispatch = useDispatch();
   const sidebarRedux = useSelector((state: RootState) => state.sidebar);
-  const [sidebar, setSidebar] = useState(true);
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
   // Ekran kattaligini kuzatish
@@ -27,42 +26,33 @@ const Footer = () => {
   useEffect(() => {
     if (windowWidth <= 768 && sidebarRedux.isOpen) {
       dispatch(closeSidebar());
-      setSidebar(true);
     }
   }, [windowWidth, sidebarRedux.isOpen, dispatch]);
 
   // 649 dan past bo‘lsa footer umuman chiqmasin
   if (windowWidth <= 649) return null;
 
+  // Menyu holati redux'da — tugma o'shandan o'qiydi. Avval alohida
+  // `useState(true)` nusxa bor edi va menyu ochiq turganda birinchi bosish
+  // hech narsa qilmasdi (ochiqni yana «ochardi»).
   const handleDispatch = () => {
-    if (sidebar) {
-      dispatch(openSidebar());
-      setSidebar(false);
-    } else {
-      dispatch(closeSidebar());
-      setSidebar(true);
-    }
+    dispatch(sidebarRedux.isOpen ? closeSidebar() : openSidebar());
   };
 
   return (
-    <footer
-      className="
-        fixed bottom-0 left-0 w-full 
-        flex items-center justify-between
-        bg-[var(--color-bg-py)] dark:bg-[var(--color-dark-bg-py)]
-        shadow-md
-        h-[48px] px-6
-      "
-    >
+    <footer className="fixed bottom-0 left-0 flex h-[48px] w-full items-center justify-between bg-bp-page px-4 text-bp-muted">
       <div className="flex items-center gap-2">
         {/* ArrowLeft faqat 768 dan katta bo‘lsa chiqadi */}
         {windowWidth > 768 && (
           <button
+            type="button"
             onClick={handleDispatch}
-            className="shadow-md px-2 py-1.5 rounded-md transition-transform duration-300 cursor-pointer absolute bottom-5 left-4"
+            aria-label={sidebarRedux.isOpen ? "Menyuni yig'ish" : "Menyuni yoyish"}
+            aria-expanded={sidebarRedux.isOpen}
+            className="bp-focus flex h-8 w-9 cursor-pointer items-center justify-center rounded-bp-ctl border border-bp-line bg-bp-card text-bp-text transition hover:bg-bp-sub"
           >
             <ArrowLeft
-              className={`transition-transform duration-300 ${
+              className={`size-[18px] transition-transform duration-300 ${
                 !sidebarRedux.isOpen ? "rotate-180" : "rotate-0"
               }`}
             />
@@ -71,7 +61,7 @@ const Footer = () => {
       </div>
 
       {/* Footer yozuvlari va iconlar */}
-      <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-300">
+      <div className="flex items-center gap-4 text-[13px] text-bp-muted">
         <span>
           <Trans
             i18nKey="footer.madeWith"

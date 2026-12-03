@@ -78,14 +78,14 @@ const Header = () => {
   };
 
   return (
-    <div className="w-full h-16 pl-4 sm:pl-8 pr-3 flex justify-between items-center sticky top-0 left-0 z-50 bg-[var(--color-bg-py)] dark:bg-[var(--color-dark-bg-py)]">
+    <div className="w-full h-16 pl-4 sm:pl-6 pr-3 sm:pr-5 flex justify-between items-center sticky top-0 left-0 z-50 bg-bp-main border-b border-bp-border">
       {/* Logo */}
       <div className="h-16 flex items-center gap-30">
         <NavLink to={buildAdminPath()} className="flex items-center gap-2 sm:gap-3">
           <div>
             <img src={logo} alt="logo" className="h-7 sm:h-8" />
           </div>
-          <span className="text-lg sm:text-xl font-semibold max-[400px]:hidden">Beepost</span>
+          <span className="text-lg sm:text-xl font-bold tracking-[-0.02em] max-[400px]:hidden">Beepost</span>
         </NavLink>
         {!isMobile && (
           // <button
@@ -103,14 +103,16 @@ const Header = () => {
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="p-2 rounded-full border border-gray-400 dark:border-gray-600 hover:bg-gray-200 dark:hover:bg-gray-700 transition">
+              aria-label="Orqaga"
+              className="bp-focus flex size-9 cursor-pointer items-center justify-center rounded-full border border-bp-line bg-bp-card text-bp-muted transition hover:bg-bp-sub hover:text-bp-text">
               <ChevronLeft size={20} />
             </button>
 
             <button
               type="button"
               onClick={() => navigate(1)}
-              className="p-2 rounded-full border border-gray-400 dark:border-gray-600 hover:bg-gray-200 dark:hover:bg-gray-700 transition">
+              aria-label="Oldinga"
+              className="bp-focus flex size-9 cursor-pointer items-center justify-center rounded-full border border-bp-line bg-bp-card text-bp-muted transition hover:bg-bp-sub hover:text-bp-text">
               <ChevronRight size={20} />
             </button>
           </div>
@@ -120,10 +122,10 @@ const Header = () => {
       {/* Search */}
       <label
         htmlFor="search"
-        className="flex items-center gap-3 w-full max-w-xl mx-12 max-[1400px]:hidden">
-        <Search className="text-gray-500" />
+        className="flex h-10 items-center gap-2 w-full max-w-xl mx-12 rounded-bp-ctl border border-bp-line bg-bp-card px-3.5 text-bp-faint transition focus-within:border-bp-focus focus-within:shadow-bp-ring max-[1400px]:hidden">
+        <Search className="size-4 shrink-0" />
         <input
-          className="w-full bg-white dark:bg-gray-800 rounded-md px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+          className="w-full bg-transparent text-sm text-bp-text outline-none placeholder:text-bp-faint"
           type="text"
           id="search"
           placeholder={t("search.placeholder")}
@@ -131,16 +133,18 @@ const Header = () => {
       </label>
 
       {/* Actions */}
-      <div className="flex gap-3 sm:gap-6 items-center">
+      <div className="flex gap-3 items-center">
         {/* Session Timer - desktop va mobile'da ham ko'rinadi */}
         <SessionTimer />
-        <div
+        <button
+          type="button"
           onClick={() => navigate(buildAdminPath("scan"))}
-          className="cursor-pointer max-[650px]:hidden">
-          <QrCode className="h-[25px] w-[25px]" />
-        </div>
+          aria-label="QR skaner"
+          className="bp-focus flex size-10 cursor-pointer items-center justify-center rounded-bp-ctl border border-bp-line bg-bp-card text-bp-text transition hover:bg-bp-sub max-[650px]:hidden">
+          <QrCode className="size-5" />
+        </button>
         {/* Language selector - hidden on mobile, shown in burger menu instead */}
-        <div className="max-[650px]:hidden flex items-center gap-1 bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
+        <div role="group" aria-label="Til" className="max-[650px]:hidden flex items-center gap-0.5 rounded-bp-ctl border border-bp-border bg-bp-sub p-[3px]">
           {[
             { value: "uz", label: "Uz" },
             { value: "ru", label: "Ру" },
@@ -148,20 +152,26 @@ const Header = () => {
           ].map((lang) => (
             <button
               key={lang.value}
+              type="button"
               onClick={() => handleChange(lang.value)}
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
+              aria-pressed={i18n.language === lang.value}
+              className={`bp-focus h-8 cursor-pointer rounded-bp-seg px-3 text-sm font-semibold transition ${
                 i18n.language === lang.value
-                  ? "bg-white dark:bg-gray-700 text-purple-600 dark:text-purple-400 shadow-sm"
-                  : "text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
+                  ? "bg-bp-card text-bp-brand-ink shadow-bp-seg"
+                  : "text-bp-muted hover:text-bp-text"
               }`}
             >
               {lang.label}
             </button>
           ))}
         </div>
-        <div className="flex gap-6 max-[650px]:hidden">
-          <button onClick={() => setDark(!dark)} className="cursor-pointer">
-            {dark ? <Sun /> : <Moon />}
+        <div className="flex items-center gap-3 max-[650px]:hidden">
+          <button
+            type="button"
+            onClick={() => setDark(!dark)}
+            aria-label={dark ? "Kunduzgi rejim" : "Tungi rejim"}
+            className="bp-focus flex size-10 cursor-pointer items-center justify-center rounded-bp-ctl border border-bp-line bg-bp-card text-bp-text transition hover:bg-bp-sub">
+            {dark ? <Sun className="size-5" /> : <Moon className="size-5" />}
           </button>
           <div className="flex items-center">
             <button
@@ -178,8 +188,10 @@ const Header = () => {
 
           <div className="flex justify-center items-center">
             <button
+              type="button"
               onClick={() => signOut()}
-              className="flex items-center cursor-pointer justify-center rounded-full border border-red-500 w-10 h-10 text-red-500 transition hover:bg-red-500 hover:text-white">
+              aria-label="Chiqish"
+              className="bp-focus flex size-10 cursor-pointer items-center justify-center rounded-full border border-bp-danger-line text-bp-danger transition hover:bg-bp-danger hover:text-white">
               <LogOut className="w-5 h-5" />
             </button>
           </div>
@@ -187,14 +199,14 @@ const Header = () => {
 
         {/* Burger Button - Animated */}
         <button
-          className="min-[650px]:hidden relative w-10 h-10 flex items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all duration-300"
+          className="min-[650px]:hidden relative w-10 h-10 flex items-center justify-center rounded-bp-ctl border border-bp-line bg-bp-card hover:bg-bp-sub transition-all duration-300"
           onClick={() => setBurger((p) => !p)}
           aria-label="Menu"
         >
           <div className="relative w-5 h-4 flex flex-col justify-between">
-            <span className={`block h-0.5 w-5 bg-gray-700 dark:bg-gray-300 rounded-full transition-all duration-300 origin-center ${burger ? 'rotate-45 translate-y-[7px]' : ''}`} />
-            <span className={`block h-0.5 w-5 bg-gray-700 dark:bg-gray-300 rounded-full transition-all duration-300 ${burger ? 'opacity-0 scale-0' : ''}`} />
-            <span className={`block h-0.5 w-5 bg-gray-700 dark:bg-gray-300 rounded-full transition-all duration-300 origin-center ${burger ? '-rotate-45 -translate-y-[7px]' : ''}`} />
+            <span className={`block h-0.5 w-5 bg-bp-text rounded-full transition-all duration-300 origin-center ${burger ? 'rotate-45 translate-y-[7px]' : ''}`} />
+            <span className={`block h-0.5 w-5 bg-bp-text rounded-full transition-all duration-300 ${burger ? 'opacity-0 scale-0' : ''}`} />
+            <span className={`block h-0.5 w-5 bg-bp-text rounded-full transition-all duration-300 origin-center ${burger ? '-rotate-45 -translate-y-[7px]' : ''}`} />
           </div>
         </button>
 
@@ -207,11 +219,11 @@ const Header = () => {
         />
 
         {/* Mobile Sidebar */}
-        <div className={`fixed top-0 right-0 w-[280px] sm:w-[320px] h-full bg-white dark:bg-[#1e1e2d] min-[650px]:hidden z-50 shadow-2xl transition-transform duration-300 ease-out ${
+        <div className={`fixed top-0 right-0 w-[280px] sm:w-[320px] h-full bg-bp-main text-bp-text min-[650px]:hidden z-50 shadow-2xl transition-transform duration-300 ease-out ${
           burger ? 'translate-x-0' : 'translate-x-full'
         }`}>
           {/* Sidebar Header */}
-          <div className="flex items-center justify-between p-4 border-b border-gray-100 dark:border-gray-800">
+          <div className="flex items-center justify-between p-4 border-b border-bp-border">
             <div className="flex items-center gap-3">
               <img src={logo} alt="logo" className="h-7" />
               <span className="text-lg font-bold text-gray-800 dark:text-white">Beepost</span>
@@ -231,7 +243,7 @@ const Header = () => {
               <button
                 type="button"
                 onClick={() => handleNavClick(buildAdminPath("profile"))}
-                className="w-full flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r from-purple-500/10 to-indigo-500/10 dark:from-purple-500/20 dark:to-indigo-500/20 hover:from-purple-500/20 hover:to-indigo-500/20 transition-all"
+                className="w-full flex items-center gap-3 p-3 rounded-bp-in bg-bp-brand-soft hover:brightness-95 transition-all"
               >
                 <AvatarDisplay
                   avatarId={user?.avatar_id}
@@ -252,7 +264,7 @@ const Header = () => {
             {/* Quick Actions */}
             <div className="p-4 space-y-3">
               {/* Language Selector for Mobile */}
-              <div className="flex items-center justify-between p-3 rounded-xl bg-gray-50 dark:bg-gray-800/50">
+              <div className="flex items-center justify-between p-3 rounded-bp-in bg-bp-sub">
                 <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
                   <Languages className="w-4 h-4" />
                   <span className="text-sm font-medium">Til</span>
@@ -268,8 +280,8 @@ const Header = () => {
                       onClick={() => handleChange(lang.value)}
                       className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
                         i18n.language === lang.value
-                          ? "bg-purple-500 text-white"
-                          : "bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600"
+                          ? "bp-gradient text-white"
+                          : "bg-bp-sub text-bp-muted hover:text-bp-text"
                       }`}
                     >
                       {lang.label}
@@ -306,7 +318,7 @@ const Header = () => {
             </div>
 
             {/* Footer */}
-            <div className="p-4 border-t border-gray-100 dark:border-gray-800">
+            <div className="p-4 border-t border-bp-border">
               <div className="flex items-center justify-center gap-5 mb-3">
                 <a
                   href="https://www.instagram.com/ye77i.tech?igsh=eHpwaDVhb2R5dWtq"

@@ -14,10 +14,8 @@ import {
   Warehouse,
   Gavel,
 } from "lucide-react";
-import SidebarLink from "./SidebarLink";
+import SidebarNav from "./SidebarNav";
 import { useTranslation } from "react-i18next";
-import { useSelector } from "react-redux";
-import type { RootState } from "../../app/store";
 
 const Sidebar = () => {
   const { t } = useTranslation(["sidebar"]);
@@ -46,25 +44,7 @@ const Sidebar = () => {
     { to: "/settings", icon: <Settings />, label: t("settings") },
   ];
 
-  const sidebarRedux = useSelector((state: RootState) => state.sidebar);
-
-  return (
-    <div className="bg-[var(--color-bg-py)] pt-6 dark:bg-[var(--color-dark-bg-py)] dark:text-[#E7E3FCE5]">
-      <ul
-        className={`flex flex-col gap-1.5 mr-4 ${
-          !sidebarRedux.isOpen
-            ? "w-[60px] transition-all duration-300 ease-in-out"
-            : "w-61"
-        }`}
-      >
-        {links.map((link, i) => (
-          <li key={i}>
-            <SidebarLink {...link} />
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
+  return <SidebarNav links={links} />;
 };
 
 export default memo(Sidebar);

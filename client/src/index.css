@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./shared/styles/brand.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
