@@ -7137,11 +7137,33 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
         if (extQr) allQrCodes.push(String(extQr));
       }
 
-      // DUBLIKAT MANTIGI: faqat AKTIV holatlardagi (WAITING, ON_THE_ROAD)
-      // buyurtmalar dublikat hisoblanadi. Bekor qilingan/sotilgan/yopilgan
-      // buyurtmalar — yangi buyurtma sifatida qayta yaratilishi mumkin
-      // (mijoz qayta murojaat qilgan bo'lishi mumkin).
+      /**
+       * ⚠️ BIR MARKET UCHUN IMPORTLAR KETMA-KET.
+       *
+       * Ikki operator bir vaqtda skanerlasa, ikkalasi ham "bazada yo'q"
+       * deb ko'rib bitta posilkadan ikkita buyurtma yaratardi. Tranzaksiya
+       * oxirigacha ushlanadigan qulf ikkinchi importni birinchisi tugashini
+       * kutishga majbur qiladi — u endi yangi buyurtmani dublikat deb ko'radi.
+       */
+      await queryRunner.query('SELECT pg_advisory_xact_lock(hashtext($1))', [
+        `external_import:${market_id}`,
+      ]);
+
+      /**
+       * DUBLIKAT MANTIGI: hali yo'lda yoki omborda turgan buyurtma dublikat
+       * hisoblanadi. Bekor qilingan/sotilgan/yopilgan buyurtmalar — yangi
+       * buyurtma sifatida qayta yaratilishi mumkin (mijoz qayta murojaat
+       * qilgan bo'lishi mumkin).
+       *
+       * ⚠️ Avval faqat WAITING va ON_THE_ROAD tekshirilardi, import esa
+       * buyurtmani RECEIVED holatida yaratadi. Ya'ni omborda turgan posilka
+       * qayta skanerlansa ikkinchi buyurtma ochilardi: biri sotilib, ikkinchisi
+       * «bekor» bo'lib qaytishga tushardi (2026-12-03 audit, integrations-4).
+       */
       const ACTIVE_DUPLICATE_STATUSES = [
+        Order_status.CREATED,
+        Order_status.NEW,
+        Order_status.RECEIVED,
         Order_status.WAITING,
         Order_status.ON_THE_ROAD,
       ];
@@ -7407,6 +7429,14 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
         post.order_quantity = Number(post.order_quantity ?? 0) + 1;
 
         createdOrders.push(newOrder);
+        // Bitta yuborish ichida bir xil posilka ikki marta kelsa (masalan,
+        // ikki marta skanerlangan) — ikkinchisi ham dublikat hisoblanadi.
+        if (externalId) {
+          existingExternalIds.add(String(externalId).toLowerCase());
+        }
+        if (qrCode) {
+          existingQrCodes.add(String(qrCode).toLowerCase());
+        }
       }
 
       // Barcha postlarni saqlash
