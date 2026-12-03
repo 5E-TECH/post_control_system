@@ -18,6 +18,9 @@ import { AcceptRoles } from 'src/common/decorator/roles.decorator';
 import { CurrentUser } from 'src/common/decorator/user.decorator';
 import { JwtPayload } from 'src/common/utils/types/user.type';
 import { Roles } from 'src/common/enums';
+// ⚠️ Integratsiya qaytaradigan HAR BIR javob shu orqali o'tadi — parol va
+// kalitlar brauzerga chiqmaydi (audit security-4).
+import { publicIntegrationResponse } from './utils/public-integration.util';
 
 @ApiTags('External Integration')
 @ApiBearerAuth()
@@ -30,35 +33,35 @@ export class ExternalIntegrationController {
   @AcceptRoles(Roles.SUPERADMIN, Roles.ADMIN)
   @ApiOperation({ summary: 'Barcha integratsiyalarni olish' })
   findAll() {
-    return this.service.findAll();
+    return this.service.findAll().then(publicIntegrationResponse);
   }
 
   @Get('active')
   @AcceptRoles(Roles.SUPERADMIN, Roles.ADMIN, Roles.REGISTRATOR)
   @ApiOperation({ summary: 'Faqat faol integratsiyalarni olish' })
   findActive() {
-    return this.service.findActive();
+    return this.service.findActive().then(publicIntegrationResponse);
   }
 
   @Get(':id')
   @AcceptRoles(Roles.SUPERADMIN, Roles.ADMIN)
   @ApiOperation({ summary: "ID bo'yicha integratsiyani olish" })
   findOne(@Param('id') id: string) {
-    return this.service.findOne(id);
+    return this.service.findOne(id).then(publicIntegrationResponse);
   }
 
   @Get('slug/:slug')
   @AcceptRoles(Roles.SUPERADMIN, Roles.ADMIN)
   @ApiOperation({ summary: "Slug bo'yicha integratsiyani olish" })
   findBySlug(@Param('slug') slug: string) {
-    return this.service.findBySlug(slug);
+    return this.service.findBySlug(slug).then(publicIntegrationResponse);
   }
 
   @Post()
   @AcceptRoles(Roles.SUPERADMIN, Roles.ADMIN)
   @ApiOperation({ summary: 'Yangi integratsiya yaratish' })
   create(@Body() dto: CreateIntegrationDto, @CurrentUser() user: JwtPayload) {
-    return this.service.create(dto, user);
+    return this.service.create(dto, user).then(publicIntegrationResponse);
   }
 
   @Patch(':id')
@@ -69,7 +72,9 @@ export class ExternalIntegrationController {
     @Body() dto: UpdateIntegrationDto,
     @CurrentUser() user: JwtPayload,
   ) {
-    return this.service.update(id, dto, user);
+    return this.service
+      .update(id, dto, user)
+      .then(publicIntegrationResponse);
   }
 
   @Delete(':id')

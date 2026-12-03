@@ -147,11 +147,13 @@ const IntegrationsPage = () => {
         name: integration.name,
         slug: integration.slug,
         api_url: integration.api_url,
-        api_key: integration.api_key,
+        // Kalit va parol serverdan kelmaydi — maydon bo'sh ochiladi,
+        // bo'sh qoldirilsa eski qiymat saqlanadi.
+        api_key: undefined,
         auth_type: integration.auth_type || 'api_key',
         auth_url: integration.auth_url,
         username: integration.username,
-        password: integration.password,
+        password: undefined,
         market_id: integration.market_id,
         is_active: integration.is_active,
         // Status sync config
@@ -646,8 +648,24 @@ const IntegrationsPage = () => {
                       <Input placeholder="https://api.example.com/orders" size="large" />
                     </Form.Item>
 
-                    <Form.Item name="api_key" label="API kaliti (ixtiyoriy)">
-                      <Input.Password placeholder="API token yoki kalit" size="large" />
+                    <Form.Item
+                      name="api_key"
+                      label="API kaliti (ixtiyoriy)"
+                      extra={
+                        editingIntegration?.api_key_set
+                          ? "Kalit saqlangan. O'zgartirmaslik uchun bo'sh qoldiring."
+                          : undefined
+                      }
+                    >
+                      <Input.Password
+                        placeholder={
+                          editingIntegration?.api_key_set
+                            ? "•••••••• (saqlangan)"
+                            : "API token yoki kalit"
+                        }
+                        size="large"
+                        autoComplete="new-password"
+                      />
                     </Form.Item>
 
                     <Form.Item name="auth_type" label="Autentifikatsiya turi">
@@ -684,9 +702,28 @@ const IntegrationsPage = () => {
                             <Form.Item
                               name="password"
                               label="Password"
-                              rules={[{ required: true, message: "Password kiritilishi shart" }]}
+                              extra={
+                                editingIntegration?.password_set
+                                  ? "Parol saqlangan. O'zgartirmaslik uchun bo'sh qoldiring."
+                                  : undefined
+                              }
+                              rules={[
+                                {
+                                  // Saqlangan parol bo'lsa, qayta kiritish shart emas.
+                                  required: !editingIntegration?.password_set,
+                                  message: "Password kiritilishi shart",
+                                },
+                              ]}
                             >
-                              <Input.Password placeholder="Login password" size="large" />
+                              <Input.Password
+                                placeholder={
+                                  editingIntegration?.password_set
+                                    ? "•••••••• (saqlangan)"
+                                    : "Login password"
+                                }
+                                size="large"
+                                autoComplete="new-password"
+                              />
                             </Form.Item>
                           </>
                         ) : null

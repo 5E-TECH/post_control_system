@@ -154,7 +154,9 @@ export class ExternalProxyService {
       return {
         success: true,
         message: 'Login muvaffaqiyatli',
-        token_preview: token ? `${token.substring(0, 20)}...` : null,
+        // Tokenning bir qismini ham qaytarmaymiz: qisqa tokenlarda 20 belgi —
+          // butun token (audit security-4).
+          token_received: Boolean(token),
       };
     } catch (error) {
       if (error instanceof HttpException) {
