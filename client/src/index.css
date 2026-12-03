@@ -550,35 +550,28 @@
   cursor: pointer !important;
 }
 
-/* Filter Select Styling */
+/* Filter Select Styling — «Brend» tokenlari (brand.css); tungi rejimda
+   o'zgaruvchilar o'zi almashadi, alohida `.dark` qoidasi kerak emas. */
 .filter-select .ant-select-selector {
   border-radius: 10px !important;
-  border: 1px solid #e5e7eb !important;
-  background: white !important;
-  min-height: 38px !important;
+  border: 1px solid var(--bp-line) !important;
+  background: var(--bp-card) !important;
+  color: var(--bp-text) !important;
+  min-height: 40px !important;
 }
 
 .filter-select .ant-select-selector:hover {
-  border-color: #a78bfa !important;
+  border-color: var(--bp-focus) !important;
 }
 
 .filter-select.ant-select-focused .ant-select-selector {
-  border-color: #8b5cf6 !important;
-  box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2) !important;
+  border-color: var(--bp-focus) !important;
+  box-shadow: var(--bp-ring) !important;
 }
 
-.dark .filter-select .ant-select-selector {
-  background: #1f1b2e !important;
-  border-color: #374151 !important;
-}
-
-.dark .filter-select .ant-select-selector:hover {
-  border-color: #7c3aed !important;
-}
-
-.dark .filter-select.ant-select-focused .ant-select-selector {
-  border-color: #8b5cf6 !important;
-  box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.3) !important;
+.filter-select .ant-select-selection-placeholder,
+.filter-select .ant-select-arrow {
+  color: var(--bp-faint) !important;
 }
 
 /* Selected value styling */

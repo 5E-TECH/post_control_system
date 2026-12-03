@@ -34,6 +34,7 @@ import { requestDownload } from "../../../../shared/lib/features/excel-download-
 import CustomCalendar from "../../../../shared/components/customDate";
 import dayjs from "dayjs";
 import { buildAdminPath } from "../../../../shared/const";
+import { Button, Card, CountBadge, IconTile } from "../../../../shared/ui/bp";
 
 const Filter = () => {
   const { t } = useTranslation("orderList");
@@ -182,35 +183,33 @@ const Filter = () => {
   ].filter(Boolean).length;
 
   return (
-    <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden mb-4">
+    <Card className="overflow-hidden">
       {/* Header Section */}
-      <div className="p-4 sm:p-5 border-b border-gray-100 dark:border-gray-700/50">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="border-b border-bp-border px-4 py-4 sm:px-5">
+        <div className="flex flex-col sm:flex-row flex-wrap items-start sm:items-center justify-between gap-3">
           {/* Title and Toggle */}
           <div className="flex items-center gap-3 w-full sm:w-auto">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg">
-              <SlidersHorizontal className="w-5 h-5 text-white" />
-            </div>
-            <div className="flex-1">
+            <IconTile icon={<SlidersHorizontal />} />
+            <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-semibold text-gray-800 dark:text-white">
+                <h2 className="m-0 text-base font-bold tracking-[-0.02em] text-bp-text">
                   {t("filters")}
                 </h2>
                 {activeFilterCount > 0 && (
-                  <span className="px-2 py-0.5 bg-purple-500 text-white text-xs font-bold rounded-full animate-pulse">
+                  <CountBadge>
                     {activeFilterCount}
-                  </span>
+                  </CountBadge>
                 )}
               </div>
               {hasActiveFilters && (
-                <p className="text-xs text-purple-600 dark:text-purple-400">
+                <p className="m-0 text-xs text-bp-brand-ink">
                   {activeFilterCount} ta filter faol
                 </p>
               )}
             </div>
             <button
               onClick={() => setShowFilters(!showFilters)}
-              className="sm:hidden p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 cursor-pointer"
+              className="bp-focus sm:hidden flex size-9 items-center justify-center rounded-bp-ctl border border-bp-line bg-bp-card text-bp-muted cursor-pointer"
             >
               {showFilters ? (
                 <ChevronUp className="w-5 h-5" />
@@ -221,16 +220,17 @@ const Filter = () => {
           </div>
 
           {/* Date, Search and Action Buttons */}
-          <div className="flex items-center gap-3 w-full sm:w-auto">
+          <div className="flex items-center gap-2.5 w-full sm:w-auto">
             {/* Date Range Picker */}
             {!isMobile && (
               <DatePicker.RangePicker
+                size="large"
                 format="YYYY-MM-DD"
                 value={[
                   form.startDate ? dayjs(form.startDate) : null,
                   form.endDate ? dayjs(form.endDate) : null,
                 ]}
-                className="h-10 [&]:rounded-xl! [&]:border-gray-200! dark:[&]:border-gray-600! dark:[&]:bg-gray-800! dark:[&_.ant-picker-input>input]:text-gray-200! dark:[&_.ant-picker-input>input]:placeholder-gray-500! [&_.ant-picker-suffix]:text-gray-400!"
+                className="h-10 [&]:rounded-bp-ctl! [&_.ant-picker-input>input]:text-sm! [&_.ant-picker-suffix]:text-bp-faint! [&_.ant-picker-separator]:text-bp-faint! dark:[&]:border-bp-line! dark:[&]:bg-bp-card! dark:hover:border-bp-focus! dark:[&.ant-picker-focused]:border-bp-focus! dark:[&_.ant-picker-input>input]:text-bp-text! dark:[&_.ant-picker-input>input]:placeholder-bp-faint!"
                 onChange={handleDateChange}
                 placeholder={[
                   t("placeholder.startDate"),
@@ -241,7 +241,7 @@ const Filter = () => {
 
             {/* Search Input */}
             <div className="relative flex-1 sm:flex-none">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-bp-faint" />
               <input
                 ref={searchInputRef}
                 type="text"
@@ -249,18 +249,18 @@ const Filter = () => {
                 defaultValue={form.search}
                 onChange={handleSearchChange}
                 placeholder={t("placeholder.searchOrder")}
-                className="w-full sm:w-64 h-10 pl-10 pr-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
+                className="w-full sm:w-60 h-10 pl-10 pr-3.5 rounded-bp-ctl border border-bp-line bg-bp-card text-sm text-bp-text placeholder:text-bp-faint outline-none transition focus:border-bp-focus focus:shadow-bp-ring"
               />
             </div>
 
             {/* Add Order Button */}
-            <button
+            <Button
+              variant="primary"
               onClick={handleCheck}
-              className="h-10 px-4 bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-sm font-medium rounded-xl flex items-center gap-2 hover:shadow-lg hover:shadow-purple-500/25 transition-all whitespace-nowrap cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span className="hidden sm:inline">{t("button.addOrder")}</span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -273,28 +273,29 @@ const Filter = () => {
             : "max-h-0 opacity-0 overflow-hidden"
         }`}
       >
-        <div className="p-4 sm:p-5 space-y-4">
+        <div>
           {/* Filter Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 px-4 py-4 sm:px-5">
             {/* Market Select */}
             {!isMarketOrOperator && (
-              <div className={`relative p-3 rounded-xl transition-all ${
+              <div className={`relative flex flex-col gap-1.5 ${
                 form.marketId
-                  ? "bg-purple-50 dark:bg-purple-900/20 ring-2 ring-purple-500/50"
-                  : "bg-gray-50 dark:bg-gray-800/50"
+                  ? "[&_.ant-select-selector]:border-bp-focus! [&_.ant-select-selector]:shadow-bp-ring!"
+                  : ""
               }`}>
-                <label className={`flex items-center gap-1.5 text-xs font-medium mb-2 ${
+                <label className={`flex items-center gap-1.5 text-xs font-semibold tracking-[0.02em] ${
                   form.marketId
-                    ? "text-purple-600 dark:text-purple-400"
-                    : "text-gray-500 dark:text-gray-400"
+                    ? "text-bp-brand-ink"
+                    : "text-bp-muted"
                 }`}>
                   <Store className="w-3.5 h-3.5" />
                   {t("market")}
                   {form.marketId && (
-                    <span className="ml-auto w-2 h-2 bg-purple-500 rounded-full animate-pulse" />
+                    <span className="ml-auto size-2 rounded-full bg-bp-focus" />
                   )}
                 </label>
                 <Select
+                  size="large"
                   showSearch
                   optionFilterProp="label"
                   filterOption={(input, option) =>
@@ -311,23 +312,24 @@ const Filter = () => {
             )}
 
             {/* Region Select */}
-            <div className={`relative p-3 rounded-xl transition-all ${
+            <div className={`relative flex flex-col gap-1.5 ${
               form.regionId
-                ? "bg-blue-50 dark:bg-blue-900/20 ring-2 ring-blue-500/50"
-                : "bg-gray-50 dark:bg-gray-800/50"
+                ? "[&_.ant-select-selector]:border-bp-focus! [&_.ant-select-selector]:shadow-bp-ring!"
+                : ""
             }`}>
-              <label className={`flex items-center gap-1.5 text-xs font-medium mb-2 ${
+              <label className={`flex items-center gap-1.5 text-xs font-semibold tracking-[0.02em] ${
                 form.regionId
-                  ? "text-blue-600 dark:text-blue-400"
-                  : "text-gray-500 dark:text-gray-400"
+                  ? "text-bp-brand-ink"
+                  : "text-bp-muted"
               }`}>
                 <MapPin className="w-3.5 h-3.5" />
                 {t("region")}
                 {form.regionId && (
-                  <span className="ml-auto w-2 h-2 bg-blue-500 rounded-full animate-pulse" />
+                  <span className="ml-auto size-2 rounded-full bg-bp-focus" />
                 )}
               </label>
               <Select
+                size="large"
                 showSearch
                 optionFilterProp="label"
                 filterOption={(input, option) =>
@@ -344,23 +346,24 @@ const Filter = () => {
 
             {/* Courier Select */}
             {role !== "courier" && !isMarketOrOperator && (
-              <div className={`relative p-3 rounded-xl transition-all ${
+              <div className={`relative flex flex-col gap-1.5 ${
                 form.courierId
-                  ? "bg-amber-50 dark:bg-amber-900/20 ring-2 ring-amber-500/50"
-                  : "bg-gray-50 dark:bg-gray-800/50"
+                  ? "[&_.ant-select-selector]:border-bp-focus! [&_.ant-select-selector]:shadow-bp-ring!"
+                  : ""
               }`}>
-                <label className={`flex items-center gap-1.5 text-xs font-medium mb-2 ${
+                <label className={`flex items-center gap-1.5 text-xs font-semibold tracking-[0.02em] ${
                   form.courierId
-                    ? "text-amber-600 dark:text-amber-400"
-                    : "text-gray-500 dark:text-gray-400"
+                    ? "text-bp-brand-ink"
+                    : "text-bp-muted"
                 }`}>
                   <Truck className="w-3.5 h-3.5" />
                   {t("courier")}
                   {form.courierId && (
-                    <span className="ml-auto w-2 h-2 bg-amber-500 rounded-full animate-pulse" />
+                    <span className="ml-auto size-2 rounded-full bg-bp-focus" />
                   )}
                 </label>
                 <Select
+                  size="large"
                   showSearch
                   optionFilterProp="label"
                   filterOption={(input, option) =>
@@ -377,25 +380,26 @@ const Filter = () => {
             )}
 
             {/* Status Multi-Select */}
-            <div className={`relative p-3 rounded-xl transition-all ${
+            <div className={`relative flex flex-col gap-1.5 ${
               form.status && form.status.length > 0
-                ? "bg-emerald-50 dark:bg-emerald-900/20 ring-2 ring-emerald-500/50"
-                : "bg-gray-50 dark:bg-gray-800/50"
+                ? "[&_.ant-select-selector]:border-bp-focus! [&_.ant-select-selector]:shadow-bp-ring!"
+                : ""
             }`}>
-              <label className={`flex items-center gap-1.5 text-xs font-medium mb-2 ${
+              <label className={`flex items-center gap-1.5 text-xs font-semibold tracking-[0.02em] ${
                 form.status && form.status.length > 0
-                  ? "text-emerald-600 dark:text-emerald-400"
-                  : "text-gray-500 dark:text-gray-400"
+                  ? "text-bp-brand-ink"
+                  : "text-bp-muted"
               }`}>
                 <Tag className="w-3.5 h-3.5" />
                 {t("status")}
                 {form.status && form.status.length > 0 && (
-                  <span className="ml-auto px-1.5 py-0.5 bg-emerald-500 text-white text-[10px] font-bold rounded-full">
+                  <span className="bp-gradient ml-auto inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold leading-none text-white">
                     {form.status.length}
                   </span>
                 )}
               </label>
               <Select
+                size="large"
                 mode="multiple"
                 showSearch
                 optionFilterProp="label"
@@ -421,20 +425,20 @@ const Filter = () => {
 
             {/* Date Range Picker - Mobile only */}
             {isMobile && (
-              <div className={`relative p-3 rounded-xl transition-all ${
+              <div className={`relative flex flex-col gap-1.5 [&_input]:rounded-bp-ctl! [&_input]:bg-bp-card! [&_input]:text-bp-text! ${
                 form.startDate || form.endDate
-                  ? "bg-indigo-50 dark:bg-indigo-900/20 ring-2 ring-indigo-500/50"
-                  : "bg-gray-50 dark:bg-gray-800/50"
+                  ? "[&_input]:border-bp-focus! [&_input]:shadow-bp-ring!"
+                  : "[&_input]:border-bp-line!"
               }`}>
-                <label className={`flex items-center gap-1.5 text-xs font-medium mb-2 ${
+                <label className={`flex items-center gap-1.5 text-xs font-semibold tracking-[0.02em] ${
                   form.startDate || form.endDate
-                    ? "text-indigo-600 dark:text-indigo-400"
-                    : "text-gray-500 dark:text-gray-400"
+                    ? "text-bp-brand-ink"
+                    : "text-bp-muted"
                 }`}>
                   <Calendar className="w-3.5 h-3.5" />
                   {t("sana")}
                   {(form.startDate || form.endDate) && (
-                    <span className="ml-auto w-2 h-2 bg-indigo-500 rounded-full animate-pulse" />
+                    <span className="ml-auto size-2 rounded-full bg-bp-focus" />
                   )}
                 </label>
                 <CustomCalendar
@@ -462,21 +466,21 @@ const Filter = () => {
           </div>
 
           {/* Action Buttons Row */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-gray-100 dark:border-gray-700/50">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 border-t border-bp-border px-4 pt-3 pb-4 sm:px-5">
             {/* Left: Clear Button */}
             <button
               onClick={handleClear}
               disabled={!hasActiveFilters}
-              className={`h-10 px-4 rounded-xl flex items-center justify-center gap-2 text-sm font-medium transition-all ${
+              className={`bp-focus h-10 px-4 rounded-bp-ctl border bg-transparent flex items-center justify-center gap-1.5 text-sm font-semibold transition ${
                 hasActiveFilters
-                  ? "bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 cursor-pointer ring-1 ring-red-200 dark:ring-red-800"
-                  : "bg-gray-50 dark:bg-gray-800 text-gray-400 dark:text-gray-500 cursor-not-allowed"
+                  ? "border-bp-danger-line text-bp-danger hover:bg-bp-bad-soft cursor-pointer"
+                  : "border-bp-border text-bp-faint cursor-not-allowed"
               }`}
             >
               <X className="w-4 h-4" />
               {t("button.tozalash")}
               {activeFilterCount > 0 && (
-                <span className="px-1.5 py-0.5 bg-red-500 text-white text-[10px] font-bold rounded-full">
+                <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-bp-danger px-1.5 text-[11px] font-bold leading-none text-white">
                   {activeFilterCount}
                 </span>
               )}
@@ -486,23 +490,23 @@ const Filter = () => {
             <button
               onClick={handleDownload}
               disabled={disabled}
-              className={`h-10 px-5 rounded-xl flex items-center justify-center gap-2 text-sm font-medium transition-all ${
+              className={`bp-focus h-10 px-4 rounded-bp-ctl border flex items-center justify-center gap-1.5 text-sm font-semibold transition ${
                 disabled
-                  ? "bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed"
-                  : "bg-emerald-500 hover:bg-emerald-600 text-white shadow-md hover:shadow-lg hover:shadow-emerald-500/25 cursor-pointer"
+                  ? "border-bp-border bg-bp-sub text-bp-faint cursor-not-allowed"
+                  : "border-bp-line bg-bp-card text-bp-text hover:bg-bp-sub cursor-pointer"
               }`}
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
-                <Download className="w-4 h-4" />
+                <Download className="w-4 h-4 text-bp-ok" />
               )}
               {t("button.export")} Excel
             </button>
           </div>
         </div>
       </div>
-    </div>
+    </Card>
   );
 };
 
