@@ -100,6 +100,9 @@ export class MarketplaceSettlementService {
     try {
       const mainCashbox = await qr.manager.findOne(CashEntity, {
         where: { cashbox_type: Cashbox_type.MAIN },
+        // ⚠️ Qator qulfi — boshqa kassa amallari bilan parallel ishlaganda
+        // summa yo'qolmasin (audit money-1).
+        lock: { mode: 'pessimistic_write' },
       });
       if (!mainCashbox) throw new NotFoundException('Asosiy kassa topilmadi');
 
