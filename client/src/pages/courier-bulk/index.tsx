@@ -11,7 +11,7 @@ import {
   RotateCcw,
   CheckCircle,
   AlertTriangle,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 import { Modal } from "antd";
 import { useTranslation } from "react-i18next";
 import CourierCameraScanner from "../../shared/components/courier-camera-scanner";
@@ -632,7 +632,7 @@ const CourierBulkPage = () => {
   const needsSafetyConfirm = confirmType === "full";
 
   return (
-    <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E] p-3 sm:p-6 relative">
+    <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233] p-3 sm:p-6 relative">
       {/* ============ KATTA MARKAZIY VIZUAL FEEDBACK (today-orders uslubi) ============ */}
       {flash &&
         (() => {
@@ -746,7 +746,7 @@ const CourierBulkPage = () => {
         <CourierDeadlineBanner />
 
         {/* 2 ta tab + skan zonasi */}
-        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-4 mb-4 border border-gray-100 dark:border-gray-800">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-4 mb-4 border border-gray-100 dark:border-gray-800">
           <div className="grid grid-cols-2 gap-2 mb-3">
             <button
               onClick={() => setScanMode("cancel")}
@@ -826,7 +826,7 @@ const CourierBulkPage = () => {
         </div>
 
         {/* Order ro'yxati — ranglar bilan */}
-        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden mb-4">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden mb-4">
           <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
             <h3 className="font-semibold text-gray-800 dark:text-white text-sm">
               {t("orders_list_title")} ({t("orders_total", { count: allOrders.length })})
@@ -929,7 +929,7 @@ const CourierBulkPage = () => {
          * ya'ni telefonda "Yakunlash" tugmalari nav ostida qolib, kuryer
          * ularni umuman bosa olmasdi.
          */}
-        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-lg p-4 sticky bottom-3 max-[650px]:bottom-20 border border-gray-100 dark:border-gray-800">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-lg p-4 sticky bottom-3 max-[650px]:bottom-20 border border-gray-100 dark:border-gray-800">
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-3 text-xs flex-wrap">
               <span className="text-rose-600 font-medium">
@@ -1097,7 +1097,7 @@ const CourierBulkPage = () => {
         {progress.isProcessing && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
-            <div className="relative bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-full max-w-md p-6">
+            <div className="relative bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-2xl w-full max-w-md p-6">
               <div
                 className={`w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-4 ${
                   progress.type === "cancel"

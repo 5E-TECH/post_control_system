@@ -5,7 +5,7 @@ import {
   Truck,
   Webhook,
   SlidersHorizontal,
-} from "lucide-react";
+} from "../../../shared/ui/icons";
 import { LdgDashboardTab } from "./LdgDashboardTab";
 import { LdgSettingsTab } from "./LdgSettingsTab";
 import { LdgShipmentsTab } from "./LdgShipmentsTab";

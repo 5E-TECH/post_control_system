@@ -21,7 +21,7 @@ import {
   Store,
   Wallet,
   X,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 import {
   MARKETPLACE_REJECT_REASONS,
   useMarketplaceAvailable,
@@ -521,7 +521,7 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
   /* ─────────────────────────── YUKLANISH ─────────────────────────── */
   if (available.isLoading) {
     return (
-      <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-12 text-center border border-gray-100 dark:border-gray-700/50">
+      <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-12 text-center border border-gray-100 dark:border-gray-700/50">
         <Loader2 className="w-10 h-10 animate-spin text-emerald-500 mx-auto" />
         <p className="mt-4 text-gray-500 dark:text-gray-400">Yuklanmoqda...</p>
       </div>
@@ -530,7 +530,7 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
 
   if (!integrations.length) {
     return (
-      <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-8 sm:p-12 text-center border border-gray-100 dark:border-gray-700/50">
+      <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-8 sm:p-12 text-center border border-gray-100 dark:border-gray-700/50">
         <Store className="w-12 h-12 sm:w-16 sm:h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
         <h3 className="text-base sm:text-lg font-semibold text-gray-800 dark:text-white mb-2">
           Yoqilgan marketplace ulanishi yo'q
@@ -557,7 +557,7 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
       <div className="flex items-center gap-3 flex-wrap flex-shrink-0">
         <button
           onClick={() => (onBack ? onBack() : navigate("/order/markets/new-orders"))}
-          className="h-10 px-4 rounded-xl bg-white dark:bg-[#2A263D] border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 text-sm font-medium flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-[#352F4A] transition-all cursor-pointer"
+          className="h-10 px-4 rounded-xl bg-white dark:bg-[#0E2A3E] border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 text-sm font-medium flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-[#123349] transition-all cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span className="hidden sm:inline">Orqaga</span>
@@ -597,7 +597,7 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
               className={
                 r.slug === slug
                   ? "px-4 h-9 rounded-xl text-sm font-medium bg-gradient-to-r from-violet-500 to-indigo-600 text-white shadow-md cursor-pointer transition-all"
-                  : "px-4 h-9 rounded-xl text-sm font-medium bg-white dark:bg-[#2A263D] border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#352F4A] cursor-pointer transition-all"
+                  : "px-4 h-9 rounded-xl text-sm font-medium bg-white dark:bg-[#0E2A3E] border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#123349] cursor-pointer transition-all"
               }
             >
               {r.name}
@@ -685,7 +685,7 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
           />
 
           {token && (
-            <div className="mt-4 p-3 bg-white dark:bg-[#2A263D] rounded-lg border border-gray-200 dark:border-gray-700 inline-block">
+            <div className="mt-4 p-3 bg-white dark:bg-[#0E2A3E] rounded-lg border border-gray-200 dark:border-gray-700 inline-block">
               <p className="text-xs text-gray-400 mb-1">Skanerlanmoqda:</p>
               <p className="text-lg font-mono font-bold text-gray-800 dark:text-white">
                 {token}
@@ -773,9 +773,9 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
         1751px da, ko'rinadigan joy 1757px.
       */}
       {rows.length > 0 && (
-        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden flex flex-col border border-gray-100 dark:border-gray-700/50 flex-1 min-h-[12rem]">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm overflow-hidden flex flex-col border border-gray-100 dark:border-gray-700/50 flex-1 min-h-[12rem]">
           {/* Sarlavha: sanoq + summa + qaytarish */}
-          <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-700/50 bg-gray-50 dark:bg-[#252139] flex items-center justify-between flex-shrink-0 flex-wrap gap-2">
+          <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-700/50 bg-gray-50 dark:bg-[#0D2638] flex items-center justify-between flex-shrink-0 flex-wrap gap-2">
             <div className="flex items-center gap-3">
               <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-700 dark:text-gray-200">
                 <PackageCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -799,7 +799,7 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => setSearchFocused(false)}
                 placeholder="Posilka, mijoz, telefon..."
-                className="w-full h-9 pl-9 pr-8 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#2A263D] text-sm text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-all"
+                className="w-full h-9 pl-9 pr-8 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#0E2A3E] text-sm text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-all"
               />
               {!!query && (
                 <button
@@ -817,7 +817,7 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
             <button
               onClick={doUndo}
               disabled={!rows.length || undoLast.isPending}
-              className="h-9 px-3 rounded-lg bg-white dark:bg-[#2A263D] border border-gray-200 dark:border-gray-700 text-sm text-gray-600 dark:text-gray-300 flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-[#352F4A] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="h-9 px-3 rounded-lg bg-white dark:bg-[#0E2A3E] border border-gray-200 dark:border-gray-700 text-sm text-gray-600 dark:text-gray-300 flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-[#123349] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <RotateCcw
                 className={
@@ -961,7 +961,7 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
           </div>
 
           {/* Qabul tugmasi — pastda qotgan */}
-          <div className="p-4 border-t border-gray-100 dark:border-gray-700/50 bg-gray-50 dark:bg-[#252139] flex-shrink-0">
+          <div className="p-4 border-t border-gray-100 dark:border-gray-700/50 bg-gray-50 dark:bg-[#0D2638] flex-shrink-0">
             <button
               onClick={() => setConfirmAccept(true)}
               disabled={!canAccept || accept.isPending}
@@ -991,7 +991,7 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
 
       {/* Bo'sh holat */}
       {rows.length === 0 && !session.isLoading && (
-        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-8 sm:p-12 text-center border border-gray-100 dark:border-gray-700/50">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-8 sm:p-12 text-center border border-gray-100 dark:border-gray-700/50">
           <Package className="w-12 h-12 sm:w-16 sm:h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
           <h3 className="text-base sm:text-lg font-semibold text-gray-800 dark:text-white mb-2">
             Skanerlangan posilkalar yo'q
@@ -1086,7 +1086,7 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
             onChange={(e) => setRejectNote(e.target.value)}
             maxLength={500}
             placeholder="Izoh (ixtiyoriy)"
-            className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#2A263D] text-gray-800 dark:text-white placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/40 focus:border-red-500 transition-all resize-none"
+            className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#0E2A3E] text-gray-800 dark:text-white placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/40 focus:border-red-500 transition-all resize-none"
           />
 
           <p className="text-xs text-gray-500 dark:text-gray-400 mt-2 mb-4">

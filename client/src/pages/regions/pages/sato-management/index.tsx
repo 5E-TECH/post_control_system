@@ -33,7 +33,7 @@ import {
   ChevronRight,
   ChevronLeft,
   Clipboard,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 import {
   DragDropContext,
   Droppable,
@@ -1052,7 +1052,7 @@ const SatoManagement = () => {
                                     mergeMode && isSelectedForMerge
                                       ? "bg-orange-500 text-white ring-1 ring-orange-600"
                                       : highlightedDistrict === district.id
-                                      ? "bg-[#8B69FE] text-white"
+                                      ? "bg-[#0E7490] text-white"
                                       : mergeMode
                                       ? "bg-gray-100 hover:bg-orange-100"
                                       : "bg-blue-100 text-blue-800 hover:bg-blue-200"

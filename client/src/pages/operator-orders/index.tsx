@@ -29,7 +29,7 @@ import {
   UserCheck,
   Check,
   X,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 import {
   returnStageDisplay,
   type ReturnStageSource,
@@ -209,7 +209,7 @@ const OrderCard = ({
 }) => (
   <div
     onClick={onClick}
-    className="bg-white dark:bg-[#2A2640] rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-800 active:scale-[0.98] transition-transform cursor-pointer"
+    className="bg-white dark:bg-[#0E2A3E] rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-800 active:scale-[0.98] transition-transform cursor-pointer"
   >
     {/* Header: Status + Index + Actions */}
     <div className="flex items-center justify-between mb-3">
@@ -323,7 +323,7 @@ const OrderCard = ({
 
 // Loading Skeletons
 const MobileCardSkeleton = () => (
-  <div className="bg-white dark:bg-[#2A2640] rounded-xl p-4 animate-pulse">
+  <div className="bg-white dark:bg-[#0E2A3E] rounded-xl p-4 animate-pulse">
     <div className="flex items-start justify-between mb-3">
       <div className="h-6 w-16 bg-gray-200 dark:bg-gray-700 rounded-lg" />
       <div className="h-4 w-8 bg-gray-200 dark:bg-gray-700 rounded" />
@@ -446,7 +446,7 @@ const OperatorOrders = () => {
       {/* Stats Cards */}
       {stats && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-5">
-          <div className="relative bg-white dark:bg-[#2A263D] p-4 rounded-2xl shadow-sm overflow-hidden group">
+          <div className="relative bg-white dark:bg-[#0E2A3E] p-4 rounded-2xl shadow-sm overflow-hidden group">
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-cyan-500" />
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-white mb-3 shadow-lg">
               <Package className="w-5 h-5" />
@@ -454,7 +454,7 @@ const OperatorOrders = () => {
             <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Jami</p>
             <h2 className="text-xl font-bold text-gray-800 dark:text-white">{stats.total}</h2>
           </div>
-          <div className="relative bg-white dark:bg-[#2A263D] p-4 rounded-2xl shadow-sm overflow-hidden group">
+          <div className="relative bg-white dark:bg-[#0E2A3E] p-4 rounded-2xl shadow-sm overflow-hidden group">
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-green-500 to-emerald-500" />
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center text-white mb-3 shadow-lg">
               <CheckCircle2 className="w-5 h-5" />
@@ -462,7 +462,7 @@ const OperatorOrders = () => {
             <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Sotilgan</p>
             <h2 className="text-xl font-bold text-gray-800 dark:text-white">{stats.sold}</h2>
           </div>
-          <div className="relative bg-white dark:bg-[#2A263D] p-4 rounded-2xl shadow-sm overflow-hidden group">
+          <div className="relative bg-white dark:bg-[#0E2A3E] p-4 rounded-2xl shadow-sm overflow-hidden group">
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-red-500 to-rose-500" />
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 to-rose-500 flex items-center justify-center text-white mb-3 shadow-lg">
               <XCircle className="w-5 h-5" />
@@ -470,7 +470,7 @@ const OperatorOrders = () => {
             <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Bekor</p>
             <h2 className="text-xl font-bold text-gray-800 dark:text-white">{stats.cancelled}</h2>
           </div>
-          <div className="relative bg-white dark:bg-[#2A263D] p-4 rounded-2xl shadow-sm overflow-hidden group">
+          <div className="relative bg-white dark:bg-[#0E2A3E] p-4 rounded-2xl shadow-sm overflow-hidden group">
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-amber-500 to-yellow-500" />
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-yellow-500 flex items-center justify-center text-white mb-3 shadow-lg">
               <Clock className="w-5 h-5" />
@@ -491,7 +491,7 @@ const OperatorOrders = () => {
                 );
                 setPage(1);
               }}
-              className="relative bg-white dark:bg-[#2A263D] p-4 rounded-2xl shadow-sm overflow-hidden text-left cursor-pointer hover:shadow-md transition-shadow"
+              className="relative bg-white dark:bg-[#0E2A3E] p-4 rounded-2xl shadow-sm overflow-hidden text-left cursor-pointer hover:shadow-md transition-shadow"
             >
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-violet-500 to-fuchsia-500" />
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-white mb-3 shadow-lg">
@@ -578,7 +578,7 @@ const OperatorOrders = () => {
       </div>
 
       {/* Desktop View - Table Layout */}
-      <div className="hidden lg:block bg-white dark:bg-[#2A2640] rounded-xl overflow-hidden shadow-sm">
+      <div className="hidden lg:block bg-white dark:bg-[#0E2A3E] rounded-xl overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -610,7 +610,7 @@ const OperatorOrders = () => {
                   <tr
                     key={item.id}
                     onClick={() => navigate(buildAdminPath(`orders/order-detail/${item.id}`))}
-                    className="hover:bg-purple-50 dark:hover:bg-[#3d3759] cursor-pointer transition-colors group"
+                    className="hover:bg-purple-50 dark:hover:bg-[#17384F] cursor-pointer transition-colors group"
                   >
                     <td className="px-4 py-4 text-sm text-gray-500 dark:text-gray-400">
                       {(page - 1) * limit + index + 1}

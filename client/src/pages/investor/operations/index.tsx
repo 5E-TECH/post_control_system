@@ -1,6 +1,6 @@
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ShoppingCart, PackageCheck, XCircle, Percent } from "lucide-react";
+import { ShoppingCart, PackageCheck, XCircle, Percent } from "../../../shared/ui/icons";
 import { useInvestor } from "../../../shared/api/hooks/useInvestor";
 import StatCard from "../components/StatCard";
 import DateRangeFilter from "../components/DateRangeFilter";
@@ -17,7 +17,7 @@ interface LbRow {
 const AnonLeaderboard = ({ title, rows }: { title: string; rows: LbRow[] }) => {
   const { t } = useTranslation(["investor"]);
   return (
-    <div className="bg-white dark:bg-[#2A263D] p-4 sm:p-5 rounded-2xl shadow-sm">
+    <div className="bg-white dark:bg-[#0E2A3E] p-4 sm:p-5 rounded-2xl shadow-sm">
       <h3 className="text-base font-semibold text-gray-800 dark:text-white mb-3">
         {title}
       </h3>
@@ -29,7 +29,7 @@ const AnonLeaderboard = ({ title, rows }: { title: string; rows: LbRow[] }) => {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-gray-400 border-b border-gray-100 dark:border-[#3B3656]">
+              <tr className="text-left text-gray-400 border-b border-gray-100 dark:border-[#17384F]">
                 <th className="py-2 pr-2">#</th>
                 <th className="py-2 pr-2">{t("orders", "Buyurtma")}</th>
                 <th className="py-2 pr-2">{t("successful", "Muvaffaqiyatli")}</th>
@@ -40,7 +40,7 @@ const AnonLeaderboard = ({ title, rows }: { title: string; rows: LbRow[] }) => {
               {rows.map((r) => (
                 <tr
                   key={r.rank}
-                  className="border-b border-gray-50 dark:border-[#332f49] last:border-0"
+                  className="border-b border-gray-50 dark:border-[#17384F] last:border-0"
                 >
                   <td className="py-2 pr-2 font-semibold text-gray-700 dark:text-gray-200">
                     #{r.rank}
@@ -139,7 +139,7 @@ const InvestorOperations = () => {
       </div>
 
       {/* Regionlar jadvali */}
-      <div className="bg-white dark:bg-[#2A263D] p-4 sm:p-5 rounded-2xl shadow-sm">
+      <div className="bg-white dark:bg-[#0E2A3E] p-4 sm:p-5 rounded-2xl shadow-sm">
         <h3 className="text-base font-semibold text-gray-800 dark:text-white mb-3">
           {t("regions", "Regionlar bo'yicha")}
         </h3>
@@ -151,7 +151,7 @@ const InvestorOperations = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-gray-400 border-b border-gray-100 dark:border-[#3B3656]">
+                <tr className="text-left text-gray-400 border-b border-gray-100 dark:border-[#17384F]">
                   <th className="py-2 pr-2">{t("region", "Region")}</th>
                   <th className="py-2 pr-2">{t("orders", "Buyurtma")}</th>
                   <th className="py-2 pr-2">{t("delivered", "Yetkazilgan")}</th>
@@ -163,7 +163,7 @@ const InvestorOperations = () => {
                 {regions.filter((r: any) => r && r.id).map((r: any) => (
                   <tr
                     key={r.id}
-                    className="border-b border-gray-50 dark:border-[#332f49] last:border-0"
+                    className="border-b border-gray-50 dark:border-[#17384F] last:border-0"
                   >
                     <td className="py-2 pr-2 font-medium text-gray-700 dark:text-gray-200">
                       {r.name}

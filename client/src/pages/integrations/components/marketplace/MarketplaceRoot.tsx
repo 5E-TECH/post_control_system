@@ -5,7 +5,7 @@ import {
   RefreshCcwDot,
   Settings as SettingsIcon,
   ShieldAlert,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 import ProviderSubNav, { type SubNavItem } from "../providers/ProviderSubNav";
 import { MarketplaceSettingsTab } from "./MarketplaceSettingsTab";
 import { MarketplaceSettlementTab } from "./MarketplaceSettlementTab";

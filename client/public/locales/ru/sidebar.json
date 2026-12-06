@@ -23,5 +23,12 @@
   "marketplace_intake": "Приём Marketplace",
   "my_orders": "Мои заказы",
   "my_earnings": "Мои доходы",
-  "courier_penalty": "Штрафы"
+  "courier_penalty": "Штрафы",
+  "short_home": "Главная",
+  "short_scan": "Сканер",
+  "short_today": "Сегодня",
+  "short_earnings": "Доход",
+  "short_profit": "Прибыль",
+  "short_overview": "Обзор",
+  "short_finance": "Финансы"
 }

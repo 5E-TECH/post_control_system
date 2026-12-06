@@ -1,11 +1,12 @@
 import { memo } from 'react';
-import { House, ShoppingBag, MailOpen, CreditCard, Zap, MapPinned, Receipt } from 'lucide-react';
+import { House, ShoppingBag, MailOpen, CreditCard, Zap, MapPinned, Receipt } from '../../shared/ui/icons';
 import SidebarNav from './SidebarNav';
+import { bottomSlots, type RoleNavProps } from "./navSlots";
 import { useTranslation } from 'react-i18next';
 import { useExtraCost } from '../../shared/api/hooks/useExtraCost';
 
-const CourierSidebar = () => {
-  const { t } = useTranslation(['sidebar']);
+const CourierSidebar = ({ variant }: RoleNavProps) => {
+  const { t } = useTranslation(["sidebar", "header"]);
 
   // Ikki xil ish bitta raqamda: isbot biriktirish KERAK bo'lganlar +
   // ko'rilmagan qarorlar. Ikkisi ham aynan shu sahifada hal bo'ladi.
@@ -34,7 +35,7 @@ const CourierSidebar = () => {
     { to: '/my-region', icon: <MapPinned />, label: t('myRegion') },
   ];
 
-  return <SidebarNav links={links} />;
+  return <SidebarNav links={links} variant={variant} bottom={bottomSlots("courier", t)} />;
 };
 
 export default memo(CourierSidebar);

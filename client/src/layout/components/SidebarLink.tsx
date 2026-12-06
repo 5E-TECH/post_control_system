@@ -1,8 +1,8 @@
 import { NavLink } from "react-router-dom";
-import type { RootState } from "../../app/store";
-import { useSelector } from "react-redux";
+import { cx } from "../../shared/ui/bp";
+import { badgeText } from "./navSlots";
 
-interface SidebarLinkProps {
+export interface SidebarLinkProps {
   to: string;
   icon: React.ReactNode;
   label: string;
@@ -17,50 +17,63 @@ interface SidebarLinkProps {
   badge?: number;
 }
 
-const SidebarLink: React.FC<SidebarLinkProps> = ({
+/**
+ * To'q dengiz menyu kartasidagi band (kompyuter menyusi va planshet paneli).
+ * Tanlangani qahrabo fon, qolganlari och kulrang-ko'k yozuv.
+ */
+const SidebarLink = ({
   to,
   icon,
   label,
   badge = 0,
-}) => {
-  const sidebarRedux = useSelector((state: RootState) => state.sidebar);
+  collapsed = false,
+  onNavigate,
+}: SidebarLinkProps & { collapsed?: boolean; onNavigate?: () => void }) => {
   const show = badge > 0;
-  const text = badge > 99 ? "99+" : String(badge);
-  const open = sidebarRedux.isOpen;
+  const text = badgeText(badge);
 
   return (
     <NavLink
       to={to}
-      // end={end}
+      onClick={onNavigate}
       // Yopiq menyuda yozuv yo'q — nom sichqoncha ustida va ekran
       // o'quvchida baribir eshitilsin.
-      title={open ? undefined : label}
-      aria-label={open ? undefined : label}
+      title={collapsed ? label : undefined}
+      aria-label={collapsed ? label : undefined}
       className={({ isActive }) =>
-        `bp-focus relative flex h-11 items-center gap-3 rounded-bp-ctl text-sm transition-colors ${
-          open ? "px-3" : "justify-center px-0"
-        } ${
+        cx(
+          "relative flex h-[42px] items-center gap-3 rounded-[10px] text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/90",
+          collapsed ? "justify-center px-0" : "px-3",
           isActive
-            ? "bp-gradient font-semibold text-white shadow-bp-brand"
-            : "font-medium text-bp-nav hover:bg-bp-sub"
-        }`
+            ? "bg-bp-nav-active font-semibold text-bp-nav-active-ink"
+            : "font-medium text-bp-nav hover:bg-bp-nav-hover hover:text-white",
+        )
       }
     >
-      <span className="relative shrink-0 [&_svg]:size-5">
-        {icon}
-        {show && !open && (
-          <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold leading-none text-white">
-            {text}
-          </span>
-        )}
-      </span>
-      {open && (
+      {({ isActive }) => (
         <>
-          <span className="truncate">{label}</span>
-          {show && (
-            <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-semibold leading-none text-white">
-              {text}
-            </span>
+          <span className="relative shrink-0 [&_svg]:size-5">
+            {icon}
+            {show && collapsed && (
+              <span
+                className={cx(
+                  "absolute -right-2.5 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-bp-badge px-1 text-xs font-bold leading-none text-white tabular-nums ring-2",
+                  isActive ? "ring-bp-nav-active" : "ring-bp-nav-bg",
+                )}
+              >
+                {text}
+              </span>
+            )}
+          </span>
+          {!collapsed && (
+            <>
+              <span className="truncate">{label}</span>
+              {show && (
+                <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-bp-badge px-1.5 text-xs font-bold leading-none text-white tabular-nums">
+                  {text}
+                </span>
+              )}
+            </>
           )}
         </>
       )}

@@ -1,5 +1,5 @@
 import { Alert, Button, Switch, Tag, Tooltip } from "antd";
-import { Network, Pencil, PlugZap, Trash2, Truck, Undo2, Wallet } from "lucide-react";
+import { Network, Pencil, PlugZap, Trash2, Truck, Undo2, Wallet } from "../../../../shared/ui/icons";
 import { useNavigate } from "react-router-dom";
 import {
   CARRIER_IP_ALLOWLIST_MAX,

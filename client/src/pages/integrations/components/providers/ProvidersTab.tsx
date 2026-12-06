@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Tooltip } from "antd";
-import { Plus } from "lucide-react";
+import { Plus } from "../../../../shared/ui/icons";
 import { DELIVERY_PROVIDERS } from "./registry";
 
 /**

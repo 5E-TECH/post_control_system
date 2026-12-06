@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, Clock } from "lucide-react";
+import { AlertTriangle, Clock } from "../../ui/icons";
 import {
   deadlineCountdown,
   deadlineTone,

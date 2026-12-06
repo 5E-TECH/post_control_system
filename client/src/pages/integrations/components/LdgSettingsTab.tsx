@@ -24,7 +24,7 @@ import {
   UserPlus,
   CheckCircle2,
   MapPin,
-} from "lucide-react";
+} from "../../../shared/ui/icons";
 import {
   useLdgConfig,
   type LdgConfigSafe,

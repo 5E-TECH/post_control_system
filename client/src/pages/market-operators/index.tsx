@@ -16,7 +16,7 @@ import {
   BarChart2,
   Settings2,
   Check,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 import { Modal } from "antd";
 
 const MarketOperators = () => {
@@ -222,7 +222,7 @@ const MarketOperators = () => {
 
       {/* Create Form */}
       {showForm && (
-        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 p-5 mb-6">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 p-5 mb-6">
           <h2 className="text-base font-semibold text-gray-700 dark:text-gray-200 mb-4">
             Yangi operator yaratish
           </h2>
@@ -243,7 +243,7 @@ const MarketOperators = () => {
                     errors.name
                       ? "border-red-300 focus:ring-red-500/20 focus:border-red-500"
                       : "border-gray-200 dark:border-gray-700 focus:ring-blue-500/20 focus:border-blue-500"
-                  } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
+                  } bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
                   placeholder="Operator ismi"
                 />
               </div>
@@ -266,7 +266,7 @@ const MarketOperators = () => {
                     errors.phone_number
                       ? "border-red-300 focus:ring-red-500/20 focus:border-red-500"
                       : "border-gray-200 dark:border-gray-700 focus:ring-blue-500/20 focus:border-blue-500"
-                  } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
+                  } bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
                   placeholder="+998 XX XXX XX XX"
                 />
               </div>
@@ -296,7 +296,7 @@ const MarketOperators = () => {
                     errors.password
                       ? "border-red-300 focus:ring-red-500/20 focus:border-red-500"
                       : "border-gray-200 dark:border-gray-700 focus:ring-blue-500/20 focus:border-blue-500"
-                  } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
+                  } bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
                   placeholder="Parol"
                 />
                 <button
@@ -344,7 +344,7 @@ const MarketOperators = () => {
       )}
 
       {/* Operators List */}
-      <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 overflow-hidden">
+      <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 overflow-hidden">
         {isLoading ? (
           <div className="flex items-center justify-center h-40">
             <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
@@ -368,7 +368,7 @@ const MarketOperators = () => {
               return (
                 <div key={op.id}>
                   {/* Operator Row */}
-                  <div className="flex items-center justify-between px-5 py-4 hover:bg-gray-50 dark:hover:bg-[#312D4B] transition-colors">
+                  <div className="flex items-center justify-between px-5 py-4 hover:bg-gray-50 dark:hover:bg-[#113049] transition-colors">
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
                         <User className="w-4 h-4 text-blue-600 dark:text-blue-400" />
@@ -466,7 +466,7 @@ const MarketOperators = () => {
                             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                               edit.type === "percent"
                                 ? "bg-indigo-600 text-white shadow"
-                                : "bg-white dark:bg-[#312D4B] text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-600"
+                                : "bg-white dark:bg-[#113049] text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-600"
                             }`}
                           >
                             % Foiz
@@ -481,7 +481,7 @@ const MarketOperators = () => {
                             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                               edit.type === "fixed"
                                 ? "bg-indigo-600 text-white shadow"
-                                : "bg-white dark:bg-[#312D4B] text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-600"
+                                : "bg-white dark:bg-[#113049] text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-600"
                             }`}
                           >
                             Aniq summa
@@ -508,7 +508,7 @@ const MarketOperators = () => {
                                 ? "Masalan: 5 (5%)"
                                 : "Masalan: 10000 (so'm)"
                             }
-                            className="w-full h-9 px-3 text-sm rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                            className="w-full h-9 px-3 text-sm rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
                           />
                         </div>
                       </div>

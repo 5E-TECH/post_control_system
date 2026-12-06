@@ -12,7 +12,7 @@ import {
   Store,
   HeadphonesIcon,
   TrendingUp,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 
 const roleIcons: Record<string, React.ElementType> = {
   admin: Shield,
@@ -80,13 +80,13 @@ const CreateUser = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E]">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233]">
       <div className="max-w-screen-2xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6">
         {/* Header */}
         <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
           <button
             onClick={() => navigate(-1)}
-            className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-white dark:bg-[#2A263D] border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#352F4A] transition-all cursor-pointer flex-shrink-0"
+            className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-white dark:bg-[#0E2A3E] border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#123349] transition-all cursor-pointer flex-shrink-0"
           >
             <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
@@ -106,7 +106,7 @@ const CreateUser = () => {
         {/* Main Content */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
           {/* Left Side - Role Selection */}
-          <div className="bg-white dark:bg-[#2A263D] rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 p-4 sm:p-6">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 p-4 sm:p-6">
             <h2 className="text-sm sm:text-base font-semibold text-gray-700 dark:text-gray-200 mb-3 sm:mb-4">
               Foydalanuvchi turi
             </h2>
@@ -126,7 +126,7 @@ const CreateUser = () => {
                         className={`relative p-3 sm:p-4 rounded-xl sm:rounded-2xl border-2 transition-all cursor-pointer ${
                           isActive
                             ? `border-transparent bg-gradient-to-r ${colors.gradient} shadow-lg`
-                            : "border-gray-200 dark:border-gray-700 bg-white dark:bg-[#312D4B] hover:border-purple-300 dark:hover:border-purple-600 hover:shadow-md"
+                            : "border-gray-200 dark:border-gray-700 bg-white dark:bg-[#113049] hover:border-purple-300 dark:hover:border-purple-600 hover:shadow-md"
                         }`}
                       >
                         <div className="flex flex-col items-center text-center gap-2 sm:gap-3">
@@ -160,7 +160,7 @@ const CreateUser = () => {
           </div>
 
           {/* Right Side - Form */}
-          <div className="bg-white dark:bg-[#2A263D] rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 p-4 sm:p-6">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 p-4 sm:p-6">
             <Outlet />
           </div>
         </div>

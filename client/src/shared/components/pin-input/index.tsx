@@ -125,7 +125,7 @@ function PinInput({
         placeholder={"•".repeat(length)}
         aria-label={label}
         aria-invalid={invalid}
-        className={`h-11 w-[9.5rem] rounded-xl border-2 bg-white text-center font-mono text-lg font-bold tabular-nums tracking-[0.35em] text-gray-800 transition-all placeholder:font-normal placeholder:tracking-[0.3em] placeholder:text-gray-300 focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#2A263D] dark:text-white dark:placeholder:text-gray-600 ${
+        className={`h-11 w-[9.5rem] rounded-xl border-2 bg-white text-center font-mono text-lg font-bold tabular-nums tracking-[0.35em] text-gray-800 transition-all placeholder:font-normal placeholder:tracking-[0.3em] placeholder:text-gray-300 focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#0E2A3E] dark:text-white dark:placeholder:text-gray-600 ${
           invalid
             ? "border-red-400 focus:border-red-500 focus:ring-red-500/20 dark:border-red-700"
             : filled

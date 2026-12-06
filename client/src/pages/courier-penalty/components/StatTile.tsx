@@ -12,10 +12,10 @@ import { memo } from "react";
 export type TileTone = "neutral" | "danger" | "good" | "muted";
 
 const toneRing: Record<TileTone, string> = {
-  neutral: "border-gray-200 bg-white dark:border-gray-800 dark:bg-[#2A263D]",
+  neutral: "border-gray-200 bg-white dark:border-gray-800 dark:bg-[#0E2A3E]",
   danger: "border-red-200 bg-red-50 dark:border-red-900/50 dark:bg-red-900/15",
   good: "border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-900/15",
-  muted: "border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-[#231F35]",
+  muted: "border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-[#0B2233]",
 };
 
 const toneValue: Record<TileTone, string> = {

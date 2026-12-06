@@ -1,7 +1,7 @@
 import { memo, type FC } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router-dom";
-import { Package, AlertTriangle, Clock, RotateCcw } from "lucide-react";
+import { Package, AlertTriangle, Clock, RotateCcw } from "../../../../shared/ui/icons";
 
 interface Props {
   role: string;
@@ -36,22 +36,22 @@ const ChooseMail: FC<Props> = ({ role }) => {
   const colorClasses: Record<string, { active: string; inactive: string; iconBg: string }> = {
     emerald: {
       active: "bg-gradient-to-r from-emerald-500 to-green-600 text-white shadow-lg shadow-emerald-500/25",
-      inactive: "bg-white dark:bg-[#2A263D] text-gray-700 dark:text-gray-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 border border-gray-200 dark:border-gray-700",
+      inactive: "bg-white dark:bg-[#0E2A3E] text-gray-700 dark:text-gray-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 border border-gray-200 dark:border-gray-700",
       iconBg: "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400",
     },
     amber: {
       active: "bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-lg shadow-amber-500/25",
-      inactive: "bg-white dark:bg-[#2A263D] text-gray-700 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-amber-900/20 border border-gray-200 dark:border-gray-700",
+      inactive: "bg-white dark:bg-[#0E2A3E] text-gray-700 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-amber-900/20 border border-gray-200 dark:border-gray-700",
       iconBg: "bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400",
     },
     red: {
       active: "bg-gradient-to-r from-red-500 to-rose-600 text-white shadow-lg shadow-red-500/25",
-      inactive: "bg-white dark:bg-[#2A263D] text-gray-700 dark:text-gray-300 hover:bg-red-50 dark:hover:bg-red-900/20 border border-gray-200 dark:border-gray-700",
+      inactive: "bg-white dark:bg-[#0E2A3E] text-gray-700 dark:text-gray-300 hover:bg-red-50 dark:hover:bg-red-900/20 border border-gray-200 dark:border-gray-700",
       iconBg: "bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400",
     },
     blue: {
       active: "bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-500/25",
-      inactive: "bg-white dark:bg-[#2A263D] text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 border border-gray-200 dark:border-gray-700",
+      inactive: "bg-white dark:bg-[#0E2A3E] text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 border border-gray-200 dark:border-gray-700",
       iconBg: "bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400",
     },
   };

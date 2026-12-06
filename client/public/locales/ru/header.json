@@ -1,5 +1,27 @@
 {
-    "search": {
-        "placeholder": "Поиск"
-    }
+  "search": {
+    "placeholder": "Поиск"
+  },
+  "back": "Назад",
+  "forward": "Вперёд",
+  "scanner": "QR-сканер",
+  "theme_toggle": "Сменить тему",
+  "dark_mode": "Тёмная тема",
+  "light_mode": "Светлая тема",
+  "profile": "Профиль",
+  "logout": "Выйти",
+  "menu": "Меню",
+  "close_menu": "Закрыть меню",
+  "main_menu": "Главное меню",
+  "bottom_menu": "Нижнее меню",
+  "sections": "Разделы",
+  "language": "Язык",
+  "collapse_menu": "Свернуть меню",
+  "expand_menu": "Развернуть меню",
+  "logout_confirm": {
+    "title": "Выйти из системы?",
+    "text": "Текущая сессия будет завершена. Для повторного входа понадобятся номер телефона и пароль.",
+    "cancel": "Отмена",
+    "ok": "Выйти"
+  }
 }

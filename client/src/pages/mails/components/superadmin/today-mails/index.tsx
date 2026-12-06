@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { usePost, post } from "../../../../../shared/api/hooks/usePost";
 import { useTranslation } from "react-i18next";
-import { MapPin, Package, ChevronRight, Loader2, Sparkles, Search } from "lucide-react";
+import { MapPin, Package, ChevronRight, Loader2, Sparkles, Search } from "../../../../../shared/ui/icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "../../../../../shared/api";
 import { useSelector } from "react-redux";
@@ -92,7 +92,7 @@ const TodayMails = () => {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Viloyat nomi bo'yicha qidirish..."
-          className="w-full h-11 pl-10 pr-4 rounded-xl bg-white dark:bg-[#2A263D] border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-white placeholder-gray-400 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-colors text-sm"
+          className="w-full h-11 pl-10 pr-4 rounded-xl bg-white dark:bg-[#0E2A3E] border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-white placeholder-gray-400 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-colors text-sm"
         />
       </div>
 

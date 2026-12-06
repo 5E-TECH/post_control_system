@@ -1,5 +1,5 @@
 import { memo, type FC, useState, useEffect } from "react";
-import { MapPin, Map, Building2, Home, Edit3, X, Save, Loader2 } from "lucide-react";
+import { MapPin, Map, Building2, Home, Edit3, X, Save, Loader2 } from "../../../../shared/ui/icons";
 import Popup from "../../../../shared/ui/Popup";
 import { useOrder } from "../../../../shared/api/hooks/useOrder";
 import { useDistrict } from "../../../../shared/api/hooks/useDistrict";
@@ -102,7 +102,7 @@ const ShippingAddress: FC<IProps> = ({ address, districtId, id, isOrderAddress =
   const canEdit = canEditProp !== undefined ? canEditProp : (role !== "market" && role !== "courier");
 
   return (
-    <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden">
+    <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm overflow-hidden">
       {/* Header */}
       <div className="p-4 border-b border-gray-100 dark:border-gray-700/50">
         <div className="flex items-center justify-between">
@@ -181,7 +181,7 @@ const ShippingAddress: FC<IProps> = ({ address, districtId, id, isOrderAddress =
 
       {/* Edit Popup */}
       <Popup isShow={isShowPopup} onClose={() => setIsShowPopup(false)}>
-        <div className="bg-white dark:bg-[#2A263D] w-[420px] rounded-2xl shadow-xl overflow-hidden">
+        <div className="bg-white dark:bg-[#0E2A3E] w-[420px] rounded-2xl shadow-xl overflow-hidden">
           {/* Modal Header */}
           <div className="p-5 border-b border-gray-100 dark:border-gray-700/50 bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-900/20 dark:to-teal-900/20">
             <div className="flex items-center justify-between">

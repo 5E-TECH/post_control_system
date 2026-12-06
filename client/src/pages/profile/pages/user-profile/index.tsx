@@ -25,7 +25,7 @@ import {
   Bot,
   Receipt,
   RefreshCw,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 import { useApiNotification } from "../../../../shared/hooks/useApiNotification";
 import { setUserData } from "../../../../shared/lib/features/login/authSlice";
 import CourierRegionBreakdown from "./CourierRegionBreakdown";
@@ -485,7 +485,7 @@ const UserProfile = () => {
     <div className="p-4 md:p-6 lg:p-8">
       <div className="max-w-5xl mx-auto">
         {/* Profile Header Card */}
-        <div className="relative bg-white dark:bg-[#1e1e2d] rounded-2xl shadow-xl overflow-hidden mb-6">
+        <div className="relative bg-white dark:bg-[#0B2233] rounded-2xl shadow-xl overflow-hidden mb-6">
           {/* Gradient Banner */}
           <div
             className={`h-32 md:h-40 bg-gradient-to-r ${getRoleColor(
@@ -493,7 +493,7 @@ const UserProfile = () => {
             )} relative`}
           >
             <div className="absolute inset-0 bg-black/10"></div>
-            <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-white dark:from-[#1e1e2d] to-transparent"></div>
+            <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-white dark:from-[#0B2233] to-transparent"></div>
           </div>
 
           {/* Profile Content */}
@@ -507,7 +507,7 @@ const UserProfile = () => {
                   size="lg"
                 />
                 <div
-                  className={`absolute -bottom-1 -right-1 w-6 h-6 rounded-full border-3 border-white dark:border-[#1e1e2d] ${
+                  className={`absolute -bottom-1 -right-1 w-6 h-6 rounded-full border-3 border-white dark:border-[#0B2233] ${
                     user?.status === "active" ? "bg-green-500" : "bg-red-500"
                   }`}
                 ></div>
@@ -541,7 +541,7 @@ const UserProfile = () => {
 
                 <button
                   onClick={handleOpenModal}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#8C57FF] to-[#6366F1] hover:from-[#7C3AED] hover:to-[#4F46E5] text-white font-medium rounded-xl shadow-lg shadow-purple-500/25 transition-all duration-300 hover:scale-105"
+                  className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#0E7490] to-[#0891B2] hover:from-[#0E7490] hover:to-[#0E6A84] text-white font-medium rounded-xl shadow-lg shadow-purple-500/25 transition-all duration-300 hover:scale-105"
                 >
                   <Edit3 size={18} />
                   Tahrirlash
@@ -554,7 +554,7 @@ const UserProfile = () => {
         {/* Details Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
           {user?.name && (
-            <div className="group bg-white dark:bg-[#1e1e2d] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
+            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500/10 to-cyan-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
                   <User className="w-6 h-6 text-blue-500" />
@@ -572,7 +572,7 @@ const UserProfile = () => {
           )}
 
           {user?.phone_number && (
-            <div className="group bg-white dark:bg-[#1e1e2d] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
+            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500/10 to-emerald-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
                   <Phone className="w-6 h-6 text-green-500" />
@@ -590,7 +590,7 @@ const UserProfile = () => {
           )}
 
           {user?.region_id && (
-            <div className="group bg-white dark:bg-[#1e1e2d] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
+            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500/10 to-amber-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
                   <MapPin className="w-6 h-6 text-orange-500" />
@@ -608,7 +608,7 @@ const UserProfile = () => {
           )}
 
           {user?.role && (
-            <div className="group bg-white dark:bg-[#1e1e2d] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
+            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500/10 to-indigo-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
                   <Shield className="w-6 h-6 text-purple-500" />
@@ -626,7 +626,7 @@ const UserProfile = () => {
           )}
 
           {user?.tariff_center && (
-            <div className="group bg-white dark:bg-[#1e1e2d] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
+            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500/10 to-blue-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
                   <Briefcase className="w-6 h-6 text-cyan-500" />
@@ -644,7 +644,7 @@ const UserProfile = () => {
           )}
 
           {user?.tariff_home && (
-            <div className="group bg-white dark:bg-[#1e1e2d] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
+            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-pink-500/10 to-rose-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
                   <Home className="w-6 h-6 text-pink-500" />
@@ -663,7 +663,7 @@ const UserProfile = () => {
 
           {/* Default Delivery Type - Only for Market */}
           {user?.role === "market" && user?.default_tariff && (
-            <div className="group bg-white dark:bg-[#1e1e2d] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
+            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-500/10 to-cyan-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
                   <Truck className="w-6 h-6 text-teal-500" />
@@ -695,7 +695,7 @@ const UserProfile = () => {
             buni aytadi va tiklash tugmasini beradi.
           */}
           {user?.role === "market" && (
-            <div className="group bg-white dark:bg-[#1e1e2d] rounded-xl p-4 sm:p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800 md:col-span-2 lg:col-span-3">
+            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-4 sm:p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800 md:col-span-2 lg:col-span-3">
               <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
                 <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
                   <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-indigo-500/10 to-violet-500/10 flex items-center justify-center group-hover:scale-110 transition-transform flex-shrink-0">
@@ -794,7 +794,7 @@ const UserProfile = () => {
 
           {/* Add Order Switch - Only for Market */}
           {user?.role === "market" && (
-            <div className="group bg-white dark:bg-[#1e1e2d] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
+            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500/10 to-teal-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -825,7 +825,7 @@ const UserProfile = () => {
 
           {/* Require Operator Phone Switch - Only for Market */}
           {user?.role === "market" && (
-            <div className="group bg-white dark:bg-[#1e1e2d] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
+            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500/10 to-indigo-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -870,7 +870,7 @@ const UserProfile = () => {
           {user?.role === "market" &&
             (currentUserRole === "admin" ||
               currentUserRole === "superadmin") && (
-            <div className="group bg-white dark:bg-[#1e1e2d] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
+            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500/10 to-orange-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -983,7 +983,7 @@ const UserProfile = () => {
 
           {/* Default Operator Phone - inline editable for Market */}
           {user?.role === "market" && (
-            <div className="group bg-white dark:bg-[#1e1e2d] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
+            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-4 flex-1">
                   <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-500/10 to-cyan-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -1048,7 +1048,7 @@ const UserProfile = () => {
           {user?.role === "market" &&
             (currentUserRole === "superadmin" ||
               currentUserRole === "admin") && (
-            <div className="md:col-span-2 lg:col-span-3 bg-white dark:bg-[#1e1e2d] rounded-xl p-5 shadow-lg border border-gray-100 dark:border-gray-800">
+            <div className="md:col-span-2 lg:col-span-3 bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg border border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-4 mb-4">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500/10 to-indigo-500/10 flex items-center justify-center">
                   <Bot className="w-6 h-6 text-purple-500" />
@@ -1076,9 +1076,9 @@ const UserProfile = () => {
           const isPositive = haveToPay > 0;
 
           return (
-            <div className="bg-white dark:bg-[#1e1e2d] rounded-2xl shadow-xl overflow-hidden">
+            <div className="bg-white dark:bg-[#0B2233] rounded-2xl shadow-xl overflow-hidden">
               {/* Header */}
-              <div className={`p-6 ${isDebt ? "bg-gradient-to-r from-red-500 to-rose-600" : "bg-gradient-to-r from-[#8C57FF] to-[#6366F1]"}`}>
+              <div className={`p-6 ${isDebt ? "bg-gradient-to-r from-red-500 to-rose-600" : "bg-gradient-to-r from-[#0E7490] to-[#0891B2]"}`}>
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="inline-block px-3 py-1 bg-white/20 text-white text-xs font-medium rounded-full backdrop-blur-sm">
@@ -1143,7 +1143,7 @@ const UserProfile = () => {
                   <div className="w-full h-3 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${
-                        isDebt ? "bg-gradient-to-r from-red-500 to-rose-500" : "bg-gradient-to-r from-[#8C57FF] to-[#6366F1]"
+                        isDebt ? "bg-gradient-to-r from-red-500 to-rose-500" : "bg-gradient-to-r from-[#0E7490] to-[#0891B2]"
                       }`}
                       style={{ width: `${salaryProgress.progress}%` }}
                     />
@@ -1195,7 +1195,7 @@ const UserProfile = () => {
           width={440}
           title={
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-[#8C57FF] to-[#6366F1] flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-[#0E7490] to-[#0891B2] flex items-center justify-center">
                 <Edit3 className="w-5 h-5 text-white" />
               </div>
               <div>
@@ -1432,7 +1432,7 @@ const UserProfile = () => {
                 htmlType="submit"
                 size="large"
                 loading={updateUser.isPending}
-                className="flex-1 rounded-lg font-medium bg-[#8C57FF] hover:bg-[#7C3AED]!"
+                className="flex-1 rounded-lg font-medium bg-[#0E7490] hover:bg-[#0E7490]!"
               >
                 Saqlash
               </Button>

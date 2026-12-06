@@ -10,7 +10,7 @@ import {
   FileText,
   Lock,
   Bot,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../app/store";
 
@@ -174,7 +174,7 @@ export default function SettingsPage() {
   })).filter((g) => g.items.length > 0);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E] p-4 sm:p-6">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233] p-4 sm:p-6">
       {/* Header */}
       <div className="flex items-center gap-3 mb-5 sm:mb-6">
         <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
@@ -192,7 +192,7 @@ export default function SettingsPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-4">
         {/* Sidebar nav */}
-        <aside className="bg-white dark:bg-[#2A263D] rounded-2xl border border-gray-200 dark:border-gray-700/50 p-3 h-fit lg:sticky lg:top-4 shadow-sm">
+        <aside className="bg-white dark:bg-[#0E2A3E] rounded-2xl border border-gray-200 dark:border-gray-700/50 p-3 h-fit lg:sticky lg:top-4 shadow-sm">
           <nav className="flex flex-col gap-4">
             {groups.map((group) => (
               <div key={group.title}>
@@ -212,7 +212,7 @@ export default function SettingsPage() {
                             className={`flex items-center gap-3 px-2.5 py-2 rounded-xl transition-all ${
                               isActive
                                 ? accent.activeWrap
-                                : "hover:bg-gray-50 dark:hover:bg-[#352F4A]"
+                                : "hover:bg-gray-50 dark:hover:bg-[#123349]"
                             }`}
                           >
                             <span
@@ -257,7 +257,7 @@ export default function SettingsPage() {
         </aside>
 
         {/* Content — padding shu yerda (bolalar yalang'och) */}
-        <main className="bg-white dark:bg-[#2A263D] rounded-2xl border border-gray-200 dark:border-gray-700/50 p-4 sm:p-6 min-h-[60vh] shadow-sm">
+        <main className="bg-white dark:bg-[#0E2A3E] rounded-2xl border border-gray-200 dark:border-gray-700/50 p-4 sm:p-6 min-h-[60vh] shadow-sm">
           <Outlet />
         </main>
       </div>

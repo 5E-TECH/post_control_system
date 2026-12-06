@@ -18,7 +18,7 @@ import {
   Eye,
   EyeOff,
   ChevronDown,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 
 const CreateCourier = () => {
   const { t } = useTranslation("users");
@@ -285,7 +285,7 @@ const CreateCourier = () => {
                   errors.region_id
                     ? "border-red-300 dark:border-red-700"
                     : "border-gray-200 dark:border-gray-700"
-                } bg-white dark:bg-[#312D4B] text-left flex items-center justify-between cursor-pointer hover:border-amber-300 dark:hover:border-amber-600 transition-colors`}
+                } bg-white dark:bg-[#113049] text-left flex items-center justify-between cursor-pointer hover:border-amber-300 dark:hover:border-amber-600 transition-colors`}
               >
                 <span
                   className={
@@ -301,7 +301,7 @@ const CreateCourier = () => {
                 />
               </button>
               {regionDropdownOpen && (
-                <div className="absolute z-20 w-full mt-1 bg-white dark:bg-[#312D4B] rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg max-h-48 overflow-y-auto">
+                <div className="absolute z-20 w-full mt-1 bg-white dark:bg-[#113049] rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg max-h-48 overflow-y-auto">
                   {regions.map((region: any) => (
                     <div
                       key={region.value}
@@ -389,7 +389,7 @@ const CreateCourier = () => {
                               )
                             }
                             placeholder={`Uyga: ${formData.tariff_home || "umumiy"}`}
-                            className="w-full h-9 pl-8 pr-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
+                            className="w-full h-9 pl-8 pr-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
                           />
                         </div>
                         <div className="relative">
@@ -405,7 +405,7 @@ const CreateCourier = () => {
                               )
                             }
                             placeholder={`Markazga: ${formData.tariff_center || "umumiy"}`}
-                            className="w-full h-9 pl-8 pr-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
+                            className="w-full h-9 pl-8 pr-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
                           />
                         </div>
                       </div>
@@ -437,7 +437,7 @@ const CreateCourier = () => {
                 errors.name
                   ? "border-red-300 dark:border-red-700"
                   : "border-gray-200 dark:border-gray-700 focus:ring-amber-500/20 focus:border-amber-500"
-              } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
+              } bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
               placeholder={t("enterName")}
             />
           </div>
@@ -461,7 +461,7 @@ const CreateCourier = () => {
                 errors.phone_number
                   ? "border-red-300 dark:border-red-700"
                   : "border-gray-200 dark:border-gray-700 focus:ring-amber-500/20 focus:border-amber-500"
-              } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
+              } bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
               placeholder={t("enterPhoneNumber")}
             />
           </div>
@@ -487,7 +487,7 @@ const CreateCourier = () => {
                 errors.password
                   ? "border-red-300 dark:border-red-700"
                   : "border-gray-200 dark:border-gray-700 focus:ring-amber-500/20 focus:border-amber-500"
-              } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
+              } bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
               placeholder={t("enterPassword")}
             />
             <button
@@ -526,7 +526,7 @@ const CreateCourier = () => {
                   errors.tariff_home
                     ? "border-red-300 dark:border-red-700"
                     : "border-gray-200 dark:border-gray-700 focus:ring-amber-500/20 focus:border-amber-500"
-                } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
+                } bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
                 placeholder={t("enterHomeTariff")}
               />
             </div>
@@ -552,7 +552,7 @@ const CreateCourier = () => {
                   errors.tariff_center
                     ? "border-red-300 dark:border-red-700"
                     : "border-gray-200 dark:border-gray-700 focus:ring-amber-500/20 focus:border-amber-500"
-                } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
+                } bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
                 placeholder={t("enterCenterTariff")}
               />
             </div>

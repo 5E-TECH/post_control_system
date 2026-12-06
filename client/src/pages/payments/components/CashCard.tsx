@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Banknote, CreditCard, Wallet } from "lucide-react";
+import { Eye, EyeOff, Banknote, CreditCard, Wallet } from "../../../shared/ui/icons";
 import CountUp from "react-countup";
 import logo from "../../../shared/assets/logo.svg";
 import { useTranslation } from "react-i18next";
@@ -30,7 +30,7 @@ export const CashboxCard = ({
   return (
     <div className="w-full max-w-[500px]">
       <div
-        className={`relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#1a1f4e] via-[#2d1b69] to-[#6b1d5c] text-white shadow-2xl ${
+        className={`relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#071A28] via-[#0B3B5C] to-[#0B3B5C] text-white shadow-2xl ${
           isMainCashbox ? "h-auto min-h-[240px] sm:min-h-[280px]" : "h-[180px] sm:h-[200px]"
         }`}
       >

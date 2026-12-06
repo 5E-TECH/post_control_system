@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { usePost, post } from "../../../../../shared/api/hooks/usePost";
 import { useTranslation } from "react-i18next";
-import { ChevronRight, Loader2, AlertTriangle, User } from "lucide-react";
+import { ChevronRight, Loader2, AlertTriangle, User } from "../../../../../shared/ui/icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "../../../../../shared/api";
 import { useSelector } from "react-redux";

@@ -13,7 +13,7 @@ import {
   Home,
   CheckSquare,
   Square,
-} from "lucide-react";
+} from "../../../../../shared/ui/icons";
 import ConfirmPopup from "../../../../../shared/components/confirmPopup";
 
 const ReturnRequests = () => {
@@ -121,7 +121,7 @@ const ReturnRequests = () => {
 
   if (total === 0) {
     return (
-      <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-12 text-center">
+      <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-12 text-center">
         <RotateCcw className="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
         <h3 className="text-lg font-semibold text-gray-800 dark:text-white mb-2">
           Qaytarish so'rovlari yo'q
@@ -136,7 +136,7 @@ const ReturnRequests = () => {
   return (
     <div className="space-y-4 overflow-y-auto h-full pb-4">
       {/* Umumiy statistika */}
-      <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-4 flex items-center gap-3 flex-shrink-0">
+      <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-4 flex items-center gap-3 flex-shrink-0">
         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center">
           <RotateCcw className="w-5 h-5 text-white" />
         </div>
@@ -158,7 +158,7 @@ const ReturnRequests = () => {
         return (
           <div
             key={gIdx}
-            className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden"
+            className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm overflow-hidden"
           >
             {/* Courier Header */}
             <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-700/50 bg-amber-50 dark:bg-amber-900/10 flex items-center justify-between">

@@ -41,7 +41,7 @@ export function Segmented<T extends string>({
       role={mode === "tabs" ? "tablist" : "group"}
       aria-label={ariaLabel}
       className={cx(
-        "inline-flex flex-wrap gap-1 rounded-bp-ctl border border-bp-border bg-bp-sub p-1",
+        "inline-flex flex-wrap gap-1 rounded-bp-ctl border border-bp-border bg-bp-seg-bg p-1",
         className,
       )}
     >
@@ -60,8 +60,8 @@ export function Segmented<T extends string>({
               size === "md" ? "h-8 px-3.5 text-sm" : "h-[30px] px-3 text-[13px]",
               on
                 ? filled
-                  ? "bp-gradient text-white shadow-bp-brand"
-                  : "bg-bp-card text-bp-brand-ink shadow-bp-seg"
+                  ? "bp-primary shadow-bp-brand"
+                  : "bg-bp-seg-on text-bp-seg-on-ink shadow-bp-seg"
                 : "text-bp-muted hover:text-bp-text",
             )}
           >

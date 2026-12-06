@@ -1,6 +1,6 @@
 import { memo, useMemo, useState, type FC } from "react";
 import { useSelector } from "react-redux";
-import { MapPin, Loader2, Package, TrendingUp } from "lucide-react";
+import { MapPin, Loader2, Package, TrendingUp } from "../../../../shared/ui/icons";
 import type { RootState } from "../../../../app/store";
 import { useRegion } from "../../../../shared/api/hooks/useRegion/useRegion";
 
@@ -75,7 +75,7 @@ const CourierRegionBreakdown: FC<Props> = ({ courierId }) => {
   const regions: RegionRow[] = payload?.regions || [];
 
   return (
-    <div className="bg-white dark:bg-[#1e1e2d] rounded-2xl shadow-xl overflow-hidden mb-6">
+    <div className="bg-white dark:bg-[#0B2233] rounded-2xl shadow-xl overflow-hidden mb-6">
       {/* Header */}
       <div className="px-6 py-4 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3">
@@ -91,7 +91,7 @@ const CourierRegionBreakdown: FC<Props> = ({ courierId }) => {
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-1 bg-gray-100 dark:bg-[#2A263D] rounded-xl p-1">
+        <div className="flex items-center gap-1 bg-gray-100 dark:bg-[#0E2A3E] rounded-xl p-1">
           {(
             [
               { value: "today", label: "Bugun" },
@@ -136,13 +136,13 @@ const CourierRegionBreakdown: FC<Props> = ({ courierId }) => {
             <div
               className={`grid grid-cols-2 ${isLogist ? "md:grid-cols-3" : "md:grid-cols-4"} gap-3`}
             >
-              <div className="rounded-xl bg-gray-50 dark:bg-[#2A263D] p-3">
+              <div className="rounded-xl bg-gray-50 dark:bg-[#0E2A3E] p-3">
                 <p className="text-xs text-gray-500 dark:text-gray-400">Jami</p>
                 <p className="text-lg font-bold text-gray-800 dark:text-white">
                   {summary.totalOrders?.toLocaleString() || 0}
                 </p>
               </div>
-              <div className="rounded-xl bg-gray-50 dark:bg-[#2A263D] p-3">
+              <div className="rounded-xl bg-gray-50 dark:bg-[#0E2A3E] p-3">
                 <p className="text-xs text-gray-500 dark:text-gray-400">
                   Yetkazilgan
                 </p>
@@ -150,7 +150,7 @@ const CourierRegionBreakdown: FC<Props> = ({ courierId }) => {
                   {summary.deliveredOrders?.toLocaleString() || 0}
                 </p>
               </div>
-              <div className="rounded-xl bg-gray-50 dark:bg-[#2A263D] p-3">
+              <div className="rounded-xl bg-gray-50 dark:bg-[#0E2A3E] p-3">
                 <p className="text-xs text-gray-500 dark:text-gray-400">
                   Muvaffaqiyat
                 </p>
@@ -159,7 +159,7 @@ const CourierRegionBreakdown: FC<Props> = ({ courierId }) => {
                 </p>
               </div>
               {!isLogist && (
-                <div className="rounded-xl bg-gray-50 dark:bg-[#2A263D] p-3">
+                <div className="rounded-xl bg-gray-50 dark:bg-[#0E2A3E] p-3">
                   <p className="text-xs text-gray-500 dark:text-gray-400">
                     Jami tushum
                   </p>
@@ -192,7 +192,7 @@ const CourierRegionBreakdown: FC<Props> = ({ courierId }) => {
                 {regions.map((r) => (
                   <tr
                     key={r.regionId}
-                    className="hover:bg-gray-50 dark:hover:bg-[#2A263D] transition-colors"
+                    className="hover:bg-gray-50 dark:hover:bg-[#0E2A3E] transition-colors"
                   >
                     <td className="py-2.5">
                       <div className="flex items-center gap-2">

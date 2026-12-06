@@ -13,7 +13,7 @@ import {
   Statistic,
   message,
 } from "antd";
-import { AlertTriangle, Banknote, RefreshCcwDot, Scale } from "lucide-react";
+import { AlertTriangle, Banknote, RefreshCcwDot, Scale } from "../../../../shared/ui/icons";
 import {
   MARKETPLACE_SETTLEMENT_METHODS,
   useMarketplacePanel,

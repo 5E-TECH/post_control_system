@@ -18,7 +18,7 @@ import {
   Target,
   Award,
   Zap,
-} from "lucide-react";
+} from "../../ui/icons";
 import { Button, Card, EmptyState, IconTile, type Tone } from "../../ui/bp";
 
 interface ChartItem {
@@ -39,8 +39,8 @@ interface SalesChartProps {
 // Gradient ranglar
 const GRADIENT_COLORS = {
   markets: {
-    primary: "#8B5CF6", // Purple
-    secondary: "#A78BFA",
+    primary: "#0E7490", // Purple
+    secondary: "#22D3EE",
     success: "#10B981", // Green
     tone: "violet" as Tone,
     icon: Store,

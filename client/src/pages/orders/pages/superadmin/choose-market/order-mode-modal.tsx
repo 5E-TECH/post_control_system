@@ -1,6 +1,6 @@
 import { Modal, Alert, Spin } from "antd";
 import { useQuery } from "@tanstack/react-query";
-import { Bot, PencilLine } from "lucide-react";
+import { Bot, PencilLine } from "../../../../../shared/ui/icons";
 import { api } from "../../../../../shared/api";
 
 interface Props {

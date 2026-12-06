@@ -13,7 +13,7 @@ interface StatCardProps {
 // (mavjud dark-mode kart uslubiga mos).
 const StatCard = ({ icon, label, value, gradient, suffix, badge }: StatCardProps) => {
   return (
-    <div className="relative bg-white dark:bg-[#2A263D] p-4 sm:p-5 rounded-2xl shadow-sm hover:shadow-md transition-shadow overflow-hidden group">
+    <div className="relative bg-white dark:bg-[#0E2A3E] p-4 sm:p-5 rounded-2xl shadow-sm hover:shadow-md transition-shadow overflow-hidden group">
       <div className="flex items-start justify-between">
         <div
           className={`w-10 h-10 rounded-xl bg-gradient-to-br ${gradient} text-white flex items-center justify-center shadow-md`}
@@ -21,7 +21,7 @@ const StatCard = ({ icon, label, value, gradient, suffix, badge }: StatCardProps
           {icon}
         </div>
         {badge && (
-          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-gray-100 dark:bg-[#3B3656] text-gray-600 dark:text-gray-300">
+          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-gray-100 dark:bg-[#17384F] text-gray-600 dark:text-gray-300">
             {badge}
           </span>
         )}

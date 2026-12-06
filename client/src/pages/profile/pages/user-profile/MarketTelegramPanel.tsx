@@ -8,7 +8,7 @@ import {
   Unlink,
   MessageSquare,
   XCircle,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 import { useUser } from "../../../../shared/api/hooks/useRegister";
 import { useApiNotification } from "../../../../shared/hooks/useApiNotification";
 
@@ -110,7 +110,7 @@ const MarketTelegramPanel = ({ marketId }: { marketId: string }) => {
 
   if (isLoading) {
     return (
-      <div className="bg-white dark:bg-[#1e1e2d] rounded-2xl shadow-xl p-8 flex justify-center">
+      <div className="bg-white dark:bg-[#0B2233] rounded-2xl shadow-xl p-8 flex justify-center">
         <Spin />
       </div>
     );
@@ -130,7 +130,7 @@ const MarketTelegramPanel = ({ marketId }: { marketId: string }) => {
    */
   if (isError || !ops) {
     return (
-      <div className="bg-white dark:bg-[#1e1e2d] rounded-2xl shadow-xl p-5 sm:p-6 mb-6">
+      <div className="bg-white dark:bg-[#0B2233] rounded-2xl shadow-xl p-5 sm:p-6 mb-6">
         <div className="flex flex-wrap items-center gap-3">
           <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0" />
           <div className="flex-1 min-w-0">
@@ -154,7 +154,7 @@ const MarketTelegramPanel = ({ marketId }: { marketId: string }) => {
   }
 
   return (
-    <div className="bg-white dark:bg-[#1e1e2d] rounded-2xl shadow-xl overflow-hidden mb-6">
+    <div className="bg-white dark:bg-[#0B2233] rounded-2xl shadow-xl overflow-hidden mb-6">
       <div className="px-5 sm:px-6 py-4 border-b border-gray-100 dark:border-gray-800 flex items-center gap-3">
         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500/10 to-blue-500/10 flex items-center justify-center">
           <Send className="w-5 h-5 text-sky-500" />

@@ -87,7 +87,7 @@ export default class AppErrorBoundary extends Component<
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="px-4 py-2 rounded-lg bg-[#8C57FF] text-white font-medium"
+            className="px-4 py-2 rounded-lg bg-[#0E7490] text-white font-medium"
           >
             Sahifani yangilash
           </button>

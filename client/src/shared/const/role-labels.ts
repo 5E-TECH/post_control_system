@@ -14,5 +14,6 @@ export const ROLE_LABEL: Record<string, string> = {
   market: "Market",
   operator: "Operator",
   logist: "Logist",
+  investor: "Investor",
   customer: "Mijoz",
 };

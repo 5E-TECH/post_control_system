@@ -31,7 +31,7 @@ import {
   Edit3,
   DollarSign,
   MessageSquare,
-} from "lucide-react";
+} from "../../../../../../shared/ui/icons";
 import {
   Form,
   Input,
@@ -395,7 +395,7 @@ export default function ScanAndOrder() {
   // Loading state - zamonaviy animatsiya bilan
   if (loading)
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-purple-50/50 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E] flex flex-col items-center justify-center p-6">
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-purple-50/50 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233] flex flex-col items-center justify-center p-6">
         {/* Animated loader */}
         <div className="relative mb-8">
           <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-2xl shadow-purple-500/30 animate-pulse">
@@ -424,7 +424,7 @@ export default function ScanAndOrder() {
   // Error state - zamonaviy va foydali UI
   if (error)
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-red-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#2D1F2F] dark:to-[#1E1B2E] flex flex-col items-center justify-center p-6">
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-red-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#2D1F2F] dark:to-[#0B2233] flex flex-col items-center justify-center p-6">
         {/* Error icon */}
         <div className="relative mb-6">
           <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-red-500 to-rose-600 flex items-center justify-center shadow-2xl shadow-red-500/30">
@@ -442,7 +442,7 @@ export default function ScanAndOrder() {
         </p>
 
         {/* Error details card */}
-        <div className="w-full max-w-sm bg-white dark:bg-[#2A263D] rounded-2xl border border-gray-200 dark:border-gray-700 p-4 mb-6 shadow-lg">
+        <div className="w-full max-w-sm bg-white dark:bg-[#0E2A3E] rounded-2xl border border-gray-200 dark:border-gray-700 p-4 mb-6 shadow-lg">
           <div className="flex items-start gap-3 mb-4">
             <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center flex-shrink-0">
               <HelpCircle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
@@ -475,7 +475,7 @@ export default function ScanAndOrder() {
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="w-full h-14 px-6 bg-white dark:bg-[#2A263D] border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 font-medium rounded-xl flex items-center justify-center gap-2 transition-all hover:bg-gray-50 dark:hover:bg-gray-800 active:scale-[0.98] touch-manipulation"
+            className="w-full h-14 px-6 bg-white dark:bg-[#0E2A3E] border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 font-medium rounded-xl flex items-center justify-center gap-2 transition-all hover:bg-gray-50 dark:hover:bg-gray-800 active:scale-[0.98] touch-manipulation"
           >
             <RefreshCw className="w-5 h-5" />
             Qayta yuklash
@@ -533,7 +533,7 @@ export default function ScanAndOrder() {
       {token?.includes("post_") ? (
         /* ==================== POST POPUP ==================== */
         <Popup isShow={isShow}>
-          <div className="w-[380px] max-w-[95vw] bg-white dark:bg-[#1E1B2E] rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
+          <div className="w-[380px] max-w-[95vw] bg-white dark:bg-[#0B2233] rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
             {/* Header */}
             <div className="relative bg-gradient-to-r from-purple-600 to-indigo-600 px-6 py-5">
               <button
@@ -616,7 +616,7 @@ export default function ScanAndOrder() {
       ) : (
         /* ==================== ORDER POPUP ==================== */
         <Popup isShow={isShow}>
-          <div className="w-[420px] max-w-[95vw] bg-white dark:bg-[#1E1B2E] rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
+          <div className="w-[420px] max-w-[95vw] bg-white dark:bg-[#0B2233] rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
             {/* Header with gradient */}
             <div className="relative bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-600 px-6 py-5">
               <button
@@ -644,7 +644,7 @@ export default function ScanAndOrder() {
             {/* Customer & Product Info */}
             <div className="p-5 space-y-4">
               {/* Customer Card */}
-              <div className="bg-gray-50 dark:bg-[#2A263D] rounded-xl p-4 border border-gray-100 dark:border-gray-800">
+              <div className="bg-gray-50 dark:bg-[#0E2A3E] rounded-xl p-4 border border-gray-100 dark:border-gray-800">
                 <h3 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3 flex items-center gap-2">
                   <User className="w-3.5 h-3.5" />
                   Mijoz ma'lumotlari
@@ -687,7 +687,7 @@ export default function ScanAndOrder() {
               </div>
 
               {/* Products Card */}
-              <div className="bg-gray-50 dark:bg-[#2A263D] rounded-xl p-4 border border-gray-100 dark:border-gray-800">
+              <div className="bg-gray-50 dark:bg-[#0E2A3E] rounded-xl p-4 border border-gray-100 dark:border-gray-800">
                 <h3 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3 flex items-center gap-2">
                   <ShoppingBag className="w-3.5 h-3.5" />
                   Mahsulotlar
@@ -755,7 +755,7 @@ export default function ScanAndOrder() {
                   {/* Product items */}
                   <div className={`space-y-3 ${orderItemInfo.length > 3 ? "max-h-56 overflow-y-auto pr-1 -mr-1" : ""}`}>
                     {orderItemInfo.map((item, index) => (
-                      <div key={item.product_id} className="flex items-center justify-between bg-white dark:bg-[#2A263D] rounded-xl p-4 shadow-sm border border-amber-100 dark:border-gray-700">
+                      <div key={item.product_id} className="flex items-center justify-between bg-white dark:bg-[#0E2A3E] rounded-xl p-4 shadow-sm border border-amber-100 dark:border-gray-700">
                         <span className="text-sm font-semibold text-gray-800 dark:text-white truncate flex-1 mr-4">
                           {item.name}
                         </span>
@@ -793,7 +793,7 @@ export default function ScanAndOrder() {
                   </div>
 
                   {/* Payment amount input - larger for mobile */}
-                  <div className="mt-5 p-4 bg-white dark:bg-[#2A263D] rounded-xl border border-amber-100 dark:border-gray-700">
+                  <div className="mt-5 p-4 bg-white dark:bg-[#0E2A3E] rounded-xl border border-amber-100 dark:border-gray-700">
                     <label className="text-sm font-semibold text-amber-700 dark:text-amber-400 mb-3 flex items-center gap-2">
                       <DollarSign className="w-4 h-4" />
                       To'lov summasi (so'm)
@@ -801,7 +801,7 @@ export default function ScanAndOrder() {
                     <input
                       type="text"
                       inputMode="numeric"
-                      className="w-full h-14 px-4 text-xl font-bold rounded-xl border-2 border-amber-200 dark:border-amber-800/50 bg-amber-50/50 dark:bg-[#1E1B2E] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-all"
+                      className="w-full h-14 px-4 text-xl font-bold rounded-xl border-2 border-amber-200 dark:border-amber-800/50 bg-amber-50/50 dark:bg-[#0B2233] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-all"
                       placeholder="0"
                       value={totalPrice}
                       onChange={(e) => {
@@ -945,7 +945,7 @@ export default function ScanAndOrder() {
               {/* Form for waiting status */}
               <Form initialValues={{}} form={form} onFinish={onFinish}>
                 {orderStatus === "waiting" && !alertBtnYesNoWaiting && (
-                  <div className="space-y-5 bg-gray-50 dark:bg-[#2A263D] rounded-2xl p-5 border border-gray-100 dark:border-gray-800">
+                  <div className="space-y-5 bg-gray-50 dark:bg-[#0E2A3E] rounded-2xl p-5 border border-gray-100 dark:border-gray-800">
                     {/* Qo'shimcha to'lov */}
                     <div>
                       <label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center gap-2">
@@ -966,7 +966,7 @@ export default function ScanAndOrder() {
                             setExtraCostValue(formatted);
                             form.setFieldValue("extraCost", raw ? Number(raw) : undefined);
                           }}
-                          className="w-full h-16 px-5 pr-20 rounded-xl text-xl font-bold bg-white dark:bg-[#1E1B2E] border-2 border-gray-200 dark:border-gray-600 text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                          className="w-full h-16 px-5 pr-20 rounded-xl text-xl font-bold bg-white dark:bg-[#0B2233] border-2 border-gray-200 dark:border-gray-600 text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                           style={{ fontSize: '20px' }}
                         />
                         <span className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-400 font-semibold text-lg">
@@ -1032,7 +1032,7 @@ export default function ScanAndOrder() {
                       </label>
                       <Form.Item name="comment" className="mb-0">
                         <Input.TextArea
-                          className="!rounded-xl !bg-white dark:!bg-[#1E1B2E] !border-2 !border-gray-200 dark:!border-gray-600 dark:!text-white !min-h-[100px] !text-base !p-4"
+                          className="!rounded-xl !bg-white dark:!bg-[#0B2233] !border-2 !border-gray-200 dark:!border-gray-600 dark:!text-white !min-h-[100px] !text-base !p-4"
                           placeholder="Buyurtma haqida izoh yozing..."
                           rows={3}
                           style={{ resize: "none", fontSize: '16px' }}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera } from "lucide-react";
+import { Camera } from "../../ui/icons";
 import ProofPicker from "../ProofPicker";
 
 /** Kuryer modallariga qaytariladigan holat. */

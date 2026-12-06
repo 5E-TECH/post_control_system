@@ -24,7 +24,7 @@ import {
   Truck,
   Home,
   MinusCircle,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 
 interface IProps {
   items: any[];
@@ -142,7 +142,7 @@ const Details: FC<IProps> = ({
   ));
 
   return (
-    <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden">
+    <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm overflow-hidden">
       {/* Header */}
       <div className="p-5 border-b border-gray-100 dark:border-gray-700/50">
         <div className="flex items-center justify-between">
@@ -320,7 +320,7 @@ const Details: FC<IProps> = ({
 
       {/* Edit Modal */}
       <Popup isShow={isModalOpen} onClose={() => setIsModalOpen(false)}>
-        <div className="w-[720px] max-w-[95vw] bg-white dark:bg-[#2A263D] rounded-2xl shadow-xl overflow-hidden">
+        <div className="w-[720px] max-w-[95vw] bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-xl overflow-hidden">
           {/* Modal Header */}
           <div className="p-5 border-b border-gray-100 dark:border-gray-700/50 flex items-center justify-between">
             <div className="flex items-center gap-3">

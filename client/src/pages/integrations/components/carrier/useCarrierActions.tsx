@@ -1,5 +1,5 @@
 import { App, type ModalFuncProps } from "antd";
-import { Trash2 } from "lucide-react";
+import { Trash2 } from "../../../../shared/ui/icons";
 import {
   useRemoveCarrierAccount,
   useRotateCarrierKey,

@@ -4,7 +4,7 @@ import { buildAdminPath } from '../const';
 
 export default function NotFound() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-[#8C57FF] via-purple-800 to-black text-white px-4">
+    <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-[#0E7490] via-purple-800 to-black text-white px-4">
       <motion.h1
         className="text-9xl font-extrabold tracking-widest drop-shadow-lg"
         initial={{ scale: 0 }}
@@ -42,7 +42,7 @@ export default function NotFound() {
           to={buildAdminPath()}
           className="relative inline-block px-8 py-3 font-medium group"
         >
-          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-[#8C57FF] to-purple-600 rounded-xl blur-md opacity-70 group-hover:opacity-100 transition duration-300"></span>
+          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-[#0E7490] to-purple-600 rounded-xl blur-md opacity-70 group-hover:opacity-100 transition duration-300"></span>
           <span className="relative text-lg font-bold tracking-wide bg-black/70 rounded-xl px-6 py-3">
             Bosh sahifaga qaytish
           </span>

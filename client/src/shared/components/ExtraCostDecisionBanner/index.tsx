@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { Bell, Camera, ChevronRight } from "lucide-react";
+import { Bell, Camera, ChevronRight } from "../../ui/icons";
 import type { RootState } from "../../../app/store";
 import { useExtraCost } from "../../api/hooks/useExtraCost";
 

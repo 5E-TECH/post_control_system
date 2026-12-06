@@ -7,7 +7,7 @@ import {
   ScrollText,
   Settings2,
   Sigma,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 import { useSearchParams } from "react-router-dom";
 import OverdueTab from "./tabs/OverdueTab";
 import LedgerTab from "./tabs/LedgerTab";
@@ -44,7 +44,7 @@ const CourierPenaltyPage = () => {
   ];
 
   return (
-    <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 p-3 sm:p-6 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E]">
+    <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 p-3 sm:p-6 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233]">
       <div className="mx-auto max-w-6xl">
         <div className="mb-4 flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 shadow-lg">
@@ -75,7 +75,7 @@ const CourierPenaltyPage = () => {
               className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
                 active === tab.key
                   ? "bg-purple-500 text-white shadow"
-                  : "bg-white text-gray-600 hover:bg-gray-50 dark:bg-[#2A263D] dark:text-gray-300 dark:hover:bg-[#332D4A]"
+                  : "bg-white text-gray-600 hover:bg-gray-50 dark:bg-[#0E2A3E] dark:text-gray-300 dark:hover:bg-[#332D4A]"
               }`}
             >
               {tab.icon}

@@ -11,7 +11,7 @@ import {
   XCircle,
   TrendingUp,
   X,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 import { useTranslation } from "react-i18next";
 import { useCourierStatCard } from "../../shared/api/hooks/useCourierStatCard";
 import { useMarketStatCard } from "../../shared/api/hooks/useMarketStatCard";

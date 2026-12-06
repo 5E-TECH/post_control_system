@@ -24,7 +24,7 @@ import {
   Plus,
   ImagePlus,
   X,
-} from "lucide-react";
+} from "../../../../../shared/ui/icons";
 import type { RootState } from "../../../../../app/store";
 import { api } from "../../../../../shared/api";
 import { buildAdminPath } from "../../../../../shared/const";
@@ -675,13 +675,13 @@ const AiCreateOrder = () => {
   const step3: StepState = hasPreviews ? "current" : "pending";
 
   return (
-    <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E]">
+    <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233]">
       <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Page Header */}
         <div className="mb-6 flex items-center gap-3">
           <button
             onClick={() => navigate(buildAdminPath("orders"))}
-            className="w-10 h-10 rounded-xl flex items-center justify-center bg-white dark:bg-[#2A263D] shadow-sm hover:bg-gray-50 dark:hover:bg-gray-800 transition-all cursor-pointer flex-shrink-0"
+            className="w-10 h-10 rounded-xl flex items-center justify-center bg-white dark:bg-[#0E2A3E] shadow-sm hover:bg-gray-50 dark:hover:bg-gray-800 transition-all cursor-pointer flex-shrink-0"
           >
             <ArrowLeft className="w-5 h-5 text-gray-600 dark:text-gray-300" />
           </button>
@@ -699,7 +699,7 @@ const AiCreateOrder = () => {
         <div className="flex gap-6 max-[1100px]:flex-col">
           {/* Steps Sidebar */}
           <div className="w-full max-w-xs max-[1100px]:max-w-full flex-shrink-0">
-            <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-5 sticky top-6">
+            <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-5 sticky top-6">
               {/* Step 1 — Market (faqat admin/registrator) */}
               {!isMarketOrOperator && (
                 <div className="flex items-start gap-4">
@@ -820,7 +820,7 @@ const AiCreateOrder = () => {
           {/* Main Content */}
           <div className="flex-1 space-y-5 min-w-0">
             {/* Textarea card */}
-            <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden">
+            <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm overflow-hidden">
               <div className="p-5 border-b border-gray-100 dark:border-gray-700/50 flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg flex-shrink-0">
                   <Bot className="w-5 h-5 text-white" />
@@ -958,7 +958,7 @@ const AiCreateOrder = () => {
 
             {/* AI tahlil qilayotgani — ko'zga tashlanadigan loading */}
             {parseM.isPending && (
-              <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-8 flex flex-col items-center justify-center text-center border-2 border-dashed border-purple-200 dark:border-purple-800/50">
+              <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-8 flex flex-col items-center justify-center text-center border-2 border-dashed border-purple-200 dark:border-purple-800/50">
                 <div className="relative mb-4">
                   <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-purple-500/30 animate-pulse">
                     <Bot className="w-8 h-8 text-white" />
@@ -1014,7 +1014,7 @@ const AiCreateOrder = () => {
                   return (
                     <div
                       key={p.id}
-                      className={`bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden border border-l-[5px] ${
+                      className={`bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm overflow-hidden border border-l-[5px] ${
                         ready
                           ? "border-green-200 dark:border-green-900/40 border-l-green-500"
                           : "border-amber-200 dark:border-amber-900/40 border-l-amber-500"
@@ -1549,7 +1549,7 @@ const AiCreateOrder = () => {
               </div>
 
               {created.length === 0 ? (
-                <div className="bg-white dark:bg-[#2A2640] rounded-xl shadow-sm py-12 flex flex-col items-center justify-center text-center">
+                <div className="bg-white dark:bg-[#0E2A3E] rounded-xl shadow-sm py-12 flex flex-col items-center justify-center text-center">
                   <div className="w-14 h-14 rounded-2xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-3">
                     <ShoppingCart className="w-7 h-7 text-gray-300 dark:text-gray-600" />
                   </div>
@@ -1561,7 +1561,7 @@ const AiCreateOrder = () => {
                   </p>
                 </div>
               ) : (
-                <div className="bg-white dark:bg-[#2A2640] rounded-xl overflow-hidden shadow-sm">
+                <div className="bg-white dark:bg-[#0E2A3E] rounded-xl overflow-hidden shadow-sm">
                   <div className="overflow-x-auto">
                     <table className="w-full">
                       <thead>
@@ -1596,7 +1596,7 @@ const AiCreateOrder = () => {
                         {created.map((c, i) => (
                           <tr
                             key={i}
-                            className="hover:bg-purple-50 dark:hover:bg-[#3d3759] transition-colors group"
+                            className="hover:bg-purple-50 dark:hover:bg-[#17384F] transition-colors group"
                           >
                             <td className="px-4 py-4 text-sm text-gray-500 dark:text-gray-400">
                               {i + 1}

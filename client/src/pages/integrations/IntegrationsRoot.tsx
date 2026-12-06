@@ -1,5 +1,5 @@
 import { Tabs } from "antd";
-import { Truck, Globe, Store } from "lucide-react";
+import { Truck, Globe, Store } from "../../shared/ui/icons";
 import IntegrationsPage from "./index";
 import { ProvidersTab } from "./components/providers/ProvidersTab";
 import { MarketplaceRoot } from "./components/marketplace/MarketplaceRoot";

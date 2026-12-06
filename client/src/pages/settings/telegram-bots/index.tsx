@@ -12,7 +12,7 @@ import {
   ShieldAlert,
   Stethoscope,
   Users,
-} from "lucide-react";
+} from "../../../shared/ui/icons";
 import { useTelegramBots } from "../../../shared/api/hooks/useTelegramBots";
 import {
   buildUpdatePayload,
@@ -132,7 +132,7 @@ function BotCard({ bot }: { bot: TelegramBotView }) {
   const Icon = bot.kind === "notify" ? Users : Send;
 
   return (
-    <section className="rounded-2xl border border-gray-200 dark:border-gray-700/50 bg-white dark:bg-[#2A263D] p-4 sm:p-5 shadow-sm">
+    <section className="rounded-2xl border border-gray-200 dark:border-gray-700/50 bg-white dark:bg-[#0E2A3E] p-4 sm:p-5 shadow-sm">
       {/* Sarlavha */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3 min-w-0">
@@ -181,7 +181,7 @@ function BotCard({ bot }: { bot: TelegramBotView }) {
       <p className="mt-3 text-sm text-gray-600 dark:text-gray-300">{DESCRIPTIONS[bot.kind]}</p>
 
       {/* Holat */}
-      <div className="mt-3 rounded-xl bg-gray-50 dark:bg-[#231F35] px-3 py-2 divide-y divide-gray-100 dark:divide-gray-700/50">
+      <div className="mt-3 rounded-xl bg-gray-50 dark:bg-[#0B2233] px-3 py-2 divide-y divide-gray-100 dark:divide-gray-700/50">
         <Row label="Token">
           {bot.token_set ? (
             <span className="inline-flex flex-wrap items-center gap-2">

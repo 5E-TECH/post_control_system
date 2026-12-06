@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   Store,
   Warehouse,
-} from "lucide-react";
+} from "../../../../../shared/ui/icons";
 import { useMarketHandover } from "../../../../../shared/api/hooks/useMarketHandover";
 import { formatPhone } from "../../../../../shared/helpers/formatPhone";
 import SearchInput from "../../../../../shared/components/search-input";
@@ -41,7 +41,7 @@ const TableRowSkeleton = () => (
 
 /** Mobil skeleton. */
 const MobileCardSkeleton = () => (
-  <div className="animate-pulse rounded-xl bg-white p-4 dark:bg-[#2A263D]">
+  <div className="animate-pulse rounded-xl bg-white p-4 dark:bg-[#0E2A3E]">
     <div className="mb-3 flex items-center gap-2">
       <div className="h-8 w-8 rounded-lg bg-gray-200 dark:bg-gray-700" />
       <div className="h-4 w-32 rounded bg-gray-200 dark:bg-gray-700" />
@@ -151,7 +151,7 @@ function AwaitingMarket() {
             aria-label={t("refresh")}
             title={t("refresh")}
             onClick={() => void refetch()}
-            className="h-10 shrink-0 rounded-xl border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-[#2A263D] dark:text-gray-300 dark:hover:bg-[#352F4A] flex items-center justify-center"
+            className="h-10 shrink-0 rounded-xl border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-[#0E2A3E] dark:text-gray-300 dark:hover:bg-[#123349] flex items-center justify-center"
           >
             <RefreshCw
               className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`}
@@ -162,7 +162,7 @@ function AwaitingMarket() {
 
       {/* ─────── Xulosa ─────── */}
       {/* ─────── Tablar ─────── */}
-      <div className="mb-4 flex gap-1 rounded-xl bg-gray-100 p-1 dark:bg-[#2A263D]">
+      <div className="mb-4 flex gap-1 rounded-xl bg-gray-100 p-1 dark:bg-[#0E2A3E]">
         {(["queue", "handed"] as const).map((key) => (
           <button
             key={key}
@@ -172,7 +172,7 @@ function AwaitingMarket() {
             // tab paneli qalinlashib ketardi.
             className={`flex-1 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-all ${
               tab === key
-                ? "bg-white text-purple-700 shadow-sm dark:bg-[#3d3759] dark:text-purple-300"
+                ? "bg-white text-purple-700 shadow-sm dark:bg-[#17384F] dark:text-purple-300"
                 : "text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
             }`}
           >
@@ -193,7 +193,7 @@ function AwaitingMarket() {
       {/* ⚠️ Plitkalar OMBORNING umumiy holati: qidiruv ularni toraytirmaydi
           (server ham shu mantiqda hisoblaydi). */}
       <div className="mb-4 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
-        <div className="rounded-xl border border-gray-100 bg-white p-3 sm:p-4 dark:border-gray-800 dark:bg-[#2A263D]">
+        <div className="rounded-xl border border-gray-100 bg-white p-3 sm:p-4 dark:border-gray-800 dark:bg-[#0E2A3E]">
           <div className="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400">
             {t("statTotalParcels")}
           </div>
@@ -201,7 +201,7 @@ function AwaitingMarket() {
             {Number(data?.total_parcels ?? 0)}
           </div>
         </div>
-        <div className="rounded-xl border border-gray-100 bg-white p-3 sm:p-4 dark:border-gray-800 dark:bg-[#2A263D]">
+        <div className="rounded-xl border border-gray-100 bg-white p-3 sm:p-4 dark:border-gray-800 dark:bg-[#0E2A3E]">
           <div className="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400">
             {t("statWaitingMarkets")}
           </div>
@@ -210,7 +210,7 @@ function AwaitingMarket() {
           </div>
         </div>
         {/* Omborda turgan PUL — admin uchun bu bosim o'lchovi. */}
-        <div className="rounded-xl border border-gray-100 bg-white p-3 sm:p-4 dark:border-gray-800 dark:bg-[#2A263D]">
+        <div className="rounded-xl border border-gray-100 bg-white p-3 sm:p-4 dark:border-gray-800 dark:bg-[#0E2A3E]">
           <div className="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400">
             {t("statTotalSum")}
           </div>
@@ -218,7 +218,7 @@ function AwaitingMarket() {
             {money(Number(data?.total_price ?? 0))}
           </div>
         </div>
-        <div className="rounded-xl border border-gray-100 bg-white p-3 sm:p-4 dark:border-gray-800 dark:bg-[#2A263D]">
+        <div className="rounded-xl border border-gray-100 bg-white p-3 sm:p-4 dark:border-gray-800 dark:bg-[#0E2A3E]">
           <div className="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400">
             {t("statEscalated")}
           </div>
@@ -239,7 +239,7 @@ function AwaitingMarket() {
         {isLoading ? (
           [...Array(4)].map((_, i) => <MobileCardSkeleton key={i} />)
         ) : markets.length === 0 ? (
-          <div className="rounded-xl bg-white py-12 dark:bg-[#2A263D]">
+          <div className="rounded-xl bg-white py-12 dark:bg-[#0E2A3E]">
             <Empty description={t("emptyQueue")} />
           </div>
         ) : (
@@ -248,7 +248,7 @@ function AwaitingMarket() {
               key={m.market_id}
               type="button"
               onClick={() => open(m.market_id)}
-              className="w-full rounded-xl bg-white p-4 text-left shadow-sm transition-transform active:scale-[0.98] dark:bg-[#2A263D]"
+              className="w-full rounded-xl bg-white p-4 text-left shadow-sm transition-transform active:scale-[0.98] dark:bg-[#0E2A3E]"
             >
               <div className="mb-3 flex items-start justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2">
@@ -348,7 +348,7 @@ function AwaitingMarket() {
       </div>
 
       {/* ─────── Desktop: jadval ─────── */}
-      <div className="hidden overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm lg:block dark:border-gray-800 dark:bg-[#2A263D]">
+      <div className="hidden overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm lg:block dark:border-gray-800 dark:bg-[#0E2A3E]">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -391,7 +391,7 @@ function AwaitingMarket() {
                   <tr
                     key={m.market_id}
                     onClick={() => open(m.market_id)}
-                    className="group cursor-pointer transition-colors hover:bg-purple-50 dark:hover:bg-[#3d3759]"
+                    className="group cursor-pointer transition-colors hover:bg-purple-50 dark:hover:bg-[#17384F]"
                   >
                     <td className="px-4 py-4 text-sm text-gray-500 dark:text-gray-400">
                       {(page - 1) * limit + index + 1}

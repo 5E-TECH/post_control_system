@@ -13,7 +13,7 @@ const Button: FC<Props> = ({ text, className }) => {
   return (
     <div onClick={() => navigate(buildAdminPath("all-users/create-user"))}>
       <button
-        className={`bg-[#8C57FF] text-[#ffffff] px-[18px] py-[8px] rounded-md cursor-pointer hover:opacity-85 ${className}`}
+        className={`bg-[#0E7490] text-[#ffffff] px-[18px] py-[8px] rounded-md cursor-pointer hover:opacity-85 ${className}`}
       >
         {text}
       </button>

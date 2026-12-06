@@ -17,7 +17,7 @@ import {
   ShieldCheck,
   Warehouse,
   PackageCheck,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 
 const actionConfig: Record<string, { icon: any; color: string; ringColor: string; label: string }> = {
   created: {
@@ -402,7 +402,7 @@ const OrderTracking = ({ orderId }: { orderId: string }) => {
 
   if (isLoading) {
     return (
-      <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-8 flex items-center justify-center">
+      <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-8 flex items-center justify-center">
         <Loader2 className="w-6 h-6 animate-spin text-purple-500" />
       </div>
     );
@@ -410,7 +410,7 @@ const OrderTracking = ({ orderId }: { orderId: string }) => {
 
   if (logs.length === 0) {
     return (
-      <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-6 text-center">
+      <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-6 text-center">
         <Clock className="w-10 h-10 mx-auto text-gray-300 dark:text-gray-600 mb-2" />
         <p className="text-sm text-gray-500 dark:text-gray-400">Tracking tarix topilmadi</p>
       </div>
@@ -418,7 +418,7 @@ const OrderTracking = ({ orderId }: { orderId: string }) => {
   }
 
   return (
-    <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden">
+    <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm overflow-hidden">
       {/* Header */}
       <div className="p-4 border-b border-gray-100 dark:border-gray-700/50 flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-3">
@@ -488,7 +488,7 @@ const OrderTracking = ({ orderId }: { orderId: string }) => {
 
                   {/* Icon — timeline line ustida */}
                   <div
-                    className={`relative z-10 w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ring-4 ring-white dark:ring-[#2A263D] ${config.color}`}
+                    className={`relative z-10 w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ring-4 ring-white dark:ring-[#0E2A3E] ${config.color}`}
                   >
                     <Icon className="w-5 h-5" />
                   </div>

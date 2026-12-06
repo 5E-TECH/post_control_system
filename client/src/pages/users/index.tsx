@@ -16,7 +16,7 @@ import {
   Plus,
   RotateCcw,
   ChevronDown,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 import { buildAdminPath } from "../../shared/const";
 import { useParamsHook } from "../../shared/hooks/useParams";
 
@@ -108,7 +108,7 @@ const Users = () => {
   const hasFilters = form.role || form.status || searchValue;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E]">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233]">
       <div className="max-w-screen-2xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4 sm:mb-6">
@@ -140,7 +140,7 @@ const Users = () => {
         <UsersStatistics />
 
         {/* Filters Card */}
-        <div className="bg-white dark:bg-[#2A263D] rounded-xl sm:rounded-2xl shadow-sm p-3 sm:p-4 md:p-5 mt-4 sm:mt-6 border border-gray-100 dark:border-gray-700/50">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-xl sm:rounded-2xl shadow-sm p-3 sm:p-4 md:p-5 mt-4 sm:mt-6 border border-gray-100 dark:border-gray-700/50">
           {/* Filter Header */}
           <div className="flex items-center gap-2 mb-3 sm:mb-4">
             <Filter className="w-4 h-4 text-purple-500" />
@@ -155,7 +155,7 @@ const Users = () => {
             <div className="relative" ref={roleDropdownRef}>
               <button
                 onClick={() => setRoleDropdownOpen(!roleDropdownOpen)}
-                className="w-full h-10 sm:h-11 px-3 sm:px-4 text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white flex items-center justify-between cursor-pointer hover:border-purple-300 dark:hover:border-purple-600 transition-colors"
+                className="w-full h-10 sm:h-11 px-3 sm:px-4 text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#113049] text-gray-800 dark:text-white flex items-center justify-between cursor-pointer hover:border-purple-300 dark:hover:border-purple-600 transition-colors"
               >
                 <span className={form.role ? "" : "text-gray-400"}>
                   {form.role ? t(form.role) : t("selectRole")}
@@ -165,7 +165,7 @@ const Users = () => {
                 />
               </button>
               {roleDropdownOpen && (
-                <div className="absolute z-20 w-full mt-1 bg-white dark:bg-[#312D4B] rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg overflow-hidden">
+                <div className="absolute z-20 w-full mt-1 bg-white dark:bg-[#113049] rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg overflow-hidden">
                   <div
                     onClick={() => {
                       handleFilterChange("role", "");
@@ -199,7 +199,7 @@ const Users = () => {
             <div className="relative" ref={statusDropdownRef}>
               <button
                 onClick={() => setStatusDropdownOpen(!statusDropdownOpen)}
-                className="w-full h-10 sm:h-11 px-3 sm:px-4 text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white flex items-center justify-between cursor-pointer hover:border-purple-300 dark:hover:border-purple-600 transition-colors"
+                className="w-full h-10 sm:h-11 px-3 sm:px-4 text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#113049] text-gray-800 dark:text-white flex items-center justify-between cursor-pointer hover:border-purple-300 dark:hover:border-purple-600 transition-colors"
               >
                 <span className={form.status ? "" : "text-gray-400"}>
                   {form.status ? t(form.status) : t("selectStatus")}
@@ -209,7 +209,7 @@ const Users = () => {
                 />
               </button>
               {statusDropdownOpen && (
-                <div className="absolute z-20 w-full mt-1 bg-white dark:bg-[#312D4B] rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg overflow-hidden">
+                <div className="absolute z-20 w-full mt-1 bg-white dark:bg-[#113049] rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg overflow-hidden">
                   <div
                     onClick={() => {
                       handleFilterChange("status", "");
@@ -245,7 +245,7 @@ const Users = () => {
               <input
                 value={searchValue}
                 onChange={handleSearchChange}
-                className="w-full h-10 sm:h-11 pl-9 sm:pl-10 pr-3 sm:pr-4 text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all"
+                className="w-full h-10 sm:h-11 pl-9 sm:pl-10 pr-3 sm:pr-4 text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all"
                 type="text"
                 placeholder={`${t("searchUser")}...`}
               />
@@ -268,7 +268,7 @@ const Users = () => {
         </div>
 
         {/* Users Table Container */}
-        <div className="bg-white dark:bg-[#2A263D] rounded-xl sm:rounded-2xl shadow-sm overflow-hidden border border-gray-100 dark:border-gray-700/50 mt-4 sm:mt-6">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-xl sm:rounded-2xl shadow-sm overflow-hidden border border-gray-100 dark:border-gray-700/50 mt-4 sm:mt-6">
           <Outlet />
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Modal, Pagination } from "antd";
-import { Undo2 } from "lucide-react";
+import { Undo2 } from "../../../shared/ui/icons";
 import {
   useCourierPenaltyAdmin,
   type PenaltyEntry,
@@ -121,7 +121,7 @@ const LedgerTab = () => {
         bo'ldi» degan eng ko'p so'raladigan ikki savolga ekran javob
         bera olmasdi — yozuvlar ko'paygach ro'yxat umuman o'qilmas edi.
       */}
-      <div className="flex flex-wrap items-end gap-3 rounded-xl border border-gray-200 bg-white px-3 py-2.5 dark:border-gray-800 dark:bg-[#2A263D]">
+      <div className="flex flex-wrap items-end gap-3 rounded-xl border border-gray-200 bg-white px-3 py-2.5 dark:border-gray-800 dark:bg-[#0E2A3E]">
         <label className="flex flex-col gap-1 text-xs text-gray-500 dark:text-gray-400">
           {t("courier")}
           <select
@@ -130,7 +130,7 @@ const LedgerTab = () => {
               setCourierId(e.target.value);
               setPage(1);
             }}
-            className="h-9 min-w-[10rem] rounded-lg border border-gray-200 bg-white px-2 text-sm text-gray-800 dark:border-gray-700 dark:bg-[#231F35] dark:text-gray-200"
+            className="h-9 min-w-[10rem] rounded-lg border border-gray-200 bg-white px-2 text-sm text-gray-800 dark:border-gray-700 dark:bg-[#0B2233] dark:text-gray-200"
           >
             <option value="">{t("ledger.all")}</option>
             {couriers?.map((c) => (
@@ -150,7 +150,7 @@ const LedgerTab = () => {
               setFrom(e.target.value);
               setPage(1);
             }}
-            className="h-9 rounded-lg border border-gray-200 bg-white px-2 text-sm text-gray-800 dark:border-gray-700 dark:bg-[#231F35] dark:text-gray-200"
+            className="h-9 rounded-lg border border-gray-200 bg-white px-2 text-sm text-gray-800 dark:border-gray-700 dark:bg-[#0B2233] dark:text-gray-200"
           />
         </label>
 
@@ -163,7 +163,7 @@ const LedgerTab = () => {
               setTo(e.target.value);
               setPage(1);
             }}
-            className="h-9 rounded-lg border border-gray-200 bg-white px-2 text-sm text-gray-800 dark:border-gray-700 dark:bg-[#231F35] dark:text-gray-200"
+            className="h-9 rounded-lg border border-gray-200 bg-white px-2 text-sm text-gray-800 dark:border-gray-700 dark:bg-[#0B2233] dark:text-gray-200"
           />
         </label>
 
@@ -188,7 +188,7 @@ const LedgerTab = () => {
 
       <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800">
         <table className="w-full min-w-[760px] text-sm">
-          <thead className="bg-gray-50 text-xs text-gray-500 dark:bg-[#231F35] dark:text-gray-400">
+          <thead className="bg-gray-50 text-xs text-gray-500 dark:bg-[#0B2233] dark:text-gray-400">
             <tr>
               <th className="px-3 py-2 text-left">{t("ledger.date")}</th>
               <th className="px-3 py-2 text-left">{t("order")}</th>
@@ -199,7 +199,7 @@ const LedgerTab = () => {
               <th className="px-3 py-2 text-right">{t("ledger.action")}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100 bg-white dark:divide-gray-800 dark:bg-[#2A263D]">
+          <tbody className="divide-y divide-gray-100 bg-white dark:divide-gray-800 dark:bg-[#0E2A3E]">
             {isLoading && (
               <tr>
                 <td colSpan={7} className="px-3 py-6 text-center text-gray-400">
@@ -337,7 +337,7 @@ const LedgerTab = () => {
             <select
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="h-10 w-full rounded-lg border border-gray-300 bg-white px-2 text-sm dark:border-gray-600 dark:bg-[#2A263D] dark:text-white"
+              className="h-10 w-full rounded-lg border border-gray-300 bg-white px-2 text-sm dark:border-gray-600 dark:bg-[#0E2A3E] dark:text-white"
             >
               <option value="">—</option>
               {reasons?.map((r) => (
@@ -357,7 +357,7 @@ const LedgerTab = () => {
               onChange={(e) => setNote(e.target.value)}
               maxLength={256}
               placeholder={t("ledger.notePlaceholder")}
-              className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-600 dark:bg-[#2A263D] dark:text-white"
+              className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-600 dark:bg-[#0E2A3E] dark:text-white"
             />
           </label>
         </div>

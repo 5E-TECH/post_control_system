@@ -15,7 +15,7 @@ import {
   FileText,
   ArrowRight,
   Loader2,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 import { useInvestorAdmin } from "../../shared/api/hooks/useInvestorAdmin";
 import type { RootState } from "../../app/store";
 import { formatMoney } from "../investor/components/format";
@@ -200,16 +200,16 @@ const InvestorAction = () => {
   };
 
   const field =
-    "w-full h-11 pl-10 pr-4 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all";
+    "w-full h-11 pl-10 pr-4 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all";
 
   return (
-    <div className="min-h-full bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E] p-4 sm:p-6">
+    <div className="min-h-full bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233] p-4 sm:p-6">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="flex items-center gap-3 mb-5">
           <button
             onClick={() => navigate(backTo)}
-            className="w-10 h-10 rounded-xl bg-white dark:bg-[#2A263D] border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#352F4A] transition-all"
+            className="w-10 h-10 rounded-xl bg-white dark:bg-[#0E2A3E] border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#123349] transition-all"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
@@ -228,7 +228,7 @@ const InvestorAction = () => {
 
         <div className="grid lg:grid-cols-5 gap-5 items-start">
           {/* Forma (chap) */}
-          <div className="lg:col-span-3 bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 p-5 sm:p-6 flex flex-col gap-4">
+          <div className="lg:col-span-3 bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 p-5 sm:p-6 flex flex-col gap-4">
           {action === "distribution" && (
             <div className="bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 rounded-xl p-3 text-xs text-amber-700 dark:text-amber-300 leading-snug">
               {t(
@@ -278,7 +278,7 @@ const InvestorAction = () => {
                   </p>
                 </div>
               ) : (
-                <div className="bg-gray-50 dark:bg-[#312D4B] rounded-xl p-3 border border-gray-100 dark:border-gray-700">
+                <div className="bg-gray-50 dark:bg-[#113049] rounded-xl p-3 border border-gray-100 dark:border-gray-700">
                   <p className="text-xs text-gray-500 dark:text-gray-400">{t("profitBasis", "Foyda asosi")}</p>
                   <p className="text-sm font-semibold text-gray-800 dark:text-white">
                     {(s.profitBasis ?? "net") === "net" ? t("basisNet", "Sof foyda") : t("basisGross", "Yalpi marja")}
@@ -314,7 +314,7 @@ const InvestorAction = () => {
               <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 z-10 pointer-events-none" />
               <DatePicker value={date} onChange={setDate} format="DD-MM-YYYY"
                 placeholder={t("selectDate", "Sanani tanlang")}
-                className="w-full h-11 pl-10! rounded-xl border border-gray-200! dark:border-gray-700! bg-white! dark:bg-[#312D4B]! dark:[&_.ant-picker-input>input]:text-white!" />
+                className="w-full h-11 pl-10! rounded-xl border border-gray-200! dark:border-gray-700! bg-white! dark:bg-[#113049]! dark:[&_.ant-picker-input>input]:text-white!" />
             </div>
             <p className="text-xs text-gray-400 mt-1">
               {t("startDateHint", "O'tmish sanani kiriting — tizim o'sha kundan hisoblaydi")}
@@ -346,20 +346,20 @@ const InvestorAction = () => {
 
           {/* Kontekst (o'ng) */}
           <div className="lg:col-span-2 flex flex-col gap-3">
-            <div className="bg-gradient-to-br from-[#8247ff] to-[#5b21b6] text-white p-4 rounded-2xl shadow-lg">
+            <div className="bg-gradient-to-br from-[#0E7490] to-[#0B3B5C] text-white p-4 rounded-2xl shadow-lg">
               <p className="text-xs opacity-90">{t("ownership", "Ulush")}</p>
               <p className="text-3xl font-bold mt-0.5">{s.ownershipPct ?? 0}%</p>
             </div>
             <div className="grid grid-cols-1 gap-3">
-              <div className="bg-white dark:bg-[#2A263D] rounded-2xl p-4 border border-gray-100 dark:border-gray-700/50">
+              <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl p-4 border border-gray-100 dark:border-gray-700/50">
                 <p className="text-xs text-gray-500 dark:text-gray-400">{t("capitalInvested", "Sof kapital")}</p>
                 <p className="text-lg font-bold text-gray-800 dark:text-white">{formatMoney(s.capitalInvested)}</p>
               </div>
-              <div className="bg-white dark:bg-[#2A263D] rounded-2xl p-4 border border-gray-100 dark:border-gray-700/50">
+              <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl p-4 border border-gray-100 dark:border-gray-700/50">
                 <p className="text-xs text-gray-500 dark:text-gray-400">{t("accruedShare", "Hisoblangan foyda")}</p>
                 <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">{formatMoney(s.accruedProfitShare)}</p>
               </div>
-              <div className="bg-white dark:bg-[#2A263D] rounded-2xl p-4 border border-gray-100 dark:border-gray-700/50">
+              <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl p-4 border border-gray-100 dark:border-gray-700/50">
                 <p className="text-xs text-gray-500 dark:text-gray-400">{t("profitBasis", "Foyda asosi")}</p>
                 <p className="text-sm font-semibold text-gray-800 dark:text-white">
                   {(s.profitBasis ?? "net") === "net" ? t("basisNet", "Sof foyda") : t("basisGross", "Yalpi marja")}

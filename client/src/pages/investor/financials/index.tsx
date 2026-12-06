@@ -12,7 +12,7 @@ import {
   Gauge,
   Percent,
   Boxes,
-} from "lucide-react";
+} from "../../../shared/ui/icons";
 import { useInvestor } from "../../../shared/api/hooks/useInvestor";
 import StatCard from "../components/StatCard";
 import InvestorRevenueChart from "../components/InvestorRevenueChart";
@@ -155,8 +155,8 @@ const InvestorFinancials = () => {
             onClick={() => setPeriod(p)}
             className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
               period === p
-                ? "bg-gradient-to-r from-[#ccb5ff] to-[#8247ff] text-white"
-                : "bg-gray-100 dark:bg-[#3B3656] text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#4b3b6a]"
+                ? "bg-gradient-to-r from-[#A5F3FC] to-[#0E7490] text-white"
+                : "bg-gray-100 dark:bg-[#17384F] text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#1F4A64]"
             }`}
           >
             {periodLabel[p]}

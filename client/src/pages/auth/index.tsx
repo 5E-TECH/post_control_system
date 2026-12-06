@@ -130,7 +130,7 @@ const Auth = () => {
           <button
             type="button"
             onClick={() => setAttempt((n) => n + 1)}
-            className="px-4 py-2 rounded-lg bg-[#8C57FF] text-white font-medium"
+            className="px-4 py-2 rounded-lg bg-[#0E7490] text-white font-medium"
           >
             Qayta urinish
           </button>

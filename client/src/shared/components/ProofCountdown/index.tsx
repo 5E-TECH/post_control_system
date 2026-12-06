@@ -1,5 +1,5 @@
 import { memo, useEffect, useState } from "react";
-import { AlertTriangle, Timer } from "lucide-react";
+import { AlertTriangle, Timer } from "../../ui/icons";
 
 /**
  * ISBOT MUDDATI — 24 soat.

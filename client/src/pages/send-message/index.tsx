@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Alert, Button, Input, Modal, message } from "antd";
 import { useMutation } from "@tanstack/react-query";
-import { Megaphone, Send, Bot } from "lucide-react";
+import { Megaphone, Send, Bot } from "../../shared/ui/icons";
 import { api } from "../../shared/api";
 
 const MAX_LEN = 4000;

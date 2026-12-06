@@ -1,6 +1,6 @@
 import { Button } from "antd";
 import { returnStageDisplay } from "../../../../shared/lib/returnStage";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle } from "../../../../shared/ui/icons";
 import { memo, type FC } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -29,7 +29,7 @@ const OrderTableComp: FC<Props> = ({ data }) => {
   return (
     <div>
       <table className="w-full">
-        <thead className="bg-[#f6f7fb] h-[56px] text-[13px] text-[#2E263DE5] text-center dark:bg-[#3d3759] dark:text-[#E7E3FCE5]">
+        <thead className="bg-[#f6f7fb] h-[56px] text-[13px] text-[#0F2233E5] text-center dark:bg-[#17384F] dark:text-[#E6F1F7E5]">
           <tr>
             <th>
               <div className="flex items-center gap-10 ml-10">
@@ -38,51 +38,51 @@ const OrderTableComp: FC<Props> = ({ data }) => {
             </th>
             <th>
               <div className="flex items-center gap-10">
-                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
+                <div className="w-[2px] h-[14px] bg-[#0F22331F] dark:bg-[#2E6383]"></div>
                 <span>CUSTOMER</span>
               </div>
             </th>
             <th>
               <div className="flex items-center gap-10">
-                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
+                <div className="w-[2px] h-[14px] bg-[#0F22331F] dark:bg-[#2E6383]"></div>
                 <span>PHONE</span>
               </div>
             </th>
             <th>
               <div className="flex items-center gap-10">
-                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
+                <div className="w-[2px] h-[14px] bg-[#0F22331F] dark:bg-[#2E6383]"></div>
                 <span>ADDRESS</span>
               </div>
             </th>
             <th>
               <div className="flex items-center gap-10">
-                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
+                <div className="w-[2px] h-[14px] bg-[#0F22331F] dark:bg-[#2E6383]"></div>
                 <span>MARKET</span>
               </div>
             </th>
             <th>
               <div className="flex items-center gap-10">
-                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
+                <div className="w-[2px] h-[14px] bg-[#0F22331F] dark:bg-[#2E6383]"></div>
                 <span>STATUS</span>
               </div>
             </th>
             <th>
               <div className="flex items-center gap-10">
-                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
+                <div className="w-[2px] h-[14px] bg-[#0F22331F] dark:bg-[#2E6383]"></div>
                 <span>PRICE</span>
               </div>
             </th>
             <th>
               <div className="flex items-center gap-10">
-                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
+                <div className="w-[2px] h-[14px] bg-[#0F22331F] dark:bg-[#2E6383]"></div>
                 <span>STOCK</span>
-                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
+                <div className="w-[2px] h-[14px] bg-[#0F22331F] dark:bg-[#2E6383]"></div>
               </div>
             </th>
             <th>
               <div className="flex items-center justify-center gap-30">
                 <span>ACTIONS</span>
-                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
+                <div className="w-[2px] h-[14px] bg-[#0F22331F] dark:bg-[#2E6383]"></div>
               </div>
             </th>
           </tr>
@@ -91,19 +91,19 @@ const OrderTableComp: FC<Props> = ({ data }) => {
           {data?.map((item: any, inx: number) => (
             <tr
               key={item?.id}
-              className="h-[56px] hover:bg-[#f6f7fb] dark:hover:bg-[#3d3759] cursor-pointer"
+              className="h-[56px] hover:bg-[#f6f7fb] dark:hover:bg-[#17384F] cursor-pointer"
             >
               <td className="pl-10">{inx + 1}</td>
-              <td className="pl-10 text-[#2E263DE5] text-[15px] dark:text-[#d5d1eb]">
+              <td className="pl-10 text-[#0F2233E5] text-[15px] dark:text-[#C5D8E4]">
                 {item?.customer?.name}
               </td>
-              <td className="pl-10 text-[#2E263DB2] text-[15px] dark:text-[#d5d1eb]">
+              <td className="pl-10 text-[#0F2233B2] text-[15px] dark:text-[#C5D8E4]">
                 {item?.customer?.phone_number}
               </td>
-              <td className="pl-10 text-[#2E263DE5] text-[15px] dark:text-[#d5d1eb]">
+              <td className="pl-10 text-[#0F2233E5] text-[15px] dark:text-[#C5D8E4]">
                 {item?.district?.name || item?.customer?.district?.name}
               </td>
-              <td className="pl-10 text-[#2E263DB2] text-[15px] dark:text-[#d5d1eb]">
+              <td className="pl-10 text-[#0F2233B2] text-[15px] dark:text-[#C5D8E4]">
                 {item?.market?.name}
               </td>
               <td className="pl-10">
@@ -131,13 +131,13 @@ const OrderTableComp: FC<Props> = ({ data }) => {
                   );
                 })()}
               </td>
-              <td className="pl-10 text-[#2E263DB2] text-[15px] dark:text-[#d5d1eb]">
+              <td className="pl-10 text-[#0F2233B2] text-[15px] dark:text-[#C5D8E4]">
                 {new Intl.NumberFormat("uz-UZ").format(item?.total_price)}
               </td>
-              <td className="pl-15 text-[#2E263DB2] text-[15px] dark:text-[#d5d1eb]">
+              <td className="pl-15 text-[#0F2233B2] text-[15px] dark:text-[#C5D8E4]">
                 {item?.items.length}
               </td>
-              <td className="text-[#2E263DB2] text-[15px] dark:text-[#d5d1eb]">
+              <td className="text-[#0F2233B2] text-[15px] dark:text-[#C5D8E4]">
                 {item?.status === "sold" || item?.status === "cancelled" ? (
                   <Button>
                     <AlertCircle />

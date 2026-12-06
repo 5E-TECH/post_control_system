@@ -28,7 +28,7 @@ import {
   Receipt,
   ShoppingCart,
   BarChart3,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 
 type Period = "daily" | "weekly" | "monthly" | "yearly";
 
@@ -55,7 +55,7 @@ const PERIODS: { key: Period; label: string }[] = [
 ];
 
 const CAT_COLORS = [
-  "#8B5CF6",
+  "#0E7490",
   "#EF4444",
   "#F59E0B",
   "#10B981",
@@ -63,12 +63,12 @@ const CAT_COLORS = [
   "#EC4899",
   "#14B8A6",
   "#F97316",
-  "#6366F1",
+  "#0891B2",
   "#84CC16",
 ];
 
 const cardCls =
-  "rounded-2xl bg-white dark:bg-[#2A263D] border border-gray-200 dark:border-gray-700/50 shadow-sm";
+  "rounded-2xl bg-white dark:bg-[#0E2A3E] border border-gray-200 dark:border-gray-700/50 shadow-sm";
 
 const AiExpenseReport: React.FC = () => {
   const [period, setPeriod] = useState<Period>("monthly");
@@ -283,8 +283,8 @@ const AiExpenseReport: React.FC = () => {
                 <BarChart data={r.series} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                   <defs>
                     <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#8B5CF6" stopOpacity={0.95} />
-                      <stop offset="100%" stopColor="#8B5CF6" stopOpacity={0.5} />
+                      <stop offset="0%" stopColor="#0E7490" stopOpacity={0.95} />
+                      <stop offset="100%" stopColor="#0E7490" stopOpacity={0.5} />
                     </linearGradient>
                     <linearGradient id="barGradHi" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="#EF4444" stopOpacity={0.95} />
@@ -317,7 +317,7 @@ const AiExpenseReport: React.FC = () => {
                     }
                   />
                   <Tooltip
-                    cursor={{ fill: "#8B5CF6", fillOpacity: 0.06 }}
+                    cursor={{ fill: "#0E7490", fillOpacity: 0.06 }}
                     formatter={(v: number) => [som(v), "Xarajat"]}
                     contentStyle={{
                       borderRadius: 12,

@@ -1,7 +1,7 @@
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Modal } from "antd";
-import { Pencil, Plus, Power } from "lucide-react";
+import { Pencil, Plus, Power } from "../../../shared/ui/icons";
 import {
   useCourierPenaltyAdmin,
   type PenaltyRule,
@@ -131,7 +131,7 @@ const RulesTab = () => {
 
       <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800">
         <table className="w-full min-w-[720px] text-sm">
-          <thead className="bg-gray-50 text-xs text-gray-500 dark:bg-[#231F35] dark:text-gray-400">
+          <thead className="bg-gray-50 text-xs text-gray-500 dark:bg-[#0B2233] dark:text-gray-400">
             <tr>
               <th className="px-3 py-2 text-left">{t("rules.scope")}</th>
               <th className="px-3 py-2 text-left">{t("rules.event")}</th>
@@ -142,7 +142,7 @@ const RulesTab = () => {
               <th className="px-3 py-2 text-right">{t("ledger.action")}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100 bg-white dark:divide-gray-800 dark:bg-[#2A263D]">
+          <tbody className="divide-y divide-gray-100 bg-white dark:divide-gray-800 dark:bg-[#0E2A3E]">
             {isLoading && (
               <tr>
                 <td colSpan={7} className="px-3 py-6 text-center text-gray-400">
@@ -281,7 +281,7 @@ const RulesTab = () => {
                   onChange={(e) =>
                     setDraft({ ...draft, event: e.target.value as Draft["event"] })
                   }
-                  className="h-10 w-full rounded-lg border border-gray-300 bg-white px-2 text-sm dark:border-gray-600 dark:bg-[#2A263D] dark:text-white"
+                  className="h-10 w-full rounded-lg border border-gray-300 bg-white px-2 text-sm dark:border-gray-600 dark:bg-[#0E2A3E] dark:text-white"
                 >
                   {(["late_mark", "early_mark", "damage"] as const).map((e) => (
                     <option key={e} value={e}>
@@ -305,7 +305,7 @@ const RulesTab = () => {
                       scope_ids: [],
                     })
                   }
-                  className="h-10 w-full rounded-lg border border-gray-300 bg-white px-2 text-sm dark:border-gray-600 dark:bg-[#2A263D] dark:text-white"
+                  className="h-10 w-full rounded-lg border border-gray-300 bg-white px-2 text-sm dark:border-gray-600 dark:bg-[#0E2A3E] dark:text-white"
                 >
                   {(["global", "courier"] as const).map((s) => (
                     <option key={s} value={s}>
@@ -349,7 +349,7 @@ const RulesTab = () => {
                   onChange={(e) =>
                     setDraft({ ...draft, threshold_days: Number(e.target.value) })
                   }
-                  className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-600 dark:bg-[#2A263D] dark:text-white"
+                  className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-600 dark:bg-[#0E2A3E] dark:text-white"
                 />
               </label>
 
@@ -362,7 +362,7 @@ const RulesTab = () => {
                   onChange={(e) =>
                     setDraft({ ...draft, calc: e.target.value as Draft["calc"] })
                   }
-                  className="h-10 w-full rounded-lg border border-gray-300 bg-white px-2 text-sm dark:border-gray-600 dark:bg-[#2A263D] dark:text-white"
+                  className="h-10 w-full rounded-lg border border-gray-300 bg-white px-2 text-sm dark:border-gray-600 dark:bg-[#0E2A3E] dark:text-white"
                 >
                   {(["per_day", "once"] as const).map((c) => (
                     <option key={c} value={c}>
@@ -385,7 +385,7 @@ const RulesTab = () => {
                   onChange={(e) =>
                     setDraft({ ...draft, amount: Number(e.target.value) })
                   }
-                  className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-600 dark:bg-[#2A263D] dark:text-white"
+                  className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-600 dark:bg-[#0E2A3E] dark:text-white"
                 />
               </label>
 
@@ -404,7 +404,7 @@ const RulesTab = () => {
                       max_amount: e.target.value ? Number(e.target.value) : null,
                     })
                   }
-                  className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-600 dark:bg-[#2A263D] dark:text-white"
+                  className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-600 dark:bg-[#0E2A3E] dark:text-white"
                 />
               </label>
             </div>

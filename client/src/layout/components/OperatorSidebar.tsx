@@ -1,11 +1,12 @@
 import { memo } from "react";
-import { House, ShoppingBag, Apple, Calendar1, Wallet, ClipboardList, Bot } from "lucide-react";
+import { House, ShoppingBag, Apple, Calendar1, Wallet, ClipboardList, Bot } from "../../shared/ui/icons";
 import SidebarNav from "./SidebarNav";
+import { bottomSlots, type RoleNavProps } from "./navSlots";
 import { useTranslation } from "react-i18next";
 import { useUser } from "../../shared/api/hooks/useRegister";
 
-const OperatorSidebar = () => {
-  const { t } = useTranslation(['sidebar'])
+const OperatorSidebar = ({ variant }: RoleNavProps) => {
+  const { t } = useTranslation(["sidebar", "header"])
   const { getMyEarnings } = useUser();
   const { data } = getMyEarnings();
   const showEarnings = data?.data?.visible === true;
@@ -34,7 +35,7 @@ const OperatorSidebar = () => {
       : []),
   ];
 
-  return <SidebarNav links={links} />;
+  return <SidebarNav links={links} variant={variant} bottom={bottomSlots("operator", t)} />;
 };
 
 export default memo(OperatorSidebar);

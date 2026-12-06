@@ -1,37 +1,68 @@
 /*
- * BEEPOST «BREND» DIZAYN TIZIMI — yagona manba.
+ * BEEPOST «OKEAN» DIZAYN TIZIMI — yagona manba.
  *
  * Ranglar, burchaklar, soyalar va shrift shu yerda. Sahifalar xom HEX
  * yozmaydi — `bg-bp-card`, `text-bp-muted`, `rounded-bp-card`,
- * `shadow-bp-card`, `bp-gradient` kabi klasslardan foydalanadi.
+ * `shadow-bp-card`, `bp-primary` kabi klasslardan foydalanadi.
  * Tungi rejim `<html class="dark">` orqali: o'zgaruvchilar qayta
  * belgilanadi, klasslar bir xil qoladi (`dark:` yozish shart emas).
  *
- * Gradient (binafsha → indigo) faqat uch joyda: asosiy tugma, menyudagi
- * tanlangan bo'lim va sahifa sarlavhasi belgisi. Qolgan hamma narsa oq
- * karta + yumshoq soya.
+ * Okean qisqacha: sahifa foni och ko'k-kulrang, oq kartalar, asosiy rang
+ * ko'k-yashil (#0E7490), menyu to'q dengiz (#0B3B5C), tanlangan menyu
+ * bandi qahrabo (#F59E0B). Gradient (`bp-hero`) faqat qahramon kartada —
+ * sahifada bitta (Hot balans, Asosiy kassa). Dizayn manbasi: canvas
+ * «BeePost · Okean» → «Dizayn tizimi».
+ *
+ * `bp-` prefiksi oldingi «Brend» tizimidan qolgan — klass nomlari
+ * o'zgarmasin deb saqlandi.
  */
 
 :root {
-  --bp-page: #f4f5fa;
+  --bp-page: #eef3f6;
   --bp-main: #ffffff;
   --bp-card: #ffffff;
-  --bp-card-2: #fbfafe;
-  --bp-strip: #faf8ff;
-  --bp-sub: #f3f1fa;
-  --bp-border: #eceaf3;
-  --bp-line: #e4e1ee;
-  --bp-text: #1e1b2e;
-  --bp-muted: #635e77;
-  --bp-faint: #8a859c;
-  --bp-nav: #3b3650;
+  --bp-card-2: #f6f9fb;
+  --bp-strip: #f6f9fb;
+  --bp-sub: #eef3f6;
+  --bp-border: #dce6ec;
+  --bp-line: #cfdde5;
+  --bp-line-hover: #a7bfcc;
+  --bp-text: #0f2233;
+  --bp-muted: #4a6072;
+  --bp-faint: #556b7d;
 
-  --bp-brand: #7c3aed;
-  --bp-brand-soft: #f1ebff;
-  --bp-brand-ink: #6d28d9;
-  --bp-focus: #8b5cf6;
-  --bp-head: #f6f2ff;
-  --bp-head-ink: #5b21b6;
+  /* Menyu: to'q dengiz karta, tanlangan band qahrabo. */
+  --bp-nav-bg: #0b3b5c;
+  --bp-nav: #c5d8e4;
+  --bp-nav-hover: rgba(255, 255, 255, 0.08);
+  --bp-nav-active: #f59e0b;
+  --bp-nav-active-ink: #1f1300;
+
+  --bp-primary: #0e7490;
+  --bp-primary-hover: #0c6782;
+  --bp-primary-press: #0a566c;
+  --bp-brand: #0e7490;
+  --bp-brand-soft: #e0f2f7;
+  --bp-brand-press: #c9e9f1;
+  --bp-brand-ink: #0e6a84;
+  --bp-link-hover: #0a566c;
+  --bp-focus: #0e7490;
+  --bp-head: #f1f6f9;
+  --bp-head-ink: #355266;
+  --bp-seg-bg: #eef3f6;
+  --bp-seg-on: #ffffff;
+  --bp-seg-on-ink: #0e6a84;
+
+  --bp-row-hover: #f6f9fb;
+  --bp-row-sel: #eaf6fa;
+  --bp-dis-bg: #eef3f6;
+  --bp-dis-fg: #9aafbd;
+  --bp-skel: #e3ebf0;
+  --bp-scrim: rgba(7, 26, 40, 0.5);
+  --bp-tip-bg: #0f2233;
+  --bp-tip-fg: #ffffff;
+  --bp-logo-bg: #f59e0b;
+  --bp-logo-fg: #0b3b5c;
 
   --bp-ok: #15803d;
   --bp-ok-soft: #dcfce7;
@@ -43,33 +74,64 @@
   --bp-info-soft: #dbeafe;
   --bp-danger: #dc2626;
   --bp-danger-line: #fca5a5;
+  --bp-danger-fill: #dc2626;
+  --bp-danger-hover: #c81e1e;
+  --bp-danger-soft-hover: #fef2f2;
+  /* Menyu va bildirishnoma son belgisi — «e'tibor talab qiladi». */
+  --bp-badge: #dc2626;
 
-  --bp-shadow-main: 0 1px 2px rgba(23, 16, 54, 0.04), 0 10px 30px rgba(23, 16, 54, 0.06);
-  --bp-shadow-card: 0 1px 2px rgba(23, 16, 54, 0.04), 0 6px 18px rgba(76, 29, 149, 0.06);
-  --bp-shadow-brand: 0 6px 16px rgba(91, 60, 230, 0.28);
-  --bp-shadow-seg: 0 1px 3px rgba(23, 16, 54, 0.12);
-  --bp-shadow-pop: 0 12px 32px rgba(23, 16, 54, 0.14);
-  --bp-ring: 0 0 0 3px rgba(139, 92, 246, 0.15);
+  --bp-shadow-main: 0 1px 3px rgba(10, 40, 60, 0.06);
+  --bp-shadow-card: 0 1px 2px rgba(10, 40, 60, 0.04);
+  --bp-shadow-brand: 0 4px 12px rgba(14, 116, 144, 0.25);
+  --bp-shadow-seg: 0 1px 2px rgba(10, 40, 60, 0.1);
+  --bp-shadow-pop: 0 12px 32px rgba(10, 40, 60, 0.16);
+  --bp-shadow-hover: 0 8px 22px rgba(10, 40, 60, 0.1);
+  --bp-shadow-nav: 0 8px 24px rgba(11, 59, 92, 0.18);
+  --bp-shadow-fab: 0 8px 20px rgba(14, 116, 144, 0.35);
+  --bp-ring: 0 0 0 3px rgba(14, 116, 144, 0.18);
+  --bp-ring-bad: 0 0 0 3px rgba(220, 38, 38, 0.14);
 }
 
 .dark {
-  --bp-page: #14121c;
-  --bp-main: #1c1a27;
-  --bp-card: #221f2f;
-  --bp-card-2: #272436;
-  --bp-strip: #201d2c;
-  --bp-sub: #2a2639;
-  --bp-border: #312c44;
-  --bp-line: #3a3550;
-  --bp-text: #eeebf7;
-  --bp-muted: #a7a2bc;
-  --bp-faint: #7e7994;
-  --bp-nav: #dad6e8;
+  --bp-page: #071a28;
+  --bp-main: #0b2233;
+  --bp-card: #0e2a3e;
+  --bp-card-2: #113049;
+  --bp-strip: #0d2638;
+  --bp-sub: #123349;
+  --bp-border: #17384f;
+  --bp-line: #1f4a64;
+  --bp-line-hover: #2e6383;
+  --bp-text: #e6f1f7;
+  --bp-muted: #9db6c6;
+  --bp-faint: #93adbe;
 
-  --bp-brand-soft: rgba(140, 87, 255, 0.18);
-  --bp-brand-ink: #d2c1ff;
-  --bp-head: rgba(140, 87, 255, 0.12);
-  --bp-head-ink: #d2c1ff;
+  --bp-nav-bg: #04121d;
+  --bp-nav: #9db6c6;
+  --bp-nav-hover: rgba(255, 255, 255, 0.06);
+
+  --bp-primary-hover: #1287a6;
+  --bp-primary-press: #0b5f77;
+  --bp-brand-soft: rgba(34, 211, 238, 0.14);
+  --bp-brand-press: rgba(34, 211, 238, 0.24);
+  --bp-brand-ink: #67e8f9;
+  --bp-link-hover: #a5f3fc;
+  /* #0E7490 to'q fonda ko'rinmaydi — fokus halqasi och moviy. */
+  --bp-focus: #22d3ee;
+  --bp-head: #0f2d42;
+  --bp-head-ink: #9db6c6;
+  --bp-seg-bg: #0e2a3e;
+  --bp-seg-on: #17405a;
+  --bp-seg-on-ink: #a5f3fc;
+
+  --bp-row-hover: #113049;
+  --bp-row-sel: rgba(34, 211, 238, 0.09);
+  --bp-dis-bg: #15354a;
+  --bp-dis-fg: #5f7e91;
+  --bp-skel: #14374e;
+  --bp-scrim: rgba(1, 8, 14, 0.7);
+  --bp-tip-bg: #e6f1f7;
+  --bp-tip-fg: #0f2233;
 
   --bp-ok: #86efac;
   --bp-ok-soft: rgba(34, 197, 94, 0.15);
@@ -81,23 +143,75 @@
   --bp-info-soft: rgba(59, 130, 246, 0.15);
   --bp-danger: #f87171;
   --bp-danger-line: #7f1d1d;
+  --bp-danger-soft-hover: rgba(239, 68, 68, 0.12);
 
   --bp-shadow-main: none;
   --bp-shadow-card: none;
   --bp-shadow-brand: none;
   --bp-shadow-seg: none;
-  --bp-shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --bp-shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.6);
+  --bp-shadow-hover: 0 8px 22px rgba(0, 0, 0, 0.35);
+  --bp-shadow-nav: none;
+  --bp-ring: 0 0 0 3px rgba(34, 211, 238, 0.22);
+  --bp-ring-bad: 0 0 0 3px rgba(248, 113, 113, 0.22);
 }
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
 
-  --radius-bp-main: 20px;
-  --radius-bp-card: 16px;
-  --radius-bp-in: 12px;
+  /*
+   * Okean'da binafsha yo'q. Hali yangi dizaynga o'tkazilmagan sahifalar
+   * `text-purple-600`, `bg-violet-100`, `from-purple-500` kabi klasslarni
+   * ishlatadi — ular ham Okean ko'k-yashil shkalasida chiqsin deb shu ikki
+   * palitra qayta belgilangan (600 — asosiy rang #0E7490, 100 — brandSoft,
+   * 300/400 — tungi rejimdagi och yozuv). Sahifa bo'limma-bo'lim
+   * o'tkazilganda bu klasslar `bp-*` tokenlariga almashtiriladi.
+   */
+  --color-purple-50: #f0f9fb;
+  --color-purple-100: #e0f2f7;
+  --color-purple-200: #c9e9f1;
+  --color-purple-300: #67e8f9;
+  --color-purple-400: #22d3ee;
+  --color-purple-500: #0e7490;
+  --color-purple-600: #0e7490;
+  --color-purple-700: #0e6a84;
+  --color-purple-800: #0a566c;
+  --color-purple-900: #083f50;
+  --color-purple-950: #04121d;
+  --color-violet-50: #f0f9fb;
+  --color-violet-100: #e0f2f7;
+  --color-violet-200: #c9e9f1;
+  --color-violet-300: #67e8f9;
+  --color-violet-400: #22d3ee;
+  --color-violet-500: #0e7490;
+  --color-violet-600: #0e7490;
+  --color-violet-700: #0e6a84;
+  --color-violet-800: #0a566c;
+  --color-violet-900: #083f50;
+  --color-violet-950: #04121d;
+  /*
+   * Eski sahifalardagi `to-indigo-600` gradientlari va `text-indigo-*`
+   * yozuvlari dengiz-ko'k shkalada (600 — menyu rangi #0B3B5C). Dizayndagi
+   * «Sotilgan» holatining indigo rangi `tones.ts` da aniq qiymat bilan.
+   */
+  --color-indigo-50: #eef5f9;
+  --color-indigo-100: #dbe9f2;
+  --color-indigo-200: #b6d2e3;
+  --color-indigo-300: #8fbcd6;
+  --color-indigo-400: #6aa5c8;
+  --color-indigo-500: #155e75;
+  --color-indigo-600: #0b3b5c;
+  --color-indigo-700: #0a3350;
+  --color-indigo-800: #082a42;
+  --color-indigo-900: #062135;
+  --color-indigo-950: #04121d;
+
+  --radius-bp-main: 14px;
+  --radius-bp-card: 12px;
+  --radius-bp-in: 10px;
   --radius-bp-ctl: 10px;
   --radius-bp-seg: 8px;
-  --radius-bp-pill: 8px;
+  --radius-bp-pill: 999px;
 }
 
 @theme inline {
@@ -109,16 +223,37 @@
   --color-bp-sub: var(--bp-sub);
   --color-bp-border: var(--bp-border);
   --color-bp-line: var(--bp-line);
+  --color-bp-line-hover: var(--bp-line-hover);
   --color-bp-text: var(--bp-text);
   --color-bp-muted: var(--bp-muted);
   --color-bp-faint: var(--bp-faint);
   --color-bp-nav: var(--bp-nav);
+  --color-bp-nav-bg: var(--bp-nav-bg);
+  --color-bp-nav-hover: var(--bp-nav-hover);
+  --color-bp-nav-active: var(--bp-nav-active);
+  --color-bp-nav-active-ink: var(--bp-nav-active-ink);
+  --color-bp-primary: var(--bp-primary);
+  --color-bp-primary-hover: var(--bp-primary-hover);
+  --color-bp-primary-press: var(--bp-primary-press);
   --color-bp-brand: var(--bp-brand);
   --color-bp-brand-soft: var(--bp-brand-soft);
+  --color-bp-brand-press: var(--bp-brand-press);
   --color-bp-brand-ink: var(--bp-brand-ink);
+  --color-bp-link-hover: var(--bp-link-hover);
   --color-bp-focus: var(--bp-focus);
   --color-bp-head: var(--bp-head);
   --color-bp-head-ink: var(--bp-head-ink);
+  --color-bp-seg-bg: var(--bp-seg-bg);
+  --color-bp-seg-on: var(--bp-seg-on);
+  --color-bp-seg-on-ink: var(--bp-seg-on-ink);
+  --color-bp-row-hover: var(--bp-row-hover);
+  --color-bp-row-sel: var(--bp-row-sel);
+  --color-bp-dis-bg: var(--bp-dis-bg);
+  --color-bp-dis-fg: var(--bp-dis-fg);
+  --color-bp-skel: var(--bp-skel);
+  --color-bp-scrim: var(--bp-scrim);
+  --color-bp-tip-bg: var(--bp-tip-bg);
+  --color-bp-tip-fg: var(--bp-tip-fg);
   --color-bp-ok: var(--bp-ok);
   --color-bp-ok-soft: var(--bp-ok-soft);
   --color-bp-bad: var(--bp-bad);
@@ -129,18 +264,41 @@
   --color-bp-info-soft: var(--bp-info-soft);
   --color-bp-danger: var(--bp-danger);
   --color-bp-danger-line: var(--bp-danger-line);
+  --color-bp-danger-fill: var(--bp-danger-fill);
+  --color-bp-danger-hover: var(--bp-danger-hover);
+  --color-bp-danger-soft-hover: var(--bp-danger-soft-hover);
+  --color-bp-badge: var(--bp-badge);
 
   --shadow-bp-main: var(--bp-shadow-main);
   --shadow-bp-card: var(--bp-shadow-card);
   --shadow-bp-brand: var(--bp-shadow-brand);
   --shadow-bp-seg: var(--bp-shadow-seg);
   --shadow-bp-pop: var(--bp-shadow-pop);
+  --shadow-bp-hover: var(--bp-shadow-hover);
+  --shadow-bp-nav: var(--bp-shadow-nav);
+  --shadow-bp-fab: var(--bp-shadow-fab);
   --shadow-bp-ring: var(--bp-ring);
+  --shadow-bp-ring-bad: var(--bp-ring-bad);
 }
 
-/* Brend gradienti — faqat asosiy tugma, tanlangan menyu va sarlavha belgisi. */
+/* Asosiy amal fon rangi: tugma, tanlangan sana/segment, faol sahifa raqami. */
+@utility bp-primary {
+  background-color: var(--bp-primary);
+  color: #ffffff;
+}
+
+/*
+ * Eski nom: «Brend» tizimida gradient edi. Okean'da asosiy rang tekis —
+ * hali o'tkazilmagan joylar ham bir xil ko'rinsin deb shu nom saqlangan.
+ */
 @utility bp-gradient {
-  background-image: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+  background-color: var(--bp-primary);
+}
+
+/* Qahramon karta (Hot balans, Asosiy kassa) — sahifada bitta. */
+@utility bp-hero {
+  background-image: linear-gradient(135deg, #0b3b5c 0%, #0e7490 100%);
+  color: #ffffff;
 }
 
 /* Klaviatura bilan yurganda aniq ko'rinadigan fokus halqasi. */
@@ -149,4 +307,9 @@
     outline: 2px solid var(--bp-focus);
     outline-offset: 2px;
   }
+}
+
+/* Raqamlar ustunda tekis turadi (summa, son, sana). */
+@utility bp-num {
+  font-variant-numeric: tabular-nums;
 }

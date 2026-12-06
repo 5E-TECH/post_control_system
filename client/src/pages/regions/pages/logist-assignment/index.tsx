@@ -13,7 +13,7 @@ import {
   Phone,
   Loader2,
   CheckCheck,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 
 const LogistAssignment = () => {
   const { t } = useTranslation(["regions"]);
@@ -159,7 +159,7 @@ const LogistAssignment = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Logistlar ro'yxati */}
-          <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 p-4">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 p-4">
             <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-3 flex items-center gap-2">
               <HeadphonesIcon className="w-4 h-4" />
               {t("logistsHeader")} ({logists.length})
@@ -223,7 +223,7 @@ const LogistAssignment = () => {
           </div>
 
           {/* Viloyatlar tanlash */}
-          <div className="lg:col-span-2 bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 p-4">
+          <div className="lg:col-span-2 bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 p-4">
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-200 flex items-center gap-2">
                 <MapPin className="w-4 h-4" />

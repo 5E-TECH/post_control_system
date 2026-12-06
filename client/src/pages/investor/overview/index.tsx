@@ -7,7 +7,7 @@ import {
   Wallet,
   ArrowUpRight,
   ArrowDownRight,
-} from "lucide-react";
+} from "../../../shared/ui/icons";
 import { useInvestor } from "../../../shared/api/hooks/useInvestor";
 import StatCard from "../components/StatCard";
 import InvestorRevenueChart from "../components/InvestorRevenueChart";
@@ -96,7 +96,7 @@ const InvestorOverview = () => {
 
       {/* Buyurtma oqimi qisqacha */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="bg-white dark:bg-[#2A263D] p-5 rounded-2xl shadow-sm flex items-center justify-between">
+        <div className="bg-white dark:bg-[#0E2A3E] p-5 rounded-2xl shadow-sm flex items-center justify-between">
           <div>
             <p className="text-sm text-gray-500 dark:text-gray-400">
               {t("successRate", "Muvaffaqiyat darajasi")}
@@ -107,7 +107,7 @@ const InvestorOverview = () => {
           </div>
           <ArrowUpRight className="w-8 h-8 text-emerald-500" />
         </div>
-        <div className="bg-white dark:bg-[#2A263D] p-5 rounded-2xl shadow-sm flex items-center justify-between">
+        <div className="bg-white dark:bg-[#0E2A3E] p-5 rounded-2xl shadow-sm flex items-center justify-between">
           <div>
             <p className="text-sm text-gray-500 dark:text-gray-400">
               {t("returnRate", "Qaytish / bekor darajasi")}

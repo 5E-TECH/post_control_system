@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Alert, Empty, Table, Tag } from "antd";
-import { Activity, History } from "lucide-react";
+import { Activity, History } from "../../../../shared/ui/icons";
 import {
   CARRIER_ACTIVITY_LIMIT,
   CARRIER_LIST_REFETCH_MS,

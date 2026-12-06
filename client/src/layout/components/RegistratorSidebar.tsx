@@ -7,12 +7,13 @@ import {
   Apple,
   ScanLine,
   Warehouse,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 import SidebarNav from "./SidebarNav";
+import { bottomSlots, type RoleNavProps } from "./navSlots";
 import { useTranslation } from "react-i18next";
 
-const RegistratorSidebar = () => {
-  const { t } = useTranslation(["sidebar"]);
+const RegistratorSidebar = ({ variant }: RoleNavProps) => {
+  const { t } = useTranslation(["sidebar", "header"]);
 
   const links = [
     { to: "/", icon: <House />, label: t("dashboard"), end: true },
@@ -32,7 +33,7 @@ const RegistratorSidebar = () => {
     { to: "/products", icon: <Apple />, label: t("products") },
   ];
 
-  return <SidebarNav links={links} />;
+  return <SidebarNav links={links} variant={variant} bottom={bottomSlots("registrator", t)} />;
 };
 
 export default memo(RegistratorSidebar);

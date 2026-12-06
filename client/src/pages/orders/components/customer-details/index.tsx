@@ -58,41 +58,41 @@ const CustomerDetails = () => {
 
   return (
     <div className="w-full flex flex-col gap-5 py-5 rounded-md bg-[#ffffff] dark:bg-[#312D48] shadow-lg">
-      <h1 className="px-5 font-medium text-[#2E263DE5] text-[18px] dark:text-[#E7E3FCE5]">
+      <h1 className="px-5 font-medium text-[#0F2233E5] text-[18px] dark:text-[#E6F1F7E5]">
         {t("customerDetails.title")}
       </h1>
 
       <table>
-        <thead className="bg-[#F6F7FB] dark:bg-[#3D3759]">
+        <thead className="bg-[#F6F7FB] dark:bg-[#17384F]">
           <tr>
             <th className="w-[308px] h-[56px] font-medium text-[13px] pl-[20px] text-left">
               <div className="flex items-center justify-between pr-[21px]">
                 {t("customerDetails.table.customerName")}
-                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
+                <div className="w-[2px] h-[14px] bg-[#0F22331F] dark:bg-[#2E6383]"></div>
               </div>
             </th>
             <th className="w-[308px] h-[56px] font-medium text-[13px] pl-[20px] text-left">
               <div className="flex items-center justify-between pr-[21px]">
                 {t("customerDetails.table.phoneNumber")}
-                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
+                <div className="w-[2px] h-[14px] bg-[#0F22331F] dark:bg-[#2E6383]"></div>
               </div>
             </th>
             <th className="w-[308px] h-[56px] font-medium text-[13px] pl-[20px] text-left">
               <div className="flex items-center justify-between pr-[21px]">
                 {t("customerDetails.table.district")}
-                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
+                <div className="w-[2px] h-[14px] bg-[#0F22331F] dark:bg-[#2E6383]"></div>
               </div>
             </th>
             <th className="w-[308px] h-[56px] font-medium text-[13px] pl-[20px] text-left">
               <div className="flex items-center justify-between pr-[21px]">
                 {t("customerDetails.table.total")}
-                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
+                <div className="w-[2px] h-[14px] bg-[#0F22331F] dark:bg-[#2E6383]"></div>
               </div>
             </th>
             <th className="w-[308px] h-[56px] font-medium text-[13px] pl-[20px] text-left">
               <div className="flex items-center justify-between pr-[21px]">
                 {t("customerDetails.table.comment")}
-                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
+                <div className="w-[2px] h-[14px] bg-[#0F22331F] dark:bg-[#2E6383]"></div>
               </div>
             </th>
           </tr>
@@ -108,7 +108,7 @@ const CustomerDetails = () => {
                   data-cell="ISMI"
                 >
                   <div className="flex items-center gap-4">
-                    <span className="font-medium text-[15px] text-[#2E263DE5] dark:text-[#D5D1EB]">
+                    <span className="font-medium text-[15px] text-[#0F2233E5] dark:text-[#C5D8E4]">
                       {order?.customer?.name}
                     </span>
                   </div>
@@ -117,7 +117,7 @@ const CustomerDetails = () => {
                   className="data-cell w-[254px] h-[56px] pl-[20px] text-left"
                   data-cell="TELEFON RAQAMI"
                 >
-                  <span className="font-normal text-[15px] text-[#2E263DB2] dark:text-[#B1ADC7]">
+                  <span className="font-normal text-[15px] text-[#0F2233B2] dark:text-[#B1ADC7]">
                     {order?.customer?.phone_number.replace(
                       /^(\d{3})(\d{2})(\d{3})(\d{2})(\d{2})$/,
                       "+$1 $2 $3 $4 $5"
@@ -128,7 +128,7 @@ const CustomerDetails = () => {
                   className="data-cell w-[254px] h-[56px] pl-[20px] text-left"
                   data-cell="TUMANI"
                 >
-                  <span className="font-normal text-[15px] text-[#2E263DE5] dark:text-[#D5D1EB]">
+                  <span className="font-normal text-[15px] text-[#0F2233E5] dark:text-[#C5D8E4]">
                     {order?.district?.name || order?.customer?.district?.name}
                   </span>
                 </td>
@@ -137,7 +137,7 @@ const CustomerDetails = () => {
                   className="data-cell w-[254px] h-[56px] pl-[20px] text-left"
                   data-cell="SUMMA"
                 >
-                  <span className="font-normal text-[15px] text-[#2E263DE5] dark:text-[#D5D1EB]">
+                  <span className="font-normal text-[15px] text-[#0F2233E5] dark:text-[#C5D8E4]">
                     {new Intl.NumberFormat("uz-UZ").format(order?.total_price)}{" "}
                     uzs
                   </span>
@@ -147,7 +147,7 @@ const CustomerDetails = () => {
                   className="data-cell w-[254px] h-[56px] pl-[20px] text-left"
                   data-cell="IZOH"
                 >
-                  <span className="font-normal text-[15px] text-[#2E263DE5] dark:text-[#D5D1EB]">
+                  <span className="font-normal text-[15px] text-[#0F2233E5] dark:text-[#C5D8E4]">
                     {order?.comment ? order?.comment : t("noComment")}
                   </span>
                 </td>

@@ -10,7 +10,7 @@ import {
   ArrowUpCircle,
   RotateCcw,
   Info,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 import { api } from "../../shared/api";
 
 const som = (n?: number | null) =>
@@ -82,7 +82,7 @@ const MarketAiBalance = () => {
   const history = Array.isArray(historyQ.data) ? historyQ.data : [];
 
   return (
-    <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E]">
+    <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233]">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
         {/* Header */}
         <div className="flex items-center gap-3">
@@ -119,7 +119,7 @@ const MarketAiBalance = () => {
                 </div>
               </div>
 
-              <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-5">
+              <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-5">
                 <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 text-sm mb-1">
                   <TagIcon className="w-4 h-4" /> Bir buyurtma narxi
                 </div>
@@ -129,7 +129,7 @@ const MarketAiBalance = () => {
                 </div>
               </div>
 
-              <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-5">
+              <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-5">
                 <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 text-sm mb-1">
                   <Power className="w-4 h-4" /> Holat
                 </div>
@@ -165,11 +165,11 @@ const MarketAiBalance = () => {
                   <Spin />
                 </div>
               ) : history.length === 0 ? (
-                <div className="bg-white dark:bg-[#2A2640] rounded-xl shadow-sm py-12">
+                <div className="bg-white dark:bg-[#0E2A3E] rounded-xl shadow-sm py-12">
                   <Empty description="Hali harakat yo'q" />
                 </div>
               ) : (
-                <div className="bg-white dark:bg-[#2A2640] rounded-xl overflow-hidden shadow-sm">
+                <div className="bg-white dark:bg-[#0E2A3E] rounded-xl overflow-hidden shadow-sm">
                   <div className="overflow-x-auto">
                     <table className="w-full">
                       <thead>
@@ -198,7 +198,7 @@ const MarketAiBalance = () => {
                           return (
                             <tr
                               key={tx.id}
-                              className="hover:bg-purple-50 dark:hover:bg-[#3d3759] transition-colors"
+                              className="hover:bg-purple-50 dark:hover:bg-[#17384F] transition-colors"
                             >
                               <td className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400 whitespace-nowrap">
                                 {formatDateTime(tx.created_at)}

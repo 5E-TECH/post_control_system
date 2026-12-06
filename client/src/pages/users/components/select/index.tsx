@@ -18,12 +18,12 @@ const Select = <T extends string | number = string>({
   onChange,
 }: Props<T>) => {
   return (
-    <div className="relative inline-block border border-gray-200 rounded-md dark:border-[#E7E3FC38]">
+    <div className="relative inline-block border border-gray-200 rounded-md dark:border-[#E6F1F738]">
       <AntSelect
         value={value ?? undefined}
         placeholder={text}
         suffixIcon={
-          <MdOutlineKeyboardArrowDown className="dark:fill-[#E7E3FCE5] text-[20px]" />
+          <MdOutlineKeyboardArrowDown className="dark:fill-[#E6F1F7E5] text-[20px]" />
         }
         options={options}
         className="w-full [&_.ant-select-selection-placeholder]:text-[17px]"

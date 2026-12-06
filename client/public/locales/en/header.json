@@ -1,5 +1,27 @@
 {
-    "search": {
-        "placeholder": "Search"
-    }
+  "search": {
+    "placeholder": "Search"
+  },
+  "back": "Back",
+  "forward": "Forward",
+  "scanner": "QR scanner",
+  "theme_toggle": "Switch theme",
+  "dark_mode": "Dark mode",
+  "light_mode": "Light mode",
+  "profile": "Profile",
+  "logout": "Log out",
+  "menu": "Menu",
+  "close_menu": "Close menu",
+  "main_menu": "Main menu",
+  "bottom_menu": "Bottom menu",
+  "sections": "Sections",
+  "language": "Language",
+  "collapse_menu": "Collapse menu",
+  "expand_menu": "Expand menu",
+  "logout_confirm": {
+    "title": "Log out of the system?",
+    "text": "Your current session will end. You will need your phone number and password to sign in again.",
+    "cancel": "Cancel",
+    "ok": "Log out"
+  }
 }

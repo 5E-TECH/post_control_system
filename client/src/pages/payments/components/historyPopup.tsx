@@ -18,7 +18,7 @@ import {
   Wallet,
   BadgeCheck,
   Receipt,
-} from "lucide-react";
+} from "../../../shared/ui/icons";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../../app/store";
 
@@ -86,7 +86,7 @@ const HistoryPopup: FC<IProps> = ({ id, onClose }) => {
       onClick={onClose}
     >
       <div
-        className="bg-white dark:bg-[#2A263D] w-full max-w-md max-h-[calc(100vh-80px)] sm:max-h-[85vh] rounded-2xl shadow-2xl overflow-hidden"
+        className="bg-white dark:bg-[#0E2A3E] w-full max-w-md max-h-[calc(100vh-80px)] sm:max-h-[85vh] rounded-2xl shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

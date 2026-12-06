@@ -83,7 +83,7 @@ const AiResponseRenderer: React.FC<{ text: string }> = ({ text }) => {
           ),
           tbody: ({ children }: any) => <tbody>{children}</tbody>,
           tr: ({ children }: any) => (
-            <tr className="odd:bg-white even:bg-gray-50 dark:odd:bg-[#2A263D] dark:even:bg-[#241f36] border-t border-gray-100 dark:border-gray-700/50">
+            <tr className="odd:bg-white even:bg-gray-50 dark:odd:bg-[#0E2A3E] dark:even:bg-[#241f36] border-t border-gray-100 dark:border-gray-700/50">
               {children}
             </tr>
           ),

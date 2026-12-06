@@ -8,7 +8,7 @@ import {
   Loader2,
   User,
   ShoppingCart,
-} from "lucide-react";
+} from "../../../../../shared/ui/icons";
 import { memo, useState, useMemo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMarket } from "../../../../../shared/api/hooks/useMarket/useMarket";
@@ -163,7 +163,7 @@ const ChooseMarket = () => {
   }
 
   return (
-    <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E]">
+    <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233]">
       {mode && <OrderModeModal {...mode} />}
       <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Page Header */}
@@ -179,7 +179,7 @@ const ChooseMarket = () => {
         <div className="flex gap-6 max-[1100px]:flex-col">
           {/* Steps Sidebar */}
           <div className="w-full max-w-xs max-[1100px]:max-w-full flex-shrink-0">
-            <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-5 sticky top-6">
+            <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-5 sticky top-6">
               {/* Step 1 - Current */}
               <div className="flex items-start gap-4">
                 <div className="flex flex-col items-center">
@@ -276,7 +276,7 @@ const ChooseMarket = () => {
           {/* Main Content */}
           <div className="flex-1 space-y-5">
             {/* Market Selection Card */}
-            <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden">
+            <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm overflow-hidden">
               {/* Header */}
               <div className="p-5 border-b border-gray-100 dark:border-gray-700/50">
                 <div className="flex items-center justify-between flex-wrap gap-4">

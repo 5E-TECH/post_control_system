@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, Clock, FlaskConical } from "lucide-react";
+import { AlertTriangle, Clock, FlaskConical } from "../../ui/icons";
 import type { RootState } from "../../../app/store";
 import { useCourierPenalty } from "../../api/hooks/useCourierPenalty";
 import { bannerTone, formatSum } from "../../lib/deadlineTone";

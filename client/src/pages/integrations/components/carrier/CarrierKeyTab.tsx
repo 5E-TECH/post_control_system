@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from "react";
 import { Alert, App, Button, Table, Tag } from "antd";
-import { Code as CodeIcon, Copy, ExternalLink, KeyRound, RefreshCcwDot } from "lucide-react";
+import { Code as CodeIcon, Copy, ExternalLink, KeyRound, RefreshCcwDot } from "../../../../shared/ui/icons";
 import type { CarrierAccount } from "../../../../shared/api/hooks/useCarrierAccounts";
 import { CarrierCard, CardTitle, Code, StepList } from "./CarrierParts";
 import { apiPath, carrierApiBase, dataCell, isCourierBlocked } from "./carrierLib";

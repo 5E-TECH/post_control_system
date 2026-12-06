@@ -20,7 +20,7 @@ import {
   Magnet,
   ChevronLeft,
   HandCoins,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 import {
   blobErrorMessage,
   downloadFile,
@@ -381,7 +381,7 @@ const MainDetail = () => {
   const isShiftOpen = shiftData?.data?.shift?.status === "open";
 
   return (
-    <div className="min-h-full bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E] px-4 sm:px-6 py-6">
+    <div className="min-h-full bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233] px-4 sm:px-6 py-6">
       <LoadErrorBanner show={cashBoxError} onRetry={() => refetch()} />
       <div className="max-w-screen-2xl mx-auto flex gap-8 lg:gap-16 max-lg:flex-col">
         <div className="lg:max-w-[520px] w-full">
@@ -587,7 +587,7 @@ const MainDetail = () => {
       {/* === FILTERS & HISTORY === */}
       <div className="w-full lg:flex-1">
         {/* Modern Filter Card */}
-        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 p-5 mb-6">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 p-5 mb-6">
           {/* Header with date info */}
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
@@ -681,7 +681,7 @@ const MainDetail = () => {
 
       {/* === POPUP MARKET === */}
       <PaymentPopup isShow={showMarket} onClose={() => handleClose()}>
-        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-[600px] max-w-[95vw] max-md:w-full overflow-hidden max-h-[85vh] sm:max-h-[90vh] flex flex-col">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-2xl w-[600px] max-w-[95vw] max-md:w-full overflow-hidden max-h-[85vh] sm:max-h-[90vh] flex flex-col">
           {/* Header */}
           <div className="bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 px-4 py-4 sm:px-6 sm:py-5 flex-shrink-0">
             <div className="flex items-center justify-between">
@@ -714,7 +714,7 @@ const MainDetail = () => {
                 onChange={handleSearchChange}
                 type="text"
                 placeholder={`${t("search") || "Qidirish"}...`}
-                className="w-full pl-11 pr-4 py-3 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#312D4B] focus:border-blue-400 focus:ring-4 focus:ring-blue-100 dark:focus:ring-blue-900/30 outline-none transition-all"
+                className="w-full pl-11 pr-4 py-3 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#113049] focus:border-blue-400 focus:ring-4 focus:ring-blue-100 dark:focus:ring-blue-900/30 outline-none transition-all"
               />
             </div>
           </div>
@@ -729,7 +729,7 @@ const MainDetail = () => {
                   className={`p-4 rounded-xl cursor-pointer transition-all duration-200 ${
                     item.id === select
                       ? "bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-lg shadow-blue-500/30"
-                      : "bg-gray-50 dark:bg-[#312D4B] hover:bg-gray-100 dark:hover:bg-[#3d3759]"
+                      : "bg-gray-50 dark:bg-[#113049] hover:bg-gray-100 dark:hover:bg-[#17384F]"
                   }`}
                 >
                   <div className="flex items-center gap-4">
@@ -758,7 +758,7 @@ const MainDetail = () => {
           </div>
 
           {/* Footer */}
-          <div className="px-4 py-3 sm:px-6 sm:py-4 bg-gray-50 dark:bg-[#312D4B] border-t border-gray-100 dark:border-gray-800 flex gap-2 sm:gap-3 justify-end flex-shrink-0">
+          <div className="px-4 py-3 sm:px-6 sm:py-4 bg-gray-50 dark:bg-[#113049] border-t border-gray-100 dark:border-gray-800 flex gap-2 sm:gap-3 justify-end flex-shrink-0">
             <button
               onClick={() => handleClose()}
               className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 font-medium transition-all cursor-pointer text-sm sm:text-base"
@@ -778,7 +778,7 @@ const MainDetail = () => {
 
       {/* === ADMIN/REGISTRATOR POPUP === */}
       <PaymentPopup isShow={showAdminAndRegistrator} onClose={() => { handleClose(); setSalaryUser(null); setSalaryAmount(""); setSalaryComment(""); setSalaryPayMethod("cash"); }}>
-        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-[600px] max-md:w-[95%] overflow-hidden max-h-[90vh] flex flex-col">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-2xl w-[600px] max-md:w-[95%] overflow-hidden max-h-[90vh] flex flex-col">
           {/* Header */}
           <div className="bg-gradient-to-r from-amber-500 via-orange-500 to-yellow-500 px-6 py-5 flex-shrink-0">
             <div className="flex items-center justify-between">
@@ -823,7 +823,7 @@ const MainDetail = () => {
                     onChange={handleSearchChange}
                     type="text"
                     placeholder={`${t("search") || "Qidirish"}...`}
-                    className="w-full pl-11 pr-4 py-3 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#312D4B] focus:border-amber-400 focus:ring-4 focus:ring-amber-100 dark:focus:ring-amber-900/30 outline-none transition-all"
+                    className="w-full pl-11 pr-4 py-3 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#113049] focus:border-amber-400 focus:ring-4 focus:ring-amber-100 dark:focus:ring-amber-900/30 outline-none transition-all"
                   />
                 </div>
               </div>
@@ -849,7 +849,7 @@ const MainDetail = () => {
                           setSalaryComment("");
                           setSalaryPayMethod("cash");
                         }}
-                        className="p-4 rounded-xl cursor-pointer transition-all duration-200 bg-gray-50 dark:bg-[#312D4B] hover:bg-gray-100 dark:hover:bg-[#3d3759]"
+                        className="p-4 rounded-xl cursor-pointer transition-all duration-200 bg-gray-50 dark:bg-[#113049] hover:bg-gray-100 dark:hover:bg-[#17384F]"
                       >
                         <div className="flex items-center gap-4">
                           <div className="w-10 h-10 rounded-xl flex items-center justify-center font-bold bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400">
@@ -909,7 +909,7 @@ const MainDetail = () => {
                       setSalaryAmount(v ? Number(v).toLocaleString("uz-UZ") : "");
                     }}
                     placeholder="0"
-                    className="w-full h-12 px-4 pr-12 text-lg font-bold rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all"
+                    className="w-full h-12 px-4 pr-12 text-lg font-bold rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all"
                   />
                   {(salaryUser?.salary?.have_to_pay || 0) > 0 && (
                     <button
@@ -982,7 +982,7 @@ const MainDetail = () => {
                   value={salaryComment}
                   onChange={(e) => setSalaryComment(e.target.value)}
                   placeholder="Ixtiyoriy"
-                  className="w-full h-10 px-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 text-sm"
+                  className="w-full h-10 px-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 text-sm"
                 />
               </div>
 
@@ -1059,7 +1059,7 @@ const MainDetail = () => {
                       cancelText: "Bekor qilish",
                       okButtonProps: { danger: true },
                       onOk: doPayment,
-                      className: "dark:[&_.ant-modal-content]:bg-[#2A263D] dark:[&_.ant-modal-confirm-title]:text-white dark:[&_.ant-modal-confirm-content]:text-gray-300 dark:[&_.ant-btn-default]:bg-gray-700 dark:[&_.ant-btn-default]:text-white dark:[&_.ant-btn-default]:border-gray-600",
+                      className: "dark:[&_.ant-modal-content]:bg-[#0E2A3E] dark:[&_.ant-modal-confirm-title]:text-white dark:[&_.ant-modal-confirm-content]:text-gray-300 dark:[&_.ant-btn-default]:bg-gray-700 dark:[&_.ant-btn-default]:text-white dark:[&_.ant-btn-default]:border-gray-600",
                     });
                   } else {
                     doPayment();
@@ -1084,7 +1084,7 @@ const MainDetail = () => {
 
       {/* === POPUP CURIER === */}
       <PaymentPopup isShow={showCurier} onClose={() => handleClose()}>
-        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-[650px] max-w-[95vw] max-md:w-full overflow-hidden max-h-[85vh] sm:max-h-[90vh] flex flex-col">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-2xl w-[650px] max-w-[95vw] max-md:w-full overflow-hidden max-h-[85vh] sm:max-h-[90vh] flex flex-col">
           {/* Header */}
           <div className="bg-gradient-to-r from-emerald-500 via-green-500 to-teal-500 px-4 py-4 sm:px-6 sm:py-5 flex-shrink-0">
             <div className="flex items-center justify-between">
@@ -1117,7 +1117,7 @@ const MainDetail = () => {
                 onChange={handleSearchChange}
                 type="text"
                 placeholder={`${t("search") || "Qidirish"}...`}
-                className="w-full pl-11 pr-4 py-3 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#312D4B] focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100 dark:focus:ring-emerald-900/30 outline-none transition-all"
+                className="w-full pl-11 pr-4 py-3 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#113049] focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100 dark:focus:ring-emerald-900/30 outline-none transition-all"
               />
             </div>
           </div>
@@ -1132,7 +1132,7 @@ const MainDetail = () => {
                   className={`p-4 rounded-xl cursor-pointer transition-all duration-200 ${
                     item.id === select
                       ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/30"
-                      : "bg-gray-50 dark:bg-[#312D4B] hover:bg-gray-100 dark:hover:bg-[#3d3759]"
+                      : "bg-gray-50 dark:bg-[#113049] hover:bg-gray-100 dark:hover:bg-[#17384F]"
                   }`}
                 >
                   <div className="flex items-center gap-4">
@@ -1178,7 +1178,7 @@ const MainDetail = () => {
           </div>
 
           {/* Footer */}
-          <div className="px-4 py-3 sm:px-6 sm:py-4 bg-gray-50 dark:bg-[#312D4B] border-t border-gray-100 dark:border-gray-800 flex gap-2 sm:gap-3 justify-end flex-shrink-0">
+          <div className="px-4 py-3 sm:px-6 sm:py-4 bg-gray-50 dark:bg-[#113049] border-t border-gray-100 dark:border-gray-800 flex gap-2 sm:gap-3 justify-end flex-shrink-0">
             <button
               onClick={() => handleClose()}
               className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 font-medium transition-all cursor-pointer text-sm sm:text-base"
@@ -1198,7 +1198,7 @@ const MainDetail = () => {
 
       {/* === SMENA BOSHLANMAGAN OGOHLANTIRISH POPUP === */}
       <PaymentPopup isShow={showShiftWarning} onClose={() => setShowShiftWarning(false)}>
-        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-[480px] max-md:w-[95%] overflow-hidden">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-2xl w-[480px] max-md:w-[95%] overflow-hidden">
           {/* Header */}
           <div className="bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 px-6 py-5">
             <div className="flex items-center justify-between">
@@ -1235,7 +1235,7 @@ const MainDetail = () => {
           </div>
 
           {/* Footer */}
-          <div className="px-6 py-4 bg-gray-50 dark:bg-[#312D4B] border-t border-gray-100 dark:border-gray-800 flex gap-3 justify-end">
+          <div className="px-6 py-4 bg-gray-50 dark:bg-[#113049] border-t border-gray-100 dark:border-gray-800 flex gap-3 justify-end">
             <button
               onClick={() => {
                 setShowShiftWarning(false);
@@ -1290,7 +1290,7 @@ const MainDetail = () => {
 
       {/* === SMENA YOPISH POPUP === */}
       <PaymentPopup isShow={showShiftConfirm} onClose={() => setShowShiftConfirm(false)}>
-        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-[500px] max-md:w-[95%] overflow-hidden">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-2xl w-[500px] max-md:w-[95%] overflow-hidden">
           {/* Header */}
           <div className="bg-gradient-to-r from-red-500 via-orange-500 to-amber-500 px-6 py-5">
             <div className="flex items-center justify-between">
@@ -1331,13 +1331,13 @@ const MainDetail = () => {
                 onChange={(e) => setShiftComment(e.target.value)}
                 placeholder={t("shift.commentPlaceholder") || "Smena haqida izoh..."}
                 autoSize={{ minRows: 2, maxRows: 4 }}
-                className="!rounded-xl !border-2 !border-gray-200 dark:!border-gray-700 !bg-gray-50 dark:!bg-[#312D4B] dark:!text-white"
+                className="!rounded-xl !border-2 !border-gray-200 dark:!border-gray-700 !bg-gray-50 dark:!bg-[#113049] dark:!text-white"
               />
             </div>
           </div>
 
           {/* Footer */}
-          <div className="px-6 py-4 bg-gray-50 dark:bg-[#312D4B] border-t border-gray-100 dark:border-gray-800 flex gap-3 justify-end">
+          <div className="px-6 py-4 bg-gray-50 dark:bg-[#113049] border-t border-gray-100 dark:border-gray-800 flex gap-3 justify-end">
             <button
               onClick={() => setShowShiftConfirm(false)}
               className="px-5 py-2.5 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 font-medium transition-all cursor-pointer"
@@ -1367,7 +1367,7 @@ const MainDetail = () => {
 
       {/* === KASSADAN SARFLASH POPUP === */}
       <PaymentPopup isShow={spand} onClose={() => hendleCloce()}>
-        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-[480px] max-md:w-[95%] overflow-hidden">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-2xl w-[480px] max-md:w-[95%] overflow-hidden">
           {/* Header */}
           <div className="bg-gradient-to-r from-red-500 via-rose-500 to-pink-500 px-6 py-5">
             <div className="flex items-center justify-between">
@@ -1411,7 +1411,7 @@ const MainDetail = () => {
                   }}
                   type="text"
                   placeholder="0"
-                  className="w-full px-4 py-3 pr-16 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#312D4B] focus:border-red-400 focus:ring-4 focus:ring-red-100 dark:focus:ring-red-900/30 outline-none transition-all text-lg font-semibold"
+                  className="w-full px-4 py-3 pr-16 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#113049] focus:border-red-400 focus:ring-4 focus:ring-red-100 dark:focus:ring-red-900/30 outline-none transition-all text-lg font-semibold"
                 />
                 <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-medium text-gray-400">
                   UZS
@@ -1477,13 +1477,13 @@ const MainDetail = () => {
                 onChange={(e) => setForm((prev) => ({ ...prev, comment: e.target.value }))}
                 placeholder={`${t("comment") || "Izoh"}...`}
                 autoSize={{ minRows: 2, maxRows: 4 }}
-                className="!rounded-xl !border-2 !border-gray-200 dark:!border-gray-700 !bg-gray-50 dark:!bg-[#312D4B] dark:!text-white"
+                className="!rounded-xl !border-2 !border-gray-200 dark:!border-gray-700 !bg-gray-50 dark:!bg-[#113049] dark:!text-white"
               />
             </div>
           </div>
 
           {/* Footer */}
-          <div className="px-6 py-4 bg-gray-50 dark:bg-[#312D4B] border-t border-gray-100 dark:border-gray-800 flex gap-3 justify-end">
+          <div className="px-6 py-4 bg-gray-50 dark:bg-[#113049] border-t border-gray-100 dark:border-gray-800 flex gap-3 justify-end">
             <button
               onClick={() => hendleCloce()}
               className="px-5 py-2.5 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 font-medium transition-all cursor-pointer"
@@ -1518,7 +1518,7 @@ const MainDetail = () => {
 
       {/* === KASSAGA QO'SHISH POPUP === */}
       <PaymentPopup isShow={kassa} onClose={() => hendleCloce()}>
-        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-[480px] max-md:w-[95%] overflow-hidden">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-2xl w-[480px] max-md:w-[95%] overflow-hidden">
           {/* Header */}
           <div className="bg-gradient-to-r from-emerald-500 via-green-500 to-teal-500 px-6 py-5">
             <div className="flex items-center justify-between">
@@ -1562,7 +1562,7 @@ const MainDetail = () => {
                   }}
                   type="text"
                   placeholder="0"
-                  className="w-full px-4 py-3 pr-16 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#312D4B] focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100 dark:focus:ring-emerald-900/30 outline-none transition-all text-lg font-semibold"
+                  className="w-full px-4 py-3 pr-16 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#113049] focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100 dark:focus:ring-emerald-900/30 outline-none transition-all text-lg font-semibold"
                 />
                 <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-medium text-gray-400">
                   UZS
@@ -1628,13 +1628,13 @@ const MainDetail = () => {
                 onChange={(e) => setForm((prev) => ({ ...prev, comment: e.target.value }))}
                 placeholder={`${t("comment") || "Izoh"}...`}
                 autoSize={{ minRows: 2, maxRows: 4 }}
-                className="!rounded-xl !border-2 !border-gray-200 dark:!border-gray-700 !bg-gray-50 dark:!bg-[#312D4B] dark:!text-white"
+                className="!rounded-xl !border-2 !border-gray-200 dark:!border-gray-700 !bg-gray-50 dark:!bg-[#113049] dark:!text-white"
               />
             </div>
           </div>
 
           {/* Footer */}
-          <div className="px-6 py-4 bg-gray-50 dark:bg-[#312D4B] border-t border-gray-100 dark:border-gray-800 flex gap-3 justify-end">
+          <div className="px-6 py-4 bg-gray-50 dark:bg-[#113049] border-t border-gray-100 dark:border-gray-800 flex gap-3 justify-end">
             <button
               onClick={() => hendleCloce()}
               className="px-5 py-2.5 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 font-medium transition-all cursor-pointer"

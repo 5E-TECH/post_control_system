@@ -22,7 +22,7 @@ import {
   Loader2,
   Check,
   Package,
-} from "lucide-react";
+} from "../../../../../shared/ui/icons";
 
 const CancelledOrders = () => {
   const { t } = useTranslation("orderList");
@@ -231,7 +231,7 @@ const CancelledOrders = () => {
             <div
               key={item.id}
               onClick={() => toggleSelect(item.id)}
-              className={`bg-white dark:bg-[#2A263D] rounded-xl p-4 shadow-sm transition-all cursor-pointer active:scale-[0.98] ${
+              className={`bg-white dark:bg-[#0E2A3E] rounded-xl p-4 shadow-sm transition-all cursor-pointer active:scale-[0.98] ${
                 isSelected
                   ? "ring-2 ring-red-500 bg-red-50/50 dark:bg-red-900/10"
                   : ""
@@ -342,7 +342,7 @@ const CancelledOrders = () => {
       </div>
 
       {/* Desktop Table */}
-      <div className="hidden lg:block bg-white dark:bg-[#2A263D] rounded-xl shadow-sm border border-gray-100 dark:border-gray-800">
+      <div className="hidden lg:block bg-white dark:bg-[#0E2A3E] rounded-xl shadow-sm border border-gray-100 dark:border-gray-800">
         <table className="w-full table-fixed">
           <thead className="sticky top-0 z-20">
             <tr className="bg-gradient-to-r from-red-500 to-rose-600 text-white text-sm">
@@ -487,8 +487,8 @@ const CancelledOrders = () => {
 
       {/* Sticky "pochtaga yuborish" paneli — doim ko'rinib turadi (aylantirilsa ham).
           Mobilda 2 qator (info + to'liq kenglikdagi tugma), desktopda 1 qator. */}
-      <div className="sticky bottom-0 z-20 mt-2 pb-2 pt-3 bg-gradient-to-t from-white via-white/95 to-transparent dark:from-[#1E1B2E] dark:via-[#1E1B2E]/95">
-        <div className="rounded-xl bg-white dark:bg-[#2A263D] border border-gray-200 dark:border-gray-700 shadow-lg px-3 sm:px-4 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+      <div className="sticky bottom-0 z-20 mt-2 pb-2 pt-3 bg-gradient-to-t from-white via-white/95 to-transparent dark:from-[#0B2233] dark:via-[#0B2233]/95">
+        <div className="rounded-xl bg-white dark:bg-[#0E2A3E] border border-gray-200 dark:border-gray-700 shadow-lg px-3 sm:px-4 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
           {/* Tanlangan soni + hammasini tanlash (mobil: yoyilgan, desktop: chapda guruh) */}
           <div className="flex items-center justify-between sm:justify-start gap-3 sm:gap-4">
             <span className="text-sm text-gray-700 dark:text-gray-200 whitespace-nowrap">
@@ -516,7 +516,7 @@ const CancelledOrders = () => {
               className={`w-full sm:w-auto sm:min-w-[170px] h-11 px-5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all ${
                 isPending || isPendingAll || selectedIds.length === 0
                   ? "bg-gray-200 dark:bg-gray-700 text-gray-400 cursor-not-allowed"
-                  : "bg-white dark:bg-[#2A263D] border border-red-500 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/10 active:scale-[0.98]"
+                  : "bg-white dark:bg-[#0E2A3E] border border-red-500 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/10 active:scale-[0.98]"
               }`}
             >
               {isPending ? (

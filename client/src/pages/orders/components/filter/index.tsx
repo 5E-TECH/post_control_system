@@ -14,7 +14,7 @@ import {
   ChevronUp,
   Loader2,
   Truck,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 import { DatePicker, Select } from "antd";
 import { useDispatch, useSelector } from "react-redux";
 import { useProfile } from "../../../../shared/api/hooks/useProfile";

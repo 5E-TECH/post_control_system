@@ -32,7 +32,7 @@ import {
   Calendar,
   User,
   ArrowRight,
-} from "lucide-react";
+} from "../../../../../shared/ui/icons";
 import OrderTracking from "../../../components/order-tracking";
 import OrderMeta from "../../../components/order-meta";
 import { formatPhone } from "../../../../../shared/helpers/formatPhone";
@@ -278,14 +278,14 @@ const OrderDetails = () => {
 
   if (isLoading || !data) {
     return (
-      <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E] flex items-center justify-center">
+      <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233] flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-purple-500" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E]">
+    <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233]">
       <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Header */}
         <div className="mb-6">
@@ -496,7 +496,7 @@ const OrderDetails = () => {
                           buildAdminPath("orders/order-detail/" + linked.id)
                         )
                       }
-                      className="w-full text-left rounded-xl border border-amber-200 dark:border-amber-800 bg-white dark:bg-[#2A263D] p-4 hover:border-amber-400 dark:hover:border-amber-600 transition-all cursor-pointer group"
+                      className="w-full text-left rounded-xl border border-amber-200 dark:border-amber-800 bg-white dark:bg-[#0E2A3E] p-4 hover:border-amber-400 dark:hover:border-amber-600 transition-all cursor-pointer group"
                     >
                       <div className="flex items-center justify-between gap-2 mb-2">
                         <span className="flex items-center gap-2 flex-wrap">
@@ -576,7 +576,7 @@ const OrderDetails = () => {
 
             {/* QR Code */}
             {token && (
-              <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-6">
+              <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-6">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center">
                     <QrCode className="w-5 h-5 text-white" />
@@ -623,7 +623,7 @@ const OrderDetails = () => {
 
             {/* Courier Info */}
             {data?.data?.post?.courier && (
-              <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden">
+              <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm overflow-hidden">
                 <div className="p-5 border-b border-gray-100 dark:border-gray-700/50">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center">
@@ -678,7 +678,7 @@ const OrderDetails = () => {
       {rollbackModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm" onClick={() => setRollbackModalOpen(false)}>
           <div
-            className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden"
+            className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
@@ -807,7 +807,7 @@ const OrderDetails = () => {
       {tariffModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm" onClick={closeTariffEdit}>
           <div
-            className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-full max-w-lg mx-4 overflow-hidden"
+            className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-2xl w-full max-w-lg mx-4 overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}

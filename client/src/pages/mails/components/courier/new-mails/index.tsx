@@ -7,7 +7,7 @@ import {
   setRegionName,
 } from "../../../../../shared/lib/features/regionSlice";
 import { useTranslation } from "react-i18next";
-import { ChevronRight, Loader2, Calendar, Truck, Send } from "lucide-react";
+import { ChevronRight, Loader2, Calendar, Truck, Send } from "../../../../../shared/ui/icons";
 
 const CourierNewMails = () => {
   useTranslation("mails");

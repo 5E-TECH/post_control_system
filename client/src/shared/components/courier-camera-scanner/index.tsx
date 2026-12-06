@@ -12,7 +12,7 @@
 
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { Scanner, type IDetectedBarcode } from "@yudiel/react-qr-scanner";
-import { X, Zap, ZapOff, Camera, RefreshCw, ScanLine } from "lucide-react";
+import { X, Zap, ZapOff, Camera, RefreshCw, ScanLine } from "../../ui/icons";
 
 /**
  * Ramka va sarlavha rangi — AMALNING MA'NOSINI bildiradi.

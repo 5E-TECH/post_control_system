@@ -8,7 +8,7 @@ import {
 } from "@hello-pangea/dnd";
 import { useRegion } from "../../../../shared/api/hooks/useRegion/useRegion";
 import { useDistrict } from "../../../../shared/api/hooks/useDistrict";
-import { Pencil, Plus, Merge, Trash2, Check, X } from "lucide-react";
+import { Pencil, Plus, Merge, Trash2, Check, X } from "../../../../shared/ui/icons";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../../../app/store";
 import { Navigate } from "react-router-dom";
@@ -408,7 +408,7 @@ const Districts = () => {
                                   mergeMode && isSelectedForMerge
                                     ? "bg-orange-500 text-white ring-2 ring-orange-600"
                                     : highlightedDistrict === district.id
-                                    ? "bg-[#8B69FE] text-white"
+                                    ? "bg-[#0E7490] text-white"
                                     : mergeMode
                                     ? "bg-gray-100 hover:bg-orange-100"
                                     : "bg-blue-100 text-blue-800 hover:bg-blue-200"

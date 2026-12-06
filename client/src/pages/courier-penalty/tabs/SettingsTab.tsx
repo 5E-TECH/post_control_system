@@ -1,7 +1,7 @@
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Modal, Switch } from "antd";
-import { AlertTriangle, Power, ShieldOff } from "lucide-react";
+import { AlertTriangle, Power, ShieldOff } from "../../../shared/ui/icons";
 import { useCourierPenaltyAdmin } from "../../../shared/api/hooks/useCourierPenalty";
 import { useApiNotification } from "../../../shared/hooks/useApiNotification";
 import { formatDate, formatDateTime } from "../lib/penaltyFormat";
@@ -70,7 +70,7 @@ const SettingsTab = () => {
         className={`rounded-xl border p-4 ${
           active
             ? "border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-900/20"
-            : "border-gray-200 bg-white dark:border-gray-800 dark:bg-[#2A263D]"
+            : "border-gray-200 bg-white dark:border-gray-800 dark:bg-[#0E2A3E]"
         }`}
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -160,7 +160,7 @@ const SettingsTab = () => {
       </div>
 
       {/* ── Kuryer istisnolari ── */}
-      <div className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-[#2A263D]">
+      <div className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-[#0E2A3E]">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-4 py-3 dark:border-gray-800">
           <div className="flex items-center gap-2">
             <ShieldOff className="h-4 w-4 text-gray-400" />
@@ -172,7 +172,7 @@ const SettingsTab = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t("settings.searchCourier")}
-            className="h-9 w-full rounded-lg border border-gray-200 px-3 text-sm sm:w-56 dark:border-gray-700 dark:bg-[#231F35] dark:text-white"
+            className="h-9 w-full rounded-lg border border-gray-200 px-3 text-sm sm:w-56 dark:border-gray-700 dark:bg-[#0B2233] dark:text-white"
           />
         </div>
 

@@ -10,7 +10,7 @@ import {
   Empty,
 } from "antd";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle } from "../../../../shared/ui/icons";
 import { api } from "../../../../shared/api";
 
 // Bir buyurtma narxi shu summadan katta bo'lsa — ehtimol hisob to'ldirish bilan

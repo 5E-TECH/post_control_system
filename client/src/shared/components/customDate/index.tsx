@@ -1,7 +1,7 @@
 import React, { memo, useState } from "react";
 import dayjs, { Dayjs } from "dayjs";
 import { useTranslation } from "react-i18next";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays } from "../../ui/icons";
 
 /** Sana maydoni (brend FIELD ko'rinishi) va ochiladigan oyna uchun klasslar. */
 const INPUT =

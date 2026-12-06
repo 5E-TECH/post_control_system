@@ -6,7 +6,7 @@ import {
   List,
   Plus,
   Settings as SettingsIcon,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 import ProviderSubNav, { type SubNavItem } from "../providers/ProviderSubNav";
 import {
   useCarrierAccountList,

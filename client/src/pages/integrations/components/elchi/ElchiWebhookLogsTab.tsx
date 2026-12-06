@@ -9,7 +9,7 @@ import {
   ShieldOff,
   SkipForward,
   XCircle,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 import FilterPills from "../FilterPills";
 import {
   useElchiAdmin,

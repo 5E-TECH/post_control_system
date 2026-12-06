@@ -14,7 +14,7 @@ import {
   Loader2,
   AlertTriangle,
   ChevronRight,
-} from "lucide-react";
+} from "../../../shared/ui/icons";
 import { useCashBox } from "../../../shared/api/hooks/useCashbox";
 import { SELECT_CLS, SELECT_POPUP_CLS } from "../../../shared/ui/select-styles";
 import type { AxiosError } from "axios";
@@ -251,7 +251,7 @@ export const CardsManager = ({ open, onClose, onChanged }: Props) => {
                     onKeyDown={(e: React.KeyboardEvent) =>
                       e.key === "Enter" && handleRename(card.id)
                     }
-                    className="flex-1 px-3 py-2 rounded-lg border border-purple-300 bg-white dark:bg-[#312D4B] text-sm outline-none"
+                    className="flex-1 px-3 py-2 rounded-lg border border-purple-300 bg-white dark:bg-[#113049] text-sm outline-none"
                   />
                   <button
                     onClick={() => handleRename(card.id)}
@@ -332,7 +332,7 @@ export const CardsManager = ({ open, onClose, onChanged }: Props) => {
               e.key === "Enter" && handleAdd()
             }
             placeholder="Yangi karta nomi (masalan: Humo 8600)"
-            className="flex-1 px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#312D4B] text-sm outline-none focus:border-purple-400"
+            className="flex-1 px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#113049] text-sm outline-none focus:border-purple-400"
           />
           <button
             onClick={handleAdd}
@@ -423,7 +423,7 @@ export const CardsManager = ({ open, onClose, onChanged }: Props) => {
                 setTAmount(fmt(parseAmount(e.target.value)))
               }
               placeholder="0"
-              className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#312D4B] outline-none text-lg font-semibold"
+              className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#113049] outline-none text-lg font-semibold"
             />
           </div>
           <div>
@@ -545,7 +545,7 @@ export const CardsManager = ({ open, onClose, onChanged }: Props) => {
                 setCAmount(fmt(parseAmount(e.target.value)))
               }
               placeholder="0"
-              className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#312D4B] outline-none text-lg font-semibold"
+              className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#113049] outline-none text-lg font-semibold"
             />
             <p className="text-xs text-gray-400 mt-1">
               Joriy naqd kassa: {fmt(balanceCash)} UZS

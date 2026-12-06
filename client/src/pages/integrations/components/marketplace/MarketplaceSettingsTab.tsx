@@ -31,7 +31,7 @@ import {
   Scale,
   Users,
   XCircle,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 import {
   MARKETPLACE_CHECKLIST_LABELS,
   useMarketplaceConfig,

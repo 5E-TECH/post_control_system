@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Truck, Send, Cable } from "lucide-react";
+import { Truck, Send, Cable } from "../../../../shared/ui/icons";
 import { LdgCargoTab } from "../LdgCargoTab";
 import { ElchiCargoTab } from "../elchi/ElchiCargoTab";
 import { CarrierCargoTab } from "../carrier/CarrierCargoTab";

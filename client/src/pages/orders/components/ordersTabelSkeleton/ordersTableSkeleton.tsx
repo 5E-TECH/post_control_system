@@ -10,7 +10,7 @@ const TableSkeleton = ({
       {Array.from({ length: rows }).map((_, rIdx) => (
         <tr
           key={rIdx}
-          className="h-[56px] animate-pulse border-b border-[#f0f0f0] dark:border-[#524B6C]"
+          className="h-[56px] animate-pulse border-b border-[#f0f0f0] dark:border-[#2E6383]"
         >
           {Array.from({ length: columns }).map((_, cIdx) => (
             <td key={cIdx} className="pl-10">

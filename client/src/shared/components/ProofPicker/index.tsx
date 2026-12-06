@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertTriangle, Camera, Loader2, Video as VideoIcon, X } from "lucide-react";
+import { AlertTriangle, Camera, Loader2, Video as VideoIcon, X } from "../../ui/icons";
 import {
   MAX_FILES,
   MAX_TOTAL_BYTES,

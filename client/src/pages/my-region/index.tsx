@@ -8,7 +8,7 @@ import {
   Clock,
   TrendingUp,
   Calendar,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 import { useRegion } from "../../shared/api/hooks/useRegion/useRegion";
 
 interface DistrictRow {
@@ -108,7 +108,7 @@ const MyRegion = () => {
           </div>
 
           {/* Period toggle */}
-          <div className="flex items-center gap-1 bg-white dark:bg-[#2A263D] rounded-xl p-1 shadow-sm border border-gray-100 dark:border-gray-700/50 self-start">
+          <div className="flex items-center gap-1 bg-white dark:bg-[#0E2A3E] rounded-xl p-1 shadow-sm border border-gray-100 dark:border-gray-700/50 self-start">
             <Calendar className="w-4 h-4 text-gray-400 ml-2" />
             {(
               [
@@ -141,7 +141,7 @@ const MyRegion = () => {
             </p>
           </div>
         ) : !region ? (
-          <div className="bg-white dark:bg-[#2A263D] rounded-2xl p-10 text-center">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl p-10 text-center">
             <MapPin className="w-14 h-14 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
             <h3 className="text-lg font-medium text-gray-700 dark:text-gray-300">
               Sizga viloyat biriktirilmagan
@@ -197,7 +197,7 @@ const MyRegion = () => {
             )}
 
             {/* Active district detail */}
-            <div className="bg-white dark:bg-[#2A263D] rounded-2xl p-4 border border-gray-100 dark:border-gray-700/50">
+            <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl p-4 border border-gray-100 dark:border-gray-700/50">
               {active ? (
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                   <div className="flex items-center gap-2">
@@ -247,7 +247,7 @@ const MyRegion = () => {
 
             {/* District heat grid */}
             {districts.length === 0 ? (
-              <div className="bg-white dark:bg-[#2A263D] rounded-2xl p-10 text-center">
+              <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl p-10 text-center">
                 <Package className="w-12 h-12 mx-auto text-gray-300 dark:text-gray-600 mb-3" />
                 <p className="text-sm text-gray-500 dark:text-gray-400">
                   Bu davrda tumanlarda buyurtma topilmadi
@@ -337,7 +337,7 @@ const SummaryCard = ({
   color: string;
   small?: boolean;
 }) => (
-  <div className="bg-white dark:bg-[#2A263D] rounded-xl p-3 shadow-sm border border-gray-100 dark:border-gray-700/50">
+  <div className="bg-white dark:bg-[#0E2A3E] rounded-xl p-3 shadow-sm border border-gray-100 dark:border-gray-700/50">
     <div className="flex items-center gap-2 mb-1">
       <Icon className={`w-4 h-4 ${color}`} />
       <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>

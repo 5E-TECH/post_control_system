@@ -15,12 +15,13 @@ import {
   ScanLine,
   Warehouse,
   Gavel,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 import SidebarNav from "./SidebarNav";
+import { bottomSlots, type RoleNavProps } from "./navSlots";
 import { useTranslation } from "react-i18next";
 
-const AdminSidebar = () => {
-  const { t } = useTranslation(["sidebar"]);
+const AdminSidebar = ({ variant }: RoleNavProps) => {
+  const { t } = useTranslation(["sidebar", "header"]);
 
   const links = [
     { to: "/", icon: <House />, label: t("dashboard"), end: true },
@@ -56,7 +57,7 @@ const AdminSidebar = () => {
     { to: "/settings", icon: <Settings />, label: t("settings") },
   ];
   // Test deploy
-  return <SidebarNav links={links} />;
+  return <SidebarNav links={links} variant={variant} bottom={bottomSlots("admin", t)} />;
 };
 
 export default memo(AdminSidebar);
