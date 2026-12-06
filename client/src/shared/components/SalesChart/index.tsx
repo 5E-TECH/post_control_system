@@ -19,6 +19,7 @@ import {
   Award,
   Zap,
 } from "lucide-react";
+import { Button, Card, EmptyState, IconTile, type Tone } from "../../ui/bp";
 
 interface ChartItem {
   nomi: string;
@@ -41,16 +42,14 @@ const GRADIENT_COLORS = {
     primary: "#8B5CF6", // Purple
     secondary: "#A78BFA",
     success: "#10B981", // Green
-    bg: "from-purple-500/10 to-violet-500/10",
-    border: "border-purple-500/30",
+    tone: "violet" as Tone,
     icon: Store,
   },
   couriers: {
     primary: "#3B82F6", // Blue
     secondary: "#60A5FA",
     success: "#10B981", // Green
-    bg: "from-blue-500/10 to-cyan-500/10",
-    border: "border-blue-500/30",
+    tone: "blue" as Tone,
     icon: Truck,
   },
 };
@@ -69,18 +68,19 @@ const CustomTooltip = ({ active, payload, type }: any) => {
   const colors = GRADIENT_COLORS[type as keyof typeof GRADIENT_COLORS];
 
   return (
-    <div className="bg-white dark:bg-[#2A263D] p-4 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 min-w-[200px]">
-      <div className="flex items-center gap-2 mb-3 pb-2 border-b border-gray-100 dark:border-gray-700">
-        <div
-          className="w-8 h-8 rounded-lg flex items-center justify-center"
-          style={{ backgroundColor: colors.primary + "20" }}
-        >
-          {type === "markets" ? (
-            <Store className="w-4 h-4" style={{ color: colors.primary }} />
-          ) : (
-            <Truck className="w-4 h-4" style={{ color: colors.primary }} />
-          )}
-        </div>
+    <div className="min-w-[200px] rounded-bp-in border border-bp-border bg-bp-card p-4 text-bp-text shadow-bp-pop">
+      <div className="flex items-center gap-2 mb-3 pb-2 border-b border-bp-border">
+        <IconTile
+          size="sm"
+          tone={colors.tone}
+          icon={
+            type === "markets" ? (
+              <Store className="w-4 h-4" />
+            ) : (
+              <Truck className="w-4 h-4" />
+            )
+          }
+        />
         <span className="font-semibold text-sm truncate max-w-[150px]">
           {item.nomi?.split(" (")[0]}
         </span>
@@ -88,40 +88,40 @@ const CustomTooltip = ({ active, payload, type }: any) => {
 
       <div className="space-y-2">
         <div className="flex justify-between items-center">
-          <span className="text-gray-500 dark:text-gray-400 text-sm">
+          <span className="text-bp-muted text-sm">
             {t("orders")}:
           </span>
-          <span className="font-bold text-gray-800 dark:text-white">
+          <span className="font-bold text-bp-text">
             {item.buyurtmalar}
           </span>
         </div>
         <div className="flex justify-between items-center">
-          <span className="text-gray-500 dark:text-gray-400 text-sm">
+          <span className="text-bp-muted text-sm">
             {t("solded")}:
           </span>
-          <span className="font-bold text-green-600">{item.sotilgan}</span>
+          <span className="font-bold text-bp-ok">{item.sotilgan}</span>
         </div>
-        <div className="flex justify-between items-center pt-2 border-t border-gray-100 dark:border-gray-700">
-          <span className="text-gray-500 dark:text-gray-400 text-sm">
+        <div className="flex justify-between items-center pt-2 border-t border-bp-border">
+          <span className="text-bp-muted text-sm">
             {t("rate")}:
           </span>
           <div className="flex items-center gap-1">
             <TrendingUp
               className={`w-4 h-4 ${
                 Number(rate) >= 70
-                  ? "text-green-500"
+                  ? "text-bp-ok"
                   : Number(rate) >= 50
-                  ? "text-yellow-500"
-                  : "text-red-500"
+                  ? "text-bp-warn"
+                  : "text-bp-bad"
               }`}
             />
             <span
               className={`font-bold ${
                 Number(rate) >= 70
-                  ? "text-green-600"
+                  ? "text-bp-ok"
                   : Number(rate) >= 50
-                  ? "text-yellow-600"
-                  : "text-red-600"
+                  ? "text-bp-warn"
+                  : "text-bp-bad"
               }`}
             >
               {rate}%
@@ -205,6 +205,11 @@ const GradientBar = (props: any) => {
 };
 
 // Stats Summary Component
+const SUMMARY_TILE =
+  "flex min-w-0 flex-col gap-1 rounded-bp-in border border-bp-border bg-bp-card-2 px-3 py-2.5";
+const SUMMARY_LABEL =
+  "flex min-h-7 items-start gap-1.5 text-[11px] leading-[14px] text-bp-muted";
+
 const StatsSummary = ({
   data,
   type,
@@ -221,52 +226,52 @@ const StatsSummary = ({
   const topPerformer = data[0];
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-4">
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
       {/* Total Orders */}
       <div
-        className={`p-3 rounded-xl bg-gradient-to-br ${colors.bg} ${colors.border} border`}
+        className={SUMMARY_TILE}
       >
-        <div className="flex items-center gap-2 mb-1">
-          <Target className="w-4 h-4 text-gray-500" />
-          <span className="text-xs text-gray-500 dark:text-gray-400">
+        <div className={SUMMARY_LABEL}>
+          <Target className="size-[13px] shrink-0" style={{ color: colors.primary }} />
+          <span>
             {t("totalOrders")}
           </span>
         </div>
-        <p className="text-lg sm:text-xl font-bold">{totalOrders}</p>
+        <p className="m-0 truncate text-[15px] font-bold text-bp-text">{totalOrders}</p>
       </div>
 
       {/* Total Sold */}
-      <div className="p-3 rounded-xl bg-gradient-to-br from-green-500/10 to-emerald-500/10 border border-green-500/30">
-        <div className="flex items-center gap-2 mb-1">
-          <Zap className="w-4 h-4 text-green-500" />
-          <span className="text-xs text-gray-500 dark:text-gray-400">
+      <div className={SUMMARY_TILE}>
+        <div className={SUMMARY_LABEL}>
+          <Zap className="size-[13px] shrink-0 text-bp-ok" />
+          <span>
             {t("solded")}
           </span>
         </div>
-        <p className="text-lg sm:text-xl font-bold text-green-600">
+        <p className="m-0 truncate text-[15px] font-bold text-bp-ok">
           {totalSold}
         </p>
       </div>
 
       {/* Average Rate */}
-      <div className="p-3 rounded-xl bg-gradient-to-br from-amber-500/10 to-yellow-500/10 border border-amber-500/30">
-        <div className="flex items-center gap-2 mb-1">
-          <TrendingUp className="w-4 h-4 text-amber-500" />
-          <span className="text-xs text-gray-500 dark:text-gray-400">
+      <div className={SUMMARY_TILE}>
+        <div className={SUMMARY_LABEL}>
+          <TrendingUp className="size-[13px] shrink-0 text-bp-warn" />
+          <span>
             {t("rate")}
           </span>
         </div>
-        <p className="text-lg sm:text-xl font-bold text-amber-600">{avgRate}%</p>
+        <p className="m-0 truncate text-[15px] font-bold text-bp-warn">{avgRate}%</p>
       </div>
 
       {/* Top Performer */}
-      <div className="p-3 rounded-xl bg-gradient-to-br from-rose-500/10 to-pink-500/10 border border-rose-500/30">
-        <div className="flex items-center gap-2 mb-1">
-          <Award className="w-4 h-4 text-rose-500" />
-          <span className="text-xs text-gray-500 dark:text-gray-400">Top 1</span>
+      <div className={SUMMARY_TILE}>
+        <div className={SUMMARY_LABEL}>
+          <Award className="size-[13px] shrink-0 text-rose-600 dark:text-rose-300" />
+          <span>Top 1</span>
         </div>
         <p
-          className="text-sm font-bold text-rose-600 truncate"
+          className="m-0 truncate text-[15px] font-bold text-rose-700 dark:text-rose-300"
           title={topPerformer?.nomi?.split(" (")[0]}
         >
           {topPerformer?.nomi?.split(" (")[0]?.slice(0, 12) || "-"}
@@ -301,44 +306,29 @@ const SalesChart = memo(
 
     if (data.length === 0) {
       return (
-        <div className="bg-white dark:bg-[#2A263D] p-4 sm:p-6 rounded-2xl shadow-lg">
-          <div className="flex items-center gap-3 mb-4">
-            <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center"
-              style={{ backgroundColor: colors.primary + "20" }}
-            >
-              <IconComponent
-                className="w-5 h-5"
-                style={{ color: colors.primary }}
-              />
-            </div>
-            <h3 className="text-lg font-semibold">{title}</h3>
+        <Card className="flex min-w-0 flex-col gap-3.5 p-4 sm:px-5 sm:py-[18px]">
+          <div className="flex items-center gap-3">
+            <IconTile icon={<IconComponent />} tone={colors.tone} />
+            <h3 className="m-0 text-[15px] font-bold tracking-[-0.02em] text-bp-text">{title}</h3>
           </div>
-          <div className="text-center py-12 text-gray-500">
-            <Target className="w-12 h-12 mx-auto mb-3 opacity-30" />
-            <p>{t("noData")}</p>
-          </div>
-        </div>
+          <EmptyState
+            className="py-10"
+            icon={<Target />}
+            title={t("noData")}
+          />
+        </Card>
       );
     }
 
     return (
-      <div className="bg-white dark:bg-[#2A263D] p-4 sm:p-6 rounded-2xl shadow-lg overflow-hidden">
+      <Card className="flex min-w-0 flex-col gap-3.5 overflow-hidden p-4 sm:px-5 sm:py-[18px]">
         {/* Header */}
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center"
-              style={{ backgroundColor: colors.primary + "20" }}
-            >
-              <IconComponent
-                className="w-5 h-5"
-                style={{ color: colors.primary }}
-              />
-            </div>
-            <div>
-              <h3 className="text-base sm:text-lg font-semibold">{title}</h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
+        <div className="flex items-center justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <IconTile icon={<IconComponent />} tone={colors.tone} />
+            <div className="min-w-0">
+              <h3 className="m-0 text-[15px] font-bold tracking-[-0.02em] text-bp-text">{title}</h3>
+              <p className="m-0 text-xs text-bp-muted">
                 {/* Avval `t("topMarkets").split(" ")[1]` edi — "Top 10 Marketlar"
                     dan 2-so'z "10" bo'lib, sarlavha ostida "10 10" chiqardi. */}
                 {t(type === "markets" ? "marketsCount" : "couriersCount", {
@@ -353,7 +343,7 @@ const SalesChart = memo(
         <StatsSummary data={data} type={type} />
 
         {/* Chart */}
-        <div className="mt-4">
+        <div>
           <ResponsiveContainer width="100%" height={chartHeight}>
             <BarChart
               data={formattedData}
@@ -379,15 +369,14 @@ const SalesChart = memo(
                 strokeDasharray="3 3"
                 horizontal={true}
                 vertical={false}
-                stroke="#E5E7EB"
-                opacity={0.5}
+                stroke="var(--bp-border)"
               />
 
               <XAxis
                 type="number"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fontSize: 11, fill: "#9CA3AF" }}
+                tick={{ fontSize: 11, fill: "var(--bp-faint)" }}
               />
 
               <YAxis
@@ -403,7 +392,7 @@ const SalesChart = memo(
                       y={0}
                       dy={4}
                       textAnchor="end"
-                      className="fill-gray-700 dark:fill-gray-300"
+                      className="fill-bp-text"
                       fontSize={12}
                       fontWeight={500}
                     >
@@ -415,7 +404,7 @@ const SalesChart = memo(
 
               <Tooltip
                 content={<CustomTooltip type={type} />}
-                cursor={{ fill: "rgba(0,0,0,0.03)" }}
+                cursor={{ fill: "var(--bp-sub)", opacity: 0.6 }}
               />
 
               <Bar
@@ -428,32 +417,32 @@ const SalesChart = memo(
         </div>
 
         {/* Legend */}
-        <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-4 border-t border-bp-border pt-2.5">
+          <div className="flex items-center gap-1.5">
             <div
-              className="w-4 h-4 rounded"
+              className="size-2.5 rounded-[3px]"
               style={{ backgroundColor: colors.secondary, opacity: 0.3 }}
             />
-            <span className="text-sm text-gray-600 dark:text-gray-400">
+            <span className="text-xs text-bp-muted">
               {t("orders")}
             </span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <div
-              className="w-4 h-4 rounded"
+              className="size-2.5 rounded-[3px]"
               style={{
                 background: `linear-gradient(90deg, ${colors.primary}, ${colors.success})`,
               }}
             />
-            <span className="text-sm text-gray-600 dark:text-gray-400">
+            <span className="text-xs text-bp-muted">
               {t("solded")}
             </span>
           </div>
-          <div className="flex items-center gap-2">
-            <div className="px-2 py-0.5 bg-green-500 rounded-full">
-              <span className="text-[10px] text-white font-bold">%</span>
+          <div className="flex items-center gap-1.5">
+            <div className="rounded-full bg-bp-ok-soft px-1.5">
+              <span className="text-[10px] font-bold text-bp-ok">%</span>
             </div>
-            <span className="text-sm text-gray-600 dark:text-gray-400">
+            <span className="text-xs text-bp-muted">
               {t("rate")}
             </span>
           </div>
@@ -461,21 +450,11 @@ const SalesChart = memo(
 
         {/* Show More/Less Button */}
         {data.length > 0 && (
-          <div className="flex justify-center mt-4">
-            <button
+          <div className="flex justify-center">
+            <Button
+              variant="secondary"
               onClick={() => setShowAll(!showAll)}
-              className={`
-                flex items-center gap-2 px-6 py-2.5
-                bg-gradient-to-r ${
-                  type === "markets"
-                    ? "from-purple-500 to-violet-600 hover:from-purple-600 hover:to-violet-700"
-                    : "from-blue-500 to-cyan-600 hover:from-blue-600 hover:to-cyan-700"
-                }
-                text-white font-medium rounded-xl
-                shadow-lg hover:shadow-xl
-                transition-all duration-300
-                transform hover:scale-[1.02]
-              `}
+              className="h-9"
             >
               {showAll ? (
                 <>
@@ -488,10 +467,10 @@ const SalesChart = memo(
                   {t("showMore")}
                 </>
               )}
-            </button>
+            </Button>
           </div>
         )}
-      </div>
+      </Card>
     );
   }
 );
