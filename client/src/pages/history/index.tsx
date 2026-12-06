@@ -22,7 +22,7 @@ import {
   MapPin,
   AlertCircle,
   CheckCircle2,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 import CountUp from "react-countup";
 
 const SkeletonBox = ({ className }: { className?: string }) => (
@@ -58,19 +58,19 @@ const Dashboard: React.FC = () => {
   // Kuryer: musbat = yashil (bizning pul), manfiy = qizil (biz qarz)
   // Market: manfiy = qizil (biz qarz), musbat = yashil (bizdan qarz)
   const barChartData = [
-    { name: "Kassa", value: kassa, color: "#8B5CF6" },
+    { name: "Kassa", value: kassa, color: "#0E7490" },
     { name: "Kuryerlar", value: totalCourier, color: totalCourier >= 0 ? "#10B981" : "#EF4444" },
     { name: "Marketlar", value: totalMarket, color: totalMarket >= 0 ? "#10B981" : "#EF4444" },
   ];
 
   const pieChartData = [
-    { name: "Kassa", value: Math.abs(kassa), color: "#8B5CF6" },
+    { name: "Kassa", value: Math.abs(kassa), color: "#0E7490" },
     { name: "Kuryerlar", value: Math.abs(totalCourier), color: totalCourier >= 0 ? "#10B981" : "#EF4444" },
     { name: "Marketlar", value: Math.abs(totalMarket), color: totalMarket >= 0 ? "#10B981" : "#EF4444" },
   ].filter(item => item.value > 0);
 
   return (
-    <div className="bg-gray-50 dark:bg-[#1E1B2E] min-h-screen">
+    <div className="bg-gray-50 dark:bg-[#0B2233] min-h-screen">
       {/* Hero Section - Main Status */}
       <div className={`${isPositive ? "bg-emerald-600" : "bg-red-600"} text-white`}>
         <div className="max-w-screen-xl mx-auto px-4 sm:px-6 py-8">
@@ -118,7 +118,7 @@ const Dashboard: React.FC = () => {
       <div className="max-w-screen-xl mx-auto px-4 sm:px-6 -mt-6">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {/* Kassa */}
-          <div className="bg-white dark:bg-[#2A263D] rounded-xl shadow-lg p-5 border border-gray-100 dark:border-gray-800">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-xl shadow-lg p-5 border border-gray-100 dark:border-gray-800">
             <div className="flex items-center gap-3 mb-3">
               <div className="w-10 h-10 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
                 <Building2 className="w-5 h-5 text-purple-600 dark:text-purple-400" />
@@ -193,7 +193,7 @@ const Dashboard: React.FC = () => {
       <div className="max-w-screen-xl mx-auto px-4 sm:px-6 mt-6">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Bar Chart */}
-          <div className="bg-white dark:bg-[#2A263D] rounded-xl shadow-lg p-5 border border-gray-100 dark:border-gray-800">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-xl shadow-lg p-5 border border-gray-100 dark:border-gray-800">
             <h3 className="font-semibold text-gray-800 dark:text-white mb-4">Moliyaviy ko'rsatkichlar</h3>
             {isLoading ? (
               <SkeletonBox className="w-full h-[200px]" />
@@ -245,7 +245,7 @@ const Dashboard: React.FC = () => {
           </div>
 
           {/* Pie Chart */}
-          <div className="bg-white dark:bg-[#2A263D] rounded-xl shadow-lg p-5 border border-gray-100 dark:border-gray-800">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-xl shadow-lg p-5 border border-gray-100 dark:border-gray-800">
             <h3 className="font-semibold text-gray-800 dark:text-white mb-4">Taqsimot</h3>
             {isLoading ? (
               <SkeletonBox className="w-full h-[200px]" />
@@ -328,7 +328,7 @@ const Dashboard: React.FC = () => {
       <div className="max-w-screen-xl mx-auto px-4 sm:px-6 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Markets Table */}
-          <div className="bg-white dark:bg-[#2A263D] rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
             {/* Header */}
             <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -397,7 +397,7 @@ const Dashboard: React.FC = () => {
           </div>
 
           {/* Couriers Table */}
-          <div className="bg-white dark:bg-[#2A263D] rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
             {/* Header */}
             <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
               <div className="flex items-center gap-3">

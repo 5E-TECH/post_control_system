@@ -1,5 +1,5 @@
 import { Alert, Button, Empty, Table, Tag } from "antd";
-import { Cable, Plus } from "lucide-react";
+import { Cable, Plus } from "../../../../shared/ui/icons";
 import type { CarrierAccount } from "../../../../shared/api/hooks/useCarrierAccounts";
 import { CarrierCard, CardTitle, Code, StatusTag, StepList } from "./CarrierParts";
 import {

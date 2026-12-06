@@ -240,7 +240,7 @@ const TelegramBot = () => {
             size="large"
             loading={submitting}
             onClick={handlePasswordLogin}
-            className="!bg-[#8C57FF] !w-full"
+            className="!bg-[#0E7490] !w-full"
           >
             Kirish
           </Button>

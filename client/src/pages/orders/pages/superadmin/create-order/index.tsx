@@ -6,7 +6,7 @@ import {
   ArrowLeft,
   Loader2,
   Phone,
-} from "lucide-react";
+} from "../../../../../shared/ui/icons";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { memo, useCallback, useRef, useState } from "react";
@@ -195,7 +195,7 @@ const CreateOrder = () => {
     isMarketOrOperator ? (marketdata?.phone_number || "") : market?.phone_number;
 
   return (
-    <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E]">
+    <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233]">
       <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Page Header */}
         <div className="mb-6">
@@ -210,7 +210,7 @@ const CreateOrder = () => {
         <div className="flex gap-6 max-[1100px]:flex-col">
           {/* Steps Sidebar */}
           <div className="w-full max-w-xs max-[1100px]:max-w-full flex-shrink-0 overflow-hidden">
-            <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-5 sticky top-6 overflow-hidden">
+            <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-5 sticky top-6 overflow-hidden">
               {/* Step 1 - Completed (faqat admin/registrator/superadmin uchun) */}
               {!isMarketOrOperator && (
               <div className="flex items-start gap-4">

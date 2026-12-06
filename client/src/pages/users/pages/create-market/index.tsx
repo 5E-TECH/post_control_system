@@ -17,7 +17,7 @@ import {
   EyeOff,
   ChevronDown,
   Truck,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 
 const CreateMarket = () => {
   const { t } = useTranslation("users");
@@ -176,7 +176,7 @@ const CreateMarket = () => {
                 errors.name
                   ? "border-red-300 dark:border-red-700"
                   : "border-gray-200 dark:border-gray-700 focus:ring-emerald-500/20 focus:border-emerald-500"
-              } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
+              } bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
               placeholder={t("enterName")}
             />
           </div>
@@ -200,7 +200,7 @@ const CreateMarket = () => {
                 errors.phone_number
                   ? "border-red-300 dark:border-red-700"
                   : "border-gray-200 dark:border-gray-700 focus:ring-emerald-500/20 focus:border-emerald-500"
-              } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
+              } bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
               placeholder={t("enterPhoneNumber")}
             />
           </div>
@@ -226,7 +226,7 @@ const CreateMarket = () => {
                 errors.password
                   ? "border-red-300 dark:border-red-700"
                   : "border-gray-200 dark:border-gray-700 focus:ring-emerald-500/20 focus:border-emerald-500"
-              } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
+              } bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
               placeholder={t("enterPassword")}
             />
             <button
@@ -265,7 +265,7 @@ const CreateMarket = () => {
                   errors.tariff_home
                     ? "border-red-300 dark:border-red-700"
                     : "border-gray-200 dark:border-gray-700 focus:ring-emerald-500/20 focus:border-emerald-500"
-                } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
+                } bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
                 placeholder={t("enterHomeTariff")}
               />
             </div>
@@ -291,7 +291,7 @@ const CreateMarket = () => {
                   errors.tariff_center
                     ? "border-red-300 dark:border-red-700"
                     : "border-gray-200 dark:border-gray-700 focus:ring-emerald-500/20 focus:border-emerald-500"
-                } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
+                } bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
                 placeholder={t("enterCenterTariff")}
               />
             </div>
@@ -313,7 +313,7 @@ const CreateMarket = () => {
             <button
               type="button"
               onClick={() => setDeliveryDropdownOpen(!deliveryDropdownOpen)}
-              className="w-full h-10 sm:h-11 pl-10 pr-10 text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#312D4B] text-left flex items-center justify-between cursor-pointer hover:border-emerald-300 dark:hover:border-emerald-600 transition-colors"
+              className="w-full h-10 sm:h-11 pl-10 pr-10 text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#113049] text-left flex items-center justify-between cursor-pointer hover:border-emerald-300 dark:hover:border-emerald-600 transition-colors"
             >
               <span className="text-gray-800 dark:text-white">
                 {selectedDelivery?.label}
@@ -323,7 +323,7 @@ const CreateMarket = () => {
               />
             </button>
             {deliveryDropdownOpen && (
-              <div className="absolute z-20 w-full mt-1 bg-white dark:bg-[#312D4B] rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg overflow-hidden">
+              <div className="absolute z-20 w-full mt-1 bg-white dark:bg-[#113049] rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg overflow-hidden">
                 {deliveryOptions.map((option) => (
                   <div
                     key={option.value}

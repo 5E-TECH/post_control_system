@@ -22,7 +22,7 @@ import {
   Archive,
   User,
   MapPin,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 import { Modal, Form, Input, Select, Switch, message, Popconfirm, Tabs, Badge, Tooltip } from "antd";
 import {
   useExternalIntegration,
@@ -405,7 +405,7 @@ const IntegrationsPage = () => {
               placeholder="Qidirish..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-48 sm:w-64 pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#2A263D] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all"
+              className="w-48 sm:w-64 pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#0E2A3E] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all"
             />
           </div>
 
@@ -459,7 +459,7 @@ const IntegrationsPage = () => {
           {filteredIntegrations.map((integration) => (
             <div
               key={integration.id}
-              className={`bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm border overflow-hidden transition-all hover:shadow-md ${
+              className={`bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm border overflow-hidden transition-all hover:shadow-md ${
                 integration.is_active
                   ? "border-gray-100 dark:border-gray-800"
                   : "border-red-200 dark:border-red-900/30 opacity-75"

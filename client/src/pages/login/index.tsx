@@ -214,7 +214,7 @@ const Login: FC = () => {
                   type="primary"
                   htmlType="submit"
                   size="large"
-                  className="bg-[#8C57FF]! w-full">
+                  className="bg-[#0E7490]! w-full">
                   {t("button.submit")}
                 </Button>
               </Form>

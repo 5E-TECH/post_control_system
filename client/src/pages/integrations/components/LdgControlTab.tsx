@@ -9,7 +9,7 @@ import {
   Info,
   Activity,
   PlugZap,
-} from "lucide-react";
+} from "../../../shared/ui/icons";
 import { useLdgAdmin } from "../../../shared/api/hooks/useLdgAdmin";
 
 type FlagKey = "webhook_enabled" | "reconcile_enabled" | "auto_retry_enabled";

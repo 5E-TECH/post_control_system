@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   Sun,
   Timer,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 import {
   formatMmSs,
   useSecondsCountdown,

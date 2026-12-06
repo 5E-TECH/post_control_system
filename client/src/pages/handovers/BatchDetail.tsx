@@ -11,7 +11,7 @@ import {
   Package,
   Phone,
   QrCode,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 import { useMarketHandover } from "../../shared/api/hooks/useMarketHandover";
 import { formatPhone } from "../../shared/helpers/formatPhone";
 import { formatMoment } from "../../shared/lib/returnStage";
@@ -93,7 +93,7 @@ function BatchDetail() {
         <button
           type="button"
           onClick={goBack}
-          className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-700 dark:bg-[#2A263D] dark:text-gray-300 dark:hover:bg-[#352F4A]"
+          className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-700 dark:bg-[#0E2A3E] dark:text-gray-300 dark:hover:bg-[#123349]"
         >
           <ArrowLeft className="h-4 w-4" />
           {t("backToHistory")}
@@ -148,11 +148,11 @@ function BatchDetail() {
           [...Array(4)].map((_, i) => (
             <div
               key={i}
-              className="h-24 animate-pulse rounded-xl bg-white dark:bg-[#2A263D]"
+              className="h-24 animate-pulse rounded-xl bg-white dark:bg-[#0E2A3E]"
             />
           ))
         ) : orders.length === 0 ? (
-          <div className="rounded-xl bg-white py-12 dark:bg-[#2A263D]">
+          <div className="rounded-xl bg-white py-12 dark:bg-[#0E2A3E]">
             <Empty description={t("emptyHistory")} />
           </div>
         ) : (
@@ -163,7 +163,7 @@ function BatchDetail() {
                 key={o.id}
                 type="button"
                 onClick={() => setPicked(o)}
-                className="w-full rounded-xl bg-white p-4 text-left shadow-sm transition-transform active:scale-[0.99] dark:bg-[#2A263D]"
+                className="w-full rounded-xl bg-white p-4 text-left shadow-sm transition-transform active:scale-[0.99] dark:bg-[#0E2A3E]"
               >
                 <div className="min-w-0">
                   <div className="truncate text-base font-bold text-gray-800 dark:text-white">
@@ -214,7 +214,7 @@ function BatchDetail() {
       </div>
 
       {/* ─────── Desktop: jadval ─────── */}
-      <div className="hidden overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm lg:block dark:border-gray-800 dark:bg-[#2A263D]">
+      <div className="hidden overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm lg:block dark:border-gray-800 dark:bg-[#0E2A3E]">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -258,7 +258,7 @@ function BatchDetail() {
                     <tr
                       key={o.id}
                       onClick={() => setPicked(o)}
-                      className="cursor-pointer transition-colors hover:bg-purple-50 dark:hover:bg-[#3d3759]"
+                      className="cursor-pointer transition-colors hover:bg-purple-50 dark:hover:bg-[#17384F]"
                     >
                       <td className="px-4 py-4 text-sm tabular-nums text-gray-500 dark:text-gray-400">
                         {index + 1}

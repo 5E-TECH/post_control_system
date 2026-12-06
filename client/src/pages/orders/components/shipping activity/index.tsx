@@ -34,7 +34,7 @@ const steps = [
 export default function ShippingActivity() {
   return (
     <div className="mx-auto p-6">
-      <h2 className="text-[18px] font-medium text-[#2E263DE5] mb-6 dark:text-[#E7E3FCE5]">
+      <h2 className="text-[18px] font-medium text-[#0F2233E5] mb-6 dark:text-[#E6F1F7E5]">
         Shipping activity
       </h2>
 
@@ -51,14 +51,14 @@ export default function ShippingActivity() {
 
             {/* Content */}
             <div className="flex-1 gap-1">
-              <h3 className="text-[15px] text-[#2E263DE5] font-medium dark:text-[#E7E3FCE5]">
+              <h3 className="text-[15px] text-[#0F2233E5] font-medium dark:text-[#E6F1F7E5]">
                 {step.title}
               </h3>
-              <p className="text-[15px] text-[#2E263DE5] dark:text-[#E7E3FCB2]">{step.description}</p>
+              <p className="text-[15px] text-[#0F2233E5] dark:text-[#E6F1F7B2]">{step.description}</p>
             </div>
 
             {/* Time */}
-            <div className="text-[13px] text-[#2E263D66] whitespace-nowrap dark:text-[#E7E3FC66]">
+            <div className="text-[13px] text-[#0F223366] whitespace-nowrap dark:text-[#E6F1F766]">
               {step.time}
             </div>
           </div>

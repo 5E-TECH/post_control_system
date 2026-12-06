@@ -48,7 +48,7 @@ import {
   MapPin,
   Box,
   GitMerge,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 
 const { RangePicker } = DatePicker;
 
@@ -1274,7 +1274,7 @@ const TimelineDrawer: React.FC<{
               const { title, extras } = describeLog(log);
               return (
                 <div key={log.id} className="relative pl-12 pb-4">
-                  <div className={`absolute left-2 top-2 w-6 h-6 rounded-full flex items-center justify-center ${tone.soft} ring-4 ring-white dark:ring-[#2A263D]`}>
+                  <div className={`absolute left-2 top-2 w-6 h-6 rounded-full flex items-center justify-center ${tone.soft} ring-4 ring-white dark:ring-[#0E2A3E]`}>
                     <Icon className={`w-3.5 h-3.5 ${tone.text}`} />
                   </div>
                   <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-3">
@@ -1415,7 +1415,7 @@ const LogsPage: React.FC = () => {
           </div>
 
           {/* Tabs */}
-          <div className="flex items-center gap-1 overflow-x-auto scrollbar-hide mb-3 bg-white dark:bg-[#2A263D] rounded-2xl p-1 shadow-sm">
+          <div className="flex items-center gap-1 overflow-x-auto scrollbar-hide mb-3 bg-white dark:bg-[#0E2A3E] rounded-2xl p-1 shadow-sm">
             {TABS.map((t) => {
               const Icon = t.icon;
               const active = tab === t.key;
@@ -1453,7 +1453,7 @@ const LogsPage: React.FC = () => {
           </div>
 
           {/* Filters */}
-          <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-3 flex flex-wrap items-center gap-2">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-3 flex flex-wrap items-center gap-2">
             {/* Search */}
             <div className="relative min-w-[220px] flex-1 max-w-md">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -1507,7 +1507,7 @@ const LogsPage: React.FC = () => {
             <Loader2 className="w-10 h-10 animate-spin text-purple-500" />
           </div>
         ) : logs.length === 0 ? (
-          <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-12 text-center flex-1">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-12 text-center flex-1">
             <Clock className="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
             <h3 className="text-lg font-semibold text-gray-800 dark:text-white mb-2">
               Loglar topilmadi
@@ -1517,7 +1517,7 @@ const LogsPage: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden flex flex-col flex-1">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm overflow-hidden flex flex-col flex-1">
             <div className="flex-1 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-800">
               {logs.map((log) => (
                 <LogCard key={log.id} log={log} onOpenTimeline={openTimeline} />
@@ -1563,7 +1563,7 @@ const StatCard: React.FC<{ icon: any; color: string; label: string; value: strin
     emerald: "from-emerald-500 to-emerald-600",
   };
   return (
-    <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-3 flex items-center gap-3">
+    <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-3 flex items-center gap-3">
       <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${map[color]} flex items-center justify-center`}>
         <Icon className="w-5 h-5 text-white" />
       </div>

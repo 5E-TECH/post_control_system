@@ -9,7 +9,7 @@ import {
   Truck,
   ShieldAlert,
   RefreshCcwDot,
-} from "lucide-react";
+} from "../../../shared/ui/icons";
 import { useLdgAdmin } from "../../../shared/api/hooks/useLdgAdmin";
 
 const ChecklistItem = ({

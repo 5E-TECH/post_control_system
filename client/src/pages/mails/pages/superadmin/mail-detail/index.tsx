@@ -1,9 +1,9 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { Check, Printer, Trash2, ArrowLeft, Search, Package, Home, MapPin, Phone, User, Store, Calendar, Send, Loader2, CheckCircle, XCircle, RefreshCw, ChevronDown, Globe, FileText, AlertTriangle, Repeat, Truck } from "lucide-react";
+import { Check, Printer, Trash2, ArrowLeft, Search, Package, Home, MapPin, Phone, User, Store, Calendar, Send, Loader2, CheckCircle, XCircle, RefreshCw, ChevronDown, Globe, FileText, AlertTriangle, Repeat, Truck } from "../../../../../shared/ui/icons";
 
 // Skeleton Loading Component
 const SkeletonCard = () => (
-  <div className="bg-gray-50 dark:bg-[#3A3650] rounded-xl p-3 sm:p-4 animate-pulse">
+  <div className="bg-gray-50 dark:bg-[#1F4A64] rounded-xl p-3 sm:p-4 animate-pulse">
     <div className="flex items-center gap-4">
       <div className="w-5 h-5 bg-gray-200 dark:bg-gray-600 rounded" />
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 lg:gap-4 flex-1">
@@ -38,7 +38,7 @@ const MailDetailSkeleton = () => (
         {/* Stats Cards Skeleton */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-4">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="bg-white dark:bg-[#2A263D] rounded-xl p-3 sm:p-4 shadow-sm border border-gray-100 dark:border-gray-700/50">
+            <div key={i} className="bg-white dark:bg-[#0E2A3E] rounded-xl p-3 sm:p-4 shadow-sm border border-gray-100 dark:border-gray-700/50">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-lg bg-gray-200 dark:bg-gray-700 animate-pulse" />
                 <div>
@@ -52,7 +52,7 @@ const MailDetailSkeleton = () => (
       </div>
 
       {/* Content Skeleton */}
-      <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden flex flex-col flex-1">
+      <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm overflow-hidden flex flex-col flex-1">
         <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-700/50 flex items-center gap-3 flex-shrink-0">
           <div className="w-5 h-5 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
           <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-32 animate-pulse" />
@@ -710,7 +710,7 @@ const MailDetail = () => {
             <div className="flex items-center gap-3 sm:gap-4">
               <button
                 onClick={() => navigate(-1)}
-                className="w-10 h-10 rounded-xl bg-white dark:bg-[#2A263D] border border-gray-200 dark:border-gray-700 flex items-center justify-center hover:bg-gray-50 dark:hover:bg-[#3A3650] transition-colors flex-shrink-0"
+                className="w-10 h-10 rounded-xl bg-white dark:bg-[#0E2A3E] border border-gray-200 dark:border-gray-700 flex items-center justify-center hover:bg-gray-50 dark:hover:bg-[#1F4A64] transition-colors flex-shrink-0"
               >
                 <ArrowLeft className="w-5 h-5 text-gray-600 dark:text-gray-300" />
               </button>
@@ -738,7 +738,7 @@ const MailDetail = () => {
                   value={searchQuery}
                   onChange={handleSearchChange}
                   placeholder="Ism yoki telefon raqam..."
-                  className="w-full h-11 pl-10 pr-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#2A263D] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                  className="w-full h-11 pl-10 pr-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#0E2A3E] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
                 />
               </div>
 
@@ -774,7 +774,7 @@ const MailDetail = () => {
                     <ChevronDown className={`w-3.5 h-3.5 transition-transform ${bulkPrintDropdownOpen ? "rotate-180" : ""}`} />
                   </button>
                   {bulkPrintDropdownOpen && (
-                    <div className="absolute right-0 mt-1 w-56 bg-white dark:bg-[#2A263D] rounded-xl border border-gray-200 dark:border-gray-700 shadow-xl z-50 overflow-hidden">
+                    <div className="absolute right-0 mt-1 w-56 bg-white dark:bg-[#0E2A3E] rounded-xl border border-gray-200 dark:border-gray-700 shadow-xl z-50 overflow-hidden">
                       <button
                         onClick={() => handleBrowserPrint(selectedIds)}
                         className="w-full px-4 py-3 text-left text-sm flex items-center gap-3 hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors cursor-pointer"
@@ -806,7 +806,7 @@ const MailDetail = () => {
           {/* Stats Cards */}
           <div className={`grid gap-3 sm:gap-4 mt-4 ${!hideSend ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-1 sm:grid-cols-2"}`}>
             {!hideSend && (
-              <div className={`bg-white dark:bg-[#2A263D] rounded-xl p-3 sm:p-4 shadow-sm border ${
+              <div className={`bg-white dark:bg-[#0E2A3E] rounded-xl p-3 sm:p-4 shadow-sm border ${
                 selectedIds.length === postData?.length
                   ? "border-emerald-500"
                   : "border-red-400"
@@ -837,7 +837,7 @@ const MailDetail = () => {
               </div>
             )}
 
-            <div className="bg-white dark:bg-[#2A263D] rounded-xl p-3 sm:p-4 shadow-sm border border-gray-100 dark:border-gray-700/50">
+            <div className="bg-white dark:bg-[#0E2A3E] rounded-xl p-3 sm:p-4 shadow-sm border border-gray-100 dark:border-gray-700/50">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
                   <Home className="w-5 h-5 text-blue-600 dark:text-blue-400" />
@@ -854,7 +854,7 @@ const MailDetail = () => {
               </div>
             </div>
 
-            <div className="bg-white dark:bg-[#2A263D] rounded-xl p-3 sm:p-4 shadow-sm border border-gray-100 dark:border-gray-700/50">
+            <div className="bg-white dark:bg-[#0E2A3E] rounded-xl p-3 sm:p-4 shadow-sm border border-gray-100 dark:border-gray-700/50">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
                   <MapPin className="w-5 h-5 text-purple-600 dark:text-purple-400" />
@@ -901,7 +901,7 @@ const MailDetail = () => {
         )}
 
         {/* Content */}
-        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden flex flex-col flex-1">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm overflow-hidden flex flex-col flex-1">
           {/* Select All Header */}
           {!hideSend && (
             <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-700/50 flex items-center gap-3 flex-shrink-0">
@@ -929,8 +929,8 @@ const MailDetail = () => {
               <div
                 key={order?.id}
                 onClick={() => !hideSend && toggleSelect(order.id)}
-                className={`bg-gray-50 dark:bg-[#3A3650] rounded-xl p-3 sm:p-4 transition-all ${
-                  !hideSend ? "cursor-pointer hover:bg-gray-100 dark:hover:bg-[#4A4660]" : ""
+                className={`bg-gray-50 dark:bg-[#1F4A64] rounded-xl p-3 sm:p-4 transition-all ${
+                  !hideSend ? "cursor-pointer hover:bg-gray-100 dark:hover:bg-[#1F4A64]" : ""
                 } ${selectedIds.includes(order.id) ? "ring-2 ring-indigo-500" : duplicateInfo.orderIds.has(order.id) ? "ring-2 ring-amber-400 dark:ring-amber-500" : ""}`}
               >
                 {/* Mobile Layout */}
@@ -970,7 +970,7 @@ const MailDetail = () => {
                             <Printer className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                           </button>
                           {printDropdownOpen === order?.id && (
-                            <div className="absolute right-0 mt-1 w-48 bg-white dark:bg-[#2A263D] rounded-xl border border-gray-200 dark:border-gray-700 shadow-xl z-50 overflow-hidden">
+                            <div className="absolute right-0 mt-1 w-48 bg-white dark:bg-[#0E2A3E] rounded-xl border border-gray-200 dark:border-gray-700 shadow-xl z-50 overflow-hidden">
                               <button
                                 onClick={(e) => { e.stopPropagation(); handleBrowserPrint([order.id]); }}
                                 className="w-full px-3 py-2.5 text-left text-sm flex items-center gap-2 hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors cursor-pointer"
@@ -1119,7 +1119,7 @@ const MailDetail = () => {
                           <Printer className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                         </button>
                         {printDropdownOpen === order?.id && (
-                          <div className="absolute right-0 mt-1 w-48 bg-white dark:bg-[#2A263D] rounded-xl border border-gray-200 dark:border-gray-700 shadow-xl z-50 overflow-hidden">
+                          <div className="absolute right-0 mt-1 w-48 bg-white dark:bg-[#0E2A3E] rounded-xl border border-gray-200 dark:border-gray-700 shadow-xl z-50 overflow-hidden">
                             <button
                               onClick={(e) => { e.stopPropagation(); handleBrowserPrint([order.id]); }}
                               className="w-full px-3 py-2.5 text-left text-sm flex items-center gap-2 hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors cursor-pointer"
@@ -1197,7 +1197,7 @@ const MailDetail = () => {
 
       {isShow && (
         <Popup isShow={isShow} onClose={() => setIsShow(false)}>
-          <div className="min-h-[300px] sm:min-h-[450px] w-[calc(100vw-32px)] sm:w-[450px] max-w-[450px] bg-white dark:bg-[#2A263D] rounded-2xl overflow-hidden">
+          <div className="min-h-[300px] sm:min-h-[450px] w-[calc(100vw-32px)] sm:w-[450px] max-w-[450px] bg-white dark:bg-[#0E2A3E] rounded-2xl overflow-hidden">
             <div className="bg-gradient-to-r from-indigo-500 to-purple-600 px-4 sm:px-6 py-4">
               <h1 className="text-lg sm:text-xl font-bold text-white">Kuryerlar ro'yxati</h1>
               <p className="text-xs sm:text-sm text-white/80">Pochtani jo'natish uchun kuryer tanlang</p>
@@ -1381,7 +1381,7 @@ const MailDetail = () => {
       {/* ═══════════ ELCHI'GA UZATISH HOLATI ═══════════ */}
       {elchiDispatchPostId && (
         <Popup isShow={true} onClose={closeElchiDispatch}>
-          <div className="w-[calc(100vw-32px)] sm:w-[460px] max-w-[460px] bg-white dark:bg-[#2A263D] rounded-2xl overflow-hidden">
+          <div className="w-[calc(100vw-32px)] sm:w-[460px] max-w-[460px] bg-white dark:bg-[#0E2A3E] rounded-2xl overflow-hidden">
             <div className="bg-gradient-to-r from-indigo-500 to-purple-600 px-4 sm:px-6 py-4">
               <h1 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
                 <Globe className="w-5 h-5" />
@@ -1469,7 +1469,7 @@ const MailDetail = () => {
                       ?.map((item) => (
                         <li
                           key={item.order_id}
-                          className="text-xs bg-white dark:bg-[#2A263D] rounded-lg p-2 border border-red-100 dark:border-red-900/40"
+                          className="text-xs bg-white dark:bg-[#0E2A3E] rounded-lg p-2 border border-red-100 dark:border-red-900/40"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-mono text-gray-500 dark:text-gray-400">
@@ -1582,7 +1582,7 @@ const MailDetail = () => {
       {showReassign && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm" onClick={() => setShowReassign(false)}>
           <div
-            className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-[450px] max-w-[95vw] overflow-hidden max-h-[80vh] flex flex-col"
+            className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-2xl w-[450px] max-w-[95vw] overflow-hidden max-h-[80vh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
@@ -1641,7 +1641,7 @@ const MailDetail = () => {
             </div>
 
             {/* Footer */}
-            <div className="px-4 py-3 bg-gray-50 dark:bg-[#312D4B] border-t border-gray-100 dark:border-gray-800 flex gap-3 justify-end flex-shrink-0">
+            <div className="px-4 py-3 bg-gray-50 dark:bg-[#113049] border-t border-gray-100 dark:border-gray-800 flex gap-3 justify-end flex-shrink-0">
               <button
                 onClick={() => setShowReassign(false)}
                 className="px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 font-medium transition-all cursor-pointer text-sm"

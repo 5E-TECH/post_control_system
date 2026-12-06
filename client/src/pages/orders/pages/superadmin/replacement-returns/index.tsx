@@ -11,7 +11,7 @@ import {
   Truck,
   ChevronLeft,
   ChevronRight,
-} from "lucide-react";
+} from "../../../../../shared/ui/icons";
 import { useOrder } from "../../../../../shared/api/hooks/useOrder";
 import { useApiNotification } from "../../../../../shared/hooks/useApiNotification";
 import ConfirmPopup from "../../../../../shared/components/confirmPopup";
@@ -116,7 +116,7 @@ const ReplacementReturns = () => {
   return (
     <div className="space-y-4 overflow-y-auto h-full pb-4">
       {/* Header */}
-      <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-4 flex items-center gap-3">
+      <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-4 flex items-center gap-3">
         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center flex-shrink-0">
           <Repeat className="w-5 h-5 text-white" />
         </div>
@@ -139,7 +139,7 @@ const ReplacementReturns = () => {
             className={`px-4 h-9 rounded-xl text-sm font-medium transition-all cursor-pointer ${
               stateFilter === tab.key
                 ? "bg-amber-500 text-white shadow-lg shadow-amber-500/25"
-                : "bg-white dark:bg-[#2A263D] text-gray-600 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-amber-900/10"
+                : "bg-white dark:bg-[#0E2A3E] text-gray-600 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-amber-900/10"
             }`}
           >
             {tab.label}
@@ -153,7 +153,7 @@ const ReplacementReturns = () => {
           <Loader2 className="w-10 h-10 animate-spin text-amber-500" />
         </div>
       ) : items.length === 0 ? (
-        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-12 text-center">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-12 text-center">
           <Repeat className="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
           <h3 className="text-lg font-semibold text-gray-800 dark:text-white mb-2">
             Qaytarilayotgan mahsulot yo'q
@@ -174,7 +174,7 @@ const ReplacementReturns = () => {
             return (
               <div
                 key={order.id}
-                className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden"
+                className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm overflow-hidden"
               >
                 {/* Almashtirish header */}
                 <div className="px-4 py-2.5 bg-amber-50 dark:bg-amber-900/10 border-b border-amber-100 dark:border-amber-900/30 flex items-center justify-between gap-2">
@@ -280,7 +280,7 @@ const ReplacementReturns = () => {
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page <= 1}
-            className="h-9 w-9 rounded-xl flex items-center justify-center bg-white dark:bg-[#2A263D] text-gray-600 dark:text-gray-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-amber-50 dark:hover:bg-amber-900/10 cursor-pointer"
+            className="h-9 w-9 rounded-xl flex items-center justify-center bg-white dark:bg-[#0E2A3E] text-gray-600 dark:text-gray-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-amber-50 dark:hover:bg-amber-900/10 cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -290,7 +290,7 @@ const ReplacementReturns = () => {
           <button
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
             disabled={page >= totalPages}
-            className="h-9 w-9 rounded-xl flex items-center justify-center bg-white dark:bg-[#2A263D] text-gray-600 dark:text-gray-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-amber-50 dark:hover:bg-amber-900/10 cursor-pointer"
+            className="h-9 w-9 rounded-xl flex items-center justify-center bg-white dark:bg-[#0E2A3E] text-gray-600 dark:text-gray-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-amber-50 dark:hover:bg-amber-900/10 cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
           </button>

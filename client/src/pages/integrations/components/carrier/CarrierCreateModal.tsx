@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Alert, App, Form, Input, Modal, Select } from "antd";
-import { Ban, User } from "lucide-react";
+import { Ban, User } from "../../../../shared/ui/icons";
 import {
   CARRIER_IP_ALLOWLIST_MAX,
   CARRIER_NAME_MAX_LENGTH,

@@ -16,7 +16,7 @@ import {
   TrendingUp,
   Eye,
   EyeOff,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 import { DatePicker } from "antd";
 import type { Dayjs } from "dayjs";
 
@@ -127,7 +127,7 @@ const CreateInvestor = () => {
       bad
         ? "border-red-300 dark:border-red-700 focus:ring-red-500/20 focus:border-red-500"
         : "border-gray-200 dark:border-gray-700 focus:ring-purple-500/20 focus:border-purple-500"
-    } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`;
+    } bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`;
 
   return (
     <div>
@@ -264,7 +264,7 @@ const CreateInvestor = () => {
               onChange={(d) => setStartDate(d)}
               format="DD-MM-YYYY"
               placeholder={t("selectDate", "Sanani tanlang")}
-              className="w-full h-10 sm:h-11 pl-10! text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200! dark:border-gray-700! bg-white! dark:bg-[#312D4B]! dark:[&_.ant-picker-input>input]:text-white! dark:[&_.ant-picker-input>input]:placeholder-gray-400!"
+              className="w-full h-10 sm:h-11 pl-10! text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200! dark:border-gray-700! bg-white! dark:bg-[#113049]! dark:[&_.ant-picker-input>input]:text-white! dark:[&_.ant-picker-input>input]:placeholder-gray-400!"
             />
           </div>
           <p className="text-xs text-gray-400 mt-1">

@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { CheckCircle, QrCode, RefreshCw, XCircle } from "lucide-react";
+import { CheckCircle, QrCode, RefreshCw, XCircle } from "../../ui/icons";
 
 /**
  * SKANER JAVOBI — BUTUN EKRANLI VIZUAL EFFEKT.

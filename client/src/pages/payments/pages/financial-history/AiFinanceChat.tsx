@@ -24,7 +24,7 @@ import {
   ChevronLeft,
   MessageSquare,
   AlertTriangle,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 import AiResponseRenderer from "./AiResponseRenderer";
 
 type Msg = {
@@ -261,8 +261,8 @@ const AiFinanceChat: React.FC = () => {
   };
 
   const boxClass = maxed
-    ? "fixed z-[60] top-20 bottom-4 max-[650px]:bottom-24 left-0 right-0 mx-auto w-[95vw] max-w-[1000px] flex flex-col rounded-2xl bg-white dark:bg-[#221E33] border border-gray-200 dark:border-gray-700/50 shadow-2xl overflow-hidden"
-    : "fixed z-40 flex flex-col rounded-2xl bg-white dark:bg-[#221E33] border border-gray-200 dark:border-gray-700/50 shadow-2xl overflow-hidden bottom-24 right-6 w-[400px] max-w-[calc(100vw-3rem)] h-[70vh] max-h-[600px] max-[650px]:bottom-40 max-[650px]:left-3 max-[650px]:right-3 max-[650px]:w-auto max-[650px]:h-[65vh]";
+    ? "fixed z-[60] top-20 bottom-4 max-[650px]:bottom-24 left-0 right-0 mx-auto w-[95vw] max-w-[1000px] flex flex-col rounded-2xl bg-white dark:bg-[#0B2233] border border-gray-200 dark:border-gray-700/50 shadow-2xl overflow-hidden"
+    : "fixed z-40 flex flex-col rounded-2xl bg-white dark:bg-[#0B2233] border border-gray-200 dark:border-gray-700/50 shadow-2xl overflow-hidden bottom-24 right-6 w-[400px] max-w-[calc(100vw-3rem)] h-[70vh] max-h-[600px] max-[650px]:bottom-40 max-[650px]:left-3 max-[650px]:right-3 max-[650px]:w-auto max-[650px]:h-[65vh]";
 
   return (
     <>
@@ -447,7 +447,7 @@ const AiFinanceChat: React.FC = () => {
                           className={`rounded-2xl px-3.5 py-2.5 shadow-sm ${
                             m.role === "user"
                               ? "bg-gradient-to-br from-purple-600 to-indigo-600 text-white rounded-br-md text-sm whitespace-pre-wrap"
-                              : "bg-white dark:bg-[#2A2640] border border-gray-100 dark:border-gray-700/40 rounded-bl-md"
+                              : "bg-white dark:bg-[#0E2A3E] border border-gray-100 dark:border-gray-700/40 rounded-bl-md"
                           }`}
                         >
                           {m.file && (
@@ -505,7 +505,7 @@ const AiFinanceChat: React.FC = () => {
                       <div className="w-7 h-7 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shrink-0">
                         <Bot className="w-4 h-4 text-white" />
                       </div>
-                      <div className="rounded-2xl rounded-bl-md px-3.5 py-2 bg-white dark:bg-[#2A2640] border border-gray-100 dark:border-gray-700/40 flex items-center gap-2">
+                      <div className="rounded-2xl rounded-bl-md px-3.5 py-2 bg-white dark:bg-[#0E2A3E] border border-gray-100 dark:border-gray-700/40 flex items-center gap-2">
                         <TypingDots />
                         <span className="text-xs text-gray-400">
                           {analyzeFile.isPending ? "Faylni tahlil qilyapman" : "O'ylayapman"}
@@ -550,7 +550,7 @@ const AiFinanceChat: React.FC = () => {
                 )}
 
                 {/* Kiritish */}
-                <div className="flex items-end gap-2 px-3 py-3 border-t border-gray-100 dark:border-gray-700/50 bg-white dark:bg-[#221E33]">
+                <div className="flex items-end gap-2 px-3 py-3 border-t border-gray-100 dark:border-gray-700/50 bg-white dark:bg-[#0B2233]">
                   <input ref={fileRef} type="file" accept={ACCEPT} onChange={onPick} className="hidden" />
                   <button
                     onClick={() => fileRef.current?.click()}
@@ -606,7 +606,7 @@ const AiFinanceChat: React.FC = () => {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
               transition={{ duration: 0.15 }}
-              className="relative w-full max-w-xs rounded-2xl bg-white dark:bg-[#2A2640] border border-gray-200 dark:border-gray-700/50 shadow-2xl p-5"
+              className="relative w-full max-w-xs rounded-2xl bg-white dark:bg-[#0E2A3E] border border-gray-200 dark:border-gray-700/50 shadow-2xl p-5"
             >
               <div className="flex flex-col items-center text-center">
                 <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center mb-3">

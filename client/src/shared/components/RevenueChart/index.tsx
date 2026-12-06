@@ -16,7 +16,7 @@ import {
   Calendar,
   BarChart3,
   Loader2,
-} from "lucide-react";
+} from "../../ui/icons";
 import { useRevenue } from "../../api/hooks/useRevenue";
 
 type PeriodType = "daily" | "weekly" | "monthly" | "yearly";
@@ -46,7 +46,7 @@ const CustomTooltip = ({ active, payload }: any) => {
   const data = payload[0].payload;
 
   return (
-    <div className="bg-white dark:bg-[#2A263D] p-4 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 min-w-[180px]">
+    <div className="bg-white dark:bg-[#0E2A3E] p-4 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 min-w-[180px]">
       <div className="flex items-center gap-2 mb-3 pb-2 border-b border-gray-100 dark:border-gray-700">
         <Calendar className="w-4 h-4 text-purple-500" />
         <span className="font-semibold text-sm">{data.label}</span>
@@ -115,7 +115,7 @@ const SummaryCard = ({
   trend?: "up" | "down" | "neutral";
   trendValue?: string;
 }) => (
-  <div className="bg-gray-50 dark:bg-[#3B3656] p-3 sm:p-4 rounded-xl">
+  <div className="bg-gray-50 dark:bg-[#17384F] p-3 sm:p-4 rounded-xl">
     <div className="flex items-center gap-2 mb-1">
       {icon}
       <span className="text-xs text-gray-500 dark:text-gray-400">{label}</span>
@@ -172,7 +172,7 @@ const RevenueChart = memo(({ className = "", startDate, endDate }: RevenueChartP
 
   return (
     <div
-      className={`bg-white dark:bg-[#2A263D] p-4 sm:p-6 rounded-2xl shadow-lg ${className}`}
+      className={`bg-white dark:bg-[#0E2A3E] p-4 sm:p-6 rounded-2xl shadow-lg ${className}`}
     >
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -257,8 +257,8 @@ const RevenueChart = memo(({ className = "", startDate, endDate }: RevenueChartP
             >
               <defs>
                 <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#0E7490" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="#0E7490" stopOpacity={0} />
                 </linearGradient>
               </defs>
 
@@ -290,13 +290,13 @@ const RevenueChart = memo(({ className = "", startDate, endDate }: RevenueChartP
               <Area
                 type="monotone"
                 dataKey="revenue"
-                stroke="#8B5CF6"
+                stroke="#0E7490"
                 strokeWidth={3}
                 fill="url(#revenueGradient)"
                 dot={false}
                 activeDot={{
                   r: 6,
-                  fill: "#8B5CF6",
+                  fill: "#0E7490",
                   stroke: "#fff",
                   strokeWidth: 2,
                 }}

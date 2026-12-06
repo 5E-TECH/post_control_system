@@ -8,7 +8,7 @@ import type { RootState } from "../../app/store";
 import RegionMap from "./components/regionMap";
 import StatisticsMap from "./components/statistics-map";
 import RegionStatisticsModal from "./components/region-statistics-modal";
-import { Settings, MapPin, Calendar, HeadphonesIcon } from "lucide-react";
+import { Settings, MapPin, Calendar, HeadphonesIcon } from "../../shared/ui/icons";
 
 const { RangePicker } = DatePicker;
 
@@ -118,7 +118,7 @@ const Regions = () => {
             {/* Controls */}
             <div className="flex flex-wrap items-center gap-3">
               {isAdminOrSuperadmin && (
-                <div className="flex items-center gap-1 bg-white dark:bg-[#2A263D] rounded-xl p-1 shadow-sm border border-gray-100 dark:border-gray-700/50">
+                <div className="flex items-center gap-1 bg-white dark:bg-[#0E2A3E] rounded-xl p-1 shadow-sm border border-gray-100 dark:border-gray-700/50">
                   <Calendar className="w-4 h-4 text-gray-400 ml-2" />
                   {(
                     [
@@ -213,7 +213,7 @@ const Regions = () => {
             endDate={endDate}
           />
         ) : (
-          <div className="bg-white dark:bg-[#2A263D] rounded-2xl p-8 text-center">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl p-8 text-center">
             <MapPin className="w-16 h-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
             <h3 className="text-lg font-medium text-gray-600 dark:text-gray-300 mb-2">
               {t("noAccess")}

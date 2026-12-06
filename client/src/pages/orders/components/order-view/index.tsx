@@ -26,7 +26,7 @@ import {
   Truck,
   Home,
   PackageSearch,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 import { EmptyState, IconTile, TABLE, cx } from "../../../../shared/ui/bp";
 
 // Status colors with better contrast

@@ -17,7 +17,7 @@ import {
   CheckCircle2,
   ScanLine,
   XCircle,
-} from "lucide-react";
+} from "../../../../../../shared/ui/icons";
 
 // Skaner natijasidan tokenni ajratib olish (URL bo'lsa oxirgi segment) +
 // server bilan bir xil normalize (Caps Lock / RU layout).

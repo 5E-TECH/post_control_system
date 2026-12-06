@@ -24,7 +24,7 @@ import {
   User,
   Plus,
   AlertCircle,
-} from "lucide-react";
+} from "../../../../../shared/ui/icons";
 import { useUser } from "../../../../../shared/api/hooks/useRegister";
 import { useDistrict } from "../../../../../shared/api/hooks/useDistrict";
 import { useOrder } from "../../../../../shared/api/hooks/useOrder";
@@ -310,7 +310,7 @@ const CustomerDetail = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E] flex items-center justify-center">
+      <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233] flex items-center justify-center">
         <Loader2 className="w-10 h-10 animate-spin text-purple-500" />
       </div>
     );
@@ -318,20 +318,20 @@ const CustomerDetail = () => {
 
   if (!customer) {
     return (
-      <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E] flex items-center justify-center">
+      <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233] flex items-center justify-center">
         <Empty description="Mijoz topilmadi" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E]">
+    <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233]">
       <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Header */}
         <div className="flex items-center gap-4 mb-6">
           <button
             onClick={handleBack}
-            className="w-10 h-10 rounded-xl bg-white dark:bg-[#2A263D] shadow-sm flex items-center justify-center text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-all cursor-pointer"
+            className="w-10 h-10 rounded-xl bg-white dark:bg-[#0E2A3E] shadow-sm flex items-center justify-center text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-all cursor-pointer"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
@@ -349,7 +349,7 @@ const CustomerDetail = () => {
           {/* Left Column - Customer Info */}
           <div className="space-y-6">
             {/* Customer Profile Card */}
-            <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden">
+            <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm overflow-hidden">
               {/* Profile Header */}
               <div className="p-6 bg-gradient-to-r from-purple-500 to-indigo-600 relative">
                 {canEdit && (
@@ -417,7 +417,7 @@ const CustomerDetail = () => {
             </div>
 
             {/* Address Card */}
-            <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden">
+            <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm overflow-hidden">
               <div className="p-4 border-b border-gray-100 dark:border-gray-700/50">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg">
@@ -482,7 +482,7 @@ const CustomerDetail = () => {
             </div>
 
             {/* Statistics Card */}
-            <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden">
+            <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm overflow-hidden">
               <div className="p-4 border-b border-gray-100 dark:border-gray-700/50">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg">
@@ -567,7 +567,7 @@ const CustomerDetail = () => {
           <div className="lg:col-span-2 space-y-6">
             {/* Marketning yangi buyurtmalari (faqat market/operator uchun) */}
             {showMarketNewOrders && (
-              <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden border-2 border-emerald-200 dark:border-emerald-800/50">
+              <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm overflow-hidden border-2 border-emerald-200 dark:border-emerald-800/50">
                 {/* Header */}
                 <div className="p-5 border-b border-emerald-100 dark:border-emerald-800/30 bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-900/20 dark:to-teal-900/20">
                   <div className="flex items-center justify-between">
@@ -694,7 +694,7 @@ const CustomerDetail = () => {
             )}
 
             {/* Order History */}
-            <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden">
+            <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm overflow-hidden">
               {/* Header */}
               <div className="p-5 border-b border-gray-100 dark:border-gray-700/50">
                 <div className="flex items-center justify-between">
@@ -832,7 +832,7 @@ const CustomerDetail = () => {
 
       {/* Edit Customer Popup */}
       <Popup isShow={isEditPopupOpen} onClose={() => setIsEditPopupOpen(false)}>
-        <div className="bg-white dark:bg-[#2A263D] w-[420px] rounded-2xl shadow-xl overflow-hidden">
+        <div className="bg-white dark:bg-[#0E2A3E] w-[420px] rounded-2xl shadow-xl overflow-hidden">
           {/* Modal Header */}
           <div className="p-5 border-b border-gray-100 dark:border-gray-700/50 bg-gradient-to-r from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20">
             <div className="flex items-center justify-between">

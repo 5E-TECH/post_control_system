@@ -11,7 +11,7 @@ import {
   MapPin,
   Store,
   Truck,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 import dayjs from "dayjs";
 import { DatePicker, Select } from "antd";
 import { useDispatch, useSelector } from "react-redux";
@@ -147,19 +147,19 @@ const CourierOrders = () => {
         active:
           "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg shadow-amber-500/25",
         inactive:
-          "bg-white dark:bg-[#2A263D] text-gray-700 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-amber-900/20 border border-gray-200 dark:border-gray-700",
+          "bg-white dark:bg-[#0E2A3E] text-gray-700 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-amber-900/20 border border-gray-200 dark:border-gray-700",
       },
       blue: {
         active:
           "bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-500/25",
         inactive:
-          "bg-white dark:bg-[#2A263D] text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 border border-gray-200 dark:border-gray-700",
+          "bg-white dark:bg-[#0E2A3E] text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 border border-gray-200 dark:border-gray-700",
       },
       red: {
         active:
           "bg-gradient-to-r from-red-500 to-rose-600 text-white shadow-lg shadow-red-500/25",
         inactive:
-          "bg-white dark:bg-[#2A263D] text-gray-700 dark:text-gray-300 hover:bg-red-50 dark:hover:bg-red-900/20 border border-gray-200 dark:border-gray-700",
+          "bg-white dark:bg-[#0E2A3E] text-gray-700 dark:text-gray-300 hover:bg-red-50 dark:hover:bg-red-900/20 border border-gray-200 dark:border-gray-700",
       },
     };
     return isActive ? colors[color].active : colors[color].inactive;
@@ -187,7 +187,7 @@ const CourierOrders = () => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E]">
+    <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233]">
       <div className="w-full px-3 sm:px-4 lg:px-6 py-4 sm:py-6">
         {/* Header */}
         <div className="mb-4 sm:mb-6">
@@ -217,7 +217,7 @@ const CourierOrders = () => {
               placeholder={t("placeholder.searchOrder")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-11 pl-10 pr-4 rounded-xl bg-white dark:bg-[#2A263D] border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+              className="w-full h-11 pl-10 pr-4 rounded-xl bg-white dark:bg-[#0E2A3E] border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
             />
           </div>
 
@@ -225,7 +225,7 @@ const CourierOrders = () => {
           <div className="sm:hidden relative z-10">
             <button
               onClick={() => setShowDatePicker(!showDatePicker)}
-              className="w-full h-11 px-4 rounded-xl bg-white dark:bg-[#2A263D] border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 flex items-center justify-between text-sm"
+              className="w-full h-11 px-4 rounded-xl bg-white dark:bg-[#0E2A3E] border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 flex items-center justify-between text-sm"
             >
               <div className="flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-blue-500 flex-shrink-0" />
@@ -243,7 +243,7 @@ const CourierOrders = () => {
                   onClick={() => setShowDatePicker(false)}
                 />
                 {/* Dropdown */}
-                <div className="absolute left-0 right-0 mt-2 p-4 bg-white dark:bg-[#2A263D] rounded-xl border border-gray-200 dark:border-gray-700 shadow-2xl z-30">
+                <div className="absolute left-0 right-0 mt-2 p-4 bg-white dark:bg-[#0E2A3E] rounded-xl border border-gray-200 dark:border-gray-700 shadow-2xl z-30">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5 block">

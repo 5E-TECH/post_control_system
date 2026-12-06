@@ -25,7 +25,7 @@ import {
   Layers,
   AlertCircle,
   DollarSign,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 
 // ─── formatlar ───
 const som = (n?: number) =>
@@ -60,7 +60,7 @@ const modelShort = (m?: string) =>
   (m || "").replace(/^claude-/, "").replace(/-\d{8}$/, "");
 
 const CAT_COLORS = [
-  "#8B5CF6",
+  "#0E7490",
   "#EF4444",
   "#F59E0B",
   "#10B981",
@@ -68,12 +68,12 @@ const CAT_COLORS = [
   "#EC4899",
   "#14B8A6",
   "#F97316",
-  "#6366F1",
+  "#0891B2",
   "#84CC16",
 ];
 
 const cardCls =
-  "rounded-2xl bg-white dark:bg-[#2A263D] border border-gray-200 dark:border-gray-700/50 shadow-sm";
+  "rounded-2xl bg-white dark:bg-[#0E2A3E] border border-gray-200 dark:border-gray-700/50 shadow-sm";
 
 const RANGES: { key: string; label: string; days: number }[] = [
   { key: "7", label: "7 kun", days: 7 },
@@ -168,7 +168,7 @@ const AiDashboard: React.FC = () => {
   const maxFeatureCost = Math.max(1, ...byFeature.map((f) => f.costUzs));
 
   return (
-    <div className="space-y-5 text-gray-800 dark:text-[#E7E3FCE5]">
+    <div className="space-y-5 text-gray-800 dark:text-[#E6F1F7E5]">
       {/* Sarlavha + oraliq */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -182,14 +182,14 @@ const AiDashboard: React.FC = () => {
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-1.5 bg-gray-100 dark:bg-[#2A263D] rounded-xl p-1">
+        <div className="flex items-center gap-1.5 bg-gray-100 dark:bg-[#0E2A3E] rounded-xl p-1">
           {RANGES.map((rg) => (
             <button
               key={rg.key}
               onClick={() => setDays(rg.days)}
               className={`px-3 py-1.5 text-sm rounded-lg transition-all ${
                 days === rg.days
-                  ? "bg-white dark:bg-[#3a3550] text-purple-600 dark:text-purple-300 shadow-sm font-medium"
+                  ? "bg-white dark:bg-[#1F4A64] text-purple-600 dark:text-purple-300 shadow-sm font-medium"
                   : "text-gray-500 dark:text-gray-400 hover:text-gray-700"
               }`}
             >
@@ -244,8 +244,8 @@ const AiDashboard: React.FC = () => {
                 <ComposedChart data={daily}>
                   <defs>
                     <linearGradient id="costGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#8B5CF6" stopOpacity={0.9} />
-                      <stop offset="100%" stopColor="#8B5CF6" stopOpacity={0.4} />
+                      <stop offset="0%" stopColor="#0E7490" stopOpacity={0.9} />
+                      <stop offset="100%" stopColor="#0E7490" stopOpacity={0.4} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid

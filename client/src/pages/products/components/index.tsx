@@ -10,7 +10,7 @@ import {
   AlertCircle,
   RotateCcw,
   Save,
-} from "lucide-react";
+} from "../../../shared/ui/icons";
 import { useParams } from "react-router-dom";
 import Popup from "../../../shared/ui/Popup";
 import { useForm, type Resolver } from "react-hook-form";
@@ -93,7 +93,7 @@ const AddProduct = () => {
   };
 
   return (
-    <div className="bg-white dark:bg-[#2A263D] rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 overflow-hidden">
+    <div className="bg-white dark:bg-[#0E2A3E] rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 overflow-hidden">
       {/* Header */}
       <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 dark:border-gray-700/50 bg-gradient-to-r from-purple-500 to-indigo-600">
         <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
@@ -121,7 +121,7 @@ const AddProduct = () => {
                     errors.name
                       ? "border-red-300 dark:border-red-700 focus:ring-red-500/20 focus:border-red-500"
                       : "border-gray-200 dark:border-gray-700 focus:ring-purple-500/20 focus:border-purple-500"
-                  } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
+                  } bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
                   type="text"
                   placeholder={`${t("productName")}...`}
                   {...register("name")}
@@ -263,7 +263,7 @@ const AddProduct = () => {
 
       {/* Confirm Discard Popup */}
       <Popup isShow={showConfirm} onClose={() => setShowConfirm(false)}>
-        <div className="bg-white dark:bg-[#2A263D] rounded-xl sm:rounded-2xl w-[95vw] sm:w-[90vw] max-w-sm overflow-hidden shadow-2xl">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-xl sm:rounded-2xl w-[95vw] sm:w-[90vw] max-w-sm overflow-hidden shadow-2xl">
           {/* Modal Header */}
           <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 dark:border-gray-700/50">
             <div className="w-10 h-10 sm:w-12 sm:h-12 mx-auto rounded-lg sm:rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center mb-2 sm:mb-3">

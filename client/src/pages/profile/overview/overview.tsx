@@ -16,7 +16,7 @@ import {
   Key,
   Copy,
   Check,
-} from "lucide-react";
+} from "../../../shared/ui/icons";
 import { AvatarDisplay } from "../../../shared/components/AvatarSelector";
 import AvatarSelectorModal from "../../../shared/components/AvatarSelector";
 import { SalaryHistory } from "../../payments/components/SalaryHistory";
@@ -102,7 +102,7 @@ const Overview = () => {
     <div className="p-4 md:p-6 lg:p-8">
       <div className="max-w-5xl mx-auto">
         {/* Profile Header Card */}
-        <div className="relative bg-white dark:bg-[#1e1e2d] rounded-2xl shadow-xl overflow-hidden mb-6">
+        <div className="relative bg-white dark:bg-[#0B2233] rounded-2xl shadow-xl overflow-hidden mb-6">
           {/* Gradient Banner */}
           <div
             className={`h-32 md:h-40 bg-gradient-to-r ${getRoleColor(
@@ -110,7 +110,7 @@ const Overview = () => {
             )} relative`}
           >
             <div className="absolute inset-0 bg-black/10"></div>
-            <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-white dark:from-[#1e1e2d] to-transparent"></div>
+            <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-white dark:from-[#0B2233] to-transparent"></div>
           </div>
 
           {/* Profile Content */}
@@ -126,7 +126,7 @@ const Overview = () => {
                   onClick={() => setAvatarModalOpen(true)}
                 />
                 <div
-                  className={`absolute -bottom-1 -right-1 w-6 h-6 rounded-full border-3 border-white dark:border-[#1e1e2d] ${
+                  className={`absolute -bottom-1 -right-1 w-6 h-6 rounded-full border-3 border-white dark:border-[#0B2233] ${
                     user?.status === "active" ? "bg-green-500" : "bg-red-500"
                   }`}
                 ></div>
@@ -167,7 +167,7 @@ const Overview = () => {
                       })
                     );
                   }}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#8C57FF] to-[#6366F1] hover:from-[#7C3AED] hover:to-[#4F46E5] text-white font-medium rounded-xl shadow-lg shadow-purple-500/25 transition-all duration-300 hover:scale-105"
+                  className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#0E7490] to-[#0891B2] hover:from-[#0E7490] hover:to-[#0E6A84] text-white font-medium rounded-xl shadow-lg shadow-purple-500/25 transition-all duration-300 hover:scale-105"
                 >
                   <Edit3 size={18} />
                   Tahrirlash
@@ -180,7 +180,7 @@ const Overview = () => {
         {/* Details Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
           {user?.name && (
-            <div className="group bg-white dark:bg-[#1e1e2d] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
+            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500/10 to-cyan-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
                   <User className="w-6 h-6 text-blue-500" />
@@ -198,7 +198,7 @@ const Overview = () => {
           )}
 
           {user?.phone_number && (
-            <div className="group bg-white dark:bg-[#1e1e2d] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
+            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500/10 to-emerald-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
                   <Phone className="w-6 h-6 text-green-500" />
@@ -216,7 +216,7 @@ const Overview = () => {
           )}
 
           {user?.region_id && (
-            <div className="group bg-white dark:bg-[#1e1e2d] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
+            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500/10 to-amber-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
                   <MapPin className="w-6 h-6 text-orange-500" />
@@ -234,7 +234,7 @@ const Overview = () => {
           )}
 
           {user?.role && (
-            <div className="group bg-white dark:bg-[#1e1e2d] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
+            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500/10 to-indigo-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
                   <Shield className="w-6 h-6 text-purple-500" />
@@ -252,7 +252,7 @@ const Overview = () => {
           )}
 
           {user?.tariff_center && (
-            <div className="group bg-white dark:bg-[#1e1e2d] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
+            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500/10 to-blue-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
                   <Briefcase className="w-6 h-6 text-cyan-500" />
@@ -270,7 +270,7 @@ const Overview = () => {
           )}
 
           {user?.tariff_home && (
-            <div className="group bg-white dark:bg-[#1e1e2d] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
+            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-pink-500/10 to-rose-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
                   <Home className="w-6 h-6 text-pink-500" />
@@ -306,7 +306,7 @@ const Overview = () => {
             maydon umuman kelmaydi, shuning uchun karta ham chiqmaydi.
           */}
           {user?.market_tg_token && (
-            <div className="group bg-white dark:bg-[#1e1e2d] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800 md:col-span-2 lg:col-span-3">
+            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800 md:col-span-2 lg:col-span-3">
               <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
                 <div className="flex items-center gap-4 flex-1 min-w-0">
                   <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500/10 to-violet-500/10 flex items-center justify-center group-hover:scale-110 transition-transform flex-shrink-0">
@@ -359,8 +359,8 @@ const Overview = () => {
 
         {/* Salary Card - faqat salary mavjud bo'lganda ko'rsatish */}
         {user?.salary && salaryProgress && (
-          <div className="bg-white dark:bg-[#1e1e2d] rounded-2xl shadow-xl overflow-hidden">
-            <div className="bg-gradient-to-r from-[#8C57FF] to-[#6366F1] p-6">
+          <div className="bg-white dark:bg-[#0B2233] rounded-2xl shadow-xl overflow-hidden">
+            <div className="bg-gradient-to-r from-[#0E7490] to-[#0891B2] p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <span className="inline-block px-3 py-1 bg-white/20 text-white text-xs font-medium rounded-full backdrop-blur-sm">
@@ -394,7 +394,7 @@ const Overview = () => {
                 </div>
                 <div className="w-full h-3 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-[#8C57FF] to-[#6366F1] rounded-full transition-all duration-500"
+                    className="h-full bg-gradient-to-r from-[#0E7490] to-[#0891B2] rounded-full transition-all duration-500"
                     style={{ width: `${salaryProgress.progress}%` }}
                   ></div>
                 </div>

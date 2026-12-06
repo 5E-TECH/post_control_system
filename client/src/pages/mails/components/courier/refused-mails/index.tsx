@@ -7,7 +7,7 @@ import {
   setRegionName,
 } from "../../../../../shared/lib/features/regionSlice";
 import { useTranslation } from "react-i18next";
-import { ChevronRight, Loader2, Calendar, AlertTriangle } from "lucide-react";
+import { ChevronRight, Loader2, Calendar, AlertTriangle } from "../../../../../shared/ui/icons";
 
 const CourierRefusedMails = () => {
   useTranslation("mails");

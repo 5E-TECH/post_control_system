@@ -9,7 +9,7 @@ import {
   Store,
   Headset,
   Construction,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 
 interface RoleInfo {
   key: string;
@@ -110,7 +110,7 @@ const RolesPermissions = () => {
           return (
             <div
               key={role.key}
-              className="flex items-start gap-3 p-4 rounded-xl border border-gray-200 dark:border-gray-700/50 bg-white dark:bg-[#2A263D] hover:shadow-sm transition-shadow"
+              className="flex items-start gap-3 p-4 rounded-xl border border-gray-200 dark:border-gray-700/50 bg-white dark:bg-[#0E2A3E] hover:shadow-sm transition-shadow"
             >
               <span
                 className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${role.accent}`}

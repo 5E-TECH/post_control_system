@@ -13,7 +13,7 @@ import {
   Phone,
   Calendar,
   MessageSquare,
-} from "lucide-react";
+} from "../../../../../shared/ui/icons";
 import { useOrder } from "../../../../../shared/api/hooks/useOrder";
 
 interface HistoryOrder {
@@ -130,7 +130,7 @@ const ReplacementPicker = ({
   };
 
   return (
-    <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-5">
+    <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-5">
       <div className="flex items-center gap-3 mb-3">
         <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center flex-shrink-0">
           <Repeat className="w-5 h-5 text-amber-600 dark:text-amber-400" />

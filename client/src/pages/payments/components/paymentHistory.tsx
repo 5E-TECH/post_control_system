@@ -19,7 +19,7 @@ import {
   ArrowDownLeft,
   ArrowLeftRight,
   Sparkles,
-} from "lucide-react";
+} from "../../../shared/ui/icons";
 import { useTranslation } from "react-i18next";
 
 type Props = {
@@ -211,9 +211,9 @@ const CashboxHistoryComponent: React.FC<Props> = ({
       </div>
 
       {/* History List - Modern Card Design */}
-      <div className="mt-6 bg-white dark:bg-[#2A263D] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 overflow-hidden">
+      <div className="mt-6 bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 overflow-hidden">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800 bg-gradient-to-r from-gray-50 to-white dark:from-[#312D4B] dark:to-[#2A263D]">
+        <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800 bg-gradient-to-r from-gray-50 to-white dark:from-[#113049] dark:to-[#0E2A3E]">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-purple-500/30">

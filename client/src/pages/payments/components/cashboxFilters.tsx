@@ -1,6 +1,6 @@
 import { memo, useMemo } from "react";
 import { Select } from "antd";
-import { FilterX } from "lucide-react";
+import { FilterX } from "../../../shared/ui/icons";
 import { sourceTypeLabel } from "../../../shared/const/source-type-labels";
 
 /**

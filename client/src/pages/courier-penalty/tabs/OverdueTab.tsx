@@ -7,7 +7,7 @@ import {
   Phone,
   ShieldCheck,
   Siren,
-} from "lucide-react";
+} from "../../../shared/ui/icons";
 import { useCourierPenaltyAdmin } from "../../../shared/api/hooks/useCourierPenalty";
 import type { OverdueCourier } from "../../../shared/api/hooks/useCourierPenalty";
 import { formatSum } from "../../../shared/lib/deadlineTone";
@@ -67,7 +67,7 @@ const OverdueTab = () => {
         <select
           value={minDays}
           onChange={(e) => setMinDays(Number(e.target.value))}
-          className="h-9 rounded-lg border border-gray-200 bg-white px-2 text-sm dark:border-gray-700 dark:bg-[#2A263D] dark:text-gray-200"
+          className="h-9 rounded-lg border border-gray-200 bg-white px-2 text-sm dark:border-gray-700 dark:bg-[#0E2A3E] dark:text-gray-200"
         >
           {[0, 1, 3, 7, 14, 30].map((d) => (
             <option key={d} value={d}>
@@ -82,7 +82,7 @@ const OverdueTab = () => {
         <select
           value={sort}
           onChange={(e) => setSort(e.target.value as SortKey)}
-          className="h-9 rounded-lg border border-gray-200 bg-white px-2 text-sm dark:border-gray-700 dark:bg-[#2A263D] dark:text-gray-200"
+          className="h-9 rounded-lg border border-gray-200 bg-white px-2 text-sm dark:border-gray-700 dark:bg-[#0E2A3E] dark:text-gray-200"
         >
           <option value="penalty">{t("overdue.sortPenalty")}</option>
           <option value="late">{t("overdue.sortLate")}</option>
@@ -172,7 +172,7 @@ const CourierCard = ({
   const immuneCount = c.orders.filter((o) => o.immune).length;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-[#2A263D]">
+    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-[#0E2A3E]">
       {/*
         ⚠️ TOR EKRANDA USTMA-UST. Bitta qatorda ism va to'rtta nishon
         390px ga sig'masdi: ism `min-w-0` tufayli nolga qisilib, kartada
@@ -299,7 +299,7 @@ const CourierCard = ({
       {expanded && (
         <div className="hidden overflow-x-auto border-t border-gray-100 sm:block dark:border-gray-800">
           <table className="w-full min-w-[640px] text-sm">
-            <thead className="bg-gray-50 text-xs text-gray-500 dark:bg-[#231F35] dark:text-gray-400">
+            <thead className="bg-gray-50 text-xs text-gray-500 dark:bg-[#0B2233] dark:text-gray-400">
               <tr>
                 <th className="px-4 py-2 text-left">{t("order")}</th>
                 <th className="px-4 py-2 text-left">{t("market")}</th>

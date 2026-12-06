@@ -4,9 +4,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-bg-py: #f4f5fa;
-  --color-bg-sy: #8c57ff;
-  --color-dark-bg-py: #28243d;
+  --color-bg-py: #eef3f6;
+  --color-bg-sy: #0e7490;
+  --color-dark-bg-py: #071a28;
 }
 
 .scrollbar-hide::-webkit-scrollbar {
@@ -18,27 +18,27 @@
 }
 
 .dark .custom-select-dropdown .ant-select-selector {
-  background-color: #312d4b !important;
-  border-color: rgba(231, 227, 252, 0.22) !important;
-  color: #e7e3fccc !important;
+  background-color: var(--bp-card) !important;
+  border-color: var(--bp-line) !important;
+  color: var(--bp-text) !important;
 }
 
 .dark .custom-select-dropdown .ant-select-selection-placeholder {
-  color: #e7e3fccc !important;
+  color: var(--bp-text) !important;
 }
 
 .dark .custom-select-dropdown .ant-select-arrow {
-  color: #e7e3fccc !important;
+  color: var(--bp-text) !important;
 }
 
 .dark .custom-select-dropdown {
-  background-color: #312d4b !important;
-  color: rgba(231, 227, 252, 0.8) !important;
+  background-color: var(--bp-card) !important;
+  color: var(--bp-text) !important;
   border-radius: 8px !important;
 }
 
 .dark .custom-select-dropdown .ant-select-item-option {
-  color: rgba(231, 227, 252, 0.8) !important;
+  color: var(--bp-text) !important;
 }
 
 .dark .custom-select-dropdown .ant-select-item-option-active {
@@ -46,27 +46,27 @@
 }
 
 .dark .custom-select-dropdown-bright .ant-select-selector {
-  background-color: #312d4b !important;
-  border-color: rgba(231, 227, 252, 0.22) !important;
-  color: #d5d1eb !important;
+  background-color: var(--bp-card) !important;
+  border-color: var(--bp-line) !important;
+  color: var(--bp-text) !important;
 }
 
 .dark .custom-select-dropdown-bright .ant-select-selection-placeholder {
-  color: #d5d1eb !important;
+  color: var(--bp-text) !important;
 }
 
 .dark .custom-select-dropdown-bright .ant-select-arrow {
-  color: #d5d1eb !important;
+  color: var(--bp-text) !important;
 }
 
 .dark .custom-select-dropdown-bright {
-  background-color: #312d4b !important;
-  color: #d5d1eb !important;
+  background-color: var(--bp-card) !important;
+  color: var(--bp-text) !important;
   border-radius: 8px !important;
 }
 
 .dark .custom-select-dropdown-bright .ant-select-item-option {
-  color: #d5d1eb !important;
+  color: var(--bp-text) !important;
 }
 
 .dark .custom-select-dropdown-bright .ant-select-item-option-active {
@@ -90,7 +90,7 @@
 }
 
 .dark .dark-dropdown {
-  background-color: #312d4b !important;
+  background-color: var(--bp-card) !important;
   color: white;
   transition: all;
 }
@@ -101,7 +101,7 @@
 }
 
 .dark .dark-dropdown .ant-select-item-option-active {
-  background-color: #312d4b !important;
+  background-color: var(--bp-card) !important;
   transition: all;
 }
 
@@ -110,12 +110,12 @@
 }
 
 .dark .toFROM {
-  background-color: #312d4b !important;
+  background-color: var(--bp-card) !important;
 }
 
 .dark .toFROM .ant-picker {
-  background-color: #312d4b !important;
-  border-color: #4b5563 !important;
+  background-color: var(--bp-card) !important;
+  border-color: var(--bp-line) !important;
 }
 
 .dark .toFROM .ant-picker-input > input {
@@ -123,7 +123,7 @@
 }
 
 .dark .toFROM .ant-picker-input > input::placeholder {
-  color: #9ca3af !important; /* placeholder kulrang */
+  color: var(--bp-faint) !important; /* placeholder kulrang */
 }
 
 .dark .toFROM .ant-picker-suffix {
@@ -131,13 +131,13 @@
 }
 
 .dark .ant-select-selector {
-  background-color: #312d4b !important; /* fon */
-  color: #9ca3af !important; /* text oq */
-  border-color: #4b5563 !important; /* border */
+  background-color: var(--bp-card) !important; /* fon */
+  color: var(--bp-faint) !important; /* text oq */
+  border-color: var(--bp-line) !important; /* border */
 }
 
 .dark .ant-select-selection-placeholder {
-  color: #aeb2b8 !important; /* placeholder rang */
+  color: var(--bp-faint) !important; /* placeholder rang */
 }
 
 .dark .ant-select-arrow {
@@ -145,7 +145,7 @@
 }
 
 .dark .ant-select-dropdown {
-  background-color: #312d4b !important;
+  background-color: var(--bp-card) !important;
 }
 
 .dark .ant-select-item-option {
@@ -153,11 +153,11 @@
 }
 
 .dark .ant-select-item-option-active {
-  background-color: #433d64 !important;
+  background-color: var(--bp-sub) !important;
 }
 
 .dark .ant-select-item-option-selected {
-  background-color: #4c4470 !important;
+  background-color: var(--bp-brand-soft) !important;
 }
 
 /* Search input in Select */
@@ -167,25 +167,25 @@
 }
 
 .ant-select-selection-search-input {
-  color: #374151 !important;
-  caret-color: #374151 !important;
+  color: var(--bp-text) !important;
+  caret-color: var(--bp-text) !important;
 }
 
 .dark .myTextArea.ant-input {
-  background-color: #312d4b !important;
+  background-color: var(--bp-card) !important;
   color: #fff !important;
 }
 
 .dark .myTextArea.ant-input::placeholder {
-  color: #9ca3af !important;
+  color: var(--bp-faint) !important;
 }
 
 .dark .custom-password input::placeholder {
-  color: #e7e3fccc !important;
+  color: var(--bp-text) !important;
 }
 
 .dark .custom-password .ant-input-password-icon {
-  color: #e7e3fccc !important;
+  color: var(--bp-text) !important;
 }
 
 @media (max-width: 900px) {
@@ -206,19 +206,19 @@
     gap: 0.5rem;
     grid-template-columns: 15ch auto;
     padding: 1rem 1rem;
-    border-bottom: 1px solid #e5e7eb;
-    color: #475569;
+    border-bottom: 1px solid var(--bp-border);
+    color: var(--bp-muted);
     font-size: 14px;
   }
 
   td::before {
     content: attr(data-cell);
-    color: #374151;
+    color: var(--bp-text);
     font-weight: 600;
   }
 
   tr {
-    border-bottom: 10px solid #e5e7eb;
+    border-bottom: 10px solid var(--bp-page);
   }
 
   tr:last-child {
@@ -227,33 +227,33 @@
 
   /* 🌙 Dark mode (faqat <html class="dark"> bo‘lsa ishlaydi) */
   .dark td {
-    border-bottom: 1px solid #374151;
-    color: #ffffff;
+    border-bottom: 1px solid var(--bp-border);
+    color: var(--bp-text);
   }
 
   .dark td::before {
-    color: #d1d5db;
+    color: var(--bp-muted);
   }
 
   .dark tr {
-    border-bottom: 10px solid #374151;
+    border-bottom: 10px solid var(--bp-page);
   }
 }
 
 /* index.css yoki global.css */
 .dark .ant-input-number {
-  background-color: #312d4b !important;
+  background-color: var(--bp-card) !important;
   border: none !important;
   color: white !important;
 }
 
 .dark .ant-input-number input {
-  background-color: #312d4b !important;
+  background-color: var(--bp-card) !important;
   color: white !important;
 }
 
 .dark .ant-input-number .ant-input-number-input::placeholder {
-  color: #9ca3af !important; /* placeholder-gray-400 */
+  color: var(--bp-faint) !important; /* placeholder-gray-400 */
 }
 
 @keyframes slide-up-slow {
@@ -286,8 +286,8 @@
 
 /* === RangePicker dark mode === */
 .dark .ant-picker {
-  background-color: #1f1f2e !important;
-  border-color: #3a3a5a !important;
+  background-color: var(--bp-card) !important;
+  border-color: var(--bp-line) !important;
   color: #ffffff !important;
 }
 
@@ -297,47 +297,47 @@
 
 /* Placeholder rangi */
 .dark .ant-picker-input > input::placeholder {
-  color: #9ca3af !important;
+  color: var(--bp-faint) !important;
 }
 
 /* Icon ranglari */
 .dark .ant-picker-suffix,
 .dark .ant-picker-clear {
-  color: #9ca3af !important;
+  color: var(--bp-faint) !important;
 }
 
 /* Hover va focus holati */
 .dark .ant-picker:hover,
 .dark .ant-picker-focused {
-  border-color: #7c3aed !important;
+  border-color: var(--bp-primary) !important;
 }
 
 /* === Calendar (popup) oynasi === */
 .dark .ant-picker-dropdown {
-  background-color: #1f1f2e !important;
+  background-color: var(--bp-card) !important;
   color: #ffffff !important;
 }
 
 .dark .ant-picker-panel {
-  background-color: #1f1f2e !important;
-  border-color: #3a3a5a !important;
+  background-color: var(--bp-card) !important;
+  border-color: var(--bp-line) !important;
 }
 
 /* Haftaning kunlari */
 .dark .ant-picker-content th {
-  color: #9ca3af !important;
+  color: var(--bp-faint) !important;
 }
 
 /* Sana katakchalari */
 .dark .ant-picker-cell {
-  color: #d1d5db !important;
+  color: var(--bp-muted) !important;
 }
 
 /* Bugungi sana */
 .dark
   .ant-picker-cell-in-view.ant-picker-cell-today
   .ant-picker-cell-inner::before {
-  border-color: #7c3aed !important;
+  border-color: var(--bp-primary) !important;
 }
 
 /* Tanlangan sana */
@@ -348,27 +348,27 @@
 .dark
   .ant-picker-cell-in-view.ant-picker-cell-range-end
   .ant-picker-cell-inner {
-  background-color: #7c3aed !important;
+  background-color: var(--bp-primary) !important;
   color: #ffffff !important;
 }
 
 /* Tanlangan oraliq (range) ichidagi kunlar */
 .dark .ant-picker-cell-in-view.ant-picker-cell-in-range .ant-picker-cell-inner {
-  background-color: rgba(124, 58, 237, 0.25) !important;
+  background-color: var(--bp-brand-soft) !important;
   color: #ffffff !important;
 }
 
 /* Hover effekti */
 .dark .ant-picker-cell-in-view.ant-picker-cell:hover .ant-picker-cell-inner {
-  background-color: #4c1d95 !important;
+  background-color: var(--bp-primary-press) !important;
   color: #fff !important;
 }
 
 /* Header (oy/yil tanlash joyi) */
 .dark .ant-picker-header {
-  background-color: #272742 !important;
+  background-color: var(--bp-card-2) !important;
   color: #fff !important;
-  border-color: #3a3a5a !important;
+  border-color: var(--bp-line) !important;
 }
 
 .dark .ant-picker-header button {
@@ -378,32 +378,32 @@
 /* Oy va yil tanlash paneli */
 .dark .ant-picker-month-panel,
 .dark .ant-picker-year-panel {
-  background-color: #1f1f2e !important;
+  background-color: var(--bp-card) !important;
   color: #fff !important;
 }
 
 /* Oy/yil tanlangan holat */
 .dark .ant-picker-month-panel .ant-picker-cell-selected .ant-picker-cell-inner,
 .dark .ant-picker-year-panel .ant-picker-cell-selected .ant-picker-cell-inner {
-  background-color: #7c3aed !important;
+  background-color: var(--bp-primary) !important;
   color: #fff !important;
 }
 
 /* Range separator (ikki sana orasidagi “~” belgisi) */
 .dark .ant-picker-range-separator {
-  color: #9ca3af !important;
+  color: var(--bp-faint) !important;
 }
 
 /* Oraliq tanlovdagi (range) oradagi sanalar */
 .dark .ant-picker-cell-in-view.ant-picker-cell-in-range .ant-picker-cell-inner {
-  background-color: rgba(124, 58, 237, 0.25) !important; /* Yengil binafsha fon */
+  background-color: var(--bp-brand-soft) !important; /* och fon */
   color: #fff !important;
 }
 
 /* Range boshlanish va tugash sanalari */
 .dark .ant-picker-cell-in-view.ant-picker-cell-range-start .ant-picker-cell-inner,
 .dark .ant-picker-cell-in-view.ant-picker-cell-range-end .ant-picker-cell-inner {
-  background-color: #7c3aed !important; /* To‘liq binafsha */
+  background-color: var(--bp-primary) !important; /* asosiy rang */
   color: #fff !important;
 }
 
@@ -411,33 +411,33 @@
 .dark .ant-picker-cell-in-view.ant-picker-cell-range-hover-start::after,
 .dark .ant-picker-cell-in-view.ant-picker-cell-range-hover-end::after,
 .dark .ant-picker-cell-in-view.ant-picker-cell-range-hover::after {
-  background: rgba(124, 58, 237, 0.25) !important;
+  background: var(--bp-brand-soft) !important;
   opacity: 1 !important;
 }
 
 /* Range hoverdagi chiziqlarni ham tozalab yaxshilaymiz */
 .dark .ant-picker-cell-in-view.ant-picker-cell-range-hover-start::before,
 .dark .ant-picker-cell-in-view.ant-picker-cell-range-hover-end::before {
-  background: rgba(124, 58, 237, 0.25) !important;
+  background: var(--bp-brand-soft) !important;
 }
 
 /* Range hoverda tanlanayotgan oraliq fonini yaxshilash */
 .dark .ant-picker-cell-in-view.ant-picker-cell-range-hover-start .ant-picker-cell-inner,
 .dark .ant-picker-cell-in-view.ant-picker-cell-range-hover-end .ant-picker-cell-inner {
-  background-color: rgba(124, 58, 237, 0.4) !important;
+  background-color: var(--bp-brand-press) !important;
   color: #fff !important;
 }
 
 
 /* === Ant Design Modal dark mode === */
 .dark .ant-modal-content {
-  background-color: #1E1B2E !important;
-  color: #e5e7eb !important;
+  background-color: var(--bp-card) !important;
+  color: var(--bp-text) !important;
 }
 
 .dark .ant-modal-header {
-  background-color: #1E1B2E !important;
-  border-bottom-color: #374151 !important;
+  background-color: var(--bp-card) !important;
+  border-bottom-color: var(--bp-border) !important;
 }
 
 .dark .ant-modal-title {
@@ -445,7 +445,7 @@
 }
 
 .dark .ant-modal-close {
-  color: #9ca3af !important;
+  color: var(--bp-faint) !important;
 }
 
 .dark .ant-modal-close:hover {
@@ -454,28 +454,28 @@
 
 /* === Ant Design Form dark mode === */
 .dark .ant-form-item-label > label {
-  color: #d1d5db !important;
+  color: var(--bp-muted) !important;
 }
 
 .dark .ant-input {
-  background-color: #312d4b !important;
-  border-color: #4b5563 !important;
+  background-color: var(--bp-card) !important;
+  border-color: var(--bp-line) !important;
   color: #fff !important;
 }
 
 .dark .ant-input::placeholder {
-  color: #9ca3af !important;
+  color: var(--bp-faint) !important;
 }
 
 .dark .ant-input:hover,
 .dark .ant-input:focus,
 .dark .ant-input-focused {
-  border-color: #7c3aed !important;
+  border-color: var(--bp-primary) !important;
 }
 
 .dark .ant-input-password {
-  background-color: #312d4b !important;
-  border-color: #4b5563 !important;
+  background-color: var(--bp-card) !important;
+  border-color: var(--bp-line) !important;
 }
 
 .dark .ant-input-password .ant-input {
@@ -483,48 +483,48 @@
 }
 
 .dark .ant-input-password .ant-input-suffix {
-  color: #9ca3af !important;
+  color: var(--bp-faint) !important;
 }
 
 /* === Ant Design Tabs dark mode === */
 .dark .ant-tabs-tab {
-  color: #9ca3af !important;
+  color: var(--bp-faint) !important;
 }
 
 .dark .ant-tabs-tab:hover {
-  color: #d1d5db !important;
+  color: var(--bp-muted) !important;
 }
 
 .dark .ant-tabs-tab-active .ant-tabs-tab-btn {
-  color: #8b5cf6 !important;
+  color: var(--bp-primary) !important;
 }
 
 .dark .ant-tabs-ink-bar {
-  background-color: #8b5cf6 !important;
+  background-color: var(--bp-primary) !important;
 }
 
 .dark .ant-tabs-nav::before {
-  border-bottom-color: #374151 !important;
+  border-bottom-color: var(--bp-border) !important;
 }
 
 /* === Ant Design Switch dark mode === */
 .dark .ant-switch {
-  background-color: #4b5563 !important;
+  background-color: var(--bp-line) !important;
 }
 
 .dark .ant-switch-checked {
-  background-color: #8b5cf6 !important;
+  background-color: var(--bp-primary) !important;
 }
 
 /* === Ant Design Popconfirm/Popover dark mode === */
 .dark .ant-popover-inner {
-  background-color: #1E1B2E !important;
-  color: #e5e7eb !important;
+  background-color: var(--bp-card) !important;
+  color: var(--bp-text) !important;
 }
 
 .dark .ant-popover-arrow::before,
 .dark .ant-popover-arrow::after {
-  background-color: #1E1B2E !important;
+  background-color: var(--bp-card) !important;
 }
 
 .dark .ant-popconfirm-title {
@@ -532,18 +532,18 @@
 }
 
 .dark .ant-popconfirm-description {
-  color: #9ca3af !important;
+  color: var(--bp-faint) !important;
 }
 
 /* === Ant Design Tooltip dark mode === */
 .dark .ant-tooltip-inner {
-  background-color: #312d4b !important;
-  color: #e5e7eb !important;
+  background-color: var(--bp-card) !important;
+  color: var(--bp-text) !important;
 }
 
 .dark .ant-tooltip-arrow::before,
 .dark .ant-tooltip-arrow::after {
-  background-color: #312d4b !important;
+  background-color: var(--bp-card) !important;
 }
 
 .ant-pagination-options-size-changer {
@@ -585,7 +585,7 @@
    tracking konteyneri uchun scrollbarni majburiy ko'rsatamiz. */
 .order-tracking-scroll {
   scrollbar-width: thin; /* Firefox */
-  scrollbar-color: #a78bfa transparent; /* Firefox: thumb / track */
+  scrollbar-color: var(--bp-line-hover) transparent; /* Firefox: thumb / track */
 }
 .order-tracking-scroll::-webkit-scrollbar {
   display: block !important;
@@ -593,29 +593,29 @@
   background: transparent;
 }
 .order-tracking-scroll::-webkit-scrollbar-track {
-  background: rgba(139, 92, 246, 0.08);
+  background: var(--bp-brand-soft);
   border-radius: 8px;
   margin: 0 16px;
 }
 .order-tracking-scroll::-webkit-scrollbar-thumb {
-  background: linear-gradient(90deg, #818cf8, #a855f7);
+  background: var(--bp-primary-hover);
   border-radius: 8px;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
 .order-tracking-scroll::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(90deg, #6366f1, #9333ea);
+  background: var(--bp-primary);
   background-clip: padding-box;
   border: 2px solid transparent;
 }
 .dark .order-tracking-scroll {
-  scrollbar-color: #7c3aed transparent;
+  scrollbar-color: var(--bp-primary) transparent;
 }
 .dark .order-tracking-scroll::-webkit-scrollbar-track {
-  background: rgba(124, 58, 237, 0.15);
+  background: var(--bp-brand-soft);
 }
 .dark .order-tracking-scroll::-webkit-scrollbar-thumb {
-  background: linear-gradient(90deg, #6366f1, #8b5cf6);
+  background: var(--bp-primary);
   background-clip: padding-box;
   border: 2px solid transparent;
 }

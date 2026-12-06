@@ -11,7 +11,7 @@ import {
   MinusCircle,
   ShieldAlert,
   XCircle,
-} from "lucide-react";
+} from "../../../shared/ui/icons";
 import {
   useLdgAdmin,
   type LdgWebhookLog,

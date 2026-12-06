@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Button, CardHeader, PageHeader, Segmented, StatCard } from ".";
 
-describe("«Brend» dizayn komponentlari", () => {
+describe("«Okean» dizayn komponentlari", () => {
   it("PageHeader sarlavhani h1, izohni matn sifatida chiqaradi", () => {
     render(<PageHeader icon={<svg />} title="To'lovlar" subtitle="Kassa va to'lovlarni boshqarish" />);
     expect(screen.getByRole("heading", { level: 1, name: "To'lovlar" })).toBeInTheDocument();

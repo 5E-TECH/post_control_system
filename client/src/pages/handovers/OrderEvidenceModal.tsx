@@ -10,7 +10,7 @@ import {
   ScanLine,
   User,
   Warehouse,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 import type {
   HandoverBatchDetail,
   HandoverBatchOrder,

@@ -11,7 +11,7 @@ import { useTranslation } from "react-i18next";
 import { DatePicker, Pagination, Select, type PaginationProps } from "antd";
 import dayjs from "dayjs";
 import { useParamsHook } from "../../../../../shared/hooks/useParams";
-import { ChevronRight, Loader2, Clock, Calendar, CheckCircle, XCircle, Archive, Filter, X, FileSpreadsheet } from "lucide-react";
+import { ChevronRight, Loader2, Clock, Calendar, CheckCircle, XCircle, Archive, Filter, X, FileSpreadsheet } from "../../../../../shared/ui/icons";
 import { api } from "../../../../../shared/api";
 import { useApiNotification } from "../../../../../shared/hooks/useApiNotification";
 import { exportPostOrdersToExcel } from "../../../../../shared/helpers/export-post-orders-excel";
@@ -168,7 +168,7 @@ const CourierOldMails = () => {
     "flex items-center gap-1.5 text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5";
 
   const filterBar = (
-    <div className="flex-shrink-0 mb-4 rounded-2xl border border-gray-200 dark:border-gray-700/60 bg-white dark:bg-[#2A263D] p-4 shadow-sm">
+    <div className="flex-shrink-0 mb-4 rounded-2xl border border-gray-200 dark:border-gray-700/60 bg-white dark:bg-[#0E2A3E] p-4 shadow-sm">
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">

@@ -16,7 +16,7 @@ import {
   Search,
   X,
   Download,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 import { Select, DatePicker, Pagination, message } from "antd";
 import TextArea from "antd/es/input/TextArea";
 import dayjs from "dayjs";
@@ -225,14 +225,14 @@ const CardDetail = () => {
     cashboxFill.isPending;
 
   return (
-    <div className="min-h-full bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E] px-4 sm:px-6 py-6">
+    <div className="min-h-full bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233] px-4 sm:px-6 py-6">
       <div className="max-w-screen-2xl mx-auto flex gap-8 lg:gap-16 max-lg:flex-col">
         {/* LEFT — virtual karta */}
         <div className="lg:max-w-[520px] w-full">
           <div className="flex items-center gap-3 mb-6">
             <button
               onClick={() => navigate(-1)}
-              className="w-10 h-10 rounded-xl bg-white dark:bg-[#2A263D] border border-gray-200 dark:border-gray-700 flex items-center justify-center hover:bg-gray-50 dark:hover:bg-gray-800 transition-all cursor-pointer"
+              className="w-10 h-10 rounded-xl bg-white dark:bg-[#0E2A3E] border border-gray-200 dark:border-gray-700 flex items-center justify-center hover:bg-gray-50 dark:hover:bg-gray-800 transition-all cursor-pointer"
             >
               <ChevronLeft className="w-5 h-5 text-gray-600 dark:text-gray-300" />
             </button>
@@ -362,7 +362,7 @@ const CardDetail = () => {
           </div>
 
           {/* Sana oralig'i filtri */}
-          <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 p-4 sm:p-5 mb-4">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 p-4 sm:p-5 mb-4">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-purple-500/30">
@@ -459,7 +459,7 @@ const CardDetail = () => {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 overflow-hidden">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 overflow-hidden">
             <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-700/50 flex items-center justify-between">
               <h2 className="text-sm sm:text-base font-semibold text-gray-700 dark:text-gray-200 flex items-center gap-2">
                 <Clock className="w-4 h-4" />
@@ -583,7 +583,7 @@ const CardDetail = () => {
 
       {/* ===== Marketga to'lash (asosiy kassa dizayni) ===== */}
       <PaymentPopup isShow={modal === "market"} onClose={closeModal}>
-        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-[480px] max-md:w-[95%] overflow-hidden">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-2xl w-[480px] max-md:w-[95%] overflow-hidden">
           <div className="bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 px-6 py-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -635,7 +635,7 @@ const CardDetail = () => {
                   value={amount}
                   onChange={(e) => setAmount(fmt(parseAmount(e.target.value)))}
                   placeholder="0"
-                  className="w-full px-4 py-3 pr-16 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#312D4B] focus:border-blue-400 focus:ring-4 focus:ring-blue-100 dark:focus:ring-blue-900/30 outline-none transition-all text-lg font-semibold"
+                  className="w-full px-4 py-3 pr-16 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#113049] focus:border-blue-400 focus:ring-4 focus:ring-blue-100 dark:focus:ring-blue-900/30 outline-none transition-all text-lg font-semibold"
                 />
                 <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-medium text-gray-400">
                   UZS
@@ -654,12 +654,12 @@ const CardDetail = () => {
                 onChange={(e) => setComment(e.target.value)}
                 placeholder="Izoh..."
                 autoSize={{ minRows: 2, maxRows: 4 }}
-                className="!rounded-xl !border-2 !border-gray-200 dark:!border-gray-700 !bg-gray-50 dark:!bg-[#312D4B] dark:!text-white"
+                className="!rounded-xl !border-2 !border-gray-200 dark:!border-gray-700 !bg-gray-50 dark:!bg-[#113049] dark:!text-white"
               />
             </div>
           </div>
 
-          <div className="px-6 py-4 bg-gray-50 dark:bg-[#312D4B] border-t border-gray-100 dark:border-gray-800 flex gap-3 justify-end">
+          <div className="px-6 py-4 bg-gray-50 dark:bg-[#113049] border-t border-gray-100 dark:border-gray-800 flex gap-3 justify-end">
             <button
               onClick={closeModal}
               className="px-5 py-2.5 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 font-medium transition-all cursor-pointer"
@@ -689,7 +689,7 @@ const CardDetail = () => {
 
       {/* ===== Sarflash (chiqim) ===== */}
       <PaymentPopup isShow={modal === "spend"} onClose={closeModal}>
-        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-[480px] max-md:w-[95%] overflow-hidden">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-2xl w-[480px] max-md:w-[95%] overflow-hidden">
           <div className="bg-gradient-to-r from-red-500 via-rose-500 to-pink-500 px-6 py-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -720,7 +720,7 @@ const CardDetail = () => {
                   value={amount}
                   onChange={(e) => setAmount(fmt(parseAmount(e.target.value)))}
                   placeholder="0"
-                  className="w-full px-4 py-3 pr-16 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#312D4B] focus:border-red-400 focus:ring-4 focus:ring-red-100 dark:focus:ring-red-900/30 outline-none transition-all text-lg font-semibold"
+                  className="w-full px-4 py-3 pr-16 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#113049] focus:border-red-400 focus:ring-4 focus:ring-red-100 dark:focus:ring-red-900/30 outline-none transition-all text-lg font-semibold"
                 />
                 <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-medium text-gray-400">
                   UZS
@@ -739,12 +739,12 @@ const CardDetail = () => {
                 onChange={(e) => setComment(e.target.value)}
                 placeholder="Chiqim sababi (majburiy)"
                 autoSize={{ minRows: 2, maxRows: 4 }}
-                className="!rounded-xl !border-2 !border-gray-200 dark:!border-gray-700 !bg-gray-50 dark:!bg-[#312D4B] dark:!text-white"
+                className="!rounded-xl !border-2 !border-gray-200 dark:!border-gray-700 !bg-gray-50 dark:!bg-[#113049] dark:!text-white"
               />
             </div>
           </div>
 
-          <div className="px-6 py-4 bg-gray-50 dark:bg-[#312D4B] border-t border-gray-100 dark:border-gray-800 flex gap-3 justify-end">
+          <div className="px-6 py-4 bg-gray-50 dark:bg-[#113049] border-t border-gray-100 dark:border-gray-800 flex gap-3 justify-end">
             <button
               onClick={closeModal}
               className="px-5 py-2.5 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 font-medium transition-all cursor-pointer"
@@ -774,7 +774,7 @@ const CardDetail = () => {
 
       {/* ===== Kartaga qo'shish (kirim) ===== */}
       <PaymentPopup isShow={modal === "fill"} onClose={closeModal}>
-        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-[480px] max-md:w-[95%] overflow-hidden">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-2xl w-[480px] max-md:w-[95%] overflow-hidden">
           <div className="bg-gradient-to-r from-emerald-500 via-green-500 to-teal-500 px-6 py-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -805,7 +805,7 @@ const CardDetail = () => {
                   value={amount}
                   onChange={(e) => setAmount(fmt(parseAmount(e.target.value)))}
                   placeholder="0"
-                  className="w-full px-4 py-3 pr-16 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#312D4B] focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100 dark:focus:ring-emerald-900/30 outline-none transition-all text-lg font-semibold"
+                  className="w-full px-4 py-3 pr-16 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#113049] focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100 dark:focus:ring-emerald-900/30 outline-none transition-all text-lg font-semibold"
                 />
                 <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-medium text-gray-400">
                   UZS
@@ -821,12 +821,12 @@ const CardDetail = () => {
                 onChange={(e) => setComment(e.target.value)}
                 placeholder="Kirim sababi (majburiy)"
                 autoSize={{ minRows: 2, maxRows: 4 }}
-                className="!rounded-xl !border-2 !border-gray-200 dark:!border-gray-700 !bg-gray-50 dark:!bg-[#312D4B] dark:!text-white"
+                className="!rounded-xl !border-2 !border-gray-200 dark:!border-gray-700 !bg-gray-50 dark:!bg-[#113049] dark:!text-white"
               />
             </div>
           </div>
 
-          <div className="px-6 py-4 bg-gray-50 dark:bg-[#312D4B] border-t border-gray-100 dark:border-gray-800 flex gap-3 justify-end">
+          <div className="px-6 py-4 bg-gray-50 dark:bg-[#113049] border-t border-gray-100 dark:border-gray-800 flex gap-3 justify-end">
             <button
               onClick={closeModal}
               className="px-5 py-2.5 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 font-medium transition-all cursor-pointer"

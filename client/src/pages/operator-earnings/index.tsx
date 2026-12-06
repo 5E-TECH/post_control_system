@@ -20,7 +20,7 @@ import {
   X,
   ArrowDownLeft,
   ArrowUpRight,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 import { DatePicker } from "antd";
 import dayjs from "dayjs";
 import CountUp from "react-countup";
@@ -133,7 +133,7 @@ const OperatorEarnings = () => {
 
           {/* Gradient Balance Card */}
           <div className="w-full max-w-[500px]">
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#1a1f4e] via-[#2d1b69] to-[#6b1d5c] text-white shadow-2xl h-[180px] sm:h-[200px]">
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#071A28] via-[#0B3B5C] to-[#0B3B5C] text-white shadow-2xl h-[180px] sm:h-[200px]">
               {/* Background pattern */}
               <div className="absolute inset-0 opacity-10">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-white rounded-full -translate-y-1/2 translate-x-1/2" />
@@ -187,7 +187,7 @@ const OperatorEarnings = () => {
 
           {/* Jami / To'langan — compact row */}
           <div className="mt-3 flex gap-2 max-w-[500px]">
-            <div className="flex-1 bg-white dark:bg-[#2A263D] rounded-xl px-3 py-2.5 border border-gray-100 dark:border-gray-800 flex items-center gap-2.5">
+            <div className="flex-1 bg-white dark:bg-[#0E2A3E] rounded-xl px-3 py-2.5 border border-gray-100 dark:border-gray-800 flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center flex-shrink-0">
                 <TrendingUp size={15} className="text-emerald-500" />
               </div>
@@ -198,7 +198,7 @@ const OperatorEarnings = () => {
                 </p>
               </div>
             </div>
-            <div className="flex-1 bg-white dark:bg-[#2A263D] rounded-xl px-3 py-2.5 border border-gray-100 dark:border-gray-800 flex items-center gap-2.5">
+            <div className="flex-1 bg-white dark:bg-[#0E2A3E] rounded-xl px-3 py-2.5 border border-gray-100 dark:border-gray-800 flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
                 <CreditCard size={15} className="text-blue-500" />
               </div>
@@ -213,7 +213,7 @@ const OperatorEarnings = () => {
 
           {/* Komissiya Badge */}
           {commission && (
-            <div className="mt-4 bg-white dark:bg-[#2A263D] rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-800 flex items-center gap-3">
+            <div className="mt-4 bg-white dark:bg-[#0E2A3E] rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-800 flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
                 {commission.commission_type === "percent" ? (
                   <Percent className="w-5 h-5 text-white" />
@@ -238,7 +238,7 @@ const OperatorEarnings = () => {
         {/* Right Section */}
         <div className="w-full lg:flex-1">
           {/* Date Filter */}
-          <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 p-5 mb-6">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 p-5 mb-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-purple-500/30">
@@ -276,7 +276,7 @@ const OperatorEarnings = () => {
                       setFromDate(dates?.[0] ? dates[0].format("YYYY-MM-DD") : undefined);
                       setToDate(dates?.[1] ? dates[1].format("YYYY-MM-DD") : undefined);
                     }}
-                    className="w-64 dark:bg-[#342d4a]! dark:border-[#4b3b6a]! dark:[&_.ant-picker-input>input]:text-white! dark:[&_.ant-picker-input>input]:placeholder-gray-300!"
+                    className="w-64 dark:bg-[#123349]! dark:border-[#1F4A64]! dark:[&_.ant-picker-input>input]:text-white! dark:[&_.ant-picker-input>input]:placeholder-gray-300!"
                   />
                 ) : (
                   <CustomCalendar
@@ -351,7 +351,7 @@ const OperatorEarnings = () => {
               onClick={() => setActiveTab("earnings")}
               className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer flex items-center justify-center gap-2 ${
                 activeTab === "earnings"
-                  ? "bg-white dark:bg-[#2A263D] text-purple-700 dark:text-purple-300 shadow-sm"
+                  ? "bg-white dark:bg-[#0E2A3E] text-purple-700 dark:text-purple-300 shadow-sm"
                   : "text-gray-500 dark:text-gray-400"
               }`}
             >
@@ -362,7 +362,7 @@ const OperatorEarnings = () => {
               onClick={() => setActiveTab("payments")}
               className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer flex items-center justify-center gap-2 ${
                 activeTab === "payments"
-                  ? "bg-white dark:bg-[#2A263D] text-purple-700 dark:text-purple-300 shadow-sm"
+                  ? "bg-white dark:bg-[#0E2A3E] text-purple-700 dark:text-purple-300 shadow-sm"
                   : "text-gray-500 dark:text-gray-400"
               }`}
             >
@@ -373,9 +373,9 @@ const OperatorEarnings = () => {
 
           {/* Earnings History */}
           {activeTab === "earnings" && (
-            <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 overflow-hidden">
+            <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 overflow-hidden">
               {/* Header */}
-              <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800 bg-gradient-to-r from-gray-50 to-white dark:from-[#312D4B] dark:to-[#2A263D]">
+              <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800 bg-gradient-to-r from-gray-50 to-white dark:from-[#113049] dark:to-[#0E2A3E]">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-purple-500/30">
@@ -522,9 +522,9 @@ const OperatorEarnings = () => {
 
           {/* Payment History */}
           {activeTab === "payments" && (
-            <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 overflow-hidden">
+            <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 overflow-hidden">
               {/* Header */}
-              <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800 bg-gradient-to-r from-gray-50 to-white dark:from-[#312D4B] dark:to-[#2A263D]">
+              <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800 bg-gradient-to-r from-gray-50 to-white dark:from-[#113049] dark:to-[#0E2A3E]">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-purple-500/30">

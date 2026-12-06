@@ -9,7 +9,7 @@ import {
   Truck,
   Webhook,
   XCircle,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 import { useElchiAdmin, type ElchiStats } from "../../../../shared/api/hooks/useElchiAdmin";
 import { useElchiConfig, type ElchiReadiness } from "../../../../shared/api/hooks/useElchiConfig";
 

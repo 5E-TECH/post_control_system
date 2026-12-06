@@ -1,4 +1,4 @@
-import { Trash2, Loader2, Phone, User } from "lucide-react";
+import { Trash2, Loader2, Phone, User } from "../../../../shared/ui/icons";
 import { memo, useEffect, useState, type FC } from "react";
 import TableSkeleton from "../../../orders/components/ordersTabelSkeleton/ordersTableSkeleton";
 import { useTranslation } from "react-i18next";

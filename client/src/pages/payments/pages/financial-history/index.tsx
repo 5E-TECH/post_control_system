@@ -22,7 +22,7 @@ import {
   Clock,
   Sparkles,
   Cpu,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 import { useTranslation } from "react-i18next";
 import { useCashBox } from "../../../../shared/api/hooks/useCashbox";
 import { useHistory } from "../../../../shared/api/hooks/useHistory";
@@ -97,7 +97,7 @@ const DetailPopup = ({ item, onClose }: { item: any; onClose: () => void }) => {
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" onClick={onClose}>
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
       <div
-        className="relative bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden"
+        className="relative bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -269,12 +269,12 @@ const FinancialHistory: React.FC = () => {
   const isPositive = currentSituation >= 0;
 
   const barChartData = [
-    { name: "Kassa", value: kassa, color: "#8B5CF6" },
+    { name: "Kassa", value: kassa, color: "#0E7490" },
     { name: "Kuryerlar", value: totalCourier, color: totalCourier >= 0 ? "#10B981" : "#EF4444" },
     { name: "Marketlar", value: totalMarket, color: totalMarket >= 0 ? "#10B981" : "#EF4444" },
   ];
   const pieChartData = [
-    { name: "Kassa", value: Math.abs(kassa), color: "#8B5CF6" },
+    { name: "Kassa", value: Math.abs(kassa), color: "#0E7490" },
     { name: "Kuryerlar", value: Math.abs(totalCourier), color: totalCourier >= 0 ? "#10B981" : "#EF4444" },
     { name: "Marketlar", value: Math.abs(totalMarket), color: totalMarket >= 0 ? "#10B981" : "#EF4444" },
   ].filter((i) => i.value > 0);
@@ -333,7 +333,7 @@ const FinancialHistory: React.FC = () => {
       {/* ========== 3 KARTA ========== */}
       <div className="max-w-screen-xl mx-auto px-4 sm:px-6 -mt-6">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-white dark:bg-[#2A263D] rounded-xl shadow-lg p-5 border border-gray-100 dark:border-gray-800">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-xl shadow-lg p-5 border border-gray-100 dark:border-gray-800">
             <div className="flex items-center gap-3 mb-3">
               <div className="w-10 h-10 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center"><Building2 className="w-5 h-5 text-purple-600" /></div>
               <div><span className="text-sm font-medium text-gray-500">{th("kassa")}</span><p className="text-xs text-purple-500">Mavjud mablag'</p></div>
@@ -359,14 +359,14 @@ const FinancialHistory: React.FC = () => {
 
       {/* ========== TABS ========== */}
       <div className="max-w-screen-xl mx-auto px-4 sm:px-6 mt-6">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 bg-gray-100 dark:bg-[#1E1B2E] rounded-2xl p-1.5 gap-1.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 bg-gray-100 dark:bg-[#0B2233] rounded-2xl p-1.5 gap-1.5">
           {tabs.map((tab) => (
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key)}
               className={`flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold transition-all duration-200 ${
                 activeTab === tab.key
-                  ? "bg-white dark:bg-[#2A263D] text-indigo-600 dark:text-indigo-400 shadow-md"
+                  ? "bg-white dark:bg-[#0E2A3E] text-indigo-600 dark:text-indigo-400 shadow-md"
                   : "text-gray-500 dark:text-gray-400 hover:bg-white/50 dark:hover:bg-white/5 hover:text-gray-700 dark:hover:text-gray-300"
               }`}
             >
@@ -381,7 +381,7 @@ const FinancialHistory: React.FC = () => {
       {activeTab === "overview" && (
         <div className="max-w-screen-xl mx-auto px-4 sm:px-6 py-6 space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white dark:bg-[#2A263D] rounded-xl shadow-lg p-5 border border-gray-100 dark:border-gray-800">
+            <div className="bg-white dark:bg-[#0E2A3E] rounded-xl shadow-lg p-5 border border-gray-100 dark:border-gray-800">
               <h3 className="font-semibold text-gray-800 dark:text-white mb-4">Moliyaviy ko'rsatkichlar</h3>
               {balanceLoading ? <SkeletonBox className="w-full h-[200px]" /> : (
                 <ResponsiveContainer width="100%" height={200}>
@@ -394,7 +394,7 @@ const FinancialHistory: React.FC = () => {
                 </ResponsiveContainer>
               )}
             </div>
-            <div className="bg-white dark:bg-[#2A263D] rounded-xl shadow-lg p-5 border border-gray-100 dark:border-gray-800">
+            <div className="bg-white dark:bg-[#0E2A3E] rounded-xl shadow-lg p-5 border border-gray-100 dark:border-gray-800">
               <h3 className="font-semibold text-gray-800 dark:text-white mb-4">Taqsimot</h3>
               {balanceLoading ? <SkeletonBox className="w-full h-[200px]" /> : (
                 <ResponsiveContainer width="100%" height={200}>
@@ -413,7 +413,7 @@ const FinancialHistory: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white dark:bg-[#2A263D] rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div className="bg-white dark:bg-[#0E2A3E] rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
                 <div className="flex items-center gap-3"><div className="w-9 h-9 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center"><Store className="w-4 h-4 text-purple-600" /></div><div><h3 className="font-semibold text-gray-800 dark:text-white">{th("markets")}</h3><p className="text-xs text-gray-400">Marketlar bilan hisob-kitob</p></div></div>
                 <span className="text-sm font-medium text-gray-500">{markets?.length || 0} ta</span>
@@ -431,7 +431,7 @@ const FinancialHistory: React.FC = () => {
                 <span className={`text-lg font-bold ${totalMarket >= 0 ? "text-emerald-600" : "text-red-600"}`}>{Number(totalMarket).toLocaleString()} UZS</span>
               </div>
             </div>
-            <div className="bg-white dark:bg-[#2A263D] rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div className="bg-white dark:bg-[#0E2A3E] rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
                 <div className="flex items-center gap-3"><div className="w-9 h-9 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center"><Truck className="w-4 h-4 text-blue-600" /></div><div><h3 className="font-semibold text-gray-800 dark:text-white">{th("couriers")}</h3><p className="text-xs text-gray-400">Kuryerlar bilan hisob-kitob</p></div></div>
                 <span className="text-sm font-medium text-gray-500">{couriers?.length || 0} ta</span>
@@ -484,7 +484,7 @@ const FinancialHistory: React.FC = () => {
                 className={`flex items-center gap-1.5 h-10 px-3 rounded-xl border shadow-sm text-sm transition-colors ${
                   filters.sourceType
                     ? "bg-indigo-50 dark:bg-indigo-900/20 border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300"
-                    : "bg-white dark:bg-[#28243D] border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300"
+                    : "bg-white dark:bg-[#071A28] border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300"
                 }`}
               >
                 <Tag size={14} />
@@ -492,7 +492,7 @@ const FinancialHistory: React.FC = () => {
                 <ChevronDown size={14} className={`transition-transform ${sourceDropdownOpen ? "rotate-180" : ""}`} />
               </button>
               {sourceDropdownOpen && (
-                <div className="absolute top-full mt-1 left-0 z-50 bg-white dark:bg-[#28243D] border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl overflow-hidden min-w-[220px]">
+                <div className="absolute top-full mt-1 left-0 z-50 bg-white dark:bg-[#071A28] border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl overflow-hidden min-w-[220px]">
                   <button
                     onClick={() => { setFilters((p) => { const n = { ...p }; delete n.sourceType; return n; }); setSourceDropdownOpen(false); }}
                     className={`w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors ${!filters.sourceType ? "text-indigo-600 font-medium bg-indigo-50 dark:bg-indigo-900/20" : "text-gray-700 dark:text-gray-300"}`}
@@ -609,7 +609,7 @@ const FinancialHistory: React.FC = () => {
                     className={`h-10 px-4 rounded-xl text-sm font-medium border transition-all ${
                       isActive
                         ? "bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-200 dark:shadow-indigo-900/40"
-                        : "bg-white dark:bg-[#28243D] border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400"
+                        : "bg-white dark:bg-[#071A28] border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400"
                     }`}
                   >
                     {preset.label}

@@ -29,7 +29,7 @@ import {
   CheckCircle,
   RefreshCw,
   Camera,
-} from "lucide-react";
+} from "../../../../../shared/ui/icons";
 
 const CourierMailDetail = () => {
   const { t } = useTranslation("mails");
@@ -248,20 +248,20 @@ const CourierMailDetail = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E] flex items-center justify-center">
+      <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233] flex items-center justify-center">
         <Loader2 className="w-10 h-10 animate-spin text-blue-500" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E]">
+    <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233]">
       <div className="max-w-screen-xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
         {/* Header */}
         <div className="flex items-center gap-3 mb-4">
           <button
             onClick={handleBack}
-            className="w-10 h-10 rounded-xl bg-white dark:bg-[#2A263D] shadow-sm flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#3d3759] transition-colors"
+            className="w-10 h-10 rounded-xl bg-white dark:bg-[#0E2A3E] shadow-sm flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#17384F] transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
@@ -309,7 +309,7 @@ const CourierMailDetail = () => {
             <button
               type="button"
               onClick={() => setCameraOpen(true)}
-              className="w-full bg-white dark:bg-[#2A263D] px-4 py-3 flex items-center justify-center gap-2 text-emerald-600 dark:text-emerald-400 font-semibold text-sm active:bg-emerald-50 dark:active:bg-emerald-900/20 transition-colors"
+              className="w-full bg-white dark:bg-[#0E2A3E] px-4 py-3 flex items-center justify-center gap-2 text-emerald-600 dark:text-emerald-400 font-semibold text-sm active:bg-emerald-50 dark:active:bg-emerald-900/20 transition-colors"
             >
               <Camera className="w-5 h-5" />
               Telefon kamerasi bilan skanerlash
@@ -377,7 +377,7 @@ const CourierMailDetail = () => {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-2 gap-3 mb-4">
-          <div className="bg-white dark:bg-[#2A263D] rounded-xl p-3 sm:p-4 shadow-sm">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-xl p-3 sm:p-4 shadow-sm">
             <div className="flex items-center gap-2 mb-1">
               <Package className="w-4 h-4 text-blue-500" />
               <span className="text-xs text-gray-500 dark:text-gray-400">
@@ -390,7 +390,7 @@ const CourierMailDetail = () => {
             </p>
           </div>
 
-          <div className="bg-white dark:bg-[#2A263D] rounded-xl p-3 sm:p-4 shadow-sm">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-xl p-3 sm:p-4 shadow-sm">
             <div className="flex items-center gap-2 mb-1">
               <CheckCircle2 className="w-4 h-4 text-green-500" />
               <span className="text-xs text-gray-500 dark:text-gray-400">
@@ -415,7 +415,7 @@ const CourierMailDetail = () => {
               placeholder="Mijoz ismi, telefon yoki tuman..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-11 pl-10 pr-4 rounded-xl bg-white dark:bg-[#2A263D] border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+              className="w-full h-11 pl-10 pr-4 rounded-xl bg-white dark:bg-[#0E2A3E] border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
             />
           </div>
         </div>
@@ -451,7 +451,7 @@ const CourierMailDetail = () => {
         {/* Orders List */}
         <div className="space-y-3">
           {filteredOrders.length === 0 ? (
-            <div className="bg-white dark:bg-[#2A263D] rounded-xl p-8 text-center">
+            <div className="bg-white dark:bg-[#0E2A3E] rounded-xl p-8 text-center">
               <Package className="w-12 h-12 mx-auto text-gray-300 dark:text-gray-600 mb-3" />
               <p className="text-gray-500 dark:text-gray-400">
                 {searchQuery
@@ -472,7 +472,7 @@ const CourierMailDetail = () => {
                 <div
                   key={order.id}
                   onClick={() => allowSelectClick && toggleSelect(order.id)}
-                  className={`bg-white dark:bg-[#2A263D] rounded-xl p-4 shadow-sm transition-all ${
+                  className={`bg-white dark:bg-[#0E2A3E] rounded-xl p-4 shadow-sm transition-all ${
                     allowSelectClick ? "cursor-pointer active:scale-[0.98]" : ""
                   } ${
                     isSelected && allowSelectClick

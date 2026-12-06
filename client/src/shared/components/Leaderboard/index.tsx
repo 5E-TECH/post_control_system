@@ -9,7 +9,7 @@ import {
   Star,
   ChevronDown,
   ChevronUp,
-} from "lucide-react";
+} from "../../ui/icons";
 import { Button, Card, EmptyState, TONE_SOFT, type Tone } from "../../ui/bp";
 
 interface LeaderboardItem {

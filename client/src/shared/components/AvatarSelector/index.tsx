@@ -14,20 +14,20 @@ import {
   HeadphonesIcon,
   Bot,
   Check,
-} from "lucide-react";
+} from "../../ui/icons";
 
 // Avatar variantlari - har biri unikal ID va icon bilan
 export const avatarVariants = [
   { id: "user-1", icon: User, bg: "from-blue-500 to-cyan-500" },
-  { id: "user-2", icon: UserCircle, bg: "from-purple-500 to-indigo-500" },
+  { id: "user-2", icon: UserCircle, bg: "from-indigo-500 to-indigo-700" },
   { id: "user-3", icon: Users, bg: "from-green-500 to-emerald-500" },
   { id: "crown", icon: Crown, bg: "from-amber-500 to-orange-500" },
   { id: "briefcase", icon: Briefcase, bg: "from-slate-600 to-slate-800" },
   { id: "building", icon: Building2, bg: "from-teal-500 to-cyan-600" },
   { id: "package", icon: Package, bg: "from-rose-500 to-pink-500" },
-  { id: "headphones", icon: HeadphonesIcon, bg: "from-violet-500 to-purple-600" },
+  { id: "headphones", icon: HeadphonesIcon, bg: "from-indigo-500 to-indigo-700" },
   { id: "bot", icon: Bot, bg: "from-sky-500 to-blue-600" },
-  { id: "shield", icon: ShieldCheck, bg: "from-red-500 to-rose-600" },
+  { id: "shield", icon: ShieldCheck, bg: "from-[#0E7490] to-[#0B3B5C]" },
   { id: "store", icon: Store, bg: "from-emerald-500 to-green-600" },
   { id: "truck", icon: Truck, bg: "from-orange-500 to-amber-600" },
 ];
@@ -79,22 +79,28 @@ export const AvatarDisplay = memo(
       xl: "w-20 h-20",
     };
 
+    // Okean: avatar doira, ichida oq ikonka. Kichik (header, menyu) —
+    // chegarasiz; katta (profil) — karta rangidagi chegara bilan.
+    const frame =
+      size === "sm"
+        ? ""
+        : "border-4 border-bp-card shadow-bp-hover";
+
     return (
       <div
         onClick={onClick}
         className={`
           ${sizeClasses[size]}
-          rounded-2xl
+          rounded-full
           bg-gradient-to-br ${avatar.bg}
-          flex items-center justify-center
-          shadow-xl
-          border-4 border-white dark:border-[#1e1e2d]
+          flex shrink-0 items-center justify-center
+          ${frame}
           ${editable ? "cursor-pointer hover:scale-105 transition-transform relative group" : ""}
         `}
       >
         <Icon className={`${iconSizes[size]} text-white`} />
         {editable && (
-          <div className="absolute inset-0 bg-black/40 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/40 rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
             <span className="text-white text-xs font-medium">O'zgartirish</span>
           </div>
         )}
@@ -135,7 +141,7 @@ const AvatarSelectorModal = ({
       onCancel={onClose}
       title={
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-[#8C57FF] to-[#6366F1] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-[#0E7490] to-[#0891B2] flex items-center justify-center">
             <UserCircle className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -170,12 +176,12 @@ const AvatarSelectorModal = ({
                   flex items-center justify-center
                   cursor-pointer
                   transition-all duration-200
-                  ${isSelected ? "ring-4 ring-[#8C57FF] ring-offset-2 scale-105" : "hover:scale-105"}
+                  ${isSelected ? "ring-4 ring-[#0E7490] ring-offset-2 scale-105" : "hover:scale-105"}
                 `}
               >
                 <Icon className="w-10 h-10 text-white" />
                 {isSelected && (
-                  <div className="absolute -top-2 -right-2 w-6 h-6 bg-[#8C57FF] rounded-full flex items-center justify-center">
+                  <div className="absolute -top-2 -right-2 w-6 h-6 bg-[#0E7490] rounded-full flex items-center justify-center">
                     <Check className="w-4 h-4 text-white" />
                   </div>
                 )}
@@ -194,7 +200,7 @@ const AvatarSelectorModal = ({
           <button
             onClick={handleSelect}
             disabled={!selectedId || loading}
-            className="flex-1 h-11 rounded-lg bg-[#8C57FF] hover:bg-[#7C3AED] text-white font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 h-11 rounded-lg bg-[#0E7490] hover:bg-[#0E7490] text-white font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? "Saqlanmoqda..." : "Saqlash"}
           </button>

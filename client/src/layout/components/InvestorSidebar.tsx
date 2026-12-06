@@ -1,10 +1,11 @@
 import { memo } from "react";
-import { LayoutDashboard, Banknote, Activity, UserRound, PieChart } from "lucide-react";
+import { LayoutDashboard, Banknote, Activity, UserRound, PieChart } from "../../shared/ui/icons";
 import SidebarNav from "./SidebarNav";
+import { bottomSlots, type RoleNavProps } from "./navSlots";
 import { useTranslation } from "react-i18next";
 
-const InvestorSidebar = () => {
-  const { t } = useTranslation(["investor"]);
+const InvestorSidebar = ({ variant }: RoleNavProps) => {
+  const { t } = useTranslation(["investor", "sidebar", "header"]);
 
   const links = [
     {
@@ -30,7 +31,7 @@ const InvestorSidebar = () => {
     { to: "/profile", icon: <UserRound />, label: t("navProfile", "Profil") },
   ];
 
-  return <SidebarNav links={links} />;
+  return <SidebarNav links={links} variant={variant} bottom={bottomSlots("investor", t)} />;
 };
 
 export default memo(InvestorSidebar);

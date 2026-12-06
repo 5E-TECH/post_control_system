@@ -11,7 +11,7 @@ import {
   Loader2,
   Banknote,
   CreditCard,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 import { useCashBox } from "../../shared/api/hooks/useCashbox";
 import { useInvestorAdmin } from "../../shared/api/hooks/useInvestorAdmin";
 import { formatMoney } from "../investor/components/format";
@@ -60,14 +60,14 @@ const CashboxPayInvestor = () => {
   };
 
   const field =
-    "w-full h-11 pl-10 pr-4 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all";
+    "w-full h-11 pl-10 pr-4 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all";
 
   return (
-    <div className="min-h-full bg-gradient-to-br from-gray-50 via-amber-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E] p-4 sm:p-6">
+    <div className="min-h-full bg-gradient-to-br from-gray-50 via-amber-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233] p-4 sm:p-6">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="flex items-center gap-3 mb-5">
-          <button onClick={() => navigate(-1)} className="w-10 h-10 rounded-xl bg-white dark:bg-[#2A263D] border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#352F4A]">
+          <button onClick={() => navigate(-1)} className="w-10 h-10 rounded-xl bg-white dark:bg-[#0E2A3E] border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#123349]">
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg">
@@ -85,7 +85,7 @@ const CashboxPayInvestor = () => {
 
         <div className="grid lg:grid-cols-5 gap-5 items-start">
           {/* Forma */}
-          <div className="lg:col-span-3 bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 p-5 sm:p-6 flex flex-col gap-4">
+          <div className="lg:col-span-3 bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 p-5 sm:p-6 flex flex-col gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
                 {t("investor", "Investor")} <span className="text-red-500">*</span>
@@ -156,11 +156,11 @@ const CashboxPayInvestor = () => {
                   <p className="text-xs opacity-90">{t("undistributed", "Taqsimlanmagan qoldiq")}</p>
                   <p className="text-2xl font-bold mt-0.5">{formatMoney(s.undistributed)}</p>
                 </div>
-                <div className="bg-white dark:bg-[#2A263D] rounded-2xl p-4 border border-gray-100 dark:border-gray-700/50">
+                <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl p-4 border border-gray-100 dark:border-gray-700/50">
                   <p className="text-xs text-gray-500 dark:text-gray-400">{t("accruedShare", "Hisoblangan foyda")}</p>
                   <p className="text-lg font-bold text-gray-800 dark:text-white">{formatMoney(s.accruedProfitShare)}</p>
                 </div>
-                <div className="bg-white dark:bg-[#2A263D] rounded-2xl p-4 border border-gray-100 dark:border-gray-700/50">
+                <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl p-4 border border-gray-100 dark:border-gray-700/50">
                   <p className="text-xs text-gray-500 dark:text-gray-400">{t("totalDistributions", "Jami to'langan")}</p>
                   <p className="text-lg font-bold text-gray-800 dark:text-white">{formatMoney(s.distributionsPaid)}</p>
                 </div>
@@ -171,7 +171,7 @@ const CashboxPayInvestor = () => {
                 </div>
               </>
             ) : (
-              <div className="bg-white dark:bg-[#2A263D] rounded-2xl p-4 border border-gray-100 dark:border-gray-700/50 text-sm text-gray-400">
+              <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl p-4 border border-gray-100 dark:border-gray-700/50 text-sm text-gray-400">
                 {t("selectInvestor", "Investorni tanlang")}
               </div>
             )}

@@ -19,7 +19,7 @@ import {
   X,
   Printer,
   FileSpreadsheet,
-} from "lucide-react";
+} from "../../../../../shared/ui/icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "../../../../../shared/api";
 import { useSelector } from "react-redux";
@@ -336,7 +336,7 @@ const OldMails = () => {
     "flex items-center gap-1.5 text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5";
 
   const filterBar = (
-    <div className="flex-shrink-0 mb-4 rounded-2xl border border-gray-200 dark:border-gray-700/60 bg-white dark:bg-[#2A263D] p-4 shadow-sm">
+    <div className="flex-shrink-0 mb-4 rounded-2xl border border-gray-200 dark:border-gray-700/60 bg-white dark:bg-[#0E2A3E] p-4 shadow-sm">
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">

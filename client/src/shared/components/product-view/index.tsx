@@ -1,5 +1,5 @@
 import { Pagination, type PaginationProps } from "antd";
-import { Trash2, Package, Store, Loader2, Edit, X, Upload, ImageIcon } from "lucide-react";
+import { Trash2, Package, Store, Loader2, Edit, X, Upload, ImageIcon } from "../../ui/icons";
 import { memo, type FC, useRef } from "react";
 import { useProduct } from "../../api/hooks/useProduct";
 import ConfirmPopup from "../confirmPopup";
@@ -357,9 +357,9 @@ const ProductView: FC<IProps> = ({ data, total }) => {
           />
 
           {/* Modal */}
-          <div className="relative bg-white dark:bg-[#2A263D] rounded-xl sm:rounded-2xl shadow-2xl w-full max-w-md overflow-hidden max-h-[90vh] overflow-y-auto">
+          <div className="relative bg-white dark:bg-[#0E2A3E] rounded-xl sm:rounded-2xl shadow-2xl w-full max-w-md overflow-hidden max-h-[90vh] overflow-y-auto">
             {/* Header */}
-            <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 dark:border-gray-700/50 sticky top-0 bg-white dark:bg-[#2A263D] z-10">
+            <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 dark:border-gray-700/50 sticky top-0 bg-white dark:bg-[#0E2A3E] z-10">
               <h3 className="text-base sm:text-lg font-bold text-gray-800 dark:text-white flex items-center gap-2">
                 <Edit className="w-4 h-4 sm:w-5 sm:h-5 text-purple-500" />
                 Mahsulotni tahrirlash
@@ -423,13 +423,13 @@ const ProductView: FC<IProps> = ({ data, total }) => {
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
                   placeholder="Mahsulot nomini kiriting"
-                  className="w-full px-3 sm:px-4 py-2.5 sm:py-3 text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1E1B2E] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition-all"
+                  className="w-full px-3 sm:px-4 py-2.5 sm:py-3 text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#0B2233] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition-all"
                 />
               </div>
             </div>
 
             {/* Footer */}
-            <div className="flex items-center gap-2 sm:gap-3 px-4 sm:px-6 py-3 sm:py-4 border-t border-gray-100 dark:border-gray-700/50 bg-gray-50 dark:bg-[#1E1B2E] sticky bottom-0">
+            <div className="flex items-center gap-2 sm:gap-3 px-4 sm:px-6 py-3 sm:py-4 border-t border-gray-100 dark:border-gray-700/50 bg-gray-50 dark:bg-[#0B2233] sticky bottom-0">
               <button
                 onClick={closeEditModal}
                 className="flex-1 px-3 sm:px-4 py-2 sm:py-2.5 text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"

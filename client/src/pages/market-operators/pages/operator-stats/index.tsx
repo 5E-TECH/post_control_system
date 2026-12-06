@@ -19,7 +19,7 @@ import {
   History,
   Plus,
   X,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 import { returnStageDisplay } from "../../../../shared/lib/returnStage";
 import { useTranslation } from "react-i18next";
 
@@ -157,7 +157,7 @@ const OperatorStats = () => {
       ) : (
         <>
           {/* Operator Info */}
-          <div className="bg-white dark:bg-[#2A263D] rounded-2xl border border-gray-100 dark:border-gray-700/50 p-5 mb-5">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl border border-gray-100 dark:border-gray-700/50 p-5 mb-5">
             <div className="flex flex-col sm:flex-row gap-4">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
@@ -223,7 +223,7 @@ const OperatorStats = () => {
 
           {/* Success Rate + Revenue */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
-            <div className="bg-white dark:bg-[#2A263D] rounded-2xl border border-gray-100 dark:border-gray-700/50 p-5">
+            <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl border border-gray-100 dark:border-gray-700/50 p-5">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-sm font-semibold text-gray-700 dark:text-gray-200">
                   Muvaffaqiyat darajasi
@@ -239,7 +239,7 @@ const OperatorStats = () => {
                 />
               </div>
             </div>
-            <div className="bg-white dark:bg-[#2A263D] rounded-2xl border border-gray-100 dark:border-gray-700/50 p-5 flex flex-col justify-between">
+            <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl border border-gray-100 dark:border-gray-700/50 p-5 flex flex-col justify-between">
               <div className="flex items-center gap-2 mb-2">
                 <TrendingUp className="w-4 h-4 text-purple-500" />
                 <span className="text-sm font-semibold text-gray-700 dark:text-gray-200">
@@ -315,7 +315,7 @@ const OperatorStats = () => {
               </div>
 
               {/* Commission info */}
-              <div className="bg-white dark:bg-[#2A263D] rounded-2xl border border-gray-100 dark:border-gray-700/50 p-4 mb-5 flex items-center justify-between">
+              <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl border border-gray-100 dark:border-gray-700/50 p-4 mb-5 flex items-center justify-between">
                 <div className="text-sm text-gray-600 dark:text-gray-300">
                   Har bir sotuvdan komissiya:
                   <span className="font-bold text-indigo-600 dark:text-indigo-400 ml-2">
@@ -360,14 +360,14 @@ const OperatorStats = () => {
                       value={payAmount}
                       onChange={(e) => setPayAmount(e.target.value)}
                       placeholder={`Maksimum: ${fmt(bal.balance)}`}
-                      className="w-full h-9 px-3 text-sm rounded-xl border border-indigo-200 dark:border-indigo-600 bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                      className="w-full h-9 px-3 text-sm rounded-xl border border-indigo-200 dark:border-indigo-600 bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all"
                     />
                     <input
                       type="text"
                       value={payNote}
                       onChange={(e) => setPayNote(e.target.value)}
                       placeholder="Izoh (ixtiyoriy)"
-                      className="w-full h-9 px-3 text-sm rounded-xl border border-indigo-200 dark:border-indigo-600 bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                      className="w-full h-9 px-3 text-sm rounded-xl border border-indigo-200 dark:border-indigo-600 bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all"
                     />
                     <button
                       onClick={handlePay}
@@ -385,7 +385,7 @@ const OperatorStats = () => {
               )}
 
               {/* Payment History */}
-              <div className="bg-white dark:bg-[#2A263D] rounded-2xl border border-gray-100 dark:border-gray-700/50 overflow-hidden mb-5">
+              <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl border border-gray-100 dark:border-gray-700/50 overflow-hidden mb-5">
                 <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-700/50 flex items-center gap-2">
                   <History className="w-4 h-4 text-gray-500" />
                   <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-200">
@@ -425,7 +425,7 @@ const OperatorStats = () => {
           ) : null}
 
           {/* Recent Orders Table */}
-          <div className="bg-white dark:bg-[#2A263D] rounded-2xl border border-gray-100 dark:border-gray-700/50 overflow-hidden">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl border border-gray-100 dark:border-gray-700/50 overflow-hidden">
             <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-700/50">
               <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-200">
                 So'nggi buyurtmalar
@@ -444,7 +444,7 @@ const OperatorStats = () => {
                 {stats.recent_orders.map((order: any, idx: number) => (
                   <div
                     key={order.id}
-                    className="flex items-center justify-between px-5 py-3 hover:bg-gray-50 dark:hover:bg-[#312D4B] transition-colors"
+                    className="flex items-center justify-between px-5 py-3 hover:bg-gray-50 dark:hover:bg-[#113049] transition-colors"
                   >
                     <div className="flex items-center gap-3">
                       <span className="text-xs text-gray-400 w-5 text-right">

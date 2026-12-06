@@ -15,7 +15,7 @@ import {
   Clock,
   ArrowUpRight,
   ArrowDownLeft,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 import React, { useCallback, useState, useRef, useEffect } from "react";
 import { sourceTypeLabel } from "../../shared/const/source-type-labels";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -292,7 +292,7 @@ const Payments = () => {
     paymentFilter.cashboxType;
 
   return (
-    <div className="bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E]">
+    <div className="bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233]">
       <LoadErrorBanner show={cashBoxError} onRetry={() => refetch()} />
       <div className="max-w-screen-2xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6">
         {/* Header */}
@@ -315,7 +315,7 @@ const Payments = () => {
           {/* Card 1 - Market Debt (To be paid) */}
           <div
             onClick={() => setShowMarket(true)}
-            className="relative overflow-hidden bg-white dark:bg-[#2A263D] rounded-xl sm:rounded-2xl shadow-lg border border-gray-100 dark:border-gray-700/50 p-5 sm:p-6 cursor-pointer hover:shadow-xl hover:scale-[1.02] transition-all duration-300 group"
+            className="relative overflow-hidden bg-white dark:bg-[#0E2A3E] rounded-xl sm:rounded-2xl shadow-lg border border-gray-100 dark:border-gray-700/50 p-5 sm:p-6 cursor-pointer hover:shadow-xl hover:scale-[1.02] transition-all duration-300 group"
           >
             <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-emerald-500/10 to-green-500/10 rounded-full -mr-16 -mt-16"></div>
             <div className="relative">
@@ -383,7 +383,7 @@ const Payments = () => {
           {/* Card 3 - Courier Debt (To be received) */}
           <div
             onClick={() => setShowCurier(true)}
-            className="relative overflow-hidden bg-white dark:bg-[#2A263D] rounded-xl sm:rounded-2xl shadow-lg border border-gray-100 dark:border-gray-700/50 p-5 sm:p-6 cursor-pointer hover:shadow-xl hover:scale-[1.02] transition-all duration-300 group"
+            className="relative overflow-hidden bg-white dark:bg-[#0E2A3E] rounded-xl sm:rounded-2xl shadow-lg border border-gray-100 dark:border-gray-700/50 p-5 sm:p-6 cursor-pointer hover:shadow-xl hover:scale-[1.02] transition-all duration-300 group"
           >
             <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-amber-500/10 to-orange-500/10 rounded-full -mr-16 -mt-16"></div>
             <div className="relative">
@@ -413,7 +413,7 @@ const Payments = () => {
 
         {/* Market Popup */}
         <PaymentPopup isShow={showMarket} onClose={hendlerClose}>
-          <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-full sm:max-w-[560px] max-h-[85vh] sm:max-h-[90vh] px-3 sm:px-6 py-4 sm:py-6 relative flex flex-col">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-2xl w-full sm:max-w-[560px] max-h-[85vh] sm:max-h-[90vh] px-3 sm:px-6 py-4 sm:py-6 relative flex flex-col">
             <button
               onClick={hendlerClose}
               className="absolute top-3 right-3 sm:top-4 sm:right-4 w-8 h-8 rounded-lg bg-red-500 hover:bg-red-600 text-white flex items-center justify-center transition-all hover:scale-110 cursor-pointer z-10"
@@ -430,7 +430,7 @@ const Payments = () => {
               </h1>
             </div>
 
-            <div className="flex items-center gap-2 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2.5 bg-white dark:bg-[#312D4B] focus-within:ring-2 focus-within:ring-purple-500/20 focus-within:border-purple-500 transition-all">
+            <div className="flex items-center gap-2 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2.5 bg-white dark:bg-[#113049] focus-within:ring-2 focus-within:ring-purple-500/20 focus-within:border-purple-500 transition-all">
               <Search className="w-4 h-4 text-gray-400 flex-shrink-0" />
               <input
                 defaultValue={search}
@@ -501,7 +501,7 @@ const Payments = () => {
 
         {/* Courier Popup */}
         <PaymentPopup isShow={showCurier} onClose={hendlerClose}>
-          <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-full sm:max-w-[560px] max-h-[85vh] sm:max-h-[90vh] px-3 sm:px-6 py-4 sm:py-6 relative flex flex-col">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-2xl w-full sm:max-w-[560px] max-h-[85vh] sm:max-h-[90vh] px-3 sm:px-6 py-4 sm:py-6 relative flex flex-col">
             <button
               onClick={() => hendlerClose()}
               className="absolute top-3 right-3 sm:top-4 sm:right-4 w-8 h-8 rounded-lg bg-red-500 hover:bg-red-600 text-white flex items-center justify-center transition-all hover:scale-110 cursor-pointer z-10"
@@ -518,7 +518,7 @@ const Payments = () => {
               </h1>
             </div>
 
-            <div className="flex items-center gap-2 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2.5 bg-white dark:bg-[#312D4B] focus-within:ring-2 focus-within:ring-amber-500/20 focus-within:border-amber-500 transition-all">
+            <div className="flex items-center gap-2 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2.5 bg-white dark:bg-[#113049] focus-within:ring-2 focus-within:ring-amber-500/20 focus-within:border-amber-500 transition-all">
               <Search className="w-4 h-4 text-gray-400 flex-shrink-0" />
               <input
                 defaultValue={search}
@@ -597,7 +597,7 @@ const Payments = () => {
         </PaymentPopup>
 
         {/* Filters Section */}
-        <div className="bg-white dark:bg-[#2A263D] rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 p-4 sm:p-6 mb-6">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 p-4 sm:p-6 mb-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm sm:text-base font-semibold text-gray-700 dark:text-gray-200">
               {t("filter")}
@@ -622,7 +622,7 @@ const Payments = () => {
               <button
                 type="button"
                 onClick={() => setOperationDropdownOpen(!operationDropdownOpen)}
-                className="w-full h-10 sm:h-11 px-3 text-sm rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#312D4B] text-left flex items-center justify-between cursor-pointer hover:border-purple-300 dark:hover:border-purple-600 transition-colors"
+                className="w-full h-10 sm:h-11 px-3 text-sm rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#113049] text-left flex items-center justify-between cursor-pointer hover:border-purple-300 dark:hover:border-purple-600 transition-colors"
               >
                 <span
                   className={
@@ -642,7 +642,7 @@ const Payments = () => {
                 />
               </button>
               {operationDropdownOpen && (
-                <div className="absolute z-20 w-full mt-1 bg-white dark:bg-[#312D4B] rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg overflow-hidden">
+                <div className="absolute z-20 w-full mt-1 bg-white dark:bg-[#113049] rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg overflow-hidden">
                   <div
                     onClick={() => {
                       handleChange("operationType", null);
@@ -685,7 +685,7 @@ const Payments = () => {
               <button
                 type="button"
                 onClick={() => setSourceDropdownOpen(!sourceDropdownOpen)}
-                className="w-full h-10 sm:h-11 px-3 text-sm rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#312D4B] text-left flex items-center justify-between cursor-pointer hover:border-purple-300 dark:hover:border-purple-600 transition-colors"
+                className="w-full h-10 sm:h-11 px-3 text-sm rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#113049] text-left flex items-center justify-between cursor-pointer hover:border-purple-300 dark:hover:border-purple-600 transition-colors"
               >
                 <span
                   className={
@@ -705,7 +705,7 @@ const Payments = () => {
                 />
               </button>
               {sourceDropdownOpen && (
-                <div className="absolute z-20 w-full mt-1 bg-white dark:bg-[#312D4B] rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg max-h-48 overflow-y-auto">
+                <div className="absolute z-20 w-full mt-1 bg-white dark:bg-[#113049] rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg max-h-48 overflow-y-auto">
                   <div
                     onClick={() => {
                       handleChange("sourceType", null);
@@ -743,7 +743,7 @@ const Payments = () => {
               <button
                 type="button"
                 onClick={() => setCreatorDropdownOpen(!creatorDropdownOpen)}
-                className="w-full h-10 sm:h-11 px-3 text-sm rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#312D4B] text-left flex items-center justify-between cursor-pointer hover:border-purple-300 dark:hover:border-purple-600 transition-colors"
+                className="w-full h-10 sm:h-11 px-3 text-sm rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#113049] text-left flex items-center justify-between cursor-pointer hover:border-purple-300 dark:hover:border-purple-600 transition-colors"
               >
                 <span
                   className={
@@ -763,7 +763,7 @@ const Payments = () => {
                 />
               </button>
               {creatorDropdownOpen && (
-                <div className="absolute z-20 w-full mt-1 bg-white dark:bg-[#312D4B] rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg max-h-48 overflow-y-auto">
+                <div className="absolute z-20 w-full mt-1 bg-white dark:bg-[#113049] rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg max-h-48 overflow-y-auto">
                   <div
                     onClick={() => {
                       handleChange("createdBy", null);
@@ -807,7 +807,7 @@ const Payments = () => {
               <button
                 type="button"
                 onClick={() => setCashboxDropdownOpen(!cashboxDropdownOpen)}
-                className="w-full h-10 sm:h-11 px-3 text-sm rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#312D4B] text-left flex items-center justify-between cursor-pointer hover:border-purple-300 dark:hover:border-purple-600 transition-colors"
+                className="w-full h-10 sm:h-11 px-3 text-sm rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#113049] text-left flex items-center justify-between cursor-pointer hover:border-purple-300 dark:hover:border-purple-600 transition-colors"
               >
                 <span
                   className={
@@ -827,7 +827,7 @@ const Payments = () => {
                 />
               </button>
               {cashboxDropdownOpen && (
-                <div className="absolute z-20 w-full mt-1 bg-white dark:bg-[#312D4B] rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg overflow-hidden">
+                <div className="absolute z-20 w-full mt-1 bg-white dark:bg-[#113049] rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg overflow-hidden">
                   <div
                     onClick={() => {
                       handleChange("cashboxType", null);
@@ -867,7 +867,7 @@ const Payments = () => {
         </div>
 
         {/* History Table */}
-        <div className="bg-white dark:bg-[#2A263D] rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 overflow-hidden">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 overflow-hidden">
           <div className="px-4 sm:px-6 py-4 border-b border-gray-100 dark:border-gray-700/50">
             <h2 className="text-sm sm:text-base font-semibold text-gray-700 dark:text-gray-200 flex items-center gap-2">
               <Clock className="w-4 h-4" />

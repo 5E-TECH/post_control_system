@@ -27,7 +27,7 @@ import {
   CheckCircle2,
   XCircle,
   Package,
-} from "lucide-react";
+} from "../../../../../shared/ui/icons";
 import { useApiNotification } from "../../../../../shared/hooks/useApiNotification";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
@@ -391,7 +391,7 @@ const WaitingOrders = () => {
           <div
             key={item?.id}
             onClick={() => navigate(`/orders/order-detail/${item.id}`)}
-            className="bg-white dark:bg-[#2A263D] rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-800 active:scale-[0.98] transition-transform"
+            className="bg-white dark:bg-[#0E2A3E] rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-800 active:scale-[0.98] transition-transform"
           >
             {/* Header: Status + Index */}
             <div className="flex items-center justify-between mb-3">
@@ -500,7 +500,7 @@ const WaitingOrders = () => {
       </div>
 
       {/* Desktop Table View */}
-      <div className="hidden lg:block bg-white dark:bg-[#2A263D] rounded-xl shadow-sm border border-gray-100 dark:border-gray-800">
+      <div className="hidden lg:block bg-white dark:bg-[#0E2A3E] rounded-xl shadow-sm border border-gray-100 dark:border-gray-800">
         <table className="w-full table-fixed">
           <thead className="sticky top-0 z-20">
             <tr className="bg-gradient-to-r from-amber-500 to-orange-500 text-white">
@@ -550,7 +550,7 @@ const WaitingOrders = () => {
               <tr
                 key={item?.id}
                 onClick={() => navigate(`/orders/order-detail/${item.id}`)}
-                className="hover:bg-amber-50 dark:hover:bg-[#3d3759] cursor-pointer transition-colors"
+                className="hover:bg-amber-50 dark:hover:bg-[#17384F] cursor-pointer transition-colors"
               >
                 <td className="px-3 py-3 text-sm text-gray-500 dark:text-gray-400">
                   {(page - 1) * limit + index + 1}
@@ -642,7 +642,7 @@ const WaitingOrders = () => {
 
       {/* Popup Modal */}
       <Popup isShow={isShow} onClose={closePopup}>
-        <div className="w-[95vw] max-w-[420px] bg-white dark:bg-[#2A263D] shadow-2xl rounded-2xl relative max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="w-[95vw] max-w-[420px] bg-white dark:bg-[#0E2A3E] shadow-2xl rounded-2xl relative max-h-[90vh] overflow-hidden flex flex-col">
           {/* Header with gradient */}
           <div
             className={`px-5 pt-5 pb-4 ${
@@ -932,7 +932,7 @@ const WaitingOrders = () => {
                             raw ? Number(raw) : undefined,
                           );
                         }}
-                        className={`w-full h-14 px-4 pr-16 rounded-xl text-lg font-semibold bg-white dark:bg-[#312D4B] border text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent ${
+                        className={`w-full h-14 px-4 pr-16 rounded-xl text-lg font-semibold bg-white dark:bg-[#113049] border text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent ${
                           isOverLimit
                             ? "border-red-400 focus:ring-red-400"
                             : "border-gray-200 dark:border-gray-600 focus:ring-blue-500"
@@ -1006,7 +1006,7 @@ const WaitingOrders = () => {
                 </label>
                 <Form.Item name="comment" className="mb-0">
                   <Input.TextArea
-                    className="!rounded-xl !bg-white dark:!bg-[#312D4B] !border-gray-200 dark:!border-gray-600 dark:!text-white !min-h-[100px] !text-base !p-4"
+                    className="!rounded-xl !bg-white dark:!bg-[#113049] !border-gray-200 dark:!border-gray-600 dark:!text-white !min-h-[100px] !text-base !p-4"
                     placeholder="Izoh yozing..."
                     rows={3}
                     style={{ resize: "none" }}

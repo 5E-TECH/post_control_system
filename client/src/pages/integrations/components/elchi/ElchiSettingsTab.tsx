@@ -24,7 +24,7 @@ import {
   ShieldCheck,
   Truck,
   Webhook,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 import {
   useElchiConfig,
   type ElchiDistrictMapRow,

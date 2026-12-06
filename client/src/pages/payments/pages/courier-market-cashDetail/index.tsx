@@ -9,7 +9,7 @@ import { useSelector } from "react-redux";
 import type { RootState } from "../../../../app/store";
 import { useTranslation } from "react-i18next";
 import CustomCalendar from "../../../../shared/components/customDate";
-import { Wallet, Clock, X, ArrowLeftRight, List } from "lucide-react";
+import { Wallet, Clock, X, ArrowLeftRight, List } from "../../../../shared/ui/icons";
 import { useExtraCost } from "../../../../shared/api/hooks/useExtraCost";
 import LoadErrorBanner from "../../../../shared/components/load-error-banner";
 
@@ -81,7 +81,7 @@ const CashDetailMarketCourier = () => {
   const pendingExtraCost = Number(myRequests?.pending_total ?? 0);
 
   return (
-    <div className="min-h-full bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E] px-4 sm:px-6 py-6">
+    <div className="min-h-full bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233] px-4 sm:px-6 py-6">
       <LoadErrorBanner show={cashBoxError} onRetry={() => refetch()} />
       <div className="max-w-screen-2xl mx-auto flex gap-8 lg:gap-16 max-lg:flex-col">
         {/* Left Section - Card */}
@@ -131,7 +131,7 @@ const CashDetailMarketCourier = () => {
         {/* Right Section - Filters & History */}
         <div className="w-full lg:flex-1">
           {/* Modern Filter Card */}
-          <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 p-5 mb-6">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 p-5 mb-6">
             {/* Header with date info */}
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
@@ -219,7 +219,7 @@ const CashDetailMarketCourier = () => {
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer ${
                 historyTab === "all"
                   ? "bg-purple-600 text-white shadow-lg shadow-purple-500/30"
-                  : "bg-white dark:bg-[#2A263D] text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-[#312D4B]"
+                  : "bg-white dark:bg-[#0E2A3E] text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-[#113049]"
               }`}
             >
               <List size={16} />
@@ -230,7 +230,7 @@ const CashDetailMarketCourier = () => {
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer ${
                 historyTab === "payments"
                   ? "bg-purple-600 text-white shadow-lg shadow-purple-500/30"
-                  : "bg-white dark:bg-[#2A263D] text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-[#312D4B]"
+                  : "bg-white dark:bg-[#0E2A3E] text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-[#113049]"
               }`}
             >
               <ArrowLeftRight size={16} />

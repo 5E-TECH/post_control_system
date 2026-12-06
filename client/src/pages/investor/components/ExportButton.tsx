@@ -1,5 +1,5 @@
 import { memo, useState } from "react";
-import { Download } from "lucide-react";
+import { Download } from "../../../shared/ui/icons";
 import { saveAs } from "file-saver";
 import { message } from "antd";
 import { useTranslation } from "react-i18next";

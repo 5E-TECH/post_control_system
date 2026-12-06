@@ -1,12 +1,13 @@
 import { memo } from "react";
-import { House, ShoppingBag, Apple, Calendar1, CreditCard, Users, Bot, Receipt, PackageCheck } from "lucide-react";
+import { House, ShoppingBag, Apple, Calendar1, CreditCard, Users, Bot, Receipt, PackageCheck } from "../../shared/ui/icons";
 import SidebarNav from "./SidebarNav";
+import { bottomSlots, type RoleNavProps } from "./navSlots";
 import { useTranslation } from "react-i18next";
 import { useExtraCost } from "../../shared/api/hooks/useExtraCost";
 import { useMarketHandover } from "../../shared/api/hooks/useMarketHandover";
 
-const MarketSidebar = () => {
-  const { t } = useTranslation(['sidebar'])
+const MarketSidebar = ({ variant }: RoleNavProps) => {
+  const { t } = useTranslation(["sidebar", "header"])
 
   // ⚠️ Qo'shimcha xarajat so'rovlari — market javob bermasa pul avtomatik
   // tasdiqlanadi, shuning uchun raqam yon menyuda DOIM ko'rinib turadi.
@@ -51,7 +52,7 @@ const MarketSidebar = () => {
     { to: "/ai-balance", icon: <Bot />, label: t("ai_balance") },
   ];
 
-  return <SidebarNav links={links} />;
+  return <SidebarNav links={links} variant={variant} bottom={bottomSlots("market", t)} />;
 };
 
 export default memo(MarketSidebar);

@@ -22,7 +22,7 @@ import {
   Store,
   XCircle,
   RefreshCw,
-} from "lucide-react";
+} from "../../../../../shared/ui/icons";
 
 // Skeleton Loading Component
 const SkeletonCard = () => (
@@ -59,7 +59,7 @@ const RefusedMailDetailSkeleton = () => (
 
         {/* Stats Card Skeleton */}
         <div className="mt-4">
-          <div className="bg-white dark:bg-[#2A263D] rounded-xl p-3 sm:p-4 shadow-sm border border-red-200 dark:border-red-900/30">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-xl p-3 sm:p-4 shadow-sm border border-red-200 dark:border-red-900/30">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-lg bg-gray-200 dark:bg-gray-700 animate-pulse" />
               <div>
@@ -72,7 +72,7 @@ const RefusedMailDetailSkeleton = () => (
       </div>
 
       {/* Content Skeleton */}
-      <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden flex flex-col flex-1 border border-red-100 dark:border-red-900/20">
+      <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm overflow-hidden flex flex-col flex-1 border border-red-100 dark:border-red-900/20">
         <div className="px-4 py-3 border-b border-red-100 dark:border-red-900/20 flex items-center gap-3 flex-shrink-0">
           <div className="w-5 h-5 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
           <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-32 animate-pulse" />
@@ -231,7 +231,7 @@ const RefusedMailDetail = () => {
             <div className="flex items-center gap-3 sm:gap-4">
               <button
                 onClick={() => navigate(-1)}
-                className="w-10 h-10 rounded-xl bg-white dark:bg-[#2A263D] border border-gray-200 dark:border-gray-700 flex items-center justify-center hover:bg-gray-50 dark:hover:bg-[#3A3650] transition-colors flex-shrink-0"
+                className="w-10 h-10 rounded-xl bg-white dark:bg-[#0E2A3E] border border-gray-200 dark:border-gray-700 flex items-center justify-center hover:bg-gray-50 dark:hover:bg-[#1F4A64] transition-colors flex-shrink-0"
               >
                 <ArrowLeft className="w-5 h-5 text-gray-600 dark:text-gray-300" />
               </button>
@@ -256,7 +256,7 @@ const RefusedMailDetail = () => {
                 value={searchQuery}
                 onChange={handleSearchChange}
                 placeholder="Ism yoki telefon raqam..."
-                className="w-full h-11 pl-10 pr-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#2A263D] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 transition-all"
+                className="w-full h-11 pl-10 pr-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#0E2A3E] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 transition-all"
               />
             </div>
           </div>
@@ -264,7 +264,7 @@ const RefusedMailDetail = () => {
           {/* Selection Status Card */}
           {!hideSend && (
             <div className="mt-4">
-              <div className={`bg-white dark:bg-[#2A263D] rounded-xl p-3 sm:p-4 shadow-sm border ${
+              <div className={`bg-white dark:bg-[#0E2A3E] rounded-xl p-3 sm:p-4 shadow-sm border ${
                 selectedIds.length === postData?.length && postData?.length > 0
                   ? "border-emerald-500"
                   : "border-red-400"
@@ -298,7 +298,7 @@ const RefusedMailDetail = () => {
         </div>
 
         {/* Content */}
-        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden flex flex-col flex-1">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm overflow-hidden flex flex-col flex-1">
           {/* Select All Header */}
           <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-700/50 flex items-center gap-3 flex-shrink-0">
             <input
@@ -335,7 +335,7 @@ const RefusedMailDetail = () => {
                   <div
                     key={order?.id}
                     onClick={() => toggleSelect(order.id)}
-                    className={`bg-gray-50 dark:bg-[#3A3650] rounded-xl p-3 sm:p-4 transition-all cursor-pointer hover:bg-gray-100 dark:hover:bg-[#4A4660] ${
+                    className={`bg-gray-50 dark:bg-[#1F4A64] rounded-xl p-3 sm:p-4 transition-all cursor-pointer hover:bg-gray-100 dark:hover:bg-[#1F4A64] ${
                       isSelected ? "ring-2 ring-red-500" : ""
                     }`}
                   >

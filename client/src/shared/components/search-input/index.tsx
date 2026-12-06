@@ -1,5 +1,5 @@
 import { memo, useRef } from "react";
-import { Loader2, Search, X } from "lucide-react";
+import { Loader2, Search, X } from "../../ui/icons";
 
 interface Props {
   value: string;
@@ -71,7 +71,7 @@ function SearchInput({
         }}
         placeholder={placeholder}
         aria-label={ariaLabel ?? placeholder}
-        className="h-10 w-full rounded-xl border border-gray-200 bg-white pl-10 pr-10 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-700 dark:bg-[#2A263D] dark:text-white [&::-webkit-search-cancel-button]:appearance-none"
+        className="h-10 w-full rounded-xl border border-gray-200 bg-white pl-10 pr-10 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-700 dark:bg-[#0E2A3E] dark:text-white [&::-webkit-search-cancel-button]:appearance-none"
       />
 
       {value && (

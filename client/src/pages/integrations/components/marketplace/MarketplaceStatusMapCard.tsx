@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Alert, Button, Card, Input, Spin, Table, Tag, message } from "antd";
-import { Languages, RotateCcw } from "lucide-react";
+import { Languages, RotateCcw } from "../../../../shared/ui/icons";
 import {
   useMarketplaceConfig,
   type MarketplaceStatusRow,

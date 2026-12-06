@@ -4,7 +4,7 @@ import { useProfile } from "../../../shared/api/hooks/useProfile";
 import { useDispatch, useSelector } from "react-redux";
 import { setEditing } from "../../../shared/lib/features/profile/profileEditSlice";
 import type { RootState } from "../../../app/store";
-import { User, Phone, Lock } from "lucide-react";
+import { User, Phone, Lock } from "../../../shared/ui/icons";
 
 interface EditProfileModalProps {
   open: boolean;
@@ -112,7 +112,7 @@ const EditProfileModal = ({
       width={440}
       title={
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-[#8C57FF] to-[#6366F1] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-[#0E7490] to-[#0891B2] flex items-center justify-center">
             <User className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -268,7 +268,7 @@ const EditProfileModal = ({
             htmlType="submit"
             size="large"
             loading={updateProfil.isPending}
-            className="flex-1 rounded-lg font-medium bg-[#8C57FF] hover:bg-[#7C3AED]!"
+            className="flex-1 rounded-lg font-medium bg-[#0E7490] hover:bg-[#0E7490]!"
           >
             Saqlash
           </Button>

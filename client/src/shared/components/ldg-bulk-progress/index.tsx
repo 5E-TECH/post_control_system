@@ -7,7 +7,7 @@ import {
   PackageCheck,
   CircleStop,
   Truck,
-} from "lucide-react";
+} from "../../ui/icons";
 import { useLdgAdmin } from "../../api/hooks/useLdgAdmin";
 
 const MIN_KEY = "ldg_bulk_minimized";
@@ -164,7 +164,7 @@ export const LdgBulkProgress = () => {
           status={
             status.running ? "active" : status.failed > 0 ? "exception" : "success"
           }
-          strokeColor="#7C3AED"
+          strokeColor="#0E7490"
         />
 
         <div className="grid grid-cols-3 gap-2 text-center">

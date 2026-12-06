@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "../../../../../app/store";
 import { togglePermission } from "../../../../../shared/lib/features/add-order-permission";
 import { useTranslation } from "react-i18next";
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag } from "../../../../../shared/ui/icons";
 import { PageHeader } from "../../../../../shared/ui/bp";
 
 const OrderList = () => {

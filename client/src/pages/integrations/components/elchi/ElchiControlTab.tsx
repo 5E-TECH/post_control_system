@@ -5,7 +5,7 @@ import {
   PowerOff,
   RefreshCcwDot,
   Webhook,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 import { useElchiConfig } from "../../../../shared/api/hooks/useElchiConfig";
 import { useElchiAdmin } from "../../../../shared/api/hooks/useElchiAdmin";
 

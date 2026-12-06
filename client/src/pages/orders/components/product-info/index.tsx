@@ -13,7 +13,7 @@ import {
   User,
   FileText,
   Phone,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 
 const parsePriceToNumber = (value: string | number): number => {
   if (!value) return 0;
@@ -205,7 +205,7 @@ const ProductInfo = () => {
   };
 
   return (
-    <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden">
+    <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm overflow-hidden">
       {/* Header */}
       <div className="p-4 sm:p-5 border-b border-gray-100 dark:border-gray-700/50">
         <div className="flex items-center gap-3">

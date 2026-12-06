@@ -1,5 +1,27 @@
 {
-    "search": {
-        "placeholder": "Qidirish"
-    }
+  "search": {
+    "placeholder": "Qidirish"
+  },
+  "back": "Orqaga",
+  "forward": "Oldinga",
+  "scanner": "QR skaner",
+  "theme_toggle": "Mavzuni almashtirish",
+  "dark_mode": "Tungi rejim",
+  "light_mode": "Kunduzgi rejim",
+  "profile": "Profil",
+  "logout": "Chiqish",
+  "menu": "Menyu",
+  "close_menu": "Menyuni yopish",
+  "main_menu": "Asosiy menyu",
+  "bottom_menu": "Pastki menyu",
+  "sections": "Bo'limlar",
+  "language": "Til",
+  "collapse_menu": "Menyuni yig'ish",
+  "expand_menu": "Menyuni yoyish",
+  "logout_confirm": {
+    "title": "Tizimdan chiqasizmi?",
+    "text": "Joriy sessiya yakunlanadi. Qayta kirish uchun telefon raqam va parol kerak bo'ladi.",
+    "cancel": "Bekor qilish",
+    "ok": "Chiqish"
+  }
 }

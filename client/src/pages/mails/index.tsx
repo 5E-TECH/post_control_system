@@ -3,7 +3,7 @@ import ChooseMail from "./components/choose-mail";
 import { Outlet } from "react-router-dom";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../app/store";
-import { Mail } from "lucide-react";
+import { Mail } from "../../shared/ui/icons";
 import { useTranslation } from "react-i18next";
 
 const Mails = () => {

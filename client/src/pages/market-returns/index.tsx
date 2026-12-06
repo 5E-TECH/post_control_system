@@ -12,7 +12,7 @@ import {
   ShieldCheck,
   Truck,
   Warehouse,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 import {
   useMarketHandover,
   type ConsentSession,
@@ -50,7 +50,7 @@ const TableRowSkeleton = () => (
 );
 
 const MobileCardSkeleton = () => (
-  <div className="animate-pulse rounded-xl bg-white p-4 dark:bg-[#2A263D]">
+  <div className="animate-pulse rounded-xl bg-white p-4 dark:bg-[#0E2A3E]">
     <div className="mb-3 flex items-center justify-between">
       <div className="h-5 w-20 rounded bg-gray-200 dark:bg-gray-700" />
       <div className="h-5 w-16 rounded bg-gray-200 dark:bg-gray-700" />
@@ -188,7 +188,7 @@ function MarketReturns() {
       </div>
 
       {/* ─────── Tablar ─────── */}
-      <div className="mb-4 flex gap-1 rounded-xl bg-gray-100 p-1 dark:bg-[#2A263D]">
+      <div className="mb-4 flex gap-1 rounded-xl bg-gray-100 p-1 dark:bg-[#0E2A3E]">
         {(["awaiting", "history"] as const).map((key) => (
           <button
             key={key}
@@ -198,7 +198,7 @@ function MarketReturns() {
             // tab paneli qalinlashib ketardi.
             className={`flex-1 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-all ${
               tab === key
-                ? "bg-white text-purple-700 shadow-sm dark:bg-[#3d3759] dark:text-purple-300"
+                ? "bg-white text-purple-700 shadow-sm dark:bg-[#17384F] dark:text-purple-300"
                 : "text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
             }`}
           >
@@ -238,7 +238,7 @@ function MarketReturns() {
       {/* ⚠️ Uchinchi «Qanday olinadi» plitkasi OLIB TASHLANDI: ko'rsatma
           har kirganda takrorlanib, asosiy raqamlarni pastga surardi. */}
       <div className="mb-4 grid grid-cols-2 gap-2 sm:gap-3">
-        <div className="rounded-xl border border-gray-100 bg-white p-3 sm:p-4 dark:border-gray-800 dark:bg-[#2A263D]">
+        <div className="rounded-xl border border-gray-100 bg-white p-3 sm:p-4 dark:border-gray-800 dark:bg-[#0E2A3E]">
           <div className="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400">
             {t("statAtCenter")}
           </div>
@@ -246,7 +246,7 @@ function MarketReturns() {
             {t("pcs", { count: awaiting })}
           </div>
         </div>
-        <div className="rounded-xl border border-gray-100 bg-white p-3 sm:p-4 dark:border-gray-800 dark:bg-[#2A263D]">
+        <div className="rounded-xl border border-gray-100 bg-white p-3 sm:p-4 dark:border-gray-800 dark:bg-[#0E2A3E]">
           <div className="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400">
             {t("statOldest")}
           </div>
@@ -280,7 +280,7 @@ function MarketReturns() {
           aria-label={t("refresh")}
           title={t("refresh")}
           onClick={() => void refetch()}
-          className="h-10 shrink-0 rounded-xl border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-[#2A263D] dark:text-gray-300 dark:hover:bg-[#352F4A] flex items-center justify-center"
+          className="h-10 shrink-0 rounded-xl border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-[#0E2A3E] dark:text-gray-300 dark:hover:bg-[#123349] flex items-center justify-center"
         >
           <RefreshCw
             className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`}
@@ -293,14 +293,14 @@ function MarketReturns() {
         {isLoading ? (
           [...Array(4)].map((_, i) => <MobileCardSkeleton key={i} />)
         ) : orders.length === 0 ? (
-          <div className="rounded-xl bg-white py-12 dark:bg-[#2A263D]">
+          <div className="rounded-xl bg-white py-12 dark:bg-[#0E2A3E]">
             <Empty description={emptyText} />
           </div>
         ) : (
           orders.map((o) => (
             <div
               key={o.id}
-              className="rounded-xl bg-white p-4 shadow-sm dark:bg-[#2A263D]"
+              className="rounded-xl bg-white p-4 shadow-sm dark:bg-[#0E2A3E]"
             >
               {/* ISM birinchi, yorliq raqami ostida — market posilkani
                   raqamdan emas, MIJOZdan eslaydi. */}
@@ -417,7 +417,7 @@ function MarketReturns() {
       </div>
 
       {/* ─────── Desktop: jadval ─────── */}
-      <div className="hidden overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm lg:block dark:border-gray-800 dark:bg-[#2A263D]">
+      <div className="hidden overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm lg:block dark:border-gray-800 dark:bg-[#0E2A3E]">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -467,7 +467,7 @@ function MarketReturns() {
                 orders.map((o, index) => (
                   <tr
                     key={o.id}
-                    className="transition-colors hover:bg-purple-50 dark:hover:bg-[#3d3759]"
+                    className="transition-colors hover:bg-purple-50 dark:hover:bg-[#17384F]"
                   >
                     {/* Tartib raqami — buyurtma raqami EMAS (u ism ostida). */}
                     <td className="px-4 py-4 text-sm tabular-nums text-gray-500 dark:text-gray-400">

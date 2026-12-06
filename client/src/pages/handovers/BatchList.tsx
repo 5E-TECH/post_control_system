@@ -11,7 +11,7 @@ import {
   RefreshCw,
   Store,
   User,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 import {
   useMarketHandover,
   type HandoverBatch,
@@ -35,7 +35,7 @@ const momentOf = (ts: number) =>
   });
 
 const CardSkeleton = () => (
-  <div className="animate-pulse rounded-2xl border border-gray-100 bg-white p-4 dark:border-gray-800 dark:bg-[#2A263D]">
+  <div className="animate-pulse rounded-2xl border border-gray-100 bg-white p-4 dark:border-gray-800 dark:bg-[#0E2A3E]">
     <div className="mb-3 h-5 w-32 rounded bg-gray-200 dark:bg-gray-700" />
     <div className="mb-2 h-4 w-24 rounded bg-gray-200 dark:bg-gray-700" />
     <div className="grid grid-cols-2 gap-2">
@@ -178,7 +178,7 @@ function BatchList({ mode }: Props) {
               setRange(null);
               setPage(1);
             }}
-            className="flex h-10 shrink-0 items-center rounded-xl border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-700 dark:bg-[#2A263D] dark:text-gray-300 dark:hover:bg-[#352F4A]"
+            className="flex h-10 shrink-0 items-center rounded-xl border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-700 dark:bg-[#0E2A3E] dark:text-gray-300 dark:hover:bg-[#123349]"
           >
             {t("filterReset")}
           </button>
@@ -188,7 +188,7 @@ function BatchList({ mode }: Props) {
           aria-label={t("refresh")}
           title={t("refresh")}
           onClick={() => void query.refetch()}
-          className="flex h-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-700 dark:bg-[#2A263D] dark:text-gray-300 dark:hover:bg-[#352F4A]"
+          className="flex h-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-700 dark:bg-[#0E2A3E] dark:text-gray-300 dark:hover:bg-[#123349]"
         >
           <RefreshCw
             className={`h-4 w-4 ${query.isFetching ? "animate-spin" : ""}`}
@@ -204,7 +204,7 @@ function BatchList({ mode }: Props) {
           ))}
         </div>
       ) : batches.length === 0 ? (
-        <div className="rounded-2xl border border-gray-100 bg-white p-8 text-center sm:p-12 dark:border-gray-800 dark:bg-[#2A263D]">
+        <div className="rounded-2xl border border-gray-100 bg-white p-8 text-center sm:p-12 dark:border-gray-800 dark:bg-[#0E2A3E]">
           <Package className="mx-auto h-12 w-12 text-gray-300 sm:h-16 sm:w-16" />
           <h3 className="mt-3 font-semibold text-gray-800 dark:text-white">
             {t("emptyHistory")}
@@ -236,7 +236,7 @@ function BatchList({ mode }: Props) {
                   key={b.session_id}
                   type="button"
                   onClick={() => navigate(`/handovers/${b.session_id}`)}
-                  className="rounded-2xl border border-gray-100 bg-white p-4 text-left shadow-sm transition-all hover:border-purple-300 hover:shadow-md active:scale-[0.99] dark:border-gray-800 dark:bg-[#2A263D] dark:hover:border-purple-700"
+                  className="rounded-2xl border border-gray-100 bg-white p-4 text-left shadow-sm transition-all hover:border-purple-300 hover:shadow-md active:scale-[0.99] dark:border-gray-800 dark:bg-[#0E2A3E] dark:hover:border-purple-700"
                 >
                   {/* Xodim ekranida MARKET nomi birinchi; market o'z
                       ekranida uni bilmaydi — vaqt birinchi bo'ladi. */}

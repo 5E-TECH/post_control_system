@@ -1,4 +1,4 @@
-import { Repeat } from "lucide-react";
+import { Repeat } from "../../ui/icons";
 
 interface OrderLike {
   replacement_of_order_id?: string | null;

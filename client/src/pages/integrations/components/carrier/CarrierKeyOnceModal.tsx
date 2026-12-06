@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Alert, App, Button, Divider, Input, Modal } from "antd";
-import { Copy } from "lucide-react";
+import { Copy } from "../../../../shared/ui/icons";
 import type { CarrierKeyResult } from "../../../../shared/api/hooks/useCarrierAccounts";
 import { Code, StepList } from "./CarrierParts";
 import { apiPath, carrierApiBase } from "./carrierLib";

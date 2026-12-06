@@ -32,7 +32,7 @@ export const CountBadge = ({
 }) => (
   <span
     className={cx(
-      "bp-gradient inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-bold text-white",
+      "bp-primary inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-bold tabular-nums",
       className,
     )}
   >

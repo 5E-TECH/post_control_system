@@ -3,7 +3,7 @@ import { NavLink } from "react-router-dom";
 import { useUser } from "../../../../shared/api/hooks/useRegister";
 import { useTranslation } from "react-i18next";
 import { buildAdminPath } from "../../../../shared/const";
-import { Users, Store, Briefcase } from "lucide-react";
+import { Users, Store, Briefcase } from "../../../../shared/ui/icons";
 
 const UsersStatistics = () => {
   const { t } = useTranslation("users");
@@ -76,7 +76,7 @@ const UsersStatistics = () => {
             const colorClasses = getColorClasses(stat.color, isActive);
             return (
               <div
-                className={`bg-white dark:bg-[#2A263D] rounded-xl sm:rounded-2xl shadow-sm p-3 sm:p-4 border transition-all hover:shadow-md ${colorClasses.border}`}
+                className={`bg-white dark:bg-[#0E2A3E] rounded-xl sm:rounded-2xl shadow-sm p-3 sm:p-4 border transition-all hover:shadow-md ${colorClasses.border}`}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex-1 min-w-0">

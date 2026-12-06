@@ -28,7 +28,7 @@ import {
   ShieldCheck,
   Timer,
   User,
-} from "lucide-react";
+} from "../../../../../shared/ui/icons";
 import {
   MANUAL_OVERRIDE_REASON_KEYS,
   MANUAL_OVERRIDE_REASONS,
@@ -96,7 +96,7 @@ const TableRowSkeleton = () => (
 
 /** Mobil skeleton. */
 const MobileCardSkeleton = () => (
-  <div className="animate-pulse rounded-xl bg-white p-3 dark:bg-[#2A263D]">
+  <div className="animate-pulse rounded-xl bg-white p-3 dark:bg-[#0E2A3E]">
     <div className="mb-2 flex items-center gap-2">
       <div className="h-5 w-5 rounded bg-gray-200 dark:bg-gray-700" />
       <div className="h-4 w-20 rounded bg-gray-200 dark:bg-gray-700" />
@@ -812,7 +812,7 @@ function HandoverSession() {
         {isLoading ? (
           [...Array(4)].map((_, i) => <MobileCardSkeleton key={i} />)
         ) : pending.length === 0 ? (
-          <div className="rounded-xl bg-white py-12 text-center dark:bg-[#2A263D]">
+          <div className="rounded-xl bg-white py-12 text-center dark:bg-[#0E2A3E]">
             <ShieldCheck className="mx-auto mb-2 h-8 w-8 text-emerald-500" />
             <p className="m-0 font-semibold text-gray-700 dark:text-gray-200">
               {t("noneLeft")}
@@ -840,7 +840,7 @@ function HandoverSession() {
                     ? "border-orange-300 bg-orange-50/60 dark:border-orange-800 dark:bg-orange-900/10"
                     : checked
                       ? "border-emerald-300 bg-emerald-50/60 dark:border-emerald-800 dark:bg-emerald-900/10"
-                      : "border-gray-100 bg-white dark:border-gray-800 dark:bg-[#2A263D]"
+                      : "border-gray-100 bg-white dark:border-gray-800 dark:bg-[#0E2A3E]"
                 }`}
               >
                 <div className="flex flex-wrap items-center gap-2">
@@ -989,7 +989,7 @@ function HandoverSession() {
       </div>
 
       {/* Desktop: jadval */}
-      <div className="hidden overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm lg:block dark:border-gray-800 dark:bg-[#2A263D]">
+      <div className="hidden overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm lg:block dark:border-gray-800 dark:bg-[#0E2A3E]">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -1050,7 +1050,7 @@ function HandoverSession() {
                           ? "bg-orange-50/60 dark:bg-orange-900/10"
                           : checked
                             ? "bg-emerald-50/60 dark:bg-emerald-900/10"
-                            : "hover:bg-purple-50 dark:hover:bg-[#3d3759]"
+                            : "hover:bg-purple-50 dark:hover:bg-[#17384F]"
                       }`}
                     >
                       <td
@@ -1247,7 +1247,7 @@ function HandoverSession() {
           BOSILMAYDI. Loyihadagi to'g'ri naqsh: `max-[650px]:bottom-20`
           (courier-bulk, AiFinanceChat).
         */
-        <div className="fixed bottom-0 left-0 right-0 z-[60] border-t border-gray-200 bg-white/95 py-3 backdrop-blur max-[650px]:bottom-20 max-[650px]:rounded-t-2xl max-[650px]:border dark:border-gray-800 dark:bg-[#2A263D]/95">
+        <div className="fixed bottom-0 left-0 right-0 z-[60] border-t border-gray-200 bg-white/95 py-3 backdrop-blur max-[650px]:bottom-20 max-[650px]:rounded-t-2xl max-[650px]:border dark:border-gray-800 dark:bg-[#0E2A3E]/95">
           <div className="mx-auto flex max-w-screen-2xl flex-wrap items-center gap-3 px-4 sm:px-6 lg:px-8">
             <span className="text-base font-bold tabular-nums text-gray-800 dark:text-white">
               {t("selectedCount", { count: selectedIds.length })}
@@ -1318,7 +1318,7 @@ function HandoverSession() {
                     representative_name: e.target.value,
                   }))
                 }
-                className="h-10 w-full rounded-xl border border-gray-200 bg-white pl-10 pr-4 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-700 dark:bg-[#312D4B] dark:text-white"
+                className="h-10 w-full rounded-xl border border-gray-200 bg-white pl-10 pr-4 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-700 dark:bg-[#113049] dark:text-white"
               />
             </div>
           </div>
@@ -1343,7 +1343,7 @@ function HandoverSession() {
                     representative_phone: e.target.value,
                   }))
                 }
-                className="h-10 w-full rounded-xl border border-gray-200 bg-white pl-10 pr-4 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-700 dark:bg-[#312D4B] dark:text-white"
+                className="h-10 w-full rounded-xl border border-gray-200 bg-white pl-10 pr-4 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-700 dark:bg-[#113049] dark:text-white"
               />
             </div>
           </div>
@@ -1362,7 +1362,7 @@ function HandoverSession() {
                 onChange={(e) =>
                   setOfflineForm((f) => ({ ...f, reason: e.target.value }))
                 }
-                className="min-h-[64px] py-2 w-full rounded-xl border border-gray-200 bg-white pl-10 pr-4 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-700 dark:bg-[#312D4B] dark:text-white resize-y"
+                className="min-h-[64px] py-2 w-full rounded-xl border border-gray-200 bg-white pl-10 pr-4 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-700 dark:bg-[#113049] dark:text-white resize-y"
               />
             </div>
           </div>

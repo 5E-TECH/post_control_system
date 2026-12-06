@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
-import { FlaskConical, Siren } from "lucide-react";
+import { FlaskConical, Siren } from "../../../shared/ui/icons";
 import { useCourierPenaltyAdmin } from "../../../shared/api/hooks/useCourierPenalty";
 import { formatDate } from "../lib/penaltyFormat";
 

@@ -25,7 +25,7 @@ import {
   Minus,
   ShoppingCart,
   Info,
-} from "lucide-react";
+} from "../../ui/icons";
 import { useRevenue } from "../../api/hooks/useRevenue";
 import { Card, CardHeader, IconTile, type Tone } from "../../ui/bp";
 import dayjs from "dayjs";
@@ -574,15 +574,15 @@ const AdvancedStatsChart = memo(
                   <AreaChart data={enrichedChartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                     <defs>
                       <linearGradient id="revenueGradientAdv" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.4} />
-                        <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0} />
+                        <stop offset="5%" stopColor="#0E7490" stopOpacity={0.4} />
+                        <stop offset="95%" stopColor="#0E7490" stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--bp-border)" />
                     <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "var(--bp-faint)" }} dy={10} />
                     <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "var(--bp-faint)" }} tickFormatter={formatMoney} width={60} />
                     <Tooltip content={<CustomTooltip />} />
-                    <Area type="monotone" dataKey="revenue" stroke="#8B5CF6" strokeWidth={3} fill="url(#revenueGradientAdv)" dot={false} activeDot={{ r: 6, fill: "#8B5CF6", stroke: "var(--bp-card)", strokeWidth: 2 }} />
+                    <Area type="monotone" dataKey="revenue" stroke="#0E7490" strokeWidth={3} fill="url(#revenueGradientAdv)" dot={false} activeDot={{ r: 6, fill: "#0E7490", stroke: "var(--bp-card)", strokeWidth: 2 }} />
                   </AreaChart>
                 ) : chartView === "bar" ? (
                   <BarChart data={enrichedChartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
@@ -590,14 +590,14 @@ const AdvancedStatsChart = memo(
                     <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "var(--bp-faint)" }} dy={10} />
                     <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "var(--bp-faint)" }} tickFormatter={formatMoney} width={60} />
                     <Tooltip content={<CustomTooltip />} />
-                    <Bar dataKey="revenue" fill="#8B5CF6" radius={[4, 4, 0, 0]} maxBarSize={50} />
+                    <Bar dataKey="revenue" fill="#0E7490" radius={[4, 4, 0, 0]} maxBarSize={50} />
                   </BarChart>
                 ) : (
                   <ComposedChart data={enrichedChartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                     <defs>
                       <linearGradient id="revenueGradientComp" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0} />
+                        <stop offset="5%" stopColor="#0E7490" stopOpacity={0.3} />
+                        <stop offset="95%" stopColor="#0E7490" stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--bp-border)" />
@@ -605,7 +605,7 @@ const AdvancedStatsChart = memo(
                     <YAxis yAxisId="left" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "var(--bp-faint)" }} tickFormatter={formatMoney} width={60} />
                     <YAxis yAxisId="right" orientation="right" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "var(--bp-faint)" }} width={40} />
                     <Tooltip content={<CustomTooltip />} />
-                    <Area yAxisId="left" type="monotone" dataKey="revenue" stroke="#8B5CF6" strokeWidth={2} fill="url(#revenueGradientComp)" />
+                    <Area yAxisId="left" type="monotone" dataKey="revenue" stroke="#0E7490" strokeWidth={2} fill="url(#revenueGradientComp)" />
                     <Bar yAxisId="right" dataKey="ordersCount" fill="#22C55E" radius={[4, 4, 0, 0]} maxBarSize={30} opacity={0.8} />
                     <Line yAxisId="left" type="monotone" dataKey="avgOrderValue" stroke="#F59E0B" strokeWidth={2} dot={false} strokeDasharray="5 5" />
                   </ComposedChart>

@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
-import { Info, Layers, TrendingDown, TrendingUp, Undo2, Wallet } from "lucide-react";
+import { Info, Layers, TrendingDown, TrendingUp, Undo2, Wallet } from "../../../shared/ui/icons";
 import { useCourierPenaltyAdmin } from "../../../shared/api/hooks/useCourierPenalty";
 import { formatSum } from "../../../shared/lib/deadlineTone";
 import { TabError, TabLoading } from "../components/TabState";
@@ -83,7 +83,7 @@ const MiniStat = ({
     good: "text-green-600 dark:text-green-400",
   }[tone];
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-[#2A263D]">
+    <div className="rounded-xl border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-[#0E2A3E]">
       <div className="mb-1 flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
         {icon}
         {label}
@@ -176,7 +176,7 @@ const SummaryTab = () => {
         className={`rounded-2xl border px-4 py-3 ${
           cappedShare > 50
             ? "border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/20"
-            : "border-gray-200 bg-white dark:border-gray-800 dark:bg-[#2A263D]"
+            : "border-gray-200 bg-white dark:border-gray-800 dark:bg-[#0E2A3E]"
         }`}
       >
         <div className="text-sm font-semibold text-gray-800 dark:text-white">

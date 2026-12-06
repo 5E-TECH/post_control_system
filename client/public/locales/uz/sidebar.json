@@ -23,5 +23,12 @@
   "marketplace_intake": "Marketplace qabuli",
   "my_orders": "Mening buyurtmalarim",
   "my_earnings": "Daromadlarim",
-  "courier_penalty": "Shtraflar"
+  "courier_penalty": "Shtraflar",
+  "short_home": "Bosh sahifa",
+  "short_scan": "Skaner",
+  "short_today": "Bugungi",
+  "short_earnings": "Daromad",
+  "short_profit": "Foyda",
+  "short_overview": "Umumiy",
+  "short_finance": "Moliya"
 }

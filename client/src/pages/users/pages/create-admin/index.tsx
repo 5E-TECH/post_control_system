@@ -15,7 +15,7 @@ import {
   Shield,
   Eye,
   EyeOff,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 import { DatePicker } from "antd";
 import dayjs from "dayjs";
 
@@ -153,7 +153,7 @@ const CreateAdmin = () => {
                 errors.name
                   ? "border-red-300 dark:border-red-700 focus:ring-red-500/20 focus:border-red-500"
                   : "border-gray-200 dark:border-gray-700 focus:ring-purple-500/20 focus:border-purple-500"
-              } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
+              } bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
               placeholder={t("enterName")}
             />
           </div>
@@ -177,7 +177,7 @@ const CreateAdmin = () => {
                 errors.phone_number
                   ? "border-red-300 dark:border-red-700 focus:ring-red-500/20 focus:border-red-500"
                   : "border-gray-200 dark:border-gray-700 focus:ring-purple-500/20 focus:border-purple-500"
-              } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
+              } bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
               placeholder={t("enterPhoneNumber")}
             />
           </div>
@@ -203,7 +203,7 @@ const CreateAdmin = () => {
                 errors.password
                   ? "border-red-300 dark:border-red-700 focus:ring-red-500/20 focus:border-red-500"
                   : "border-gray-200 dark:border-gray-700 focus:ring-purple-500/20 focus:border-purple-500"
-              } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
+              } bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
               placeholder={t("enterPassword")}
             />
             <button
@@ -238,7 +238,7 @@ const CreateAdmin = () => {
                 errors.salary
                   ? "border-red-300 dark:border-red-700 focus:ring-red-500/20 focus:border-red-500"
                   : "border-gray-200 dark:border-gray-700 focus:ring-purple-500/20 focus:border-purple-500"
-              } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
+              } bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
               placeholder={t("enterSalary")}
             />
           </div>
@@ -268,7 +268,7 @@ const CreateAdmin = () => {
                 errors.payment_day
                   ? "border-red-300! dark:border-red-700!"
                   : "border-gray-200! dark:border-gray-700!"
-              } bg-white! dark:bg-[#312D4B]! dark:[&_.ant-picker-input>input]:text-white! dark:[&_.ant-picker-input>input]:placeholder-gray-400!`}
+              } bg-white! dark:bg-[#113049]! dark:[&_.ant-picker-input>input]:text-white! dark:[&_.ant-picker-input>input]:placeholder-gray-400!`}
             />
           </div>
           {formData.payment_day && (

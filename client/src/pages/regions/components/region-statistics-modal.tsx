@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import {
   X, Package, TrendingUp, Users, MapPin, Phone, CheckCircle, XCircle,
   Clock, Loader2, Check, Plus, Trash2, ChevronDown, ChevronUp,
-} from "lucide-react";
+} from "../../../shared/ui/icons";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../../app/store";
@@ -179,7 +179,7 @@ const RegionStatisticsModal: React.FC<RegionStatisticsModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
 
-      <div className="relative w-full max-w-4xl max-h-[90vh] overflow-hidden bg-white dark:bg-[#1E1A2E] rounded-2xl shadow-2xl m-4">
+      <div className="relative w-full max-w-4xl max-h-[90vh] overflow-hidden bg-white dark:bg-[#0B2233] rounded-2xl shadow-2xl m-4">
         {/* Header */}
         <div className="sticky top-0 z-10 bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -208,7 +208,7 @@ const RegionStatisticsModal: React.FC<RegionStatisticsModalProps> = ({
               {/* Summary Cards */}
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
                 {summaryCards.map((card, idx) => (
-                  <div key={idx} className="bg-gray-50 dark:bg-[#2A263D] rounded-xl p-3">
+                  <div key={idx} className="bg-gray-50 dark:bg-[#0E2A3E] rounded-xl p-3">
                     <div className="flex items-center gap-2 mb-2">
                       <div className={`w-8 h-8 rounded-lg ${card.color} flex items-center justify-center`}>
                         <card.icon className={`w-4 h-4 ${card.iconColor}`} />
@@ -224,7 +224,7 @@ const RegionStatisticsModal: React.FC<RegionStatisticsModalProps> = ({
               </div>
 
               {/* Couriers Section */}
-              <div className="bg-gray-50 dark:bg-[#2A263D] rounded-xl p-4">
+              <div className="bg-gray-50 dark:bg-[#0E2A3E] rounded-xl p-4">
                 <div className="flex items-center gap-2 mb-4">
                   <Users className="w-5 h-5 text-amber-500" />
                   <h3 className="text-lg font-semibold text-gray-800 dark:text-white">{t("mainCourier")} ({couriers.length})</h3>
@@ -248,7 +248,7 @@ const RegionStatisticsModal: React.FC<RegionStatisticsModalProps> = ({
                       </thead>
                       <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
                         {couriers.map((courier, idx) => (
-                          <tr key={courier.id} className="hover:bg-white dark:hover:bg-[#3A3650] transition-colors">
+                          <tr key={courier.id} className="hover:bg-white dark:hover:bg-[#1F4A64] transition-colors">
                             <td className="py-3">
                               <div className="flex items-center gap-3">
                                 {courier.isUnassigned ? (
@@ -301,7 +301,7 @@ const RegionStatisticsModal: React.FC<RegionStatisticsModalProps> = ({
               </div>
 
               {/* Districts Section */}
-              <div className="bg-gray-50 dark:bg-[#2A263D] rounded-xl p-4">
+              <div className="bg-gray-50 dark:bg-[#0E2A3E] rounded-xl p-4">
                 <div className="flex items-center gap-2 mb-4">
                   <MapPin className="w-5 h-5 text-emerald-500" />
                   <h3 className="text-lg font-semibold text-gray-800 dark:text-white">{t("districtsHeader")} ({districts.length})</h3>
@@ -316,7 +316,7 @@ const RegionStatisticsModal: React.FC<RegionStatisticsModalProps> = ({
                       const isAdding = addingForDistrict === district.id;
 
                       return (
-                        <div key={district.id} className="bg-white dark:bg-[#3A3650] rounded-lg overflow-hidden">
+                        <div key={district.id} className="bg-white dark:bg-[#1F4A64] rounded-lg overflow-hidden">
                           {/* District header row */}
                           <div className="flex items-center justify-between px-4 py-3">
                             <div className="flex items-center gap-3 flex-1 min-w-0">
@@ -369,7 +369,7 @@ const RegionStatisticsModal: React.FC<RegionStatisticsModalProps> = ({
                             <div className="border-t border-gray-100 dark:border-gray-700 px-4 py-3 space-y-2">
                               {district.couriers.length > 0 ? (
                                 district.couriers.map((c) => (
-                                  <div key={c.id} className="flex items-center justify-between bg-gray-50 dark:bg-[#2A263D] rounded-lg px-3 py-2">
+                                  <div key={c.id} className="flex items-center justify-between bg-gray-50 dark:bg-[#0E2A3E] rounded-lg px-3 py-2">
                                     <div className="flex items-center gap-2">
                                       <div className="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center flex-shrink-0">
                                         <Users className="w-3 h-3 text-indigo-500" />
@@ -400,14 +400,14 @@ const RegionStatisticsModal: React.FC<RegionStatisticsModalProps> = ({
                                     placeholder={t("namePlaceholder")}
                                     value={newCourierName}
                                     onChange={(e) => setNewCourierName(e.target.value)}
-                                    className="flex-1 bg-white dark:bg-[#1E1A2E] border border-gray-200 dark:border-gray-600 rounded-lg px-2 py-1.5 text-xs text-gray-800 dark:text-white placeholder-gray-400"
+                                    className="flex-1 bg-white dark:bg-[#0B2233] border border-gray-200 dark:border-gray-600 rounded-lg px-2 py-1.5 text-xs text-gray-800 dark:text-white placeholder-gray-400"
                                   />
                                   <input
                                     type="text"
                                     placeholder={t("phonePlaceholder")}
                                     value={newCourierPhone}
                                     onChange={(e) => setNewCourierPhone(e.target.value)}
-                                    className="flex-1 bg-white dark:bg-[#1E1A2E] border border-gray-200 dark:border-gray-600 rounded-lg px-2 py-1.5 text-xs text-gray-800 dark:text-white placeholder-gray-400"
+                                    className="flex-1 bg-white dark:bg-[#0B2233] border border-gray-200 dark:border-gray-600 rounded-lg px-2 py-1.5 text-xs text-gray-800 dark:text-white placeholder-gray-400"
                                   />
                                   <button
                                     onClick={() => handleAddCourier(district.id)}

@@ -5,7 +5,7 @@ import uzTopology from "@highcharts/map-collection/countries/uz/uz-all.topo.json
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useRegion } from "../../../shared/api/hooks/useRegion/useRegion";
-import { Package, TrendingUp, Loader2, MapPin } from "lucide-react";
+import { Package, TrendingUp, Loader2, MapPin } from "../../../shared/ui/icons";
 import type { RootState } from "../../../app/store";
 import { HC_KEY_UZ_LABEL } from "../lib/regionNames";
 
@@ -142,13 +142,13 @@ const StatisticsMap: React.FC<StatisticsMapProps> = ({
       colorAxis: {
         min: 0,
         minColor: isDarkMode ? "#1e1b4b" : "#E8F5E9",
-        maxColor: isDarkMode ? "#818cf8" : "#1B5E20",
+        maxColor: isDarkMode ? "#67E8F9" : "#1B5E20",
         stops: isDarkMode
           ? [
               [0, "#1e1b4b"],
               [0.3, "#3730a3"],
-              [0.6, "#6366f1"],
-              [1, "#818cf8"],
+              [0.6, "#0891B2"],
+              [1, "#67E8F9"],
             ]
           : [
               [0, "#E8F5E9"],
@@ -200,14 +200,14 @@ const StatisticsMap: React.FC<StatisticsMapProps> = ({
                 </div>
                 ${!isLogist ? `<div style="display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid ${borderColor}; padding-top: 4px; margin-top: 4px;">
                   <span style="color: ${labelColor};">${tRevenue}:</span>
-                  <span style="font-weight: 600; color: #a78bfa;">${(point.totalRevenue || 0).toLocaleString()} ${tSum}</span>
+                  <span style="font-weight: 600; color: #22D3EE;">${(point.totalRevenue || 0).toLocaleString()} ${tSum}</span>
                 </div>` : ''}
                 <div style="display: flex; justify-content: space-between; gap: 16px;">
                   <span style="color: ${labelColor};">${tCouriers}:</span>
                   <span style="font-weight: 600; color: ${textColor};">${point.couriersCount || 0}</span>
                 </div>
               </div>
-              <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed ${borderColor}; text-align: center; color: ${dark ? '#818cf8' : '#9ca3af'}; font-size: 11px;">
+              <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed ${borderColor}; text-align: center; color: ${dark ? '#67E8F9' : '#9ca3af'}; font-size: 11px;">
                 ${tClickForDetails}
               </div>
             </div>
@@ -300,7 +300,7 @@ const StatisticsMap: React.FC<StatisticsMapProps> = ({
   // Error holati
   if (isError) {
     return (
-      <div className="bg-white dark:bg-[#2A263D] rounded-2xl p-8 text-center">
+      <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl p-8 text-center">
         <MapPin className="w-16 h-16 text-red-300 dark:text-red-600 mx-auto mb-4" />
         <h3 className="text-lg font-medium text-gray-600 dark:text-gray-300 mb-2">
           API xatolik: Ma'lumotlarni yuklab bo'lmadi
@@ -327,7 +327,7 @@ const StatisticsMap: React.FC<StatisticsMapProps> = ({
           {(isLogist ? [1, 2, 3] : [1, 2, 3, 4]).map((i) => (
             <div
               key={i}
-              className="bg-white dark:bg-[#2A263D] rounded-xl p-4 animate-pulse"
+              className="bg-white dark:bg-[#0E2A3E] rounded-xl p-4 animate-pulse"
             >
               <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-20 mb-2" />
               <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded w-16" />
@@ -355,7 +355,7 @@ const StatisticsMap: React.FC<StatisticsMapProps> = ({
           {summaryCards.map((card, idx) => (
             <div
               key={idx}
-              className="bg-white dark:bg-[#2A263D] rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-700/50 hover:shadow-md transition-shadow"
+              className="bg-white dark:bg-[#0E2A3E] rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-700/50 hover:shadow-md transition-shadow"
             >
               <div className="flex items-center gap-3">
                 <div
@@ -378,7 +378,7 @@ const StatisticsMap: React.FC<StatisticsMapProps> = ({
       )}
 
       {/* Map */}
-      <div className="bg-white dark:bg-[#2A263D] rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700/50">
+      <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700/50">
         <HighchartsReact
           highcharts={Highcharts}
           constructorType="mapChart"
@@ -402,11 +402,11 @@ const StatisticsMap: React.FC<StatisticsMapProps> = ({
             <span className="text-gray-600 dark:text-gray-400">O'rtacha</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 rounded bg-[#4CAF50] dark:bg-[#6366f1]" />
+            <div className="w-4 h-4 rounded bg-[#4CAF50] dark:bg-[#0891B2]" />
             <span className="text-gray-600 dark:text-gray-400">Ko'p</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 rounded bg-[#1B5E20] dark:bg-[#818cf8]" />
+            <div className="w-4 h-4 rounded bg-[#1B5E20] dark:bg-[#67E8F9]" />
             <span className="text-gray-600 dark:text-gray-400">Juda ko'p</span>
           </div>
         </div>

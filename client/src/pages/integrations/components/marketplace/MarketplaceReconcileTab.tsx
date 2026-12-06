@@ -13,7 +13,7 @@ import {
   Tooltip,
   message,
 } from "antd";
-import { CheckCheck, RefreshCcwDot, ShieldAlert } from "lucide-react";
+import { CheckCheck, RefreshCcwDot, ShieldAlert } from "../../../../shared/ui/icons";
 import {
   useMarketplacePanel,
   type MarketplaceMismatchRow,

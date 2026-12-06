@@ -1,6 +1,6 @@
 import { memo, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, Search, ShieldOff, X } from "lucide-react";
+import { Check, Search, ShieldOff, X } from "../../../shared/ui/icons";
 import type { PenaltyCourier } from "../../../shared/api/hooks/useCourierPenalty";
 
 /**
@@ -68,7 +68,7 @@ const CourierPicker = ({
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={t("rules.searchCourier")}
-            className="h-9 w-full rounded-lg border border-gray-200 bg-white pl-7 pr-2 text-sm dark:border-gray-700 dark:bg-[#231F35] dark:text-white"
+            className="h-9 w-full rounded-lg border border-gray-200 bg-white pl-7 pr-2 text-sm dark:border-gray-700 dark:bg-[#0B2233] dark:text-white"
           />
         </div>
         <button

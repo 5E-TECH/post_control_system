@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FileWarning, Loader2, Play } from "lucide-react";
+import { FileWarning, Loader2, Play } from "../../ui/icons";
 import { api } from "../../api";
 
 interface Props {

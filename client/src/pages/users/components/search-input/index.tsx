@@ -45,7 +45,7 @@ const SearchInput: FC<Props> = ({ placeholder, className }) => {
         value={localSearch}
         onChange={handleSearchChange}
         placeholder={placeholder}
-        className={`border border-[#2E263D66] placeholder:text-[#2E263D66] py-[8px] px-[16px] rounded-md outline-none cursor-pointer dark:border-[#E7E3FC38] dark:placeholder:text-[#E7E3FC38] ${className}`}
+        className={`border border-[#0F223366] placeholder:text-[#0F223366] py-[8px] px-[16px] rounded-md outline-none cursor-pointer dark:border-[#E6F1F738] dark:placeholder:text-[#E6F1F738] ${className}`}
       />
     </div>
   );

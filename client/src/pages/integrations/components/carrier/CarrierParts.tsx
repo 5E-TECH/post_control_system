@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Card, Tag, type CardProps } from "antd";
-import { CheckCircle2, Info, XCircle } from "lucide-react";
+import { CheckCircle2, Info, XCircle } from "../../../../shared/ui/icons";
 import type { CarrierAccount } from "../../../../shared/api/hooks/useCarrierAccounts";
 import { accountState, isCourierBlocked } from "./carrierLib";
 

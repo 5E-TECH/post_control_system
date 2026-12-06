@@ -7,7 +7,7 @@ import {
   Loader2,
   ShoppingBag,
   Check,
-} from "lucide-react";
+} from "../../shared/ui/icons";
 import { memo, useEffect, useMemo, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import Popup from "../../shared/ui/Popup";
@@ -138,7 +138,7 @@ const Products = () => {
   if (pathname.startsWith("/products/create")) return <Outlet />;
 
   return !permission ? (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E]">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233]">
       <div className="max-w-screen-2xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6">
         {/* Header */}
         <div className="flex flex-col gap-4 mb-6">
@@ -176,7 +176,7 @@ const Products = () => {
 
         {/* Stats Card - inline with filters on mobile */}
         <div className="mb-4 sm:mb-6">
-          <div className="bg-white dark:bg-[#2A263D] rounded-xl p-3 sm:p-4 shadow-sm border border-gray-100 dark:border-gray-700/50 inline-flex items-center gap-2 sm:gap-3">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-xl p-3 sm:p-4 shadow-sm border border-gray-100 dark:border-gray-700/50 inline-flex items-center gap-2 sm:gap-3">
             <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center flex-shrink-0">
               <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 dark:text-purple-400" />
             </div>
@@ -192,7 +192,7 @@ const Products = () => {
         </div>
 
         {/* Filters */}
-        <div className="bg-white dark:bg-[#2A263D] rounded-xl sm:rounded-2xl shadow-sm p-3 sm:p-4 mb-4 sm:mb-6 border border-gray-100 dark:border-gray-700/50">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-xl sm:rounded-2xl shadow-sm p-3 sm:p-4 mb-4 sm:mb-6 border border-gray-100 dark:border-gray-700/50">
           <div className="flex flex-col sm:flex-row gap-2 sm:gap-4">
             {/* Market Filter */}
             {!isMarketOrOperator && (
@@ -201,7 +201,7 @@ const Products = () => {
                 <select
                   value={searchByMarket || ""}
                   onChange={(e) => setSearchByMarket(e.target.value || undefined)}
-                  className="w-full h-10 sm:h-11 pl-9 sm:pl-10 pr-3 sm:pr-4 text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all appearance-none cursor-pointer"
+                  className="w-full h-10 sm:h-11 pl-9 sm:pl-10 pr-3 sm:pr-4 text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#113049] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all appearance-none cursor-pointer"
                 >
                   <option value="">{t("placeholder.selectMarket")}</option>
                   {markets.map((item: any) => (
@@ -219,7 +219,7 @@ const Products = () => {
               <input
                 value={searchValue}
                 onChange={handleSearchChange}
-                className="w-full h-10 sm:h-11 pl-9 sm:pl-10 pr-3 sm:pr-4 text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all"
+                className="w-full h-10 sm:h-11 pl-9 sm:pl-10 pr-3 sm:pr-4 text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all"
                 type="text"
                 placeholder={`${t("placeholder.search")}...`}
               />
@@ -228,7 +228,7 @@ const Products = () => {
         </div>
 
         {/* Products Table */}
-        <div className="bg-white dark:bg-[#2A263D] rounded-xl sm:rounded-2xl shadow-sm overflow-hidden border border-gray-100 dark:border-gray-700/50">
+        <div className="bg-white dark:bg-[#0E2A3E] rounded-xl sm:rounded-2xl shadow-sm overflow-hidden border border-gray-100 dark:border-gray-700/50">
           {isLoading ? (
             <div className="flex items-center justify-center py-12 sm:py-20">
               <Loader2 className="w-8 h-8 sm:w-10 sm:h-10 animate-spin text-purple-500" />
@@ -243,7 +243,7 @@ const Products = () => {
 
         {/* Market Selection Modal */}
         <Popup isShow={showMarket} onClose={() => setShowMarket(false)}>
-          <div className="bg-white dark:bg-[#2A263D] rounded-xl sm:rounded-2xl w-[95vw] sm:w-[90vw] max-w-lg max-h-[90vh] sm:max-h-[85vh] overflow-hidden shadow-2xl">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-xl sm:rounded-2xl w-[95vw] sm:w-[90vw] max-w-lg max-h-[90vh] sm:max-h-[85vh] overflow-hidden shadow-2xl">
             {/* Modal Header */}
             <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 dark:border-gray-700/50 flex items-center justify-between">
               <div className="flex items-center gap-2 sm:gap-3">
@@ -271,7 +271,7 @@ const Products = () => {
                   value={searchPopupValue}
                   onChange={handlePopupSearchChange}
                   placeholder={`${t("placeholder.search")}...`}
-                  className="w-full h-10 sm:h-11 pl-9 sm:pl-10 pr-4 text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all"
+                  className="w-full h-10 sm:h-11 pl-9 sm:pl-10 pr-4 text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all"
                 />
               </div>
             </div>
@@ -369,8 +369,8 @@ const Products = () => {
       </div>
     </div>
   ) : (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E] flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-[#2A263D] rounded-xl sm:rounded-2xl p-6 sm:p-8 shadow-lg text-center max-w-md w-full">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233] flex items-center justify-center p-4">
+      <div className="bg-white dark:bg-[#0E2A3E] rounded-xl sm:rounded-2xl p-6 sm:p-8 shadow-lg text-center max-w-md w-full">
         <div className="w-12 h-12 sm:w-16 sm:h-16 mx-auto rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center mb-3 sm:mb-4">
           <X className="w-6 h-6 sm:w-8 sm:h-8 text-red-500" />
         </div>

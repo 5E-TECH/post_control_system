@@ -34,7 +34,7 @@ import {
   LockOpen,
   AlertCircle,
   Download,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 import Popup from "../../../../shared/ui/Popup";
 import LoadErrorBanner from "../../../../shared/components/load-error-banner";
 
@@ -294,7 +294,7 @@ const CashDetail = () => {
   const isMarket = data?.data?.cashbox?.user?.role === "market";
 
   return (
-    <div className="min-h-full bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E] px-4 sm:px-6 py-6">
+    <div className="min-h-full bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233] px-4 sm:px-6 py-6">
       <LoadErrorBanner show={cashBoxError} onRetry={() => refetch()} />
       <div className="max-w-screen-2xl mx-auto flex gap-8 lg:gap-16 max-lg:flex-col">
         {/* Left Section - Card & Payment Form */}
@@ -303,7 +303,7 @@ const CashDetail = () => {
           <div className="flex items-center gap-3 mb-6">
             <button
               onClick={() => navigate(-1)}
-              className="w-10 h-10 rounded-xl bg-white dark:bg-[#2A263D] shadow-lg flex items-center justify-center hover:bg-gray-50 dark:hover:bg-[#312D4B] transition-all cursor-pointer"
+              className="w-10 h-10 rounded-xl bg-white dark:bg-[#0E2A3E] shadow-lg flex items-center justify-center hover:bg-gray-50 dark:hover:bg-[#113049] transition-all cursor-pointer"
             >
               <ChevronLeft size={20} className="text-gray-600 dark:text-gray-300" />
             </button>
@@ -330,7 +330,7 @@ const CashDetail = () => {
 
           {/* Payment Form - Modern Design */}
           {user?.role === "courier" || user?.role === "market" ? null : (
-            <div className="mt-6 bg-white dark:bg-[#2A263D] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 overflow-hidden">
+            <div className="mt-6 bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 overflow-hidden">
               {/* Form Header */}
               <div className={`px-5 py-4 ${isMarket
                 ? "bg-gradient-to-r from-blue-500 to-indigo-500"
@@ -373,7 +373,7 @@ const CashDetail = () => {
                       onChange={handleChange}
                       type="text"
                       placeholder="0"
-                      className={`w-full px-4 py-3 pr-24 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#312D4B] outline-none transition-all text-lg font-semibold ${
+                      className={`w-full px-4 py-3 pr-24 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#113049] outline-none transition-all text-lg font-semibold ${
                         isMarket
                           ? "focus:border-blue-400 focus:ring-4 focus:ring-blue-100 dark:focus:ring-blue-900/30"
                           : "focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100 dark:focus:ring-emerald-900/30"
@@ -528,7 +528,7 @@ const CashDetail = () => {
                     onChange={handleChange}
                     placeholder={`${t("comment")}...`}
                     autoSize={{ minRows: 2, maxRows: 4 }}
-                    className="!rounded-xl !border-2 !border-gray-200 dark:!border-gray-700 !bg-gray-50 dark:!bg-[#312D4B] dark:!text-white"
+                    className="!rounded-xl !border-2 !border-gray-200 dark:!border-gray-700 !bg-gray-50 dark:!bg-[#113049] dark:!text-white"
                   />
                 </div>
 
@@ -569,7 +569,7 @@ const CashDetail = () => {
         {/* Right Section - Filters & History */}
         <div className="w-full lg:flex-1">
           {/* Modern Filter Card */}
-          <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 p-5 mb-6">
+          <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 p-5 mb-6">
             {/* Header with date info */}
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
@@ -658,7 +658,7 @@ const CashDetail = () => {
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer ${
                   historyTab === "all"
                     ? "bg-purple-600 text-white shadow-lg shadow-purple-500/30"
-                    : "bg-white dark:bg-[#2A263D] text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-[#312D4B]"
+                    : "bg-white dark:bg-[#0E2A3E] text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-[#113049]"
                 }`}
               >
                 <List size={16} />
@@ -669,7 +669,7 @@ const CashDetail = () => {
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer ${
                   historyTab === "payments"
                     ? "bg-purple-600 text-white shadow-lg shadow-purple-500/30"
-                    : "bg-white dark:bg-[#2A263D] text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-[#312D4B]"
+                    : "bg-white dark:bg-[#0E2A3E] text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-[#113049]"
                 }`}
               >
                 <ArrowLeftRight size={16} />
@@ -709,7 +709,7 @@ const CashDetail = () => {
 
       {/* Shift required modal */}
       <Popup isShow={showShiftModal} onClose={() => setShowShiftModal(false)}>
-        <div className="w-[92vw] max-w-md bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl overflow-hidden">
+        <div className="w-[92vw] max-w-md bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-2xl overflow-hidden">
           <div className="bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-5 text-white">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center">

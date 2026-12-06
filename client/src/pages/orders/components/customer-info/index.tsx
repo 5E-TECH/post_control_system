@@ -27,7 +27,7 @@ import {
   UserCheck,
   Loader2,
   AlertTriangle,
-} from "lucide-react";
+} from "../../../../shared/ui/icons";
 
 export interface ICustomer {
   id?: string;
@@ -310,7 +310,7 @@ const CustomerInfocomp = () => {
   };
 
   return (
-    <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden">
+    <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm overflow-hidden">
       {/* Header */}
       <div className="p-5 border-b border-gray-100 dark:border-gray-700/50">
         <div className="flex items-center justify-between flex-wrap gap-3">
@@ -416,7 +416,7 @@ const CustomerInfocomp = () => {
 
             {/* Suggestions Dropdown */}
             {showSuggestions && suggestions.length > 0 && (
-              <div className="absolute z-50 w-full mt-1 bg-white dark:bg-[#342d4a] rounded-xl shadow-xl border border-gray-200 dark:border-gray-600 max-h-60 overflow-y-auto">
+              <div className="absolute z-50 w-full mt-1 bg-white dark:bg-[#123349] rounded-xl shadow-xl border border-gray-200 dark:border-gray-600 max-h-60 overflow-y-auto">
                 <div className="p-2 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
                   <span className="text-xs font-medium text-gray-500 dark:text-gray-400 flex items-center gap-1">
                     <Search className="w-3 h-3" />

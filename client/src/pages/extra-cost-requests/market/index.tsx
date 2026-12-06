@@ -13,7 +13,7 @@ import {
   User,
   X,
   XCircle,
-} from "lucide-react";
+} from "../../../shared/ui/icons";
 import {
   EXTRA_COST_STATUS_LABEL,
   useExtraCost,
@@ -276,7 +276,7 @@ const MarketExtraCostRequests = () => {
             className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-colors ${
               tab === t.key
                 ? "bg-amber-500 text-white"
-                : "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-[#2A263D] dark:text-gray-300 dark:hover:bg-[#332F47]"
+                : "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-[#0E2A3E] dark:text-gray-300 dark:hover:bg-[#17384F]"
             }`}
           >
             {t.label}
@@ -346,7 +346,7 @@ const MarketExtraCostRequests = () => {
             return (
               <div
                 key={r.id}
-                className={`rounded-xl border bg-white p-4 dark:bg-[#2A263D] ${
+                className={`rounded-xl border bg-white p-4 dark:bg-[#0E2A3E] ${
                   overdue
                     ? "border-red-300 dark:border-red-800/60"
                     : "border-gray-200 dark:border-gray-800"

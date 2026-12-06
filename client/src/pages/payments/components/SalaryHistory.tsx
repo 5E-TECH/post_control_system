@@ -6,7 +6,7 @@ import {
   Calendar,
   Wallet,
   Loader2,
-} from "lucide-react";
+} from "../../../shared/ui/icons";
 import { useCashBox } from "../../../shared/api/hooks/useCashbox";
 
 type Props = {
@@ -53,9 +53,9 @@ const SalaryHistoryComponent: React.FC<Props> = ({ userId, mine = false, enabled
   const totalPaid: number = data?.totalPaid || 0;
 
   return (
-    <div className="bg-white dark:bg-[#2A263D] rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden">
+    <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden">
       {/* Header */}
-      <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800 bg-gradient-to-r from-gray-50 to-white dark:from-[#312D4B] dark:to-[#2A263D]">
+      <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800 bg-gradient-to-r from-gray-50 to-white dark:from-[#113049] dark:to-[#0E2A3E]">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/30">

@@ -14,7 +14,7 @@ import {
   message,
 } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
-import { Banknote, Plus, Trash2, Wallet } from "lucide-react";
+import { Banknote, Plus, Trash2, Wallet } from "../../../../shared/ui/icons";
 import {
   useElchiAdmin,
   type ElchiSettlement,

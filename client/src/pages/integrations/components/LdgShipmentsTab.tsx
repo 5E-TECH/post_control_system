@@ -11,7 +11,7 @@ import {
   PackageCheck,
   Layers,
   XCircle,
-} from "lucide-react";
+} from "../../../shared/ui/icons";
 import {
   useLdgAdmin,
   type LdgShipmentRow,
