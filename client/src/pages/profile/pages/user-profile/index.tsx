@@ -1,5 +1,5 @@
 import { memo, useState, useMemo } from "react";
-import { Spin, Modal, Form, Input, Button, InputNumber, Switch, Select, DatePicker } from "antd";
+import { Modal, Form, Input, Button, InputNumber, Switch, Select, DatePicker } from "antd";
 import dayjs from "dayjs";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "../../../../app/store";
@@ -25,13 +25,45 @@ import {
   Bot,
   Receipt,
   RefreshCw,
+  Save,
+  DollarSign,
 } from "../../../../shared/ui/icons";
+import { Button as BpButton, TONE_SOFT, cx } from "../../../../shared/ui/bp";
 import { useApiNotification } from "../../../../shared/hooks/useApiNotification";
 import { setUserData } from "../../../../shared/lib/features/login/authSlice";
 import CourierRegionBreakdown from "./CourierRegionBreakdown";
 import InvestorEquityPanel from "./InvestorEquityPanel";
 import MarketTelegramPanel from "./MarketTelegramPanel";
 import { AiBalanceContent } from "../../../users/components/users/ai-balance-modal";
+
+/*
+ * «Okean» bo'laklari (faqat klasslar).
+ * Ma'lumot kartalari: telefonda (< 768) bitta ro'yxat kartasining qatorlari,
+ * planshetda 2 ustun (toq bo'lsa oxirgisi to'liq enli), kompyuterda 3 ustun.
+ * Sozlama kartalari planshetda to'liq enli.
+ */
+const CARD = "rounded-bp-card border border-bp-border bg-bp-card text-bp-text shadow-bp-card";
+const INFO_LIST =
+  "rounded-bp-card border border-bp-border bg-bp-card px-4 shadow-bp-card max-md:divide-y max-md:divide-bp-border md:contents";
+const INFO_ITEM =
+  "min-w-0 py-3 md:rounded-bp-card md:border md:border-bp-border md:bg-bp-card md:px-5 md:py-[18px] md:shadow-bp-card md:max-lg:odd:last:col-span-2";
+const INFO_ROW = "flex min-w-0 items-center gap-3 md:gap-3.5";
+const INFO_TILE =
+  "flex size-[38px] shrink-0 items-center justify-center rounded-bp-seg md:size-12 md:rounded-[10px]";
+const INFO_ICON = "size-5 md:size-[22px]";
+const INFO_TEXT = "flex min-w-0 flex-col gap-0.5 md:gap-[3px]";
+const INFO_VALUE = "m-0 truncate text-[15px] font-semibold text-bp-text md:text-base";
+const LABEL = "m-0 text-xs font-semibold uppercase tracking-[0.04em] text-bp-muted";
+const SET_CARD = cx(CARD, "flex flex-col gap-3 p-4 md:col-span-2 md:px-5 md:py-[18px] lg:col-span-1");
+const SET_TILE = "flex size-12 shrink-0 items-center justify-center rounded-[10px]";
+const SET_TEXT = "m-0 text-sm text-bp-muted";
+const FORM_LABEL = "text-[13px] font-semibold text-bp-text";
+const FIELD_ICON = "size-4 text-bp-faint";
+/* antd oynasi: sarlavha va tugmalar chiziq bilan ajraladi; telefonda tugmalar 2 ustun, 48 px. */
+const DLG =
+  "[&_.ant-modal-header]:mb-0! [&_.ant-modal-header]:border-b! [&_.ant-modal-header]:border-bp-border! [&_.ant-modal-header]:pb-4! [&_.ant-modal-body]:pt-4! [&_.ant-modal-footer]:mt-5! [&_.ant-modal-footer]:border-t! [&_.ant-modal-footer]:border-bp-border! [&_.ant-modal-footer]:pt-4! [&_.ant-modal-footer_.ant-btn]:h-10! [&_.ant-modal-footer_.ant-btn]:px-4! [&_.ant-modal-footer_.ant-btn]:font-semibold! max-md:[&_.ant-modal-footer]:grid! max-md:[&_.ant-modal-footer]:grid-cols-2 max-md:[&_.ant-modal-footer]:gap-2.5 max-md:[&_.ant-modal-footer_.ant-btn]:ms-0! max-md:[&_.ant-modal-footer_.ant-btn]:h-12! max-md:[&_.ant-modal-footer_.ant-btn]:w-full!";
+const DLG_TITLE = "flex items-center gap-3 pr-8";
+const DLG_TILE = "flex size-[38px] shrink-0 items-center justify-center rounded-[10px]";
 
 const UserProfile = () => {
   const { id } = useParams();
@@ -99,8 +131,38 @@ const UserProfile = () => {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center items-center h-96">
-        <Spin size="large" tip="Loading profile..." />
+      <div className="w-full px-4 pb-6 pt-[18px] sm:px-7 sm:pb-8 sm:pt-6">
+        <div aria-busy="true" className="mx-auto flex max-w-screen-2xl animate-pulse flex-col gap-3 md:gap-4">
+          <div className={cx(CARD, "overflow-hidden")}>
+            <div className="h-[92px] bg-bp-sub md:h-[136px]" />
+            <div className="-mt-12 flex flex-col gap-3.5 px-4 pb-4 md:-mt-16 md:flex-row md:flex-wrap md:items-end md:gap-[22px] md:px-7 md:pb-6">
+              <div className="size-28 shrink-0 rounded-full border-4 border-bp-card bg-bp-sub md:size-36" />
+              <div className="flex flex-1 flex-col gap-3 md:pb-1.5">
+                <div className="h-[22px] w-[200px] rounded-bp-seg bg-bp-skel md:h-[26px] md:w-60" />
+                <div className="flex gap-2">
+                  <div className="h-[26px] w-24 rounded-bp-pill bg-bp-sub" />
+                  <div className="h-[26px] w-14 rounded-bp-pill bg-bp-sub" />
+                </div>
+              </div>
+              <div className="h-12 rounded-bp-ctl bg-bp-sub md:mb-1.5 md:h-10 md:w-[132px]" />
+            </div>
+          </div>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
+            <div className={INFO_LIST}>
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <div key={i} className={INFO_ITEM}>
+                  <div className={INFO_ROW}>
+                    <div className={cx(INFO_TILE, "bg-bp-sub")} />
+                    <div className="flex flex-1 flex-col gap-2">
+                      <div className="h-2.5 w-[72px] rounded-full bg-bp-skel" />
+                      <div className="h-3.5 w-[136px] max-w-full rounded-full bg-bp-skel" />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
@@ -461,77 +523,60 @@ const UserProfile = () => {
     );
   };
 
-  const getRoleColor = (role: string) => {
-    const colors: Record<string, string> = {
-      superadmin: "from-red-500 to-pink-500",
-      admin: "from-blue-500 to-cyan-500",
-      market: "from-green-500 to-emerald-500",
-      courier: "from-orange-500 to-amber-500",
-    };
-    return colors[role] || "from-purple-500 to-indigo-500";
-  };
-
   const getRoleBadgeColor = (role: string) => {
     const colors: Record<string, string> = {
-      superadmin: "bg-red-500/10 text-red-500 border-red-500/20",
-      admin: "bg-blue-500/10 text-blue-500 border-blue-500/20",
-      market: "bg-green-500/10 text-green-500 border-green-500/20",
-      courier: "bg-orange-500/10 text-orange-500 border-orange-500/20",
+      superadmin: `${TONE_SOFT.red} border-red-200 dark:border-red-500/30`,
+      admin: `${TONE_SOFT.blue} border-transparent`,
+      market: `${TONE_SOFT.green} border-green-200 dark:border-green-500/30`,
+      courier: `${TONE_SOFT.orange} border-transparent`,
     };
-    return colors[role] || "bg-purple-500/10 text-purple-500 border-purple-500/20";
+    return colors[role] || `${TONE_SOFT.violet} border-transparent`;
   };
 
   return (
-    <div className="p-4 md:p-6 lg:p-8">
-      <div className="max-w-5xl mx-auto">
+    <div className="w-full px-4 pb-6 pt-[18px] text-bp-text sm:px-7 sm:pb-8 sm:pt-6">
+      <div className="mx-auto flex max-w-screen-2xl flex-col gap-3 md:gap-4">
         {/* Profile Header Card */}
-        <div className="relative bg-white dark:bg-[#0B2233] rounded-2xl shadow-xl overflow-hidden mb-6">
+        <div className={cx(CARD, "relative overflow-hidden")}>
           {/* Gradient Banner */}
-          <div
-            className={`h-32 md:h-40 bg-gradient-to-r ${getRoleColor(
-              user?.role
-            )} relative`}
-          >
-            <div className="absolute inset-0 bg-black/10"></div>
-            <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-white dark:from-[#0B2233] to-transparent"></div>
-          </div>
+          <div className="bp-hero h-[92px] md:h-[136px]"></div>
 
           {/* Profile Content */}
-          <div className="relative px-6 pb-6">
+          <div className="relative px-4 pb-4 md:px-7 md:pb-6">
             {/* Avatar */}
-            <div className="flex flex-col md:flex-row md:items-end gap-4 -mt-16 md:-mt-20">
-              <div className="relative">
+            <div className="-mt-12 flex flex-col gap-3.5 md:-mt-16 md:flex-row md:flex-wrap md:items-end md:gap-[22px]">
+              <div className="relative self-start">
                 <AvatarDisplay
                   avatarId={user?.avatar_id}
                   role={user?.role}
                   size="lg"
                 />
                 <div
-                  className={`absolute -bottom-1 -right-1 w-6 h-6 rounded-full border-3 border-white dark:border-[#0B2233] ${
+                  className={`absolute -bottom-1 -right-1 size-[22px] rounded-full border-3 border-bp-card md:size-6 ${
                     user?.status === "active" ? "bg-green-500" : "bg-red-500"
                   }`}
                 ></div>
               </div>
 
               {/* Name & Status */}
-              <div className="flex-1 flex flex-col md:flex-row md:items-center md:justify-between gap-4 mt-2 md:mt-0 md:pb-2">
-                <div>
-                  <h1 className="text-2xl md:text-3xl font-bold text-gray-800 dark:text-white">
+              <div className="flex flex-1 flex-col gap-3.5 md:basis-[360px] md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-4 md:pb-1 md:pt-[76px]">
+                <div className="flex min-w-0 flex-col gap-2 md:gap-2.5">
+                  <h1 className="m-0 text-[22px] font-bold leading-tight tracking-[-0.02em] text-bp-text md:text-[28px]">
                     {user?.name}
                   </h1>
-                  <div className="flex items-center gap-3 mt-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`px-3 py-1 text-xs font-semibold rounded-full border ${getRoleBadgeColor(
+                      className={`inline-flex h-[26px] items-center rounded-bp-pill border px-3 text-xs font-bold tracking-[0.04em] ${getRoleBadgeColor(
                         user?.role
                       )}`}
                     >
                       {user?.role?.toUpperCase()}
                     </span>
                     <span
-                      className={`px-3 py-1 text-xs font-medium rounded-full ${
+                      className={`inline-flex h-[26px] items-center rounded-bp-pill px-3 text-xs font-semibold ${
                         user?.status === "active"
-                          ? "bg-green-500/10 text-green-600 dark:text-green-400"
-                          : "bg-red-500/10 text-red-600 dark:text-red-400"
+                          ? "bg-bp-ok-soft text-bp-ok"
+                          : "bg-bp-bad-soft text-bp-bad"
                       }`}
                     >
                       {user?.status === "active" ? "Faol" : "Faol emas"}
@@ -539,31 +584,35 @@ const UserProfile = () => {
                   </div>
                 </div>
 
-                <button
+                <BpButton
                   onClick={handleOpenModal}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#0E7490] to-[#0891B2] hover:from-[#0E7490] hover:to-[#0E6A84] text-white font-medium rounded-xl shadow-lg shadow-purple-500/25 transition-all duration-300 hover:scale-105"
+                  variant="primary"
+                  size="lg"
+                  className="w-full md:h-10 md:w-auto md:px-4 md:text-sm md:[&_svg]:size-[17px]"
                 >
                   <Edit3 size={18} />
                   Tahrirlash
-                </button>
+                </BpButton>
               </div>
             </div>
           </div>
         </div>
 
         {/* Details Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
+          {/* Asosiy ma'lumotlar — telefonda bitta ro'yxat kartasi */}
+          <div className={INFO_LIST}>
           {user?.name && (
-            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500/10 to-cyan-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <User className="w-6 h-6 text-blue-500" />
+            <div className={INFO_ITEM}>
+              <div className={INFO_ROW}>
+                <div className={cx(INFO_TILE, TONE_SOFT.blue)}>
+                  <User className={INFO_ICON} />
                 </div>
-                <div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide font-medium">
+                <div className={INFO_TEXT}>
+                  <p className={LABEL}>
                     To'liq ism
                   </p>
-                  <p className="text-base font-semibold text-gray-800 dark:text-white mt-0.5">
+                  <p className={INFO_VALUE}>
                     {user.name}
                   </p>
                 </div>
@@ -572,16 +621,16 @@ const UserProfile = () => {
           )}
 
           {user?.phone_number && (
-            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500/10 to-emerald-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Phone className="w-6 h-6 text-green-500" />
+            <div className={INFO_ITEM}>
+              <div className={INFO_ROW}>
+                <div className={cx(INFO_TILE, TONE_SOFT.green)}>
+                  <Phone className={INFO_ICON} />
                 </div>
-                <div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide font-medium">
+                <div className={INFO_TEXT}>
+                  <p className={LABEL}>
                     Telefon raqam
                   </p>
-                  <p className="text-base font-semibold text-gray-800 dark:text-white mt-0.5">
+                  <p className={cx(INFO_VALUE, "tabular-nums")}>
                     {user.phone_number}
                   </p>
                 </div>
@@ -590,16 +639,16 @@ const UserProfile = () => {
           )}
 
           {user?.region_id && (
-            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500/10 to-amber-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <MapPin className="w-6 h-6 text-orange-500" />
+            <div className={INFO_ITEM}>
+              <div className={INFO_ROW}>
+                <div className={cx(INFO_TILE, TONE_SOFT.orange)}>
+                  <MapPin className={INFO_ICON} />
                 </div>
-                <div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide font-medium">
+                <div className={INFO_TEXT}>
+                  <p className={LABEL}>
                     Hudud
                   </p>
-                  <p className="text-base font-semibold text-gray-800 dark:text-white mt-0.5">
+                  <p className={INFO_VALUE}>
                     {user?.region?.name}
                   </p>
                 </div>
@@ -608,16 +657,16 @@ const UserProfile = () => {
           )}
 
           {user?.role && (
-            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500/10 to-indigo-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Shield className="w-6 h-6 text-purple-500" />
+            <div className={INFO_ITEM}>
+              <div className={INFO_ROW}>
+                <div className={cx(INFO_TILE, TONE_SOFT.violet)}>
+                  <Shield className={INFO_ICON} />
                 </div>
-                <div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide font-medium">
+                <div className={INFO_TEXT}>
+                  <p className={LABEL}>
                     Rol
                   </p>
-                  <p className="text-base font-semibold text-gray-800 dark:text-white mt-0.5 capitalize">
+                  <p className={cx(INFO_VALUE, "capitalize")}>
                     {user.role}
                   </p>
                 </div>
@@ -626,16 +675,16 @@ const UserProfile = () => {
           )}
 
           {user?.tariff_center && (
-            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500/10 to-blue-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Briefcase className="w-6 h-6 text-cyan-500" />
+            <div className={INFO_ITEM}>
+              <div className={INFO_ROW}>
+                <div className={cx(INFO_TILE, TONE_SOFT.sky)}>
+                  <Briefcase className={INFO_ICON} />
                 </div>
-                <div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide font-medium">
+                <div className={INFO_TEXT}>
+                  <p className={LABEL}>
                     Tarif (Markaz)
                   </p>
-                  <p className="text-base font-semibold text-gray-800 dark:text-white mt-0.5">
+                  <p className={cx(INFO_VALUE, "tabular-nums")}>
                     {user.tariff_center?.toLocaleString()} so'm
                   </p>
                 </div>
@@ -644,16 +693,16 @@ const UserProfile = () => {
           )}
 
           {user?.tariff_home && (
-            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-pink-500/10 to-rose-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Home className="w-6 h-6 text-pink-500" />
+            <div className={INFO_ITEM}>
+              <div className={INFO_ROW}>
+                <div className={cx(INFO_TILE, TONE_SOFT.rose)}>
+                  <Home className={INFO_ICON} />
                 </div>
-                <div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide font-medium">
+                <div className={INFO_TEXT}>
+                  <p className={LABEL}>
                     Tarif (Uy)
                   </p>
-                  <p className="text-base font-semibold text-gray-800 dark:text-white mt-0.5">
+                  <p className={cx(INFO_VALUE, "tabular-nums")}>
                     {user.tariff_home?.toLocaleString()} so'm
                   </p>
                 </div>
@@ -663,22 +712,23 @@ const UserProfile = () => {
 
           {/* Default Delivery Type - Only for Market */}
           {user?.role === "market" && user?.default_tariff && (
-            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-500/10 to-cyan-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Truck className="w-6 h-6 text-teal-500" />
+            <div className={INFO_ITEM}>
+              <div className={INFO_ROW}>
+                <div className={cx(INFO_TILE, TONE_SOFT.teal)}>
+                  <Truck className={INFO_ICON} />
                 </div>
-                <div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide font-medium">
+                <div className={INFO_TEXT}>
+                  <p className={LABEL}>
                     Yetkazib berish turi
                   </p>
-                  <p className="text-base font-semibold text-gray-800 dark:text-white mt-0.5">
+                  <p className={INFO_VALUE}>
                     {user.default_tariff === "center" ? "Markazgacha" : "Manzilgacha"}
                   </p>
                 </div>
               </div>
             </div>
           )}
+          </div>
 
           {/*
             TELEGRAM TOKEN KARTASI.
@@ -695,31 +745,31 @@ const UserProfile = () => {
             buni aytadi va tiklash tugmasini beradi.
           */}
           {user?.role === "market" && (
-            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-4 sm:p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800 md:col-span-2 lg:col-span-3">
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
-                <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-indigo-500/10 to-violet-500/10 flex items-center justify-center group-hover:scale-110 transition-transform flex-shrink-0">
-                    <Key className="w-5 h-5 sm:w-6 sm:h-6 text-indigo-500" />
+            <div className={cx(CARD, "p-4 md:col-span-2 md:px-5 md:py-[18px] lg:col-span-3")}>
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="flex min-w-0 flex-[1_1_100%] items-center gap-3.5 md:flex-[1_1_360px]">
+                  <div className={cx(SET_TILE, TONE_SOFT.violet)}>
+                    <Key className="size-[22px]" />
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide font-medium">
+                  <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
+                    <p className={LABEL}>
                       Telegram Token
                     </p>
                     {user.market_tg_token ? (
-                      <p className="text-sm sm:text-base font-semibold text-gray-800 dark:text-white mt-0.5 font-mono truncate">
+                      <p className="m-0 font-mono text-sm font-semibold text-bp-text max-md:break-all md:truncate md:text-[15px]">
                         {user.market_tg_token}
                       </p>
                     ) : (
-                      <p className="text-sm sm:text-base font-semibold text-amber-600 dark:text-amber-500 mt-0.5">
+                      <p className="m-0 text-sm font-semibold text-bp-warn md:text-[15px]">
                         Token yo'q — bot ulanmaydi
                       </p>
                     )}
-                    <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
+                    <p className="m-0 text-xs text-bp-faint">
                       Botga yuborilgandan keyin token almashadi.
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 flex-shrink-0">
+                <div className="flex w-full gap-2 md:w-auto">
                   {user.market_tg_token && (
                     <button
                       onClick={() => {
@@ -727,14 +777,14 @@ const UserProfile = () => {
                         setCopied(true);
                         setTimeout(() => setCopied(false), 2000);
                       }}
-                      className={`flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-lg transition-all duration-300 ${
+                      className={`bp-focus flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-bp-ctl px-3 text-[13px] font-semibold transition-colors md:h-[38px] md:flex-none md:px-3.5 ${
                         copied
-                          ? "bg-green-500/10 text-green-600"
-                          : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700"
+                          ? "bg-bp-ok-soft text-bp-ok"
+                          : "bg-bp-sub text-bp-muted hover:text-bp-text"
                       }`}
                     >
-                      {copied ? <Check className="w-4 h-4 sm:w-5 sm:h-5" /> : <Copy className="w-4 h-4 sm:w-5 sm:h-5" />}
-                      <span className="text-xs sm:text-sm font-medium">
+                      {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+                      <span className="whitespace-nowrap">
                         {copied ? "Nusxalandi!" : "Nusxalash"}
                       </span>
                     </button>
@@ -748,14 +798,14 @@ const UserProfile = () => {
                   <button
                     onClick={() => setRegenOpen(true)}
                     disabled={regenerateMarketToken.isPending}
-                    className="flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-indigo-500/10 text-indigo-600 hover:bg-indigo-500/20 transition-all duration-300 disabled:opacity-50"
+                    className="bp-focus flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-bp-ctl bg-bp-brand-soft px-3 text-[13px] font-semibold text-bp-brand-ink transition-colors hover:bg-bp-brand-press disabled:cursor-not-allowed disabled:bg-bp-dis-bg disabled:text-bp-dis-fg md:h-[38px] md:flex-none md:px-3.5"
                   >
                     <RefreshCw
-                      className={`w-4 h-4 sm:w-5 sm:h-5 ${
+                      className={`size-4 ${
                         regenerateMarketToken.isPending ? "animate-spin" : ""
                       }`}
                     />
-                    <span className="text-xs sm:text-sm font-medium">
+                    <span className="whitespace-nowrap">
                       {user.market_tg_token ? "Yangilash" : "Yaratish"}
                     </span>
                   </button>
@@ -769,8 +819,20 @@ const UserProfile = () => {
             onCancel={() => setRegenOpen(false)}
             okText="Ha, yangilansin"
             cancelText="Bekor qilish"
+            okButtonProps={{ icon: <RefreshCw className="size-4" /> }}
             confirmLoading={regenerateMarketToken.isPending}
-            title="Telegram tokenni qayta yaratish"
+            className={DLG}
+            width={440}
+            title={
+              <div className={DLG_TITLE}>
+                <span className={cx(DLG_TILE, "bg-bp-warn-soft text-bp-warn")}>
+                  <Key className="size-[18px]" />
+                </span>
+                <span className="text-lg font-bold leading-snug text-bp-text">
+                  Telegram tokenni qayta yaratish
+                </span>
+              </div>
+            }
             onOk={async () => {
               try {
                 await regenerateMarketToken.mutateAsync(id as string);
@@ -782,11 +844,11 @@ const UserProfile = () => {
               }
             }}
           >
-            <p>
+            <p className="m-0 text-sm leading-relaxed text-bp-text">
               Yangi token yaratiladi va <b>eski token shu zahoti ishlamay
               qoladi</b>.
             </p>
-            <p className="mt-2">
+            <p className="m-0 mt-3 text-sm leading-relaxed text-bp-muted">
               Agar market eski tokenni allaqachon guruhga yuborgan bo'lsa,
               unga yangi tokenni qaytadan berishingiz kerak bo'ladi.
             </p>
@@ -794,17 +856,17 @@ const UserProfile = () => {
 
           {/* Add Order Switch - Only for Market */}
           {user?.role === "market" && (
-            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500/10 to-teal-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
-                    <ToggleLeft className="w-6 h-6 text-emerald-500" />
+            <div className={SET_CARD}>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3.5">
+                  <div className={cx(SET_TILE, TONE_SOFT.emerald)}>
+                    <ToggleLeft className="size-[22px]" />
                   </div>
-                  <div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide font-medium">
+                  <div className="flex min-w-0 flex-col gap-[3px]">
+                    <p className={LABEL}>
                       Mahsulot qo'shish
                     </p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
+                    <p className={SET_TEXT}>
                       {user.add_order ? "Ruxsat berilgan" : "Ruxsat berilmagan"}
                     </p>
                   </div>
@@ -825,17 +887,17 @@ const UserProfile = () => {
 
           {/* Require Operator Phone Switch - Only for Market */}
           {user?.role === "market" && (
-            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500/10 to-indigo-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
-                    <Phone className="w-6 h-6 text-purple-500" />
+            <div className={SET_CARD}>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3.5">
+                  <div className={cx(SET_TILE, TONE_SOFT.violet)}>
+                    <Phone className="size-[22px]" />
                   </div>
-                  <div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide font-medium">
+                  <div className="flex min-w-0 flex-col gap-[3px]">
+                    <p className={LABEL}>
                       Operator telefon raqami
                     </p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
+                    <p className={SET_TEXT}>
                       {user.require_operator_phone ? "Majburiy" : "Ixtiyoriy"}
                     </p>
                   </div>
@@ -852,7 +914,7 @@ const UserProfile = () => {
                 />
               </div>
               {user?.require_operator_phone && !user?.default_operator_phone && (
-                <div className="mt-3 px-3 py-2 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 text-xs text-amber-700 dark:text-amber-300">
+                <div className="rounded-bp-in bg-bp-warn-soft px-3 py-2.5 text-xs leading-normal text-bp-warn">
                   Diqqat: majburiy yoqilgan, lekin default raqam kiritilmagan.
                   Pastdagi maydondan default raqamni kiriting — aks holda
                   buyurtma yaratilganda har safar raqam talab qilinadi.
@@ -870,17 +932,17 @@ const UserProfile = () => {
           {user?.role === "market" &&
             (currentUserRole === "admin" ||
               currentUserRole === "superadmin") && (
-            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500/10 to-orange-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
-                    <Receipt className="w-6 h-6 text-amber-500" />
+            <div className={SET_CARD}>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3.5">
+                  <div className={cx(SET_TILE, TONE_SOFT.amber)}>
+                    <Receipt className="size-[22px]" />
                   </div>
-                  <div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide font-medium">
+                  <div className="flex min-w-0 flex-col gap-[3px]">
+                    <p className={LABEL}>
                       Qo'shimcha xarajat nazorati
                     </p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
+                    <p className={SET_TEXT}>
                       {user?.extra_cost_proof_required
                         ? "Isbot va tasdiq majburiy"
                         : "O'chiq — xarajat darhol yoziladi"}
@@ -904,27 +966,27 @@ const UserProfile = () => {
 
               {user?.extra_cost_proof_required && (
                 <>
-                  <div className="mt-3 px-3 py-2 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/40 text-xs text-blue-700 dark:text-blue-300">
+                  <div className="rounded-bp-in bg-bp-info-soft px-3 py-2.5 text-xs leading-normal text-bp-info">
                     Kuryer bu market buyurtmasiga qo'shimcha xarajat yozsa, foto
                     isbot biriktirishi shart bo'ladi va pul market
                     tasdiqlagunga qadar kassaga yozilmaydi.
                     <br />
-                    <span className="font-medium">
+                    <span className="font-semibold">
                       Diqqat: tashqi kargo (Elchi/LDG) orqali yetkazilgan
                       buyurtmalarga qo'llanmaydi
                     </span>{" "}
                     — u kuryerlar bizning ilovadan foydalanmaydi.
                   </div>
 
-                  <div className="mt-3 flex items-start justify-between gap-3 flex-wrap">
-                    <div className="flex-1 min-w-[200px]">
-                      <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide font-medium">
+                  <div className="flex flex-wrap items-start justify-between gap-2.5">
+                    <div className="flex min-w-[200px] flex-1 flex-col gap-1.5">
+                      <p className={LABEL}>
                         Avtomatik tasdiq chegarasi
                       </p>
                       {autoApproveUnderEditing ? (
-                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <InputNumber
-                            size="middle"
+                            size="large"
                             autoFocus
                             min={0}
                             step={1000}
@@ -939,25 +1001,27 @@ const UserProfile = () => {
                             parser={(v) =>
                               Number(`${v}`.replace(/[^\d]/g, "")) || 0
                             }
-                            className="max-w-[160px]"
+                            className="w-[140px]! rounded-bp-ctl! tabular-nums"
                           />
                           <Button
                             type="primary"
-                            size="middle"
+                            size="large"
                             onClick={saveAutoApproveUnder}
                             loading={updateUser.isPending}
+                            className="rounded-bp-ctl! font-semibold"
                           >
                             Saqlash
                           </Button>
                           <Button
-                            size="middle"
+                            size="large"
                             onClick={() => setAutoApproveUnderEditing(false)}
+                            className="rounded-bp-ctl! font-semibold"
                           >
                             Bekor qilish
                           </Button>
                         </div>
                       ) : (
-                        <p className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
+                        <p className={SET_TEXT}>
                           {Number(user?.extra_cost_auto_approve_under ?? 0) > 0
                             ? `${Number(
                                 user.extra_cost_auto_approve_under,
@@ -968,9 +1032,10 @@ const UserProfile = () => {
                     </div>
                     {!autoApproveUnderEditing && (
                       <Button
-                        size="middle"
-                        icon={<Edit3 className="w-4 h-4" />}
+                        size="large"
+                        icon={<Edit3 className="size-4" />}
                         onClick={startEditAutoApproveUnder}
+                        className="rounded-bp-ctl! font-semibold"
                       >
                         O'zgartirish
                       </Button>
@@ -983,20 +1048,20 @@ const UserProfile = () => {
 
           {/* Default Operator Phone - inline editable for Market */}
           {user?.role === "market" && (
-            <div className="group bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800">
+            <div className={SET_CARD}>
               <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-4 flex-1">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-500/10 to-cyan-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
-                    <Phone className="w-6 h-6 text-teal-500" />
+                <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                  <div className={cx(SET_TILE, TONE_SOFT.teal)}>
+                    <Phone className="size-[22px]" />
                   </div>
-                  <div className="flex-1">
-                    <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide font-medium">
+                  <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                    <p className={LABEL}>
                       Default operator raqami
                     </p>
                     {defaultOperatorPhoneEditing ? (
-                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <Input
-                          size="middle"
+                          size="large"
                           autoFocus
                           inputMode="tel"
                           placeholder="+998 90 123 45 67"
@@ -1004,25 +1069,27 @@ const UserProfile = () => {
                           onChange={handleDefaultOperatorPhoneChange}
                           onPressEnter={saveDefaultOperatorPhone}
                           maxLength={20}
-                          className="max-w-xs"
+                          className="w-[180px]! max-w-full rounded-bp-ctl! tabular-nums"
                         />
                         <Button
                           type="primary"
-                          size="middle"
+                          size="large"
                           onClick={saveDefaultOperatorPhone}
                           loading={updateUser.isPending}
+                          className="rounded-bp-ctl! font-semibold"
                         >
                           Saqlash
                         </Button>
                         <Button
-                          size="middle"
+                          size="large"
                           onClick={cancelEditDefaultOperatorPhone}
+                          className="rounded-bp-ctl! font-semibold"
                         >
                           Bekor qilish
                         </Button>
                       </div>
                     ) : (
-                      <p className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
+                      <p className={cx(SET_TEXT, "tabular-nums")}>
                         {user.default_operator_phone || "Kiritilmagan"}
                       </p>
                     )}
@@ -1032,9 +1099,12 @@ const UserProfile = () => {
                   <button
                     type="button"
                     onClick={startEditDefaultOperatorPhone}
-                    className="text-xs px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-600 dark:bg-teal-900/20 dark:hover:bg-teal-900/40 dark:text-teal-300 transition-colors flex items-center gap-1"
+                    className={cx(
+                      "bp-focus flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-bp-seg px-3 text-xs font-semibold transition-[filter] hover:brightness-95 md:h-8",
+                      TONE_SOFT.teal,
+                    )}
                   >
-                    <Edit3 className="w-3.5 h-3.5" />
+                    <Edit3 className="size-3.5" />
                     Tahrirlash
                   </button>
                 )}
@@ -1048,16 +1118,16 @@ const UserProfile = () => {
           {user?.role === "market" &&
             (currentUserRole === "superadmin" ||
               currentUserRole === "admin") && (
-            <div className="md:col-span-2 lg:col-span-3 bg-white dark:bg-[#0B2233] rounded-xl p-5 shadow-lg border border-gray-100 dark:border-gray-800">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500/10 to-indigo-500/10 flex items-center justify-center">
-                  <Bot className="w-6 h-6 text-purple-500" />
+            <div className={cx(CARD, "flex flex-col gap-4 p-4 md:col-span-2 md:p-5 lg:col-span-3")}>
+              <div className="flex items-center gap-3.5">
+                <div className={cx(SET_TILE, TONE_SOFT.violet)}>
+                  <Bot className="size-[22px]" />
                 </div>
-                <div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide font-medium">
+                <div className="flex min-w-0 flex-col gap-[3px]">
+                  <p className={LABEL}>
                     AI sozlamalari
                   </p>
-                  <p className="text-base font-semibold text-gray-800 dark:text-white mt-0.5">
+                  <p className="m-0 text-[15px] font-semibold leading-snug text-bp-text md:text-base">
                     AI'ni yoqish/o'chirish, balans, narx va sarflar tarixi
                   </p>
                 </div>
@@ -1076,79 +1146,79 @@ const UserProfile = () => {
           const isPositive = haveToPay > 0;
 
           return (
-            <div className="bg-white dark:bg-[#0B2233] rounded-2xl shadow-xl overflow-hidden">
+            <div className={cx(CARD, "overflow-hidden")}>
               {/* Header */}
-              <div className={`p-6 ${isDebt ? "bg-gradient-to-r from-red-500 to-rose-600" : "bg-gradient-to-r from-[#0E7490] to-[#0891B2]"}`}>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <span className="inline-block px-3 py-1 bg-white/20 text-white text-xs font-medium rounded-full backdrop-blur-sm">
+              <div className={`p-4 text-white md:p-6 ${isDebt ? "bg-bp-danger-fill" : "bp-primary"}`}>
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex min-w-0 flex-col gap-2.5">
+                    <span className="inline-flex h-[26px] items-center self-start rounded-bp-pill bg-white/20 px-3 text-xs font-semibold text-white">
                       Oylik maosh
                     </span>
-                    <h2 className="text-3xl md:text-4xl font-bold text-white mt-3">
+                    <h2 className="m-0 text-[28px] font-extrabold leading-tight tracking-[-0.02em] text-white tabular-nums md:text-[34px]">
                       {sal.salary_amount?.toLocaleString()}{" "}
-                      <span className="text-lg font-normal opacity-80">so'm</span>
+                      <span className="text-base font-medium tracking-normal opacity-80">so'm</span>
                     </h2>
-                    <p className="text-white/70 text-sm mt-1">
+                    <p className="m-0 text-[13px] text-white/75">
                       Har oyning {sal.payment_day}-sanasida hisoblanadi
                     </p>
                   </div>
                   <div className="hidden md:block">
-                    <div className="w-20 h-20 bg-white/10 rounded-2xl backdrop-blur-sm flex items-center justify-center">
-                      <Wallet className="w-10 h-10 text-white" />
+                    <div className="flex size-[72px] items-center justify-center rounded-2xl bg-white/[0.12]">
+                      <Wallet className="size-[34px] text-white" />
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="p-6 space-y-4">
+              <div className="flex flex-col gap-4 p-4 md:p-6">
                 {/* Qoldiq / Qarz */}
-                <div className={`p-4 rounded-xl border ${
+                <div className={`rounded-bp-in border px-4 py-3.5 ${
                   isDebt
-                    ? "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800/30"
+                    ? "border-bp-danger-line bg-bp-bad-soft"
                     : isPositive
-                    ? "bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800/30"
-                    : "bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700"
+                    ? "border-transparent bg-bp-ok-soft"
+                    : "border-bp-border bg-bp-strip"
                 }`}>
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className={`text-xs font-medium ${
-                        isDebt ? "text-red-600 dark:text-red-400" : isPositive ? "text-emerald-600 dark:text-emerald-400" : "text-gray-500"
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <p className={`m-0 text-xs font-semibold ${
+                        isDebt ? "text-bp-bad" : isPositive ? "text-bp-ok" : "text-bp-muted"
                       }`}>
                         {isDebt ? "Qarz (avans olgan)" : isPositive ? "To'lanishi kerak" : "Hisob"}
                       </p>
-                      <p className={`text-2xl font-bold ${
-                        isDebt ? "text-red-700 dark:text-red-300" : isPositive ? "text-emerald-700 dark:text-emerald-300" : "text-gray-600 dark:text-gray-300"
+                      <p className={`m-0 text-[22px] font-bold leading-tight tabular-nums ${
+                        isDebt ? "text-bp-bad" : isPositive ? "text-bp-ok" : "text-bp-text"
                       }`}>
                         {isDebt ? "" : "+"}{haveToPay.toLocaleString()} so'm
                       </p>
                     </div>
-                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
-                      isDebt ? "bg-red-100 dark:bg-red-900/30" : isPositive ? "bg-emerald-100 dark:bg-emerald-900/30" : "bg-gray-100 dark:bg-gray-800"
+                    <div className={`flex size-11 shrink-0 items-center justify-center rounded-[10px] ${
+                      isDebt ? "bg-bp-card" : isPositive ? "bg-bp-card" : "bg-bp-sub"
                     }`}>
-                      <Wallet className={`w-6 h-6 ${
-                        isDebt ? "text-red-500" : isPositive ? "text-emerald-500" : "text-gray-400"
+                      <Wallet className={`size-5 ${
+                        isDebt ? "text-bp-bad" : isPositive ? "text-bp-ok" : "text-bp-faint"
                       }`} />
                     </div>
                   </div>
                 </div>
 
                 {/* Progress bar */}
-                <div>
-                  <div className="flex justify-between text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">
+                <div className="flex flex-col gap-2">
+                  <div className="flex justify-between gap-3 text-sm font-semibold text-bp-muted">
                     <span>To'lov kunigacha</span>
-                    <span className="text-purple-600 dark:text-purple-400">
+                    <span className="text-bp-brand-ink tabular-nums">
                       {salaryProgress.daysRemaining} kun qoldi
                     </span>
                   </div>
-                  <div className="w-full h-3 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-bp-sub">
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${
-                        isDebt ? "bg-gradient-to-r from-red-500 to-rose-500" : "bg-gradient-to-r from-[#0E7490] to-[#0891B2]"
+                        isDebt ? "bg-bp-danger-fill" : "bg-bp-primary"
                       }`}
                       style={{ width: `${salaryProgress.progress}%` }}
                     />
                   </div>
-                  <p className="text-gray-400 text-xs mt-1.5">
+                  <p className="m-0 text-xs text-bp-faint tabular-nums">
                     Oyning {salaryProgress.currentDay}-kuni / To'lov: {salaryProgress.paymentDay}-kun
                   </p>
                 </div>
@@ -1192,28 +1262,28 @@ const UserProfile = () => {
           onCancel={() => setOpen(false)}
           footer={null}
           centered
-          width={440}
+          width={480}
+          className={DLG}
           title={
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-[#0E7490] to-[#0891B2] flex items-center justify-center">
-                <Edit3 className="w-5 h-5 text-white" />
+            <div className={DLG_TITLE}>
+              <div className={cx(DLG_TILE, "bg-bp-brand-soft text-bp-brand-ink")}>
+                <Edit3 className="size-[18px]" />
               </div>
-              <div>
-                <h3 className="text-lg font-semibold text-gray-800 dark:text-white m-0">
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <h3 className="m-0 text-lg font-bold leading-snug text-bp-text">
                   Profilni tahrirlash
                 </h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400 m-0">
+                <p className="m-0 text-[13px] font-normal text-bp-muted">
                   Foydalanuvchi ma'lumotlarini yangilang
                 </p>
               </div>
             </div>
           }
         >
-          <Form form={form} layout="vertical" onFinish={handleUpdate} className="mt-6">
+          <Form form={form} layout="vertical" onFinish={handleUpdate} className="[&_.ant-form-item-label]:pb-1.5!">
             <Form.Item
               label={
-                <span className="flex items-center gap-2 text-gray-600 dark:text-gray-400 text-sm">
-                  <User className="w-4 h-4" />
+                <span className={FORM_LABEL}>
                   Ism
                 </span>
               }
@@ -1223,14 +1293,14 @@ const UserProfile = () => {
               <Input
                 placeholder="Ismini kiriting"
                 size="large"
-                className="rounded-lg"
+                prefix={<User className={FIELD_ICON} />}
+                className="rounded-bp-ctl!"
               />
             </Form.Item>
 
             <Form.Item
               label={
-                <span className="flex items-center gap-2 text-gray-600 dark:text-gray-400 text-sm">
-                  <Phone className="w-4 h-4" />
+                <span className={FORM_LABEL}>
                   Telefon raqam
                 </span>
               }
@@ -1243,16 +1313,16 @@ const UserProfile = () => {
                 maxLength={20}
                 placeholder="+998 99 000 00 00"
                 size="large"
-                className="rounded-lg"
+                prefix={<Phone className={FIELD_ICON} />}
+                className="rounded-bp-ctl! tabular-nums"
               />
             </Form.Item>
 
             {(user.role === "market" || user.role === "courier") && (
-              <>
+              <div className="grid grid-cols-2 gap-3">
                 <Form.Item
                   label={
-                    <span className="flex items-center gap-2 text-gray-600 dark:text-gray-400 text-sm">
-                      <Briefcase className="w-4 h-4" />
+                    <span className={FORM_LABEL}>
                       Tarif (Markaz)
                     </span>
                   }
@@ -1263,7 +1333,8 @@ const UserProfile = () => {
                     style={{ width: "100%" }}
                     min={0}
                     size="large"
-                    className="rounded-lg"
+                    prefix={<Briefcase className={FIELD_ICON} />}
+                    className="rounded-bp-ctl! tabular-nums"
                     formatter={(value) =>
                       `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
                     }
@@ -1271,8 +1342,7 @@ const UserProfile = () => {
                 </Form.Item>
                 <Form.Item
                   label={
-                    <span className="flex items-center gap-2 text-gray-600 dark:text-gray-400 text-sm">
-                      <Home className="w-4 h-4" />
+                    <span className={FORM_LABEL}>
                       Tarif (Uy)
                     </span>
                   }
@@ -1283,20 +1353,20 @@ const UserProfile = () => {
                     style={{ width: "100%" }}
                     min={0}
                     size="large"
-                    className="rounded-lg"
+                    prefix={<Home className={FIELD_ICON} />}
+                    className="rounded-bp-ctl! tabular-nums"
                     formatter={(value) =>
                       `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
                     }
                   />
                 </Form.Item>
-              </>
+              </div>
             )}
 
             {user.role === "market" && (
               <Form.Item
                 label={
-                  <span className="flex items-center gap-2 text-gray-600 dark:text-gray-400 text-sm">
-                    <Truck className="w-4 h-4" />
+                  <span className={FORM_LABEL}>
                     Yetkazib berish turi
                   </span>
                 }
@@ -1305,7 +1375,8 @@ const UserProfile = () => {
               >
                 <Select
                   size="large"
-                  className="w-full"
+                  prefix={<Truck className={FIELD_ICON} />}
+                  className="w-full [&_.ant-select-selector]:rounded-bp-ctl!"
                   options={[
                     { value: "center", label: "Markazgacha" },
                     { value: "address", label: "Manzilgacha" },
@@ -1317,8 +1388,7 @@ const UserProfile = () => {
             {currentUserRole === "superadmin" && (user.role === "admin" || user.role === "registrator") && (
               <Form.Item
                 label={
-                  <span className="flex items-center gap-2 text-gray-600 dark:text-gray-400 text-sm">
-                    <Shield className="w-4 h-4" />
+                  <span className={FORM_LABEL}>
                     Rol
                   </span>
                 }
@@ -1327,7 +1397,8 @@ const UserProfile = () => {
               >
                 <Select
                   size="large"
-                  className="w-full"
+                  prefix={<Shield className={FIELD_ICON} />}
+                  className="w-full [&_.ant-select-selector]:rounded-bp-ctl!"
                   options={[
                     { value: "admin", label: "Admin" },
                     { value: "registrator", label: "Registrator" },
@@ -1338,53 +1409,54 @@ const UserProfile = () => {
 
             <Form.Item
               label={
-                <span className="flex items-center gap-2 text-gray-600 dark:text-gray-400 text-sm">
-                  <Lock className="w-4 h-4" />
+                <span className={FORM_LABEL}>
                   Yangi parol
                 </span>
               }
               name="password"
-              className="mb-6"
+              className="mb-5"
             >
               <Input.Password
                 placeholder="Yangi parol kiriting"
                 size="large"
-                className="rounded-lg"
+                prefix={<Lock className={FIELD_ICON} />}
+                className="rounded-bp-ctl!"
               />
             </Form.Item>
 
             {/* Salary fields — faqat superadmin uchun, maosh oladigan rollar */}
             {currentUserRole === "superadmin" && ["admin", "registrator", "logist"].includes(user?.role) && (
-              <div className="mb-6 p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/15 dark:to-orange-900/15 border border-amber-200/60 dark:border-amber-800/30">
-                <div className="flex items-center gap-2.5 mb-4 pb-3 border-b border-amber-200/40 dark:border-amber-700/30">
-                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center shadow-sm">
-                    <Wallet className="w-4 h-4 text-white" />
+              <div className="mb-5 flex flex-col gap-3 rounded-bp-in bg-bp-warn-soft p-3.5">
+                <div className="flex items-center gap-2.5 border-b border-bp-card pb-2.5">
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-bp-seg bg-bp-warn text-bp-card">
+                    <Wallet className="size-4" />
                   </div>
-                  <div>
-                    <p className="text-sm font-bold text-amber-800 dark:text-amber-300">Maosh sozlamalari</p>
-                    <p className="text-[10px] text-amber-600/70 dark:text-amber-400/60">Faqat superadmin o'zgartira oladi</p>
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <p className="m-0 text-sm font-bold text-bp-warn">Maosh sozlamalari</p>
+                    <p className="m-0 text-xs text-bp-warn">Faqat superadmin o'zgartira oladi</p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 mb-3">
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   <Form.Item
-                    label={<span className="text-xs font-medium text-amber-700 dark:text-amber-400">Oylik maosh</span>}
+                    label={<span className={FORM_LABEL}>Oylik maosh</span>}
                     name="salary"
                     className="mb-0"
                   >
                     <InputNumber
                       placeholder="3,000,000"
                       size="large"
-                      className="w-full! rounded-xl! border-transparent! bg-white/60! dark:bg-white/5! dark:text-white! [&_.ant-input-number-handler-wrap]:hidden!"
+                      className="w-full! rounded-bp-ctl! tabular-nums [&_.ant-input-number-handler-wrap]:hidden!"
                       min={0}
-                      suffix={<span className="text-amber-500 text-xs">so'm</span>}
+                      prefix={<DollarSign className={FIELD_ICON} />}
+                      suffix={<span className="text-xs font-semibold text-bp-faint">so'm</span>}
                       formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
                       parser={(value) => Number(value?.replace(/,/g, "") || 0) as 0}
                     />
                   </Form.Item>
 
                   <Form.Item
-                    label={<span className="text-xs font-medium text-amber-700 dark:text-amber-400">To'lov sanasi</span>}
+                    label={<span className={FORM_LABEL}>To'lov sanasi</span>}
                     name="payment_day"
                     className="mb-0"
                     getValueProps={(value) => ({
@@ -1396,22 +1468,23 @@ const UserProfile = () => {
                       format="DD-MMMM"
                       placeholder="Sanani tanlang"
                       size="large"
-                      className="w-full! rounded-xl! border-transparent! bg-white/60! dark:bg-white/5! dark:[&_.ant-picker-input>input]:text-white! dark:[&_.ant-picker-input>input]:placeholder-gray-400! dark:[&_.ant-picker-suffix]:text-amber-500!"
+                      className="w-full! rounded-bp-ctl! [&_.ant-picker-suffix]:text-bp-faint!"
                     />
                   </Form.Item>
                 </div>
 
                 <Form.Item
-                  label={<span className="text-xs font-medium text-amber-700 dark:text-amber-400">Hozirgi qoldiq</span>}
+                  label={<span className={FORM_LABEL}>Hozirgi qoldiq</span>}
                   name="have_to_pay"
                   className="mb-0"
-                  extra={<span className="text-[10px] text-amber-600/60 dark:text-amber-400/50">Manfiy = qarz (avans olgan), Musbat = yig'ilgan maosh</span>}
+                  extra={<span className="mt-1 block text-xs text-bp-warn">Manfiy = qarz (avans olgan), Musbat = yig'ilgan maosh</span>}
                 >
                   <InputNumber
                     placeholder="0"
                     size="large"
-                    className="w-full! rounded-xl! border-transparent! bg-white/60! dark:bg-white/5! dark:text-white! [&_.ant-input-number-handler-wrap]:hidden!"
-                    suffix={<span className="text-amber-500 text-xs">so'm</span>}
+                    className="w-full! rounded-bp-ctl! tabular-nums [&_.ant-input-number-handler-wrap]:hidden!"
+                    prefix={<Wallet className={FIELD_ICON} />}
+                    suffix={<span className="text-xs font-semibold text-bp-faint">so'm</span>}
                     formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
                     parser={(value) => Number(value?.replace(/,/g, "") || 0)}
                   />
@@ -1419,11 +1492,11 @@ const UserProfile = () => {
               </div>
             )}
 
-            <div className="flex gap-3 pt-4 border-t border-gray-100 dark:border-gray-700">
+            <div className="grid grid-cols-2 gap-2.5 border-t border-bp-border pt-4 md:flex md:justify-end">
               <Button
                 onClick={() => setOpen(false)}
                 size="large"
-                className="flex-1 rounded-lg font-medium"
+                className="rounded-bp-ctl! font-semibold max-md:h-12!"
               >
                 Bekor qilish
               </Button>
@@ -1432,7 +1505,8 @@ const UserProfile = () => {
                 htmlType="submit"
                 size="large"
                 loading={updateUser.isPending}
-                className="flex-1 rounded-lg font-medium bg-[#0E7490] hover:bg-[#0E7490]!"
+                icon={<Save className="size-4" />}
+                className="rounded-bp-ctl! font-semibold max-md:h-12!"
               >
                 Saqlash
               </Button>

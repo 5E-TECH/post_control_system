@@ -1,6 +1,6 @@
 import { memo, type ReactElement } from "react";
 import { Select as AntSelect } from "antd";
-import { MdOutlineKeyboardArrowDown } from "react-icons/md";
+import { ChevronDown } from "../../../../shared/ui/icons";
 
 interface Props<T = string> {
   text: string;
@@ -18,15 +18,15 @@ const Select = <T extends string | number = string>({
   onChange,
 }: Props<T>) => {
   return (
-    <div className="relative inline-block border border-gray-200 rounded-md dark:border-[#E6F1F738]">
+    <div className="relative inline-block rounded-bp-ctl border border-bp-line bg-bp-card transition hover:border-bp-line-hover">
       <AntSelect
         value={value ?? undefined}
         placeholder={text}
         suffixIcon={
-          <MdOutlineKeyboardArrowDown className="dark:fill-[#E6F1F7E5] text-[20px]" />
+          <ChevronDown className="size-4 text-bp-faint" />
         }
         options={options}
-        className="w-full [&_.ant-select-selection-placeholder]:text-[17px]"
+        className="w-full [&_.ant-select-selection-placeholder]:text-sm [&_.ant-select-selection-placeholder]:text-bp-faint"
         style={{
           border: "none",
           boxShadow: "none",
