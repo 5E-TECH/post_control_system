@@ -1,5 +1,6 @@
-import { Alert, Button, Switch, Tag, Tooltip } from "antd";
+import { Alert, Button, Switch, Tooltip } from "antd";
 import { Network, Pencil, PlugZap, Trash2, Truck, Undo2, Wallet } from "../../../../shared/ui/icons";
+import { Pill } from "../../../../shared/ui/bp";
 import { useNavigate } from "react-router-dom";
 import {
   CARRIER_IP_ALLOWLIST_MAX,
@@ -58,7 +59,7 @@ export const CarrierSettingsTab = ({
   const reactivateBlocked = !on && blocked;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3.5">
       {/* ═══════ HOLAT ═══════ */}
       <CarrierCard
         title={<CardTitle icon={<PlugZap className="h-4 w-4" />}>Holat</CardTitle>}
@@ -94,7 +95,7 @@ export const CarrierSettingsTab = ({
                 />
               </span>
             </Tooltip>
-            <span className="text-sm">{on ? "Yoqilgan" : "To'xtatilgan"}</span>
+            <span className="text-sm font-semibold text-bp-text">{on ? "Yoqilgan" : "To'xtatilgan"}</span>
           </span>
         }
       >
@@ -115,35 +116,35 @@ export const CarrierSettingsTab = ({
               }
             />
           </div>
-          <div className="flex flex-col gap-1 text-sm text-gray-500 dark:text-gray-400">
+          <div className="flex flex-col gap-1.5 text-[13px] text-bp-muted">
             <span>
               Kompaniya:{" "}
-              <b className="font-medium text-gray-700 dark:text-gray-200">{account.name}</b>
+              <b className="font-semibold text-bp-text">{account.name}</b>
             </span>
             <span>
               Yaratilgan:{" "}
-              <b className="font-medium text-gray-700 dark:text-gray-200">
+              <b className="font-semibold tabular-nums text-bp-text">
                 {formatDateTime(account.created_at)}
               </b>
             </span>
             <span>
               Yangilangan:{" "}
-              <b className="font-medium text-gray-700 dark:text-gray-200">
+              <b className="font-semibold tabular-nums text-bp-text">
                 {formatDateTime(account.updated_at)}
               </b>
             </span>
             <span>
               Oxirgi so'rov:{" "}
-              <b className="font-medium text-gray-700 dark:text-gray-200">
+              <b className="font-semibold tabular-nums text-bp-text">
                 {account.last_used_at
                   ? formatDateTimeSec(account.last_used_at)
                   : NO_REQUEST_TEXT}
               </b>
             </span>
           </div>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          <p className="m-0 text-[13px] leading-normal text-bp-muted">
             To'xtatilsa, kompaniyaning barcha <Code>/carrier/*</Code> so'rovlari{" "}
-            <b className="font-semibold text-gray-700 dark:text-gray-200">
+            <b className="font-semibold text-bp-text">
               403 «Carrier akkaunt faol emas»
             </b>{" "}
             oladi. Kalit, kuryer va kassa joyida qoladi — qayta yoqsangiz o'sha
@@ -151,7 +152,7 @@ export const CarrierSettingsTab = ({
           </p>
         </div>
         {reactivateBlocked && (
-          <p id={BLOCKED_REASON_ID} className="mt-3 text-xs text-gray-500 dark:text-gray-400">
+          <p id={BLOCKED_REASON_ID} className="m-0 mt-3.5 text-xs text-bp-muted">
             Qayta yoqib bo'lmaydi: bog'langan kuryer bloklangan. Avval
             Foydalanuvchilar bo'limida kuryerni blokdan chiqaring.
           </p>
@@ -167,7 +168,7 @@ export const CarrierSettingsTab = ({
         title={
           <CardTitle
             icon={<Undo2 className="h-4 w-4" />}
-            extra={<Tag className="!me-0">ichki</Tag>}
+            extra={<Pill tone="amber">ichki</Pill>}
           >
             {ROLLBACK_SWITCH_LABEL}
           </CardTitle>
@@ -181,11 +182,11 @@ export const CarrierSettingsTab = ({
               loading={rollbackPending}
               onChange={(next) => onToggleRollback(account, next)}
             />
-            <span className="text-sm">{rollbackOn ? "Yoqilgan" : "O'chiq"}</span>
+            <span className="text-sm font-semibold text-bp-text">{rollbackOn ? "Yoqilgan" : "O'chiq"}</span>
           </span>
         }
       >
-        <p id={ROLLBACK_HELP_ID} className="text-sm text-gray-500 dark:text-gray-400">
+        <p id={ROLLBACK_HELP_ID} className="m-0 text-[13px] leading-normal text-bp-muted">
           O'chiq bo'lsa kompaniya yuborgan rollback rad etiladi; xato natijani
           BeePost operatori tuzatadi. Bu imkoniyat kompaniyaga hujjatlarda
           ko'rsatilmaydi.
@@ -204,7 +205,7 @@ export const CarrierSettingsTab = ({
           </Button>
         }
       >
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3.5">
           <CourierRow account={account} />
           <Alert
             type="info"
@@ -228,9 +229,9 @@ export const CarrierSettingsTab = ({
           <CardTitle
             icon={<Network className="h-4 w-4" />}
             extra={
-              <Tag>
+              <Pill tone="neutral" className="tabular-nums">
                 {rules.length} / {CARRIER_IP_ALLOWLIST_MAX}
-              </Tag>
+              </Pill>
             }
           >
             IP cheklovi
@@ -242,20 +243,21 @@ export const CarrierSettingsTab = ({
           </Button>
         }
       >
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3.5">
           {rules.length ? (
-            <ul className="flex flex-col" aria-label="Ruxsat etilgan manzillar">
+            <ul
+              className="m-0 flex list-none flex-col overflow-hidden rounded-bp-in border border-bp-border p-0"
+              aria-label="Ruxsat etilgan manzillar"
+            >
               {rules.map((rule) => {
                 const kind = ipKind(rule);
                 return (
                   <li
                     key={rule}
-                    className="flex items-center justify-between gap-3 border-b border-gray-100 py-2 last:border-b-0 dark:border-gray-700/60"
+                    className="flex items-center justify-between gap-3 border-b border-bp-border px-3.5 py-2.5 last:border-b-0"
                   >
-                    <span className="font-mono text-sm break-all">{rule}</span>
-                    <Tag color={kind === "IPv6" ? "blue" : undefined} className="!me-0">
-                      {kind}
-                    </Tag>
+                    <span className="font-mono text-sm break-all text-bp-text">{rule}</span>
+                    <Pill tone={kind === "IPv6" ? "blue" : "neutral"}>{kind}</Pill>
                   </li>
                 );
               })}

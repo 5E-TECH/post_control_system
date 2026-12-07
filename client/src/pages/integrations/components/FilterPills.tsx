@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cx } from "../../../shared/ui/bp";
 
 export interface PillOption {
   value: string;
@@ -22,30 +23,36 @@ interface Props {
  */
 export const FilterPills = ({ value, onChange, options }: Props) => {
   return (
-    <div className="flex items-center gap-1.5 flex-wrap">
+    <div className="flex flex-wrap items-center gap-2">
       {options.map((o) => {
         const active = value === o.value;
+        // «Okean» filtr chipi: tanlangani brandSoft + fokus chegarasi.
+        // `activeClass` berilsa — o'sha ohang (masalan, xatolar qizil).
         const activeCls =
-          o.activeClass ?? "bg-violet-600 text-white border-violet-600";
+          o.activeClass ?? "border-bp-focus bg-bp-brand-soft text-bp-brand-ink";
         return (
           <button
             key={o.value}
             onClick={() => onChange(o.value)}
-            className={`group inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-all cursor-pointer ${
+            className={cx(
+              "bp-focus group inline-flex h-8 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-bp-pill border px-3 text-[13px] font-semibold transition-colors max-md:h-10 [&_svg]:shrink-0",
               active
-                ? `${activeCls} shadow-sm`
-                : "border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/60 text-gray-600 dark:text-gray-300 hover:border-violet-300 hover:text-violet-600 dark:hover:text-violet-400"
-            }`}
+                ? activeCls
+                : "border-bp-line bg-bp-card text-bp-text hover:border-bp-line-hover hover:bg-bp-strip",
+            )}
           >
             {o.icon}
             <span>{o.label}</span>
             {o.count != null && (
               <span
-                className={`inline-flex min-w-[20px] justify-center rounded-full px-1.5 text-xs font-semibold ${
+                className={cx(
+                  "bp-num inline-flex h-[18px] min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-bold",
                   active
-                    ? "bg-white/25 text-white"
-                    : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 group-hover:bg-violet-100 group-hover:text-violet-700"
-                }`}
+                    ? o.activeClass
+                      ? "bg-current/15"
+                      : "bp-primary"
+                    : "bg-bp-sub text-bp-muted",
+                )}
               >
                 {o.count}
               </span>

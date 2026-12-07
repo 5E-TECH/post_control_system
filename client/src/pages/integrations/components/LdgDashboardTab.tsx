@@ -1,5 +1,7 @@
-import { Card, Button, Tag, Spin, message, Statistic, Alert, Tooltip } from "antd";
+import { Button, Spin, message, Statistic, Tooltip } from "antd";
 import {
+  AlertCircle,
+  AlertTriangle,
   CheckCircle2,
   XCircle,
   RefreshCw,
@@ -11,6 +13,22 @@ import {
   RefreshCcwDot,
 } from "../../../shared/ui/icons";
 import { useLdgAdmin } from "../../../shared/api/hooks/useLdgAdmin";
+import { Pill, cx } from "../../../shared/ui/bp";
+
+/** «Okean» ichki bloki (kartaning ichidagi karta): cardIn + inBorder, r 10. */
+const PANEL = "overflow-hidden rounded-bp-in border border-bp-border bg-bp-card-2";
+const PANEL_HEAD =
+  "m-0 flex items-center gap-2 border-b border-bp-border px-4 py-3 text-sm font-bold text-bp-text [&_svg]:size-4";
+/** Statistik plitka va antd Statistic'ning dizayn o'lchamlari (12 / 22 bold). */
+const TILE =
+  "flex flex-col gap-1.5 rounded-bp-in border border-bp-border bg-bp-card-2 px-3.5 py-3";
+const STAT =
+  "[&_.ant-statistic-title]:mb-1! [&_.ant-statistic-title]:text-xs! [&_.ant-statistic-title]:text-bp-muted! [&_.ant-statistic-content]:text-[22px]! [&_.ant-statistic-content]:font-bold! [&_.ant-statistic-content]:tabular-nums";
+const OK = "[&_.ant-statistic-content]:text-bp-ok!";
+const WARN = "[&_.ant-statistic-content]:text-bp-warn!";
+const BAD = "[&_.ant-statistic-content]:text-bp-bad!";
+/** Banner tugmalari: 36 px, telefonda 44 px va to'liq kenglik. */
+const ACTION_BTN = "h-9! max-md:h-11! max-md:w-full";
 
 const ChecklistItem = ({
   ok,
@@ -21,22 +39,22 @@ const ChecklistItem = ({
   label: string;
   hint?: string;
 }) => (
-  <div className="flex items-center gap-2 py-1.5">
+  <div className="flex items-center gap-2 py-1.5 text-[13px]">
     {ok ? (
-      <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0" />
+      <CheckCircle2 className="size-4 shrink-0 text-bp-ok" />
     ) : (
-      <XCircle className="w-4 h-4 text-red-500 shrink-0" />
+      <XCircle className="size-4 shrink-0 text-bp-bad" />
     )}
     <span
       className={
         ok
-          ? "text-gray-700 dark:text-gray-200"
-          : "text-red-600 dark:text-red-400 font-medium"
+          ? "text-bp-text"
+          : "font-semibold text-bp-bad"
       }
     >
       {label}
     </span>
-    {hint && <span className="text-xs text-gray-400">— {hint}</span>}
+    {hint && <span className="text-xs text-bp-faint">— {hint}</span>}
   </div>
 );
 
@@ -78,7 +96,15 @@ export const LdgDashboardTab = () => {
   }
 
   if (!health) {
-    return <Alert type="error" message="Holat ma'lumotini olishda xatolik" />;
+    return (
+      <div
+        role="alert"
+        className="flex items-center gap-3 rounded-bp-in bg-bp-bad-soft px-4 py-3.5 text-sm font-semibold text-bp-bad shadow-[inset_3px_0_0_var(--bp-danger)]"
+      >
+        <AlertCircle className="size-[18px] shrink-0" />
+        Holat ma'lumotini olishda xatolik
+      </div>
+    );
   }
 
   const c = health.checklist;
@@ -87,212 +113,217 @@ export const LdgDashboardTab = () => {
     : "—";
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       {/* Tayyorlik banneri */}
-      <Alert
-        type={health.ready ? "success" : "warning"}
-        showIcon
-        message={
-          health.ready
-            ? "LDG integratsiyasi to'liq sozlangan"
-            : "Sozlash to'liq emas — quyidagi checklistni tugating"
-        }
-        description={
-          <div className="flex items-center gap-2 flex-wrap mt-1">
-            <Tag color={c.is_active ? "green" : "default"}>
+      <div
+        role="alert"
+        className={cx(
+          "flex flex-wrap items-start gap-3 rounded-bp-in px-4 py-3.5",
+          health.ready ? "bg-bp-ok-soft" : "bg-bp-warn-soft",
+        )}
+      >
+        <span
+          className={cx(
+            "mt-px flex shrink-0 [&_svg]:size-[18px]",
+            health.ready ? "text-bp-ok" : "text-bp-warn",
+          )}
+        >
+          {health.ready ? <CheckCircle2 /> : <AlertTriangle />}
+        </span>
+        <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-2">
+          <b
+            className={cx(
+              "text-sm font-bold",
+              health.ready ? "text-bp-ok" : "text-bp-warn",
+            )}
+          >
+            {health.ready
+              ? "LDG integratsiyasi to'liq sozlangan"
+              : "Sozlash to'liq emas — quyidagi checklistni tugating"}
+          </b>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Pill tone={c.is_active ? "green" : "neutral"}>
               {c.is_active ? "Faol" : "Faol emas"}
-            </Tag>
-            <Tag color={c.is_sandbox ? "orange" : "blue"}>
+            </Pill>
+            <Pill tone={c.is_sandbox ? "orange" : "blue"}>
               {c.is_sandbox ? "Sandbox rejim" : "Production"}
-            </Tag>
+            </Pill>
             {health.courier_name && (
-              <Tag color="purple">Kuryer: {health.courier_name}</Tag>
+              <Pill tone="violet">Kuryer: {health.courier_name}</Pill>
             )}
           </div>
-        }
-        action={
-          <div className="flex gap-2">
+        </div>
+        <div className="flex flex-wrap gap-2 max-md:w-full max-md:flex-col">
+          <Button
+            icon={<PlugZap className="w-4 h-4" />}
+            type="primary"
+            loading={testConnection.isPending}
+            onClick={handleTest}
+            className={ACTION_BTN}
+          >
+            Test ulanish
+          </Button>
+          <Tooltip title="Barcha faol jo'natmalar statusini LDG'dan tortib olib yangilaydi (webhook o'tkazib yuborilgan bo'lsa ham)">
             <Button
-              icon={<PlugZap className="w-4 h-4" />}
-              type="primary"
-              loading={testConnection.isPending}
-              onClick={handleTest}
+              icon={<RefreshCcwDot className="w-4 h-4" />}
+              loading={reconcileAll.isPending}
+              onClick={handleReconcile}
+              className={ACTION_BTN}
             >
-              Test ulanish
+              LDG bilan tenglashtirish
             </Button>
-            <Tooltip title="Barcha faol jo'natmalar statusini LDG'dan tortib olib yangilaydi (webhook o'tkazib yuborilgan bo'lsa ham)">
-              <Button
-                icon={<RefreshCcwDot className="w-4 h-4" />}
-                loading={reconcileAll.isPending}
-                onClick={handleReconcile}
-              >
-                LDG bilan tenglashtirish
-              </Button>
-            </Tooltip>
-            <Button
-              icon={<RefreshCw className="w-4 h-4" />}
-              loading={isRefetching}
-              onClick={() => refetch()}
-            >
-              Yangilash
-            </Button>
-          </div>
-        }
-      />
+          </Tooltip>
+          <Button
+            icon={<RefreshCw className="w-4 h-4" />}
+            loading={isRefetching}
+            onClick={() => refetch()}
+            className={ACTION_BTN}
+          >
+            Yangilash
+          </Button>
+        </div>
+      </div>
 
-      <div className="grid md:grid-cols-2 gap-4">
+      <div className="grid gap-3.5 lg:grid-cols-2">
         {/* Setup checklist */}
-        <Card
-          title={
-            <span className="flex items-center gap-2">
-              <ShieldAlert className="w-4 h-4" /> Sozlash checklisti
-            </span>
-          }
-        >
-          <ChecklistItem ok={c.api_key_set} label="API kalit kiritilgan" />
-          <ChecklistItem ok={c.tenant_domain_set} label="Tenant domain kiritilgan" />
-          <ChecklistItem ok={c.webhook_secret_set} label="Webhook secret kiritilgan" />
-          <ChecklistItem ok={c.courier_set} label="LDG vakil-kuryer biriktirilgan" />
-          <ChecklistItem ok={c.sender_complete} label="Yuboruvchi (sender) to'liq" />
-          <ChecklistItem
-            ok={c.is_active}
-            label="Integratsiya faol"
-            hint={c.is_active ? undefined : "oxirida yoqing"}
-          />
-        </Card>
+        <section className={PANEL}>
+          <h3 className={PANEL_HEAD}>
+            <ShieldAlert /> Sozlash checklisti
+          </h3>
+          <div className="px-4 pb-3 pt-2">
+            <ChecklistItem ok={c.api_key_set} label="API kalit kiritilgan" />
+            <ChecklistItem ok={c.tenant_domain_set} label="Tenant domain kiritilgan" />
+            <ChecklistItem ok={c.webhook_secret_set} label="Webhook secret kiritilgan" />
+            <ChecklistItem ok={c.courier_set} label="LDG vakil-kuryer biriktirilgan" />
+            <ChecklistItem ok={c.sender_complete} label="Yuboruvchi (sender) to'liq" />
+            <ChecklistItem
+              ok={c.is_active}
+              label="Integratsiya faol"
+              hint={c.is_active ? undefined : "oxirida yoqing"}
+            />
+          </div>
+        </section>
 
         {/* Server vaqti + oxirgi webhook */}
-        <Card
-          title={
-            <span className="flex items-center gap-2">
-              <Clock className="w-4 h-4" /> Holat
-            </span>
-          }
-        >
-          <div className="space-y-3">
-            <div className="flex justify-between">
-              <span className="text-gray-500">Server vaqti (UTC):</span>
-              <span className="font-mono text-sm">{health.server_time}</span>
+        <section className={PANEL}>
+          <h3 className={PANEL_HEAD}>
+            <Clock /> Holat
+          </h3>
+          <div className="flex flex-col gap-3 px-4 py-3.5 text-[13px]">
+            <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+              <span className="text-bp-muted">Server vaqti (UTC):</span>
+              <span className="font-mono text-[13px] text-bp-text">{health.server_time}</span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
               <Tooltip title="Agar bu vaqt haqiqiy vaqtdan 5 daqiqadan ko'p farq qilsa, webhook imzo tekshiruvi 'timestamp eskirgan' xatosini beradi">
-                <span className="text-gray-500 cursor-help">
+                <span className="cursor-help text-bp-muted underline decoration-dotted underline-offset-2">
                   Oxirgi webhook:
                 </span>
               </Tooltip>
-              <span className="font-mono text-sm">{lastWebhook}</span>
+              <span className="font-mono text-[13px] text-bp-text">{lastWebhook}</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-gray-500">Webhook signature xatolari:</span>
-              <Tag color={health.webhooks.invalid_signature > 0 ? "red" : "green"}>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-bp-muted">Webhook signature xatolari:</span>
+              <Pill tone={health.webhooks.invalid_signature > 0 ? "red" : "green"}>
                 {health.webhooks.invalid_signature}
-              </Tag>
+              </Pill>
             </div>
           </div>
-        </Card>
+        </section>
       </div>
 
-      {/* Statistika */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <Card>
+      {/* Statistika — kompyuterda 5, planshetda 3, telefonda 2 ustun */}
+      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-5">
+        <div className={TILE}>
           <Statistic
+            className={STAT}
             title={
               <span className="flex items-center gap-1.5">
-                <Truck className="w-4 h-4" /> Jami jo'natma
+                <Truck className="size-3.5" /> Jami jo'natma
               </span>
             }
             value={health.shipments.total}
           />
-        </Card>
-        <Card>
+        </div>
+        <div className={TILE}>
           <Statistic
+            className={cx(STAT, OK)}
             title="Yetkazilgan"
             value={health.shipments.delivered}
-            valueStyle={{ color: "#16a34a" }}
           />
-        </Card>
-        <Card>
+        </div>
+        <div className={TILE}>
           <Statistic
+            className={cx(STAT, health.shipments.pending > 0 && WARN)}
             title="Yuborilmagan (pending)"
             value={health.shipments.pending}
-            valueStyle={{
-              color: health.shipments.pending > 0 ? "#d97706" : undefined,
-            }}
           />
-        </Card>
-        <Card>
+        </div>
+        <div className={TILE}>
           <Statistic
+            className={cx(STAT, health.shipments.with_error > 0 && BAD)}
             title="Xatoli jo'natma"
             value={health.shipments.with_error}
-            valueStyle={{
-              color: health.shipments.with_error > 0 ? "#dc2626" : undefined,
-            }}
           />
-        </Card>
-        <Card
-          className={
+        </div>
+        <div
+          className={cx(
+            TILE,
+            "max-md:col-span-2",
             health.shipments.mismatch > 0
-              ? "!border-red-500 !border-2 !bg-red-50 dark:!bg-red-900/10"
-              : ""
-          }
+              ? "border-2! border-bp-danger! bg-bp-bad-soft!"
+              : "",
+          )}
         >
           <Statistic
+            className={cx(
+              STAT,
+              health.shipments.mismatch > 0 &&
+                `${BAD} [&_.ant-statistic-content]:font-extrabold!`,
+            )}
             title={
               <span className="flex items-center gap-1.5 font-semibold">
                 ⚠️ Mismatch
               </span>
             }
             value={health.shipments.mismatch}
-            valueStyle={{
-              color: health.shipments.mismatch > 0 ? "#dc2626" : undefined,
-              fontWeight: health.shipments.mismatch > 0 ? "bold" : undefined,
-            }}
           />
           {health.shipments.mismatch > 0 && (
-            <div className="text-xs text-red-600 dark:text-red-400 mt-1">
+            <div className="text-xs text-bp-bad">
               LDG ↔ status to'qnashishi — tekshirish kerak!
             </div>
           )}
-        </Card>
+        </div>
       </div>
 
-      <Card
-        title={
-          <span className="flex items-center gap-2">
-            <Webhook className="w-4 h-4" /> Webhook statistikasi
-          </span>
-        }
-      >
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-          <Statistic title="Jami" value={health.webhooks.total} />
+      <section className={PANEL}>
+        <h3 className={PANEL_HEAD}>
+          <Webhook /> Webhook statistikasi
+        </h3>
+        <div className="grid grid-cols-3 gap-x-2.5 gap-y-3 px-4 py-3.5 lg:grid-cols-5">
+          <Statistic className={STAT} title="Jami" value={health.webhooks.total} />
           <Statistic
+            className={cx(STAT, OK)}
             title="Success"
             value={health.webhooks.success}
-            valueStyle={{ color: "#16a34a" }}
           />
           <Statistic
+            className={cx(STAT, health.webhooks.skipped > 0 && WARN)}
             title="Skipped"
             value={health.webhooks.skipped}
-            valueStyle={{
-              color: health.webhooks.skipped > 0 ? "#d97706" : undefined,
-            }}
           />
           <Statistic
+            className={cx(STAT, health.webhooks.invalid_signature > 0 && BAD)}
             title="Invalid signature"
             value={health.webhooks.invalid_signature}
-            valueStyle={{
-              color: health.webhooks.invalid_signature > 0 ? "#dc2626" : undefined,
-            }}
           />
           <Statistic
+            className={cx(STAT, health.webhooks.failed > 0 && BAD)}
             title="Failed"
             value={health.webhooks.failed}
-            valueStyle={{
-              color: health.webhooks.failed > 0 ? "#dc2626" : undefined,
-            }}
           />
         </div>
-      </Card>
+      </section>
     </div>
   );
 };

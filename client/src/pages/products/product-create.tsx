@@ -7,6 +7,7 @@ import { useSelector } from "react-redux";
 import type { RootState } from "../../app/store";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, Package, Store, ShoppingBag } from "../../shared/ui/icons";
+import { Card, CardHeader, IconTile } from "../../shared/ui/bp";
 
 const ProductsCreate: FC = () => {
   const { t } = useTranslation("product");
@@ -38,27 +39,25 @@ const ProductsCreate: FC = () => {
   const totalProducts = data?.data?.total || productsCount;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233]">
-      <div className="max-w-screen-2xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6">
-        {/* Header */}
-        <div className="flex items-center justify-between gap-3 mb-4 sm:mb-6">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+    <div className="px-4 pb-6 pt-[18px] md:p-5 lg:px-7 lg:pb-8 lg:pt-6">
+      <div className="flex flex-col gap-4 lg:gap-5">
+        {/* Header — telefonda «Mahsulotlar» soni sarlavha ostida, to'liq kenglikda */}
+        <div className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-center md:justify-between">
+          <div className="flex min-w-0 items-center gap-2.5 md:gap-3">
             <button
               onClick={() => navigate("/products")}
-              className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-white dark:bg-[#0E2A3E] border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#123349] transition-all cursor-pointer flex-shrink-0"
+              className="bp-focus flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl border border-bp-line bg-bp-card text-bp-muted transition-colors hover:border-bp-line-hover hover:bg-bp-strip hover:text-bp-text md:size-10"
             >
-              <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+              <ArrowLeft className="size-[18px]" />
             </button>
-            <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg flex-shrink-0">
-              <Package className="w-4 h-4 sm:w-6 sm:h-6 text-white" />
-            </div>
-            <div className="min-w-0">
-              <h1 className="text-base sm:text-xl md:text-2xl font-bold text-gray-800 dark:text-white truncate">
+            <IconTile icon={<Package />} tone="gradient" size="lg" className="max-md:hidden" />
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <h1 className="m-0 truncate text-xl font-bold leading-tight tracking-[-0.02em] text-bp-text md:text-[22px]">
                 {t("add")}
               </h1>
               {marketName && (
-                <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1 sm:gap-1.5 truncate">
-                  <Store className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
+                <p className="m-0 flex items-center gap-1.5 truncate text-[13px] text-bp-muted">
+                  <Store className="size-3.5 shrink-0" />
                   <span className="truncate">{marketName}</span>
                 </p>
               )}
@@ -66,40 +65,35 @@ const ProductsCreate: FC = () => {
           </div>
 
           {/* Stats */}
-          <div className="flex items-center flex-shrink-0">
-            <div className="bg-white dark:bg-[#0E2A3E] rounded-lg sm:rounded-xl px-2.5 sm:px-4 py-2 sm:py-2.5 shadow-sm border border-gray-100 dark:border-gray-700/50 flex items-center gap-1.5 sm:gap-2">
-              <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-md sm:rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center flex-shrink-0">
-                <ShoppingBag className="w-3 h-3 sm:w-4 sm:h-4 text-purple-600 dark:text-purple-400" />
-              </div>
-              <div>
-                <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 hidden sm:block">Mahsulotlar</p>
-                <p className="text-xs sm:text-sm font-bold text-gray-800 dark:text-white">{productsCount} ta</p>
+          <div className="flex shrink-0 items-center">
+            <div className="flex w-full items-center gap-2.5 rounded-bp-in border border-bp-border bg-bp-card-2 px-3 py-2 md:w-auto md:py-1.5 md:pl-2 md:pr-4">
+              <IconTile icon={<ShoppingBag />} size="sm" />
+              <div className="flex min-w-0 flex-1 items-center justify-between gap-2 md:flex-col md:items-start md:gap-0">
+                <p className="m-0 text-[13px] text-bp-muted md:text-xs">Mahsulotlar</p>
+                <p className="m-0 whitespace-nowrap text-[15px] font-bold text-bp-text tabular-nums">{productsCount} ta</p>
               </div>
             </div>
           </div>
         </div>
 
         {/* Add Product Form */}
-        <div className="mb-4 sm:mb-6">
+        <div>
           <AddProduct />
         </div>
 
         {/* Existing Products */}
-        <div className="bg-white dark:bg-[#0E2A3E] rounded-xl sm:rounded-2xl shadow-sm overflow-hidden border border-gray-100 dark:border-gray-700/50">
-          <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 dark:border-gray-700/50">
-            <h2 className="text-base sm:text-lg font-bold text-gray-800 dark:text-white flex items-center gap-2">
-              <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5 text-purple-500" />
-              Mavjud mahsulotlar
-            </h2>
-            <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-0.5 sm:mt-1">
-              Bu marketga tegishli barcha mahsulotlar
-            </p>
-          </div>
+        <Card className="overflow-hidden">
+          <CardHeader
+            icon={<ShoppingBag />}
+            title="Mavjud mahsulotlar"
+            subtitle="Bu marketga tegishli barcha mahsulotlar"
+            className="max-md:px-4 max-md:py-3.5"
+          />
           <ProductView
             data={products}
             total={totalProducts}
           />
-        </div>
+        </Card>
       </div>
     </div>
   );

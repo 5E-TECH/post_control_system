@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from "react";
-import { Alert, App, Button, Table, Tag } from "antd";
+import { Alert, App, Button, Table } from "antd";
 import { Code as CodeIcon, Copy, ExternalLink, KeyRound, RefreshCcwDot } from "../../../../shared/ui/icons";
+import { Pill } from "../../../../shared/ui/bp";
 import type { CarrierAccount } from "../../../../shared/api/hooks/useCarrierAccounts";
 import { CarrierCard, CardTitle, Code, StepList } from "./CarrierParts";
 import { apiPath, carrierApiBase, dataCell, isCourierBlocked } from "./carrierLib";
@@ -68,7 +69,7 @@ const DeveloperCard = () => {
       value: (
         <>
           <Code>X-Api-Key: bpc_…</Code>
-          <span className="text-xs text-gray-500 dark:text-gray-400">
+          <span className="text-xs text-bp-muted">
             har so'rovda; JWT ishlatilmaydi
           </span>
         </>
@@ -82,12 +83,12 @@ const DeveloperCard = () => {
             href={`${apiBase}/carrier-docs`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1"
+            className="inline-flex items-center gap-1 font-semibold text-bp-brand-ink hover:text-bp-link-hover"
           >
             {path}/carrier-docs
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
-          <span className="text-xs text-gray-500 dark:text-gray-400">
+          <span className="text-xs text-bp-muted">
             login va parol — serverdagi CARRIER_DOCS_USER (sukut: carrier) /
             CARRIER_DOCS_PASSWORD; prod'da faqat CARRIER_DOCS_ENABLED va parol
             berilganda ochiladi
@@ -100,7 +101,7 @@ const DeveloperCard = () => {
       value: (
         <>
           <Code>{path}/carrier-docs-json</Code>
-          <span className="text-xs text-gray-500 dark:text-gray-400">
+          <span className="text-xs text-bp-muted">
             Postman / kod generatori uchun
           </span>
         </>
@@ -111,7 +112,7 @@ const DeveloperCard = () => {
       value: (
         <>
           <Code>GET /carrier/ping</Code>
-          <span className="text-xs text-gray-500 dark:text-gray-400">
+          <span className="text-xs text-bp-muted">
             → 200 bo'lsa kalit ishlayapti
           </span>
         </>
@@ -125,7 +126,7 @@ const DeveloperCard = () => {
             sukut bo'yicha: akkaunt uchun daqiqasiga 120 so'rov · bitta IP'dan
             daqiqasiga 600 (kalit tekshiruvidan oldin) · oshsa 429 + Retry-After
           </span>
-          <span className="text-xs text-gray-500 dark:text-gray-400">
+          <span className="text-xs text-bp-muted">
             CARRIER_THROTTLE_LIMIT / CARRIER_IP_THROTTLE_LIMIT bilan o'zgaradi
           </span>
         </>
@@ -137,27 +138,27 @@ const DeveloperCard = () => {
     <CarrierCard
       title={<CardTitle icon={<CodeIcon className="h-4 w-4" />}>Kompaniya dasturchisi uchun</CardTitle>}
     >
-      <div className="flex flex-col gap-4">
-        <p className="text-sm text-gray-500 dark:text-gray-400">
+      <div className="flex flex-col gap-3.5">
+        <p className="m-0 text-[13px] leading-normal text-bp-muted">
           Kontrakt Elchi bilan bir xil; farq —{" "}
-          <b className="font-semibold text-gray-700 dark:text-gray-200">API manzili</b>,{" "}
-          <b className="font-semibold text-gray-700 dark:text-gray-200">kalit</b> (
+          <b className="font-semibold text-bp-text">API manzili</b>,{" "}
+          <b className="font-semibold text-bp-text">kalit</b> (
           <Code>elc_</Code> → <Code>bpc_</Code>) va{" "}
-          <b className="font-semibold text-gray-700 dark:text-gray-200">BeePost profili</b>{" "}
+          <b className="font-semibold text-bp-text">BeePost profili</b>{" "}
           (CARRIER_API.md, Ilova A).
         </p>
-        <dl>
+        <dl className="m-0 overflow-hidden rounded-bp-in border border-bp-border">
           {rows.map((r) => (
             <div
               key={r.term}
-              className="grid items-center gap-x-4 gap-y-1 border-b border-gray-100 py-2.5 last:border-b-0 md:grid-cols-[200px_minmax(0,1fr)] dark:border-gray-700/60"
+              className="grid items-center gap-x-4 gap-y-1 border-b border-bp-border px-3.5 py-2.5 last:border-b-0 md:grid-cols-[200px_minmax(0,1fr)]"
             >
-              <dt className="text-sm text-gray-600 dark:text-gray-300">{r.term}</dt>
-              <dd className="flex min-w-0 flex-wrap items-center gap-2 text-sm">{r.value}</dd>
+              <dt className="text-[13px] font-semibold text-bp-muted">{r.term}</dt>
+              <dd className="m-0 flex min-w-0 flex-wrap items-center gap-2 text-sm text-bp-text">{r.value}</dd>
             </div>
           ))}
         </dl>
-        <div className="min-[901px]:overflow-x-auto">
+        <div className="md:overflow-x-auto">
           <Table<Endpoint>
             rowKey="path"
             size="small"
@@ -169,7 +170,9 @@ const DeveloperCard = () => {
                 dataIndex: "method",
                 onCell: dataCell("Metod"),
                 render: (m: Endpoint["method"]) => (
-                  <Tag color={m === "GET" ? "blue" : "purple"}>{m}</Tag>
+                  <Pill tone={m === "GET" ? "blue" : "violet"} className="font-mono">
+                    {m}
+                  </Pill>
                 ),
               },
               {
@@ -177,7 +180,7 @@ const DeveloperCard = () => {
                 dataIndex: "path",
                 onCell: dataCell("Yo'l"),
                 render: (p: string) => (
-                  <span className="font-mono text-[13px] [overflow-wrap:anywhere]">{p}</span>
+                  <span className="font-mono text-[13px] text-bp-text [overflow-wrap:anywhere]">{p}</span>
                 ),
               },
               {
@@ -204,7 +207,7 @@ export const CarrierKeyTab = ({ account, rotatePending, onRotate }: Props) => {
   const blocked = isCourierBlocked(account);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3.5">
       {blocked && (
         <Alert
           id={BLOCKED_ALERT_ID}
@@ -236,19 +239,19 @@ export const CarrierKeyTab = ({ account, rotatePending, onRotate }: Props) => {
           </Button>
         }
       >
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3.5">
           <Alert
             type="info"
             showIcon
             message="Kalit hech qachon qayta ko'rsatilmaydi"
             description="Bazada faqat SHA-256 xeshi saqlanadi, ro'yxatda — oxirgi 4 belgi. Yo'qolgan kalitni tiklab bo'lmaydi, faqat yangilanadi: yangisi bir marta chiqadi va eski kalit o'sha zahoti ishlamay qoladi."
           />
-          <p className="font-mono text-xs text-gray-500 dark:text-gray-400">
+          <p className="m-0 font-mono text-xs text-bp-faint">
             Joriy: {account.api_key_masked}
           </p>
           {blocked ? (
-            <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-700 dark:bg-gray-800/50">
-              <h3 className="mb-3 text-sm font-semibold">
+            <div className="rounded-bp-in border border-bp-border bg-bp-card-2 px-4 py-3.5">
+              <h3 className="m-0 mb-3 text-sm font-bold text-bp-text">
                 Kalit sizib chiqqan bo'lsa — shu tartibda
               </h3>
               <StepList
@@ -270,7 +273,7 @@ export const CarrierKeyTab = ({ account, rotatePending, onRotate }: Props) => {
                   </>,
                 ]}
               />
-              <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">
+              <p className="m-0 mt-3 text-[13px] text-bp-muted">
                 Yoki akkauntni o'chiring — kalit butunlay ishlamay qoladi.
               </p>
             </div>

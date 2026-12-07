@@ -63,7 +63,7 @@ export const LdgCargoTab = () => {
   const activeItem = items.find((i) => i.key === active) ?? items[0];
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <ProviderSubNav items={items} active={active} onChange={setActive} />
 
       {/* Tab kontenti */}

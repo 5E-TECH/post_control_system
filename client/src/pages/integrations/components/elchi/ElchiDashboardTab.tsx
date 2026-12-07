@@ -1,4 +1,4 @@
-import { Alert, Button, Card, Spin, Statistic, Tag, Tooltip, message } from "antd";
+import { Alert, Button, Card, Spin, Statistic, Tooltip, message } from "antd";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -10,6 +10,7 @@ import {
   Webhook,
   XCircle,
 } from "../../../../shared/ui/icons";
+import { Pill, cx } from "../../../../shared/ui/bp";
 import { useElchiAdmin, type ElchiStats } from "../../../../shared/api/hooks/useElchiAdmin";
 import { useElchiConfig, type ElchiReadiness } from "../../../../shared/api/hooks/useElchiConfig";
 
@@ -25,6 +26,25 @@ const CHECK_LABELS: Record<string, string> = {
   tariff: "Tarif ikki tomonda TENG",
 };
 
+/**
+ * Bo'limlar — «Okean» ichki blok (cardIn, dizayn: Integratsiyalar →
+ * Yetkazuvchilar; LDG paneli bilan bir xil), sarlavha 14 px.
+ */
+const PANEL = "!bg-bp-card-2";
+const PANEL_TITLE = { title: "!text-sm" };
+/** Statistika katagi — kulrang bo'lim ichida oq katak. */
+const STAT_TILE = "rounded-bp-in border border-bp-border bg-bp-card !px-3.5 !py-3";
+/** Banner tugmalari: 36 px, telefonda 44 px va to'liq kenglik (LDG bilan bir xil). */
+const ACTION_BTN = "!h-9 max-md:!h-11 max-md:w-full";
+/** Statistika qiymati rangi (antd `valueStyle` o'rniga — tokenlar). */
+const VALUE = {
+  ok: "[&_.ant-statistic-content]:!text-bp-ok",
+  bad: "[&_.ant-statistic-content]:!text-bp-bad",
+  warn: "[&_.ant-statistic-content]:!text-bp-warn",
+} as const;
+/** Pul qiymati uzun («12 345 678 so'm») — tor katakda 18 px. */
+const MONEY = "[&_.ant-statistic-content]:!text-lg";
+
 const ChecklistItem = ({
   ok,
   label,
@@ -34,24 +54,24 @@ const ChecklistItem = ({
   label: string;
   hint?: string;
 }) => (
-  <div className="flex items-start gap-2 py-1.5">
+  <div className="flex items-start gap-2 py-1.5 text-[13px] leading-snug">
     {ok ? (
-      <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
+      <CheckCircle2 className="mt-px size-4 shrink-0 text-bp-ok" />
     ) : (
-      <XCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+      <XCircle className="mt-px size-4 shrink-0 text-bp-bad" />
     )}
     <div className="min-w-0">
       <span
         className={
           ok
-            ? "text-gray-700 dark:text-gray-200"
-            : "text-red-600 dark:text-red-400 font-medium"
+            ? "text-bp-text"
+            : "font-semibold text-bp-bad"
         }
       >
         {label}
       </span>
       {hint && (
-        <span className="block text-xs text-gray-400 break-words">{hint}</span>
+        <span className="mt-0.5 block break-words text-xs text-bp-faint">{hint}</span>
       )}
     </div>
   </div>
@@ -111,34 +131,36 @@ export const ElchiDashboardTab = () => {
     : "—";
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-3.5">
       <Alert
         type={readiness.ready ? "success" : "warning"}
         showIcon
+        className="max-md:[&_.ant-alert-action]:!ms-0 max-md:[&_.ant-alert-action]:!w-full"
         message={
           readiness.ready
             ? "Elchi integratsiyasi to'liq sozlangan"
             : "Sozlash to'liq emas — quyidagi checklistni tugating"
         }
         description={
-          <div className="flex items-center gap-2 flex-wrap mt-1">
-            <Tag color={stats.shipments.dispatched > 0 ? "green" : "default"}>
+          <div className="mt-1 flex flex-wrap items-center gap-1.5">
+            <Pill tone={stats.shipments.dispatched > 0 ? "green" : "neutral"}>
               Jo'natilgan: {stats.shipments.dispatched}
-            </Tag>
+            </Pill>
             {stats.shipments.failed > 0 && (
-              <Tag color="red">Xato: {stats.shipments.failed}</Tag>
+              <Pill tone="red">Xato: {stats.shipments.failed}</Pill>
             )}
             {stats.shipments.mismatch > 0 && (
-              <Tag color="orange">
+              <Pill tone="orange">
                 Nomuvofiqlik: {stats.shipments.mismatch}
-              </Tag>
+              </Pill>
             )}
           </div>
         }
         action={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2 max-md:w-full max-md:flex-col">
             <Tooltip title="Ochiq posilkalar holatini Elchi'dan tortib olib yangilaydi (yo'qolgan webhookni tutadi)">
               <Button
+                className={ACTION_BTN}
                 icon={<RefreshCcwDot className="w-4 h-4" />}
                 loading={reconcileAll.isPending}
                 onClick={handleReconcile}
@@ -147,6 +169,7 @@ export const ElchiDashboardTab = () => {
               </Button>
             </Tooltip>
             <Button
+              className={ACTION_BTN}
               icon={<RefreshCw className="w-4 h-4" />}
               loading={isRefetching}
               onClick={() => refetch()}
@@ -157,8 +180,10 @@ export const ElchiDashboardTab = () => {
         }
       />
 
-      <div className="grid md:grid-cols-2 gap-4">
+      <div className="grid gap-3.5 md:grid-cols-2">
         <Card
+          className={PANEL}
+          classNames={PANEL_TITLE}
           title={
             <span className="flex items-center gap-2">
               <ShieldAlert className="w-4 h-4" /> Tayyorlik checklisti
@@ -176,36 +201,35 @@ export const ElchiDashboardTab = () => {
         </Card>
 
         <Card
+          className={PANEL}
+          classNames={PANEL_TITLE}
           title={
             <span className="flex items-center gap-2">
               <Clock className="w-4 h-4" /> Kunlik holat
             </span>
           }
         >
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-2.5">
             <Statistic
+              className={STAT_TILE}
               title="Jami posilka"
               value={stats.shipments.total}
               prefix={<Truck className="w-4 h-4 inline" />}
             />
             <Statistic
+              className={cx(STAT_TILE, VALUE.ok)}
               title="Elchi'ga yetgan"
               value={stats.shipments.dispatched}
-              valueStyle={{ color: "#16a34a" }}
             />
             <Statistic
+              className={cx(STAT_TILE, stats.shipments.failed > 0 && VALUE.bad)}
               title="Yetmagan (xato)"
               value={stats.shipments.failed}
-              valueStyle={{
-                color: stats.shipments.failed > 0 ? "#dc2626" : undefined,
-              }}
             />
             <Statistic
+              className={cx(STAT_TILE, stats.shipments.mismatch > 0 && VALUE.warn)}
               title="Nomuvofiqlik"
               value={stats.shipments.mismatch}
-              valueStyle={{
-                color: stats.shipments.mismatch > 0 ? "#ea580c" : undefined,
-              }}
               prefix={
                 stats.shipments.mismatch > 0 ? (
                   <AlertTriangle className="w-4 h-4 inline" />
@@ -214,21 +238,21 @@ export const ElchiDashboardTab = () => {
             />
           </div>
 
-          <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-700/60 space-y-2 text-sm">
-            <div className="flex justify-between">
-              <span className="text-gray-500 flex items-center gap-1">
+          <div className="mt-3.5 flex flex-col gap-2.5 border-t border-bp-border pt-3.5 text-[13px]">
+            <div className="flex justify-between gap-3">
+              <span className="flex items-center gap-1 text-bp-muted">
                 <Webhook className="w-3.5 h-3.5" /> Oxirgi webhook:
               </span>
-              <span className="font-mono text-xs">{lastWebhook}</span>
+              <span className="font-mono text-xs text-bp-text">{lastWebhook}</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-gray-500">Webhook: muvaffaqiyatli / xato:</span>
-              <span>
-                <b className="text-green-600">{stats.webhooks.success}</b>
+            <div className="flex justify-between gap-3">
+              <span className="text-bp-muted">Webhook: muvaffaqiyatli / xato:</span>
+              <span className="tabular-nums">
+                <b className="text-bp-ok">{stats.webhooks.success}</b>
                 {" / "}
                 <b
                   className={
-                    stats.webhooks.failed > 0 ? "text-red-600" : undefined
+                    stats.webhooks.failed > 0 ? "text-bp-bad" : undefined
                   }
                 >
                   {stats.webhooks.failed}
@@ -236,7 +260,7 @@ export const ElchiDashboardTab = () => {
               </span>
             </div>
             {stats.webhooks.invalid_signature > 0 && (
-              <div className="flex justify-between text-red-600">
+              <div className="flex justify-between gap-3 text-bp-bad">
                 <span className="flex items-center gap-1">
                   <AlertTriangle className="w-3.5 h-3.5" /> Imzosi noto'g'ri:
                 </span>
@@ -247,29 +271,30 @@ export const ElchiDashboardTab = () => {
         </Card>
       </div>
 
-      <Card title="Pul (butun vaqt)">
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <Card className={PANEL} classNames={PANEL_TITLE} title="Pul (butun vaqt)">
+        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
           <Statistic
+            className={cx(STAT_TILE, MONEY)}
             title="Jo'natilgan COD"
             value={money(stats.money.cod_sent)}
           />
           <Statistic
+            className={cx(STAT_TILE, MONEY)}
             title="Elchi yig'gan (net)"
             value={money(stats.money.cod_collected)}
           />
           <Statistic
+            className={cx(STAT_TILE, MONEY)}
             title="Elchi to'lagan"
             value={money(stats.money.paid_by_elchi)}
           />
           <Statistic
+            className={cx(STAT_TILE, MONEY, stats.money.debt > 0 ? VALUE.warn : VALUE.ok)}
             title="Elchi bizga qarz"
             value={money(stats.money.debt)}
-            valueStyle={{
-              color: stats.money.debt > 0 ? "#ea580c" : "#16a34a",
-            }}
           />
         </div>
-        <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
+        <p className="m-0 mt-3.5 text-xs leading-normal text-bp-muted">
           ⚠️ "Elchi yig'gan" — Elchi <b>o'z tarifini ayirgandan keyingi</b>{" "}
           summa. Ya'ni jo'natilgan COD bilan farqi kutilgan narsa; xato — bu farq
           kelishilgan tarifga <b>mos kelmasa</b>. Batafsil solishtiruv

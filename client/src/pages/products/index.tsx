@@ -7,7 +7,9 @@ import {
   Loader2,
   ShoppingBag,
   Check,
+  ChevronDown,
 } from "../../shared/ui/icons";
+import { Button, Card, IconTile, PageHeader, cx } from "../../shared/ui/bp";
 import { memo, useEffect, useMemo, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import Popup from "../../shared/ui/Popup";
@@ -21,6 +23,15 @@ import { useProfile } from "../../shared/api/hooks/useProfile";
 import { togglePermission } from "../../shared/lib/features/add-order-permission";
 import { useTranslation } from "react-i18next";
 import { setPage } from "../../shared/lib/features/paginationProductSlice";
+
+/** Filtr maydonlari (market tanlash, qidiruv): 40 px, telefonda 44 px / 16 px. */
+const FIELD_ICON =
+  "pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-bp-faint";
+const FIELD_INPUT =
+  "h-10 w-full rounded-bp-ctl border border-bp-line bg-bp-card pl-10 pr-3.5 text-sm text-bp-text outline-none transition placeholder:text-bp-faint hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring max-md:h-11 max-md:text-base";
+/** Telefonda tugma 48 px, to'liq kenglikda. */
+const BTN_PHONE =
+  "max-md:h-12 max-md:w-full max-md:text-[15px] max-md:[&_svg]:size-[18px]";
 
 const Products = () => {
   const { t } = useTranslation("product");
@@ -138,100 +149,104 @@ const Products = () => {
   if (pathname.startsWith("/products/create")) return <Outlet />;
 
   return !permission ? (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233]">
-      <div className="max-w-screen-2xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6">
-        {/* Header */}
-        <div className="flex flex-col gap-4 mb-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg flex-shrink-0">
-                <Package className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-              </div>
-              <div>
-                <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-800 dark:text-white">
-                  {t("title")}
-                </h1>
-                <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 hidden sm:block">
-                  Mahsulotlarni boshqarish
-                </p>
-              </div>
-            </div>
+    <div className="px-4 pb-6 pt-[18px] md:p-5 lg:px-7 lg:pb-8 lg:pt-6">
+      <div className="flex flex-col gap-4 lg:gap-5">
+        {/* Header — telefonda tugma sarlavha ostida, to'liq kenglikda */}
+        <div className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-center md:justify-between">
+          <PageHeader
+            icon={<Package />}
+            title={t("title")}
+            subtitle="Mahsulotlarni boshqarish"
+          />
 
-            <button
-              onClick={() => {
-                if (isMarketOrOperator) {
-                  handleCheck();
-                } else {
-                  setShowMarket(true);
-                }
-              }}
-              className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-purple-500 to-indigo-600 text-white text-sm sm:text-base font-medium shadow-lg shadow-purple-500/25 hover:shadow-xl transition-all active:scale-[0.98] cursor-pointer"
-            >
-              <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
-              <span className="hidden xs:inline">{t("addProduct")}</span>
-              <span className="xs:hidden">Qo'shish</span>
-            </button>
-          </div>
+          <Button
+            variant="primary"
+            onClick={() => {
+              if (isMarketOrOperator) {
+                handleCheck();
+              } else {
+                setShowMarket(true);
+              }
+            }}
+            className={BTN_PHONE}
+          >
+            <Plus />
+            <span>{t("addProduct")}</span>
+            <span className="hidden">Qo'shish</span>
+          </Button>
         </div>
 
-        {/* Stats Card - inline with filters on mobile */}
-        <div className="mb-4 sm:mb-6">
-          <div className="bg-white dark:bg-[#0E2A3E] rounded-xl p-3 sm:p-4 shadow-sm border border-gray-100 dark:border-gray-700/50 inline-flex items-center gap-2 sm:gap-3">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center flex-shrink-0">
-              <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 dark:text-purple-400" />
+        {/* Filters + Stats — kompyuterda bir qatorda («Jami» o'ngda),
+            telefonda ustma-ust */}
+        <Card className="flex flex-col gap-2.5 p-3 md:flex-row md:flex-wrap md:items-center md:gap-3 md:px-4 md:py-3.5">
+          {/* Market Filter */}
+          {!isMarketOrOperator && (
+            <div className="relative min-w-0 md:flex-[1_1_180px] lg:w-[260px] lg:flex-none">
+              <Store className={FIELD_ICON} />
+              <select
+                value={searchByMarket || ""}
+                onChange={(e) => setSearchByMarket(e.target.value || undefined)}
+                className={cx(FIELD_INPUT, "cursor-pointer appearance-none truncate pr-9")}
+              >
+                <option value="">{t("placeholder.selectMarket")}</option>
+                {markets.map((item: any) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-bp-faint" />
             </div>
-            <div>
-              <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400">
+          )}
+
+          {/* Search */}
+          <div className="relative min-w-0 md:flex-[1_1_180px] lg:w-[300px] lg:flex-none">
+            <Search className={FIELD_ICON} />
+            <input
+              value={searchValue}
+              onChange={handleSearchChange}
+              className={FIELD_INPUT}
+              type="text"
+              placeholder={`${t("placeholder.search")}...`}
+            />
+          </div>
+
+          {/* Stats */}
+          <div className="flex items-center gap-2.5 rounded-bp-in border border-bp-border bg-bp-card-2 px-3 py-2 md:ml-auto md:py-1.5 md:pl-2 md:pr-4">
+            <IconTile icon={<ShoppingBag />} size="sm" />
+            <div className="flex min-w-0 flex-1 items-center justify-between gap-2 md:flex-col md:items-start md:gap-0">
+              <p className="m-0 text-[13px] text-bp-muted md:text-xs">
                 Jami
               </p>
-              <p className="text-sm sm:text-lg font-bold text-gray-800 dark:text-white">
+              <p className="m-0 whitespace-nowrap text-base font-bold text-bp-text tabular-nums">
                 {totalProducts} ta
               </p>
             </div>
           </div>
-        </div>
-
-        {/* Filters */}
-        <div className="bg-white dark:bg-[#0E2A3E] rounded-xl sm:rounded-2xl shadow-sm p-3 sm:p-4 mb-4 sm:mb-6 border border-gray-100 dark:border-gray-700/50">
-          <div className="flex flex-col sm:flex-row gap-2 sm:gap-4">
-            {/* Market Filter */}
-            {!isMarketOrOperator && (
-              <div className="relative flex-1 sm:flex-initial sm:w-48 md:w-56 lg:w-64">
-                <Store className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-                <select
-                  value={searchByMarket || ""}
-                  onChange={(e) => setSearchByMarket(e.target.value || undefined)}
-                  className="w-full h-10 sm:h-11 pl-9 sm:pl-10 pr-3 sm:pr-4 text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#113049] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all appearance-none cursor-pointer"
-                >
-                  <option value="">{t("placeholder.selectMarket")}</option>
-                  {markets.map((item: any) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            {/* Search */}
-            <div className="relative flex-1 sm:flex-initial sm:w-48 md:w-56 lg:w-72">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-              <input
-                value={searchValue}
-                onChange={handleSearchChange}
-                className="w-full h-10 sm:h-11 pl-9 sm:pl-10 pr-3 sm:pr-4 text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all"
-                type="text"
-                placeholder={`${t("placeholder.search")}...`}
-              />
-            </div>
-          </div>
-        </div>
+        </Card>
 
         {/* Products Table */}
-        <div className="bg-white dark:bg-[#0E2A3E] rounded-xl sm:rounded-2xl shadow-sm overflow-hidden border border-gray-100 dark:border-gray-700/50">
+        <Card className="overflow-hidden">
           {isLoading ? (
-            <div className="flex items-center justify-center py-12 sm:py-20">
-              <Loader2 className="w-8 h-8 sm:w-10 sm:h-10 animate-spin text-purple-500" />
+            // Skelet qatorlar — jadval/karta o'lchamida (sahifa sakramaydi).
+            <div aria-hidden="true" className="animate-pulse">
+              <div className="hidden h-10 bg-bp-head md:block" />
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="flex items-center gap-3 border-t border-bp-border px-3.5 py-3 first:border-t-0 md:h-14 md:gap-4 md:px-4 md:py-2 md:first:border-t"
+                >
+                  <span className="hidden h-3 w-5 shrink-0 rounded-md bg-bp-skel md:block" />
+                  <span className="size-11 shrink-0 rounded-bp-in bg-bp-skel md:size-10" />
+                  <span className="flex min-w-0 flex-1 flex-col gap-2">
+                    <span className="h-3 w-3/5 rounded-md bg-bp-skel md:w-56" />
+                    <span className="h-2.5 w-2/5 rounded-md bg-bp-skel md:hidden" />
+                  </span>
+                  <span className="hidden h-3 w-28 shrink-0 rounded-md bg-bp-skel md:block" />
+                  <span className="size-8 shrink-0 rounded-bp-ctl bg-bp-skel" />
+                  <span className="size-8 shrink-0 rounded-bp-ctl bg-bp-skel" />
+                </div>
+              ))}
             </div>
           ) : (
             <ProductView
@@ -239,102 +254,106 @@ const Products = () => {
               total={productData?.data?.total}
             />
           )}
-        </div>
+        </Card>
 
         {/* Market Selection Modal */}
-        <Popup isShow={showMarket} onClose={() => setShowMarket(false)}>
-          <div className="bg-white dark:bg-[#0E2A3E] rounded-xl sm:rounded-2xl w-[95vw] sm:w-[90vw] max-w-lg max-h-[90vh] sm:max-h-[85vh] overflow-hidden shadow-2xl">
+        <Popup isShow={showMarket} onClose={() => setShowMarket(false)} sheetOnPhone>
+          <div className="relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-[24px] border border-bp-border bg-bp-card text-bp-text shadow-bp-pop md:max-h-[85vh] md:w-[512px] md:max-w-[calc(100vw-48px)] md:rounded-bp-card">
+            <span
+              aria-hidden="true"
+              className="mx-auto mt-2 block h-1 w-10 shrink-0 rounded-full bg-bp-border md:hidden"
+            />
             {/* Modal Header */}
-            <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 dark:border-gray-700/50 flex items-center justify-between">
-              <div className="flex items-center gap-2 sm:gap-3">
-                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center flex-shrink-0">
-                  <Store className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 dark:text-purple-400" />
-                </div>
-                <h2 className="text-base sm:text-lg font-bold text-gray-800 dark:text-white">
+            <div className="flex shrink-0 items-center justify-between gap-3 px-4 pb-3 pt-2 md:border-b md:border-bp-border md:px-5 md:py-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <IconTile icon={<Store />} className="max-md:size-9" />
+                <h2 className="m-0 truncate text-[17px] font-bold tracking-[-0.01em] text-bp-text">
                   {t("placeholder.selectMarket")}
                 </h2>
               </div>
               <button
                 onClick={() => setShowMarket(false)}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors cursor-pointer"
+                className="bp-focus flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl border border-bp-line bg-bp-card text-bp-text transition-colors hover:border-bp-line-hover hover:bg-bp-strip md:size-[34px] md:border-transparent md:bg-transparent md:text-bp-faint md:hover:border-transparent md:hover:bg-bp-sub md:hover:text-bp-text"
               >
-                <X className="w-5 h-5" />
+                <X className="size-[18px]" />
               </button>
             </div>
 
             {/* Search */}
-            <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 dark:border-gray-700/50">
+            <div className="shrink-0 px-4 pb-3 md:border-b md:border-bp-border md:px-5 md:py-3.5">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Search className={FIELD_ICON} />
                 <input
                   type="text"
                   value={searchPopupValue}
                   onChange={handlePopupSearchChange}
                   placeholder={`${t("placeholder.search")}...`}
-                  className="w-full h-10 sm:h-11 pl-9 sm:pl-10 pr-4 text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all"
+                  className={FIELD_INPUT}
                 />
               </div>
             </div>
 
             {/* Markets List */}
-            <div className="max-h-[50vh] sm:max-h-[400px] overflow-y-auto">
+            <div className="min-h-0 flex-1 overflow-y-auto">
               {marketsLoading ? (
-                <div className="flex items-center justify-center py-10 sm:py-12">
-                  <Loader2 className="w-6 h-6 sm:w-8 sm:h-8 animate-spin text-purple-500" />
+                <div className="flex items-center justify-center py-12">
+                  <Loader2 className="size-8 animate-spin text-bp-brand" />
                 </div>
               ) : markets.length === 0 ? (
-                <div className="py-10 sm:py-12 text-center px-4">
-                  <Store className="w-10 h-10 sm:w-12 sm:h-12 mx-auto text-gray-300 dark:text-gray-600 mb-3" />
-                  <p className="text-sm sm:text-base text-gray-500 dark:text-gray-400">
+                <div className="flex flex-col items-center gap-3 px-4 py-12 text-center">
+                  <span className="flex size-16 items-center justify-center rounded-full bg-bp-sub text-bp-faint">
+                    <Store className="size-7" />
+                  </span>
+                  <p className="m-0 text-sm text-bp-muted">
                     Market topilmadi
                   </p>
                 </div>
               ) : (
-                <div className="p-2">
+                <div className="flex flex-col gap-1 px-4 pb-2 md:p-2">
                   {markets.map((item: any, index: number) => {
                     const isSelected = item.id === select;
                     return (
                       <div
                         key={item.id}
                         onClick={() => setSelect(isSelected ? null : item.id)}
-                        className={`flex items-center gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-lg sm:rounded-xl cursor-pointer transition-all ${
+                        className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-bp-in border-2 px-3 py-2 transition-colors md:min-h-0 md:py-2.5 ${
                           isSelected
-                            ? "bg-purple-100 dark:bg-purple-900/30 border-2 border-purple-500"
-                            : "hover:bg-gray-50 dark:hover:bg-gray-800/50 border-2 border-transparent"
+                            ? "border-bp-focus bg-bp-brand-soft"
+                            : "border-transparent hover:bg-bp-sub"
                         }`}
                       >
                         <div
-                          className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-xs sm:text-sm font-medium flex-shrink-0 ${
+                          className={`flex size-9 shrink-0 items-center justify-center rounded-bp-seg text-[13px] font-semibold tabular-nums md:size-8 ${
                             isSelected
-                              ? "bg-purple-500 text-white"
-                              : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300"
+                              ? "bp-primary"
+                              : "bg-bp-sub text-bp-muted"
                           }`}
                         >
                           {isSelected ? (
-                            <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                            <Check className="size-4" />
                           ) : (
                             index + 1
                           )}
                         </div>
-                        <div className="flex-1 min-w-0">
+                        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                           <p
-                            className={`text-sm sm:text-base font-medium truncate ${
+                            className={`m-0 truncate text-sm font-semibold ${
                               isSelected
-                                ? "text-purple-700 dark:text-purple-300"
-                                : "text-gray-800 dark:text-white"
+                                ? "text-bp-brand-ink"
+                                : "text-bp-text"
                             }`}
                           >
                             {item.name}
                           </p>
                           {item.phone_number && (
-                            <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 truncate">
+                            <p className="m-0 truncate text-xs text-bp-muted tabular-nums">
                               {item.phone_number}
                             </p>
                           )}
                         </div>
                         {isSelected && (
-                          <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-purple-500 flex items-center justify-center flex-shrink-0">
-                            <Check className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+                          <div className="bp-primary flex size-6 shrink-0 items-center justify-center rounded-full md:size-[22px]">
+                            <Check className="size-3.5" />
                           </div>
                         )}
                       </div>
@@ -344,43 +363,41 @@ const Products = () => {
               )}
             </div>
 
-            {/* Modal Footer */}
-            <div className="px-4 sm:px-6 py-3 sm:py-4 border-t border-gray-100 dark:border-gray-700/50 flex items-center justify-end gap-2 sm:gap-3">
-              <button
+            {/* Modal Footer — telefonda «Tanlash» tepada, to'liq kenglikda */}
+            <div className="flex shrink-0 flex-col-reverse gap-2.5 border-t border-bp-border px-4 pb-[calc(20px+env(safe-area-inset-bottom,0px))] pt-3 md:flex-row md:items-center md:justify-end md:px-5 md:py-3.5">
+              <Button
+                variant="secondary"
                 onClick={() => setShowMarket(false)}
-                className="px-3 sm:px-4 py-2 sm:py-2.5 text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+                className={BTN_PHONE}
               >
                 Bekor qilish
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="primary"
                 onClick={handleNavigate}
                 disabled={!select}
-                className={`px-3 sm:px-4 py-2 sm:py-2.5 text-sm sm:text-base rounded-lg sm:rounded-xl font-medium transition-all ${
-                  select
-                    ? "bg-gradient-to-r from-purple-500 to-indigo-600 text-white shadow-lg shadow-purple-500/25 hover:shadow-xl cursor-pointer"
-                    : "bg-gray-200 dark:bg-gray-700 text-gray-400 cursor-not-allowed"
-                }`}
+                className={BTN_PHONE}
               >
                 {t("popup.tanlash")}
-              </button>
+              </Button>
             </div>
           </div>
         </Popup>
       </div>
     </div>
   ) : (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233] flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-[#0E2A3E] rounded-xl sm:rounded-2xl p-6 sm:p-8 shadow-lg text-center max-w-md w-full">
-        <div className="w-12 h-12 sm:w-16 sm:h-16 mx-auto rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center mb-3 sm:mb-4">
-          <X className="w-6 h-6 sm:w-8 sm:h-8 text-red-500" />
+    <div className="flex min-h-[60vh] items-center justify-center px-4 py-10">
+      <Card className="w-full max-w-md p-6 text-center md:p-8">
+        <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-bp-bad-soft text-bp-bad">
+          <X className="size-8" />
         </div>
-        <h2 className="text-lg sm:text-xl font-bold text-gray-800 dark:text-white mb-1.5 sm:mb-2">
+        <h2 className="m-0 mb-2 text-lg font-bold tracking-[-0.01em] text-bp-text">
           Ruxsat yo'q
         </h2>
-        <p className="text-sm sm:text-base text-gray-500 dark:text-gray-400">
+        <p className="m-0 text-sm text-bp-muted">
           Sizda mahsulot qo'shish huquqi yo'q
         </p>
-      </div>
+      </Card>
     </div>
   );
 };
