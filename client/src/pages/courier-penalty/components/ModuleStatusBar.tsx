@@ -30,40 +30,40 @@ const ModuleStatusBar = () => {
 
   return (
     <div
-      className={`mb-4 flex flex-col gap-2 rounded-2xl border-l-4 px-4 py-3 sm:flex-row sm:items-center sm:gap-5 ${
+      className={`flex flex-col items-start gap-2 rounded-bp-in border-l-4 px-3.5 py-3 md:flex-row md:flex-wrap md:items-center md:gap-x-5 md:gap-y-3 md:px-[18px] ${
         live
-          ? "border-l-red-500 border border-red-200 bg-red-50 dark:border-red-900/50 dark:bg-red-900/15"
-          : "border-l-amber-500 border border-amber-200 bg-amber-50 dark:border-amber-900/50 dark:bg-amber-900/15"
+          ? "border-l-bp-danger bg-bp-bad-soft"
+          : "border-l-bp-warn bg-bp-warn-soft"
       }`}
     >
       <span
-        className={`inline-flex w-fit shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold uppercase tracking-wide ${
+        className={`inline-flex h-[26px] w-fit shrink-0 items-center gap-1.5 rounded-bp-pill px-2.5 text-xs font-bold uppercase tracking-[0.04em] ${
           live
-            ? "bg-red-500 text-white"
-            : "bg-amber-500 text-white"
+            ? "bg-bp-danger-fill text-white"
+            : "bg-bp-warn text-bp-card"
         }`}
       >
-        {live ? <Siren className="h-3.5 w-3.5" /> : <FlaskConical className="h-3.5 w-3.5" />}
+        {live ? <Siren className="size-3.5" /> : <FlaskConical className="size-3.5" />}
         {live ? t("status.live") : t("status.test")}
       </span>
 
       <p
-        className={`text-sm ${
+        className={`m-0 text-sm ${
           live
-            ? "text-red-800 dark:text-red-200"
-            : "text-amber-900 dark:text-amber-200"
+            ? "text-bp-bad"
+            : "text-bp-warn"
         }`}
       >
         {live ? t("status.liveHint") : t("status.testHint")}
       </p>
 
       {anchor && (
-        <p className="text-xs text-gray-600 sm:ml-auto sm:text-right dark:text-gray-300">
-          <span className="font-semibold tabular-nums">
+        <p className="m-0 text-xs leading-normal text-bp-text md:ml-auto md:text-right">
+          <span className="font-bold tabular-nums">
             {t("status.anchor")}: {formatDate(anchor)}
           </span>
           <br />
-          <span className="text-gray-500 dark:text-gray-400">
+          <span className="text-bp-muted">
             {t("status.anchorHint")}
           </span>
         </p>

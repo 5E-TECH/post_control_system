@@ -2,25 +2,19 @@ import { memo, type FC } from "react";
 import { useCashBox } from "../../../shared/api/hooks/useCashbox";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import {
-  Calendar,
-  CreditCard,
-  X,
-  ShoppingCart,
-  Phone,
-  User,
-  Banknote,
-  MapPin,
-  MessageSquare,
-  TrendingUp,
-  TrendingDown,
-  ExternalLink,
-  Wallet,
-  BadgeCheck,
-  Receipt,
-} from "../../../shared/ui/icons";
+import { Calendar, CreditCard, X, ShoppingCart, Phone, User, Banknote, MapPin, MessageSquare, TrendingDown, ExternalLink, Wallet, BadgeCheck, Receipt, LineChart } from "../../../shared/ui/icons";
+// Dizayndagi «trend» belgisi (chiziqli grafik) — icons.tsx da yo'q.
+import { TONE_SOFT, cx } from "../../../shared/ui/bp";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../../app/store";
+
+/** Ichki ma'lumot kartasi (dizayn «%IN%»). */
+const INFO_BOX = "rounded-bp-in border border-bp-border bg-bp-card-2";
+/** Kichik sarlavha: 12px, katta harf. */
+const INFO_LABEL = "text-xs font-semibold uppercase tracking-[0.04em] text-bp-faint";
+/** Rangli kvadrat belgi (oq ikonka). */
+const SOLID_TILE =
+  "flex size-[38px] shrink-0 items-center justify-center rounded-[10px] text-white [&_svg]:size-[18px]";
 
 interface IProps {
   id: string | null;
@@ -71,90 +65,90 @@ const HistoryPopup: FC<IProps> = ({ id, onClose }) => {
 
   const getRoleBadgeColor = (role: string) => {
     const colors: Record<string, string> = {
-      superadmin: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",
-      admin: "bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300",
-      registrator: "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300",
-      market: "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300",
-      courier: "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300",
+      superadmin: TONE_SOFT.red,
+      admin: TONE_SOFT.violet,
+      registrator: TONE_SOFT.blue,
+      market: TONE_SOFT.emerald,
+      courier: TONE_SOFT.amber,
     };
-    return colors[role] || "bg-gray-100 dark:bg-gray-900/30 text-gray-700 dark:text-gray-300";
+    return colors[role] || TONE_SOFT.neutral;
   };
 
   return (
     <div
-      className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-start justify-center z-50 p-2 sm:p-4 pt-4 pb-16 sm:pb-4 sm:items-center overflow-y-auto"
+      className="fixed inset-0 z-[100] flex items-end justify-center overflow-y-auto bg-bp-scrim md:items-center md:p-6"
       onClick={onClose}
     >
       <div
-        className="bg-white dark:bg-[#0E2A3E] w-full max-w-md max-h-[calc(100vh-80px)] sm:max-h-[85vh] rounded-2xl shadow-2xl overflow-hidden"
+        className="flex max-h-[94dvh] w-full flex-col overflow-y-auto rounded-t-[20px] bg-bp-card text-bp-text shadow-bp-pop md:max-h-[calc(100dvh-48px)] md:max-w-[460px] md:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
+        {/* Header — kirim yashil, chiqim qizil */}
         <div
-          className={`relative px-4 py-4 sm:px-5 sm:py-5 ${
+          className={`relative flex shrink-0 flex-col gap-3.5 rounded-t-[20px] px-4 pb-[18px] pt-3.5 text-white md:gap-4 md:rounded-t-2xl md:px-5 md:pb-5 md:pt-[18px] ${
             isIncome
-              ? "bg-gradient-to-br from-emerald-500 via-green-500 to-teal-600"
-              : "bg-gradient-to-br from-red-500 via-rose-500 to-pink-600"
+              ? "bg-gradient-to-br from-emerald-600 to-teal-600 dark:from-emerald-800 dark:to-teal-700"
+              : "bg-gradient-to-br from-red-600 to-rose-600 dark:from-red-800 dark:to-rose-700"
           }`}
         >
-          <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxjaXJjbGUgY3g9IjIwIiBjeT0iMjAiIHI9IjIiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4xKSIvPjwvZz48L3N2Zz4=')] opacity-30"></div>
+          <span aria-hidden="true" className="mx-auto -mt-1.5 block h-1 w-9 rounded-full bg-white/50 md:hidden" />
 
-          <div className="relative flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center ${
+          <div className="relative flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className={`flex size-11 shrink-0 items-center justify-center rounded-[14px] ${
                 isIncome ? "bg-white/20" : "bg-white/20"
-              } backdrop-blur-sm`}>
+              }`}>
                 {isIncome ? (
-                  <TrendingUp className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                  <LineChart aria-hidden="true" className="size-[22px] text-white" />
                 ) : (
-                  <TrendingDown className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                  <TrendingDown className="size-[22px] text-white" />
                 )}
               </div>
-              <div>
-                <h2 className="text-lg font-bold text-white">
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <h2 className="m-0 text-lg font-bold tracking-[-0.01em] text-white">
                   {isIncome ? t("income") : t("expense")}
                 </h2>
-                <p className="text-sm text-white/80 flex items-center gap-1.5">
-                  <Receipt className="w-3.5 h-3.5" />
+                <p className="m-0 flex items-center gap-1.5 text-[13px] text-white/85">
+                  <Receipt className="size-3.5 shrink-0" />
                   {t("to'lovTarixi")}
                 </p>
               </div>
             </div>
             <button
               onClick={onClose}
-              className="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-all duration-200 cursor-pointer hover:scale-105"
+              className="bp-focus flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl bg-white/20 text-white transition-colors hover:bg-white/30"
             >
               <X size={18} />
             </button>
           </div>
 
           {/* Amount Display in Header */}
-          <div className="relative mt-4 pt-4 border-t border-white/20">
-            <div className="flex items-end justify-between">
-              <div>
-                <p className="text-sm text-white/70 mb-1">{t("amount")}</p>
-                <p className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+          <div className="relative border-t border-white/20 pt-4">
+            <div className="flex items-end justify-between gap-3">
+              <div className="flex flex-col gap-1">
+                <p className="m-0 text-[13px] text-white/80">{t("amount")}</p>
+                <p className="m-0 whitespace-nowrap text-[26px] font-bold leading-tight tracking-[-0.02em] text-white tabular-nums md:text-[28px]">
                   {isIncome ? "+" : "-"}
                   {info?.amount?.toLocaleString()}
-                  <span className="text-lg font-normal text-white/80 ml-1">UZS</span>
+                  <span className="ml-1 text-[15px] font-medium text-white/85">UZS</span>
                 </p>
               </div>
-              <div className="text-right">
-                <p className="text-xs text-white/60">{t("afterBalance")}</p>
+              <div className="flex flex-col items-end gap-0.5 text-right tabular-nums">
+                <p className="m-0 text-xs text-white/80">{t("afterBalance")}</p>
                 {info?.balance_after_cash != null &&
                 info?.balance_after_card != null ? (
-                  <div className="mt-0.5 space-y-0.5">
-                    <p className="text-xs font-semibold text-white whitespace-nowrap">
+                  <div className="flex flex-col items-end gap-0.5">
+                    <p className="m-0 whitespace-nowrap text-xs font-bold text-white">
                       {t("afterBalanceCash")}:{" "}
                       {Number(info.balance_after_cash).toLocaleString()}
                     </p>
-                    <p className="text-xs font-semibold text-white whitespace-nowrap">
+                    <p className="m-0 whitespace-nowrap text-xs font-bold text-white">
                       {t("afterBalanceCard")}:{" "}
                       {Number(info.balance_after_card).toLocaleString()}
                     </p>
                   </div>
                 ) : (
-                  <p className="text-sm font-semibold text-white">
+                  <p className="m-0 whitespace-nowrap text-sm font-bold text-white">
                     {info?.balance_after?.toLocaleString()} UZS
                   </p>
                 )}
@@ -164,36 +158,36 @@ const HistoryPopup: FC<IProps> = ({ id, onClose }) => {
         </div>
 
         {/* Content */}
-        <div className="p-3 sm:p-4 overflow-y-auto max-h-[calc(100vh-250px)] sm:max-h-[calc(85vh-180px)]">
+        <div className="p-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] md:pb-4">
           {isLoading ? (
-            <div className="space-y-3 animate-pulse">
+            <div className="flex animate-pulse flex-col gap-3">
               {[...Array(3)].map((_, i) => (
                 <div
                   key={i}
-                  className="p-4 rounded-xl bg-gray-100 dark:bg-gray-800/50"
+                  className={cx(INFO_BOX, "p-4")}
                 >
-                  <div className="h-4 w-1/3 bg-gray-200 dark:bg-gray-700 rounded mb-3"></div>
-                  <div className="space-y-2">
-                    <div className="h-3 w-full bg-gray-200 dark:bg-gray-700 rounded"></div>
-                    <div className="h-3 w-4/5 bg-gray-200 dark:bg-gray-700 rounded"></div>
+                  <div className="mb-3 h-4 w-1/3 rounded-md bg-bp-skel"></div>
+                  <div className="flex flex-col gap-2">
+                    <div className="h-3 w-full rounded-md bg-bp-skel"></div>
+                    <div className="h-3 w-4/5 rounded-md bg-bp-skel"></div>
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="flex flex-col gap-3">
               {/* Comment Card - Most Prominent */}
               {info?.comment && (
-                <div className="p-4 rounded-xl bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 border border-amber-200/50 dark:border-amber-700/50">
+                <div className="rounded-bp-in bg-bp-warn-soft p-3.5">
                   <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center flex-shrink-0 shadow-lg shadow-amber-500/20">
-                      <MessageSquare className="w-5 h-5 text-white" />
+                    <div className={cx(SOLID_TILE, "bg-amber-600 dark:bg-amber-500")}>
+                      <MessageSquare />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wide mb-1.5">
+                      <p className="m-0 mb-1 text-xs font-bold uppercase tracking-[0.04em] text-bp-warn">
                         {t("comment")}
                       </p>
-                      <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed break-words">
+                      <p className="m-0 text-sm leading-normal text-bp-text break-words">
                         {info?.comment}
                       </p>
                     </div>
@@ -202,38 +196,38 @@ const HistoryPopup: FC<IProps> = ({ id, onClose }) => {
               )}
 
               {/* Source/Destination Card - Shows where money came from or went to */}
-              <div className={`p-4 rounded-xl border ${
+              <div className={`rounded-bp-in p-3.5 ${
                 isIncome
-                  ? "bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 border-blue-200/50 dark:border-blue-700/50"
-                  : "bg-gradient-to-br from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 border-orange-200/50 dark:border-orange-700/50"
+                  ? "bg-sky-50 dark:bg-sky-500/10"
+                  : "bg-orange-50 dark:bg-orange-500/10"
               }`}>
                 <div className="flex items-center gap-3">
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                  <div className={`${SOLID_TILE} ${
                     isIncome
-                      ? "bg-gradient-to-br from-blue-400 to-cyan-500"
-                      : "bg-gradient-to-br from-orange-400 to-red-500"
+                      ? "bg-sky-600 dark:bg-sky-500"
+                      : "bg-orange-600 dark:bg-orange-500"
                   }`}>
                     {isIncome ? (
-                      <TrendingUp className="w-5 h-5 text-white" />
+                      <LineChart aria-hidden="true" />
                     ) : (
-                      <TrendingDown className="w-5 h-5 text-white" />
+                      <TrendingDown />
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className={`text-xs font-semibold uppercase tracking-wide mb-0.5 ${
+                    <p className={`m-0 mb-0.5 text-xs font-bold uppercase tracking-[0.04em] ${
                       isIncome
-                        ? "text-blue-600 dark:text-blue-400"
-                        : "text-orange-600 dark:text-orange-400"
+                        ? "text-sky-700 dark:text-sky-300"
+                        : "text-orange-700 dark:text-orange-300"
                     }`}>
                       {directionLabel}
                     </p>
-                    <p className="text-sm font-bold text-gray-800 dark:text-white truncate">
+                    <p className="m-0 truncate text-sm font-bold text-bp-text">
                       {/* Counterpart (kuryer/market) nomi — faqat admin/superadmin uchun */}
                       {canSeeCounterpart
                         ? info?.sourceUser?.name
                         : info?.cashbox?.user?.name || "Asosiy kassa"}
                     </p>
-                    <p className="text-xs text-gray-400">
+                    <p className="m-0 text-xs text-bp-muted">
                       {canSeeCounterpart && counterpartRole === "courier" && "Kuryer"}
                       {canSeeCounterpart && counterpartRole === "market" && "Do'kon"}
                       {!canSeeCounterpart && info?.cashbox?.cashbox_type === "main" && "Pochta kassasi"}
@@ -247,27 +241,27 @@ const HistoryPopup: FC<IProps> = ({ id, onClose }) => {
               {/* Info Grid */}
               <div className="grid grid-cols-2 gap-2.5">
                 {/* Source Type */}
-                <div className="p-3 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700/50">
-                  <div className="flex items-center gap-2 mb-1.5">
-                    <CreditCard className="w-3.5 h-3.5 text-gray-400" />
-                    <span className="text-[10px] font-medium text-gray-400 uppercase tracking-wide">
+                <div className={cx(INFO_BOX, "min-w-0 p-3")}>
+                  <div className="mb-1.5 flex items-center gap-1.5">
+                    <CreditCard className="size-3.5 shrink-0 text-bp-faint" />
+                    <span className={INFO_LABEL}>
                       {t("sourceType")}
                     </span>
                   </div>
-                  <p className="text-sm font-semibold text-gray-800 dark:text-white capitalize truncate">
+                  <p className="m-0 truncate text-sm font-semibold text-bp-text capitalize">
                     {t(`sourceTypes.${info?.source_type}`)}
                   </p>
                 </div>
 
                 {/* Payment Method */}
-                <div className="p-3 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700/50">
-                  <div className="flex items-center gap-2 mb-1.5">
-                    <Wallet className="w-3.5 h-3.5 text-gray-400" />
-                    <span className="text-[10px] font-medium text-gray-400 uppercase tracking-wide">
+                <div className={cx(INFO_BOX, "min-w-0 p-3")}>
+                  <div className="mb-1.5 flex items-center gap-1.5">
+                    <Wallet className="size-3.5 shrink-0 text-bp-faint" />
+                    <span className={INFO_LABEL}>
                       To'lov turi
                     </span>
                   </div>
-                  <p className="text-sm font-semibold text-gray-800 dark:text-white">
+                  <p className="m-0 text-sm font-semibold text-bp-text">
                     {info?.payment_method === "cash" && "Naqd"}
                     {info?.payment_method === "click" && "Click"}
                     {info?.payment_method === "click_to_market" && "Click (Market)"}
@@ -276,31 +270,31 @@ const HistoryPopup: FC<IProps> = ({ id, onClose }) => {
                 </div>
 
                 {/* Date */}
-                <div className="p-3 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700/50">
-                  <div className="flex items-center gap-2 mb-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-gray-400" />
-                    <span className="text-[10px] font-medium text-gray-400 uppercase tracking-wide">
+                <div className={cx(INFO_BOX, "min-w-0 p-3")}>
+                  <div className="mb-1.5 flex items-center gap-1.5">
+                    <Calendar className="size-3.5 shrink-0 text-bp-faint" />
+                    <span className={INFO_LABEL}>
                       {t("paymentDate")}
                     </span>
                   </div>
-                  <p className="text-sm font-semibold text-gray-800 dark:text-white">
+                  <p className="m-0 text-sm font-semibold text-bp-text tabular-nums">
                     {formatDate(info?.created_at)}
                   </p>
                 </div>
 
                 {/* User Info */}
-                <div className="p-3 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700/50">
-                  <div className="flex items-center gap-2 mb-1.5">
-                    <User className="w-3.5 h-3.5 text-gray-400" />
-                    <span className="text-[10px] font-medium text-gray-400 uppercase tracking-wide">
+                <div className={cx(INFO_BOX, "min-w-0 p-3")}>
+                  <div className="mb-1.5 flex items-center gap-1.5">
+                    <User className="size-3.5 shrink-0 text-bp-faint" />
+                    <span className={INFO_LABEL}>
                       {t("foydalanuvchi")}
                     </span>
                   </div>
-                  <p className="text-sm font-semibold text-gray-800 dark:text-white truncate">
+                  <p className="m-0 truncate text-sm font-semibold text-bp-text">
                     {info?.createdByUser?.name}
                   </p>
                   <span
-                    className={`inline-block mt-1 px-2 py-0.5 rounded-md text-[10px] font-medium capitalize ${getRoleBadgeColor(info?.createdByUser?.role)}`}
+                    className={`mt-1.5 inline-flex h-[22px] items-center rounded-md px-2 text-xs font-semibold capitalize ${getRoleBadgeColor(info?.createdByUser?.role)}`}
                   >
                     {info?.createdByUser?.role}
                   </span>
@@ -309,15 +303,15 @@ const HistoryPopup: FC<IProps> = ({ id, onClose }) => {
 
               {/* Phone Number */}
               {info?.createdByUser?.phone_number && (
-                <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700/50">
-                  <div className="w-9 h-9 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                    <Phone className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                <div className={cx(INFO_BOX, "flex items-center gap-3 p-3")}>
+                  <div className={cx("flex size-8 shrink-0 items-center justify-center rounded-bp-seg", TONE_SOFT.blue)}>
+                    <Phone className="size-4" />
                   </div>
                   <div>
-                    <p className="text-[10px] font-medium text-gray-400 uppercase tracking-wide">
+                    <p className={cx("m-0", INFO_LABEL)}>
                       {t("phone")}
                     </p>
-                    <p className="text-sm font-semibold text-gray-800 dark:text-white">
+                    <p className="m-0 text-sm font-semibold text-bp-text tabular-nums">
                       {formatPhone(info?.createdByUser?.phone_number)}
                     </p>
                   </div>
@@ -330,87 +324,87 @@ const HistoryPopup: FC<IProps> = ({ id, onClose }) => {
                   onClick={() =>
                     navigate(`/orders/order-detail/${info?.order?.id}`)
                   }
-                  className="p-4 rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-900/20 dark:to-teal-900/20 border border-emerald-200/50 dark:border-emerald-700/50 cursor-pointer hover:shadow-lg hover:scale-[1.01] transition-all duration-200 group"
+                  className="group cursor-pointer rounded-bp-in border border-emerald-200 bg-emerald-50 p-3.5 text-bp-text transition hover:border-emerald-400 hover:shadow-bp-hover dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:hover:border-emerald-400/60"
                 >
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-                        <ShoppingCart className="w-4 h-4 text-white" />
+                  <div className="mb-2.5 flex items-center justify-between gap-2.5">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex size-8 shrink-0 items-center justify-center rounded-bp-seg bg-emerald-600 text-white dark:bg-emerald-500">
+                        <ShoppingCart className="size-4" />
                       </div>
                       <div>
-                        <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wide">
+                        <p className="m-0 text-xs font-bold uppercase tracking-[0.04em] text-emerald-700 dark:text-emerald-300">
                           {t("buyurtma")}
                         </p>
-                        <p className="text-[10px] text-gray-400">
+                        <p className="m-0 text-xs text-bp-muted">
                           {info?.order?.market?.name}
                         </p>
                       </div>
                     </div>
-                    <ExternalLink className="w-4 h-4 text-emerald-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                    <ExternalLink className="size-4 shrink-0 text-emerald-600 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 dark:text-emerald-300" />
                   </div>
 
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5" />
+                  <div className="flex flex-col gap-2 text-[13px]">
+                    <div className="flex items-center justify-between gap-2.5">
+                      <span className="flex items-center gap-1.5 text-bp-muted">
+                        <MapPin className="size-3.5 shrink-0" />
                         {t("tuman")}
                       </span>
-                      <span className="text-xs font-medium text-gray-800 dark:text-white">
+                      <span className="font-semibold text-bp-text">
                         {info?.order?.district?.name || info?.order?.customer?.district?.name}
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
-                        <Phone className="w-3.5 h-3.5" />
+                    <div className="flex items-center justify-between gap-2.5">
+                      <span className="flex items-center gap-1.5 text-bp-muted">
+                        <Phone className="size-3.5 shrink-0" />
                         {t("telefon_nomer")}
                       </span>
-                      <span className="text-xs font-medium text-gray-800 dark:text-white">
+                      <span className="whitespace-nowrap font-semibold text-bp-text tabular-nums">
                         {formatPhone(info?.order?.customer?.phone_number)}
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between pt-2 border-t border-emerald-200/50 dark:border-emerald-700/50">
-                      <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
-                        <Banknote className="w-3.5 h-3.5" />
+                    <div className="flex items-center justify-between gap-2.5 border-t border-bp-border pt-2.5">
+                      <span className="flex items-center gap-1.5 text-bp-muted">
+                        <Banknote className="size-3.5 shrink-0" />
                         {t("umumiyNarx")}
                       </span>
-                      <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                      <span className="whitespace-nowrap font-bold text-emerald-700 tabular-nums dark:text-emerald-300">
                         {info?.order?.total_price?.toLocaleString()} UZS
                       </span>
                     </div>
 
                     {user?.role !== "courier" && (
                       <>
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs text-gray-500 dark:text-gray-400">
+                        <div className="flex items-center justify-between gap-2.5">
+                          <span className="text-bp-muted">
                             {t("to'lanishiKerak")}
                           </span>
-                          <span className="text-xs text-gray-800 dark:text-white">
+                          <span className="whitespace-nowrap font-medium text-bp-text tabular-nums">
                             {info?.order?.to_be_paid?.toLocaleString()} UZS
                           </span>
                         </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs text-gray-500 dark:text-gray-400">
+                        <div className="flex items-center justify-between gap-2.5">
+                          <span className="text-bp-muted">
                             {t("to'langan")}
                           </span>
-                          <span className="text-xs font-semibold text-green-600 dark:text-green-400">
+                          <span className="whitespace-nowrap font-bold text-emerald-700 tabular-nums dark:text-emerald-300">
                             {info?.order?.paid_amount?.toLocaleString()} UZS
                           </span>
                         </div>
                       </>
                     )}
 
-                    <div className="flex items-center justify-between pt-2 border-t border-emerald-200/50 dark:border-emerald-700/50">
-                      <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
-                        <BadgeCheck className="w-3.5 h-3.5" />
+                    <div className="flex items-center justify-between gap-2.5 border-t border-bp-border pt-2.5">
+                      <span className="flex items-center gap-1.5 text-bp-muted">
+                        <BadgeCheck className="size-3.5 shrink-0" />
                         {t("status")}
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-md text-[10px] font-semibold ${
+                        className={`inline-flex h-[22px] items-center rounded-md px-2 text-xs font-semibold ${
                           info?.order?.status === "sold"
-                            ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300"
-                            : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300"
+                            ? "bg-bp-ok-soft text-bp-ok"
+                            : "bg-bp-bad-soft text-bp-bad"
                         }`}
                       >
                         {ts(`${info?.order?.status}`)}

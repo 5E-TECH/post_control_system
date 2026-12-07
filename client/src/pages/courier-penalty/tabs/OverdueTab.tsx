@@ -14,6 +14,25 @@ import { formatSum } from "../../../shared/lib/deadlineTone";
 import { formatDate, lateTone, lateToneClass } from "../lib/penaltyFormat";
 import StatTile from "../components/StatTile";
 import { TabEmpty, TabError, TabLoading } from "../components/TabState";
+import { FIELD, cx } from "../../../shared/ui/bp";
+
+/**
+ * «Okean» ko'rinish bo'laklari (dizayn «CourierPenalty» / «…Tab» / «…Mob»).
+ *
+ * Ichki buyurtmalar jadvali faqat md+ (≥ 768) da chiziladi. `index.css`
+ * dagi eski `@media (max-width: 900px)` qoidasi th ni yashirib, td ni
+ * kartaga aylantiradi — 768–900 oralig'ida `!` bilan oddiy jadval
+ * qaytariladi (`order-view` dagi `MD_*` naqshi); `max-[901px]`,
+ * chunki Tailwind `max-[N]` — `width < N`, CSS qoidasi esa `≤ 900`). Planshetda ustunlar
+ * ixcham (13 px, chekka 12 px), kompyuterda 14 px / 18 px.
+ */
+const SELECT = cx(FIELD, "w-full max-md:h-12 max-md:text-base md:h-9");
+const ROW = "border-t border-bp-border max-[901px]:border-b-0!";
+const HEAD_ROW = "max-[901px]:border-b-0!";
+const TH =
+  "h-10 whitespace-nowrap px-3 font-semibold lg:px-[18px] max-[901px]:table-cell!";
+const TD =
+  "whitespace-nowrap px-3 py-2.5 lg:px-[18px] max-[901px]:table-cell! max-[901px]:border-b-0! max-[901px]:px-3! max-[901px]:py-2.5! max-[901px]:text-[13px]!";
 
 /**
  * KECHIKKANLAR — MODULNING ENG MUHIM EKRANI.
@@ -61,13 +80,13 @@ const OverdueTab = () => {
   const testMode = data ? !data.module.active : false;
 
   const toolbar = (
-    <div className="flex flex-wrap items-center gap-3">
-      <label className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+    <div className="grid grid-cols-2 gap-2.5 md:flex md:flex-wrap md:items-center md:gap-4">
+      <label className="flex min-w-0 flex-col gap-1.5 text-[13px] font-semibold text-bp-text md:flex-row md:items-center md:gap-2.5 md:font-normal md:text-bp-muted">
         {t("overdue.minDays")}
         <select
           value={minDays}
           onChange={(e) => setMinDays(Number(e.target.value))}
-          className="h-9 rounded-lg border border-gray-200 bg-white px-2 text-sm dark:border-gray-700 dark:bg-[#0E2A3E] dark:text-gray-200"
+          className={cx(SELECT, "md:w-[84px]")}
         >
           {[0, 1, 3, 7, 14, 30].map((d) => (
             <option key={d} value={d}>
@@ -77,12 +96,12 @@ const OverdueTab = () => {
         </select>
       </label>
 
-      <label className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+      <label className="flex min-w-0 flex-col gap-1.5 text-[13px] font-semibold text-bp-text md:flex-row md:items-center md:gap-2.5 md:font-normal md:text-bp-muted">
         {t("overdue.sort")}
         <select
           value={sort}
           onChange={(e) => setSort(e.target.value as SortKey)}
-          className="h-9 rounded-lg border border-gray-200 bg-white px-2 text-sm dark:border-gray-700 dark:bg-[#0E2A3E] dark:text-gray-200"
+          className={cx(SELECT, "md:w-[190px]")}
         >
           <option value="penalty">{t("overdue.sortPenalty")}</option>
           <option value="late">{t("overdue.sortLate")}</option>
@@ -104,7 +123,7 @@ const OverdueTab = () => {
         to'rtburchakni egallab, eng muhim son ular bilan teng og'irlikda
         turardi.
       */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 md:gap-3 lg:grid-cols-4 lg:gap-4">
         <StatTile
           label={t("overdue.couriers")}
           value={data.summary.couriers}
@@ -125,7 +144,7 @@ const OverdueTab = () => {
             hint={testMode ? t("overdue.testHint") : undefined}
             badge={
               testMode ? (
-                <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-700 dark:text-amber-300">
+                <span className="inline-flex h-5 items-center rounded-[4px] bg-bp-warn-soft px-1.5 text-xs font-bold uppercase text-bp-warn">
                   {t("status.test")}
                 </span>
               ) : undefined
@@ -138,7 +157,7 @@ const OverdueTab = () => {
 
       {!couriers.length ? (
         <TabEmpty
-          icon={<ShieldCheck className="h-8 w-8" />}
+          icon={<ShieldCheck className="size-10" />}
           title={t("overdue.empty")}
           hint={minDays > 0 ? t("overdue.emptyFilterHint", { days: minDays }) : undefined}
           tone="good"
@@ -172,68 +191,73 @@ const CourierCard = ({
   const immuneCount = c.orders.filter((o) => o.immune).length;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-[#0E2A3E]">
+    <div className="overflow-hidden rounded-bp-card border border-bp-border bg-bp-card shadow-bp-card">
       {/*
         ⚠️ TOR EKRANDA USTMA-UST. Bitta qatorda ism va to'rtta nishon
         390px ga sig'masdi: ism `min-w-0` tufayli nolga qisilib, kartada
         «Qo'ng'iroq · 10 ta · 13 kun · 188 000» qolardi — ya'ni KIMNING
         qarzi ekani ko'rinmasdi. Shuning uchun mobil ustun, keng ekranda
         qator.
+
+        Okean (telefon): 1-qatorda ism va summa, 2-qatorda telefon, son va
+        kechikish — grid bilan; md+ da hammasi bitta qatorda (flex).
       */}
-      <div className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-3">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-2 px-3.5 py-3 md:flex md:flex-wrap md:gap-3 md:px-[18px]">
         <button
           type="button"
           onClick={onToggle}
           aria-expanded={expanded}
-          className="flex min-w-0 flex-1 items-center gap-3 text-left"
+          className="bp-focus flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-bp-seg text-left md:min-h-0 md:gap-3"
         >
           {expanded ? (
-            <ChevronDown className="h-4 w-4 shrink-0 text-gray-400" />
+            <ChevronDown className="size-4 shrink-0 text-bp-faint" />
           ) : (
-            <ChevronRight className="h-4 w-4 shrink-0 text-gray-400" />
+            <ChevronRight className="size-4 shrink-0 text-bp-faint" />
           )}
           <div className="min-w-0">
-            <div className="truncate font-semibold text-gray-800 dark:text-white">
+            <div className="truncate text-[15px] font-bold text-bp-text md:text-sm md:font-semibold">
               {c.courier_name || "—"}
             </div>
             {immuneCount > 0 && (
-              <div className="text-xs text-gray-500 dark:text-gray-400">
+              <div className="text-xs text-bp-muted">
                 {t("overdue.immuneCount", { count: immuneCount })}
               </div>
             )}
           </div>
         </button>
 
-        <div className="flex flex-wrap items-center gap-2 pl-7 sm:shrink-0 sm:justify-end sm:pl-0">
-          {/*
-            ⚠️ Telefon tugmasi tugmaning TASHQARISIDA. Ilgari u ochish
-            tugmasi ichida edi va bosilganda karta ham ochilib ketardi;
-            telefonga bosish esa aynan «hozir qo'ng'iroq qilaman» harakati.
-          */}
-          {c.courier_phone && (
-            <a
-              href={`tel:${c.courier_phone}`}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-green-200 bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700 hover:bg-green-100 dark:border-green-800 dark:bg-green-900/20 dark:text-green-300"
+        <div className="contents md:flex md:shrink-0 md:flex-wrap md:items-center md:justify-end md:gap-2">
+          <div className="col-span-2 row-start-2 flex flex-wrap items-center gap-2 md:contents">
+            {/*
+              ⚠️ Telefon tugmasi tugmaning TASHQARISIDA. Ilgari u ochish
+              tugmasi ichida edi va bosilganda karta ham ochilib ketardi;
+              telefonga bosish esa aynan «hozir qo'ng'iroq qilaman» harakati.
+            */}
+            {c.courier_phone && (
+              <a
+                href={`tel:${c.courier_phone}`}
+                className="bp-focus inline-flex h-9 items-center gap-1.5 rounded-bp-seg bg-bp-ok-soft px-3 text-[13px] font-semibold text-bp-ok transition hover:brightness-95 md:h-7 md:px-2.5 md:text-xs"
+              >
+                <Phone className="size-3.5" />
+                <span className="hidden tabular-nums sm:inline">{c.courier_phone}</span>
+                <span className="sm:hidden">{t("overdue.call")}</span>
+              </a>
+            )}
+            <span className="inline-flex h-7 items-center rounded-bp-seg bg-bp-sub px-2.5 text-xs font-semibold text-bp-muted tabular-nums">
+              {c.overdue_count} {t("overdue.pcs")}
+            </span>
+            <span
+              className={`inline-flex h-7 items-center gap-1 rounded-bp-seg px-2.5 text-xs font-semibold tabular-nums ${lateToneClass[lateTone(c.oldest_late_days)]}`}
             >
-              <Phone className="h-3.5 w-3.5" />
-              <span className="hidden tabular-nums sm:inline">{c.courier_phone}</span>
-              <span className="sm:hidden">{t("overdue.call")}</span>
-            </a>
-          )}
-          <span className="rounded-lg bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700 tabular-nums dark:bg-gray-800 dark:text-gray-300">
-            {c.overdue_count} {t("overdue.pcs")}
-          </span>
+              <AlertTriangle className="size-3" />
+              {c.oldest_late_days} {t("overdue.days")}
+            </span>
+          </div>
           <span
-            className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium tabular-nums ${lateToneClass[lateTone(c.oldest_late_days)]}`}
-          >
-            <AlertTriangle className="h-3 w-3" />
-            {c.oldest_late_days} {t("overdue.days")}
-          </span>
-          <span
-            className={`rounded-lg px-2.5 py-1 text-sm font-bold tabular-nums ${
+            className={`col-start-2 row-start-1 inline-flex h-[30px] items-center justify-end rounded-bp-seg px-3 text-sm font-bold tabular-nums md:min-w-[84px] ${
               c.penalty_now > 0
-                ? "bg-red-500/10 text-red-600 dark:text-red-400"
-                : "bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400"
+                ? "bg-bp-bad-soft text-bp-bad"
+                : "bg-bp-sub text-bp-muted"
             }`}
           >
             {formatSum(c.penalty_now)}
@@ -248,48 +272,54 @@ const CourierCard = ({
         ma'lumot mobil uchun kartaga aylantiriladi — siljish shart emas.
       */}
       {expanded && (
-        <div className="divide-y divide-gray-100 border-t border-gray-100 sm:hidden dark:divide-gray-800 dark:border-gray-800">
+        <div className="border-t border-bp-border md:hidden">
           {c.orders.map((o) => (
-            <div key={o.id} className={`px-4 py-3 ${o.immune ? "opacity-60" : ""}`}>
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="font-medium text-gray-800 tabular-nums dark:text-white">
+            <div
+              key={o.id}
+              className={`flex items-start gap-2.5 border-t border-bp-border px-3.5 py-2.5 first:border-t-0 ${o.immune ? "opacity-60" : ""}`}
+            >
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <div className="flex min-w-0 items-center gap-2">
+                  <div className="shrink-0 text-sm font-bold text-bp-text tabular-nums">
                     #{o.order_number ?? "—"}
                   </div>
-                  <div className="truncate text-xs text-gray-500 dark:text-gray-400">
+                  <div className="truncate text-[13px] text-bp-muted">
                     {o.market_name || "—"}
                   </div>
                 </div>
-                <div className="shrink-0 text-right">
+                <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-bp-faint">
+                  <span className="tabular-nums">
+                    {t("overdue.dispatched")}: {formatDate(o.dispatched_at)}
+                  </span>
+                  <span className="tabular-nums">
+                    {t("overdue.deadline")}: {formatDate(o.deadline_at)}
+                  </span>
+                </div>
+              </div>
+              <div className="flex shrink-0 flex-col items-end gap-1 text-right">
+                <span
+                  className={`min-w-10 rounded-md px-1.5 py-0.5 text-center text-xs font-bold tabular-nums ${lateToneClass[lateTone(o.late_days)]}`}
+                >
+                  {o.late_days} {t("overdue.days")}
+                </span>
+                {/* Chegara — summaning chap tomonida (dizayndagidek). */}
+                <div className="flex flex-row-reverse flex-wrap items-center gap-1.5">
                   {o.immune ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-gray-400">
-                      <ShieldCheck className="h-3.5 w-3.5" />
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-bp-faint">
+                      <ShieldCheck className="size-3.5" />
                       {t("overdue.immune")}
                     </span>
                   ) : (
-                    <div className="font-semibold tabular-nums text-gray-900 dark:text-white">
+                    <div className="whitespace-nowrap text-[13px] font-semibold tabular-nums text-bp-text">
                       {formatSum(o.penalty_now)} {t("currency")}
                     </div>
                   )}
                   {o.capped && !o.immune && (
-                    <div className="mt-0.5 text-[10px] font-bold uppercase text-amber-600 dark:text-amber-400">
+                    <div className="inline-flex h-5 items-center rounded-[4px] bg-bp-warn-soft px-1.5 text-xs font-bold text-bp-warn">
                       {t("overdue.capped")}
                     </div>
                   )}
                 </div>
-              </div>
-              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
-                <span className="tabular-nums">
-                  {t("overdue.dispatched")}: {formatDate(o.dispatched_at)}
-                </span>
-                <span className="tabular-nums">
-                  {t("overdue.deadline")}: {formatDate(o.deadline_at)}
-                </span>
-                <span
-                  className={`rounded-md px-1.5 py-0.5 font-semibold tabular-nums ${lateToneClass[lateTone(o.late_days)]}`}
-                >
-                  {o.late_days} {t("overdue.days")}
-                </span>
               </div>
             </div>
           ))}
@@ -297,44 +327,44 @@ const CourierCard = ({
       )}
 
       {expanded && (
-        <div className="hidden overflow-x-auto border-t border-gray-100 sm:block dark:border-gray-800">
-          <table className="w-full min-w-[640px] text-sm">
-            <thead className="bg-gray-50 text-xs text-gray-500 dark:bg-[#0B2233] dark:text-gray-400">
-              <tr>
-                <th className="px-4 py-2 text-left">{t("order")}</th>
-                <th className="px-4 py-2 text-left">{t("market")}</th>
-                <th className="px-4 py-2 text-left">{t("overdue.dispatched")}</th>
-                <th className="px-4 py-2 text-left">{t("overdue.deadline")}</th>
-                <th className="px-4 py-2 text-center">{t("overdue.lateDays")}</th>
-                <th className="px-4 py-2 text-right">{t("overdue.penalty")}</th>
+        <div className="hidden overflow-x-auto border-t border-bp-border md:block">
+          <table className="w-full border-collapse text-[13px] lg:min-w-[640px] lg:text-sm">
+            <thead className="bg-bp-head text-xs uppercase tracking-[0.02em] text-bp-head-ink">
+              <tr className={HEAD_ROW}>
+                <th className={cx(TH, "text-left")}>{t("order")}</th>
+                <th className={cx(TH, "text-left")}>{t("market")}</th>
+                <th className={cx(TH, "text-left")}>{t("overdue.dispatched")}</th>
+                <th className={cx(TH, "text-left")}>{t("overdue.deadline")}</th>
+                <th className={cx(TH, "text-center")}>{t("overdue.lateDays")}</th>
+                <th className={cx(TH, "text-right")}>{t("overdue.penalty")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+            <tbody>
               {c.orders.map((o) => (
                 <tr
                   key={o.id}
-                  className={o.immune ? "opacity-60" : undefined}
+                  className={cx(ROW, o.immune && "opacity-60")}
                 >
-                  <td className="px-4 py-2.5 font-medium text-gray-800 tabular-nums dark:text-white">
+                  <td className={cx(TD, "font-semibold text-bp-text! tabular-nums")}>
                     #{o.order_number ?? "—"}
                   </td>
-                  <td className="px-4 py-2.5 text-gray-600 dark:text-gray-300">
+                  <td className={cx(TD, "text-bp-muted! lg:whitespace-normal")}>
                     {o.market_name || "—"}
                   </td>
-                  <td className="px-4 py-2.5 text-gray-600 tabular-nums dark:text-gray-300">
+                  <td className={cx(TD, "text-bp-muted! tabular-nums")}>
                     {formatDate(o.dispatched_at)}
                   </td>
-                  <td className="px-4 py-2.5 text-gray-600 tabular-nums dark:text-gray-300">
+                  <td className={cx(TD, "text-bp-muted! tabular-nums")}>
                     {formatDate(o.deadline_at)}
                   </td>
-                  <td className="px-4 py-2.5 text-center">
+                  <td className={cx(TD, "text-center")}>
                     <span
-                      className={`inline-block min-w-[2.5rem] rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums ${lateToneClass[lateTone(o.late_days)]}`}
+                      className={`inline-block min-w-10 rounded-md px-1.5 py-0.5 text-xs font-bold tabular-nums ${lateToneClass[lateTone(o.late_days)]}`}
                     >
                       {o.late_days}
                     </span>
                   </td>
-                  <td className="px-4 py-2.5 text-right">
+                  <td className={cx(TD, "text-right")}>
                     {o.immune ? (
                       /*
                         ⚠️ Modul langaridan OLDIN jo'natilgan — shtrafga
@@ -342,14 +372,14 @@ const CourierCard = ({
                         shtraf yo'q» deb hayron bo'lardi.
                       */
                       <span
-                        className="inline-flex items-center gap-1 text-xs font-medium text-gray-400"
+                        className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-semibold text-bp-faint"
                         title={t("overdue.immuneHint")}
                       >
-                        <ShieldCheck className="h-3.5 w-3.5" />
+                        <ShieldCheck className="size-3.5" />
                         {t("overdue.immune")}
                       </span>
                     ) : (
-                      <span className="inline-flex items-center justify-end gap-1.5">
+                      <span className="inline-flex flex-col items-end gap-1 lg:flex-row lg:items-center lg:justify-end lg:gap-1.5">
                         {/*
                           ⚠️ Chegara faqat URILGANDA ko'rsatiladi. Ilgari
                           har qatorda bir xil «50 000» turardi — o'nta
@@ -360,13 +390,13 @@ const CourierCard = ({
                             title={t("overdue.cappedHint", {
                               cap: formatSum(o.base_tariff),
                             })}
-                            className="inline-flex items-center gap-0.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"
+                            className="inline-flex h-5 items-center gap-0.5 rounded-[4px] bg-bp-warn-soft px-1.5 text-xs font-bold uppercase text-bp-warn"
                           >
-                            <Siren className="h-3 w-3" />
+                            <Siren className="size-3" />
                             {t("overdue.capped")}
                           </span>
                         )}
-                        <span className="font-semibold tabular-nums text-gray-900 dark:text-white">
+                        <span className="whitespace-nowrap font-semibold tabular-nums text-bp-text">
                           {formatSum(o.penalty_now)} {t("currency")}
                         </span>
                       </span>

@@ -10,6 +10,44 @@ import { formatSum } from "../../../shared/lib/deadlineTone";
 import { useApiNotification } from "../../../shared/hooks/useApiNotification";
 import { dayEndMs, dayStartMs, formatDate } from "../lib/penaltyFormat";
 import { TabError } from "../components/TabState";
+import {
+  Button,
+  Card,
+  FIELD,
+  IconTile,
+  TONE_SOFT,
+  cx,
+} from "../../../shared/ui/bp";
+
+/**
+ * «Okean» ko'rinish bo'laklari (dizayn «CourierPenaltyLedger» / «…Mob»).
+ *
+ * Jadval faqat md+ (≥ 768) da; telefonda o'sha yozuvlar kartalarda.
+ * `index.css` dagi eski `@media (max-width: 900px)` qoidasi th ni
+ * yashirib, td ni kartaga aylantiradi — 768–900 oralig'ida `!` bilan
+ * oddiy jadval qaytariladi (`order-view` dagi `MD_*` naqshi); `max-[901px]`,
+ * chunki Tailwind `max-[N]` — `width < N`, CSS qoidasi esa `≤ 900`).
+ */
+const INPUT = cx(FIELD, "w-full max-md:h-12 max-md:text-base");
+const LABEL = "flex min-w-0 flex-col gap-1.5 text-[13px] font-semibold text-bp-text";
+const ROW = "border-t border-bp-border max-[901px]:border-b-0!";
+const HEAD_ROW = "max-[901px]:border-b-0!";
+const TH = "h-10 whitespace-nowrap px-3.5 font-semibold max-[901px]:table-cell!";
+const TD =
+  "px-3.5 py-2.5 max-[901px]:table-cell! max-[901px]:border-b-0! max-[901px]:px-3.5! max-[901px]:py-2.5! max-[901px]:text-sm!";
+/** Yuklanish / bo'sh qator — butun enida, kattaroq chekka. */
+const TD_WIDE =
+  "px-3.5 py-6 text-center text-bp-faint! max-[901px]:table-cell! max-[901px]:border-b-0! max-[901px]:py-6!";
+/** Sahifalash — `order-view` dagi Okean ko'rinishi. */
+const PAGER =
+  "tabular-nums max-md:flex-wrap max-md:justify-center max-md:gap-y-2.5 [&_.ant-pagination-item]:rounded-bp-seg! [&_.ant-pagination-item]:border-bp-line! [&_.ant-pagination-item]:font-semibold [&_.ant-pagination-item-link]:rounded-bp-seg! [&_.ant-pagination-item-link]:border-bp-line! [&_.ant-pagination-item.ant-pagination-item-active]:border-transparent! [&_.ant-pagination-item-active]:bp-primary! [&_.ant-pagination-item-active_a]:text-white!";
+/** Oyna pastidagi tugmalar: kompyuterda 40 px, telefonda (pastki varaqa) to'liq enida 48 px. */
+const MODAL_FOOT =
+  "[&_.ant-modal-footer_.ant-btn]:h-10! [&_.ant-modal-footer_.ant-btn]:px-4! [&_.ant-modal-footer_.ant-btn]:font-semibold! max-md:[&_.ant-modal-footer]:flex max-md:[&_.ant-modal-footer]:flex-col-reverse max-md:[&_.ant-modal-footer]:gap-2.5 max-md:[&_.ant-modal-footer_.ant-btn]:ms-0! max-md:[&_.ant-modal-footer_.ant-btn]:h-12! max-md:[&_.ant-modal-footer_.ant-btn]:w-full!";
+const KIND_PILL =
+  "inline-flex h-[22px] items-center whitespace-nowrap rounded-bp-pill px-2 text-xs font-semibold";
+const SHADOW_PILL =
+  "inline-flex h-[22px] items-center rounded-bp-pill border border-dashed border-bp-warn px-1.5 text-xs font-semibold text-bp-warn";
 
 /**
  * SHTRAF DAFTARI + BEKOR QILISH.
@@ -81,13 +119,12 @@ const LedgerTab = () => {
 
   const kindChip = (k: PenaltyEntry["kind"]) => {
     const map = {
-      penalty: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
-      bonus:
-        "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
-      waiver: "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300",
+      penalty: TONE_SOFT.red,
+      bonus: TONE_SOFT.green,
+      waiver: TONE_SOFT.zinc,
     } as const;
     return (
-      <span className={`rounded-lg px-2 py-0.5 text-xs font-medium ${map[k]}`}>
+      <span className={`${KIND_PILL} ${map[k]}`}>
         {t(`kind.${k}`)}
       </span>
     );
@@ -95,7 +132,7 @@ const LedgerTab = () => {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {["", "penalty", "bonus", "waiver"].map((k) => (
           <button
             key={k || "all"}
@@ -104,10 +141,10 @@ const LedgerTab = () => {
               setKind(k);
               setPage(1);
             }}
-            className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+            className={`bp-focus h-10 cursor-pointer whitespace-nowrap rounded-bp-seg px-3.5 text-[13px] font-semibold transition-colors max-md:flex-auto md:h-[34px] ${
               kind === k
-                ? "bg-purple-500 text-white"
-                : "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                ? "bp-primary"
+                : "bg-bp-sub text-bp-muted hover:text-bp-text"
             }`}
           >
             {k ? t(`kind.${k}`) : t("ledger.all")}
@@ -121,8 +158,8 @@ const LedgerTab = () => {
         bo'ldi» degan eng ko'p so'raladigan ikki savolga ekran javob
         bera olmasdi — yozuvlar ko'paygach ro'yxat umuman o'qilmas edi.
       */}
-      <div className="flex flex-wrap items-end gap-3 rounded-xl border border-gray-200 bg-white px-3 py-2.5 dark:border-gray-800 dark:bg-[#0E2A3E]">
-        <label className="flex flex-col gap-1 text-xs text-gray-500 dark:text-gray-400">
+      <div className="grid grid-cols-2 gap-2.5 md:flex md:flex-wrap md:items-end md:gap-3">
+        <label className={cx(LABEL, "col-span-2 md:w-[200px]")}>
           {t("courier")}
           <select
             value={courierId}
@@ -130,7 +167,7 @@ const LedgerTab = () => {
               setCourierId(e.target.value);
               setPage(1);
             }}
-            className="h-9 min-w-[10rem] rounded-lg border border-gray-200 bg-white px-2 text-sm text-gray-800 dark:border-gray-700 dark:bg-[#0B2233] dark:text-gray-200"
+            className={INPUT}
           >
             <option value="">{t("ledger.all")}</option>
             {couriers?.map((c) => (
@@ -141,7 +178,7 @@ const LedgerTab = () => {
           </select>
         </label>
 
-        <label className="flex flex-col gap-1 text-xs text-gray-500 dark:text-gray-400">
+        <label className={cx(LABEL, "md:w-[170px]")}>
           {t("ledger.from")}
           <input
             type="date"
@@ -150,11 +187,11 @@ const LedgerTab = () => {
               setFrom(e.target.value);
               setPage(1);
             }}
-            className="h-9 rounded-lg border border-gray-200 bg-white px-2 text-sm text-gray-800 dark:border-gray-700 dark:bg-[#0B2233] dark:text-gray-200"
+            className={INPUT}
           />
         </label>
 
-        <label className="flex flex-col gap-1 text-xs text-gray-500 dark:text-gray-400">
+        <label className={cx(LABEL, "md:w-[170px]")}>
           {t("ledger.to")}
           <input
             type="date"
@@ -163,22 +200,21 @@ const LedgerTab = () => {
               setTo(e.target.value);
               setPage(1);
             }}
-            className="h-9 rounded-lg border border-gray-200 bg-white px-2 text-sm text-gray-800 dark:border-gray-700 dark:bg-[#0B2233] dark:text-gray-200"
+            className={INPUT}
           />
         </label>
 
         {filtered && (
-          <button
-            type="button"
+          <Button
             onClick={resetFilters}
-            className="h-9 rounded-lg border border-gray-300 px-3 text-sm text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
+            className="max-md:col-span-2 max-md:h-12"
           >
             {t("ledger.reset")}
-          </button>
+          </Button>
         )}
 
         {typeof data?.total === "number" && (
-          <span className="ml-auto text-xs text-gray-500 dark:text-gray-400">
+          <span className="col-span-2 text-[13px] text-bp-muted md:ml-auto md:pb-2.5">
             {t("ledger.found", { count: data.total })}
           </span>
         )}
@@ -186,116 +222,184 @@ const LedgerTab = () => {
 
       {isError && <TabError onRetry={() => refetch()} />}
 
-      <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800">
-        <table className="w-full min-w-[760px] text-sm">
-          <thead className="bg-gray-50 text-xs text-gray-500 dark:bg-[#0B2233] dark:text-gray-400">
-            <tr>
-              <th className="px-3 py-2 text-left">{t("ledger.date")}</th>
-              <th className="px-3 py-2 text-left">{t("order")}</th>
-              <th className="px-3 py-2 text-left">{t("courier")}</th>
-              <th className="px-3 py-2 text-left">{t("ledger.kind")}</th>
-              <th className="px-3 py-2 text-left">{t("ledger.reason")}</th>
-              <th className="px-3 py-2 text-right">{t("ledger.amount")}</th>
-              <th className="px-3 py-2 text-right">{t("ledger.action")}</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100 bg-white dark:divide-gray-800 dark:bg-[#0E2A3E]">
-            {isLoading && (
-              <tr>
-                <td colSpan={7} className="px-3 py-6 text-center text-gray-400">
-                  …
-                </td>
-              </tr>
-            )}
-            {!isLoading && !isError && !data?.items?.length && (
-              <tr>
-                <td colSpan={7} className="px-3 py-6 text-center text-gray-400">
-                  {t("ledger.empty")}
-                </td>
-              </tr>
-            )}
-            {data?.items?.map((e) => (
-              <tr key={e.id}>
-                <td className="px-3 py-2 text-xs text-gray-500 dark:text-gray-400">
-                  {formatDate(e.created_at)}
-                </td>
-                <td className="px-3 py-2 font-medium text-gray-800 dark:text-white">
-                  #{e.order_number ?? "—"}
-                </td>
-                <td className="px-3 py-2 text-gray-600 dark:text-gray-300">
-                  {e.courier_name || "—"}
-                </td>
-                <td className="px-3 py-2">
-                  <div className="flex items-center gap-1.5">
-                    {kindChip(e.kind)}
-                    {/* Soya — pul tegilmagani ochiq ko'rinsin */}
-                    {e.shadow && (
-                      <span
-                        className="text-[10px] font-medium text-gray-400"
-                        title={t("ledger.shadowHint")}
-                      >
-                        {t("ledger.shadow")}
-                      </span>
-                    )}
-                  </div>
-                </td>
-                <td className="px-3 py-2 text-xs text-gray-600 dark:text-gray-300">
-                  {t(`reason.${e.reason}`, { defaultValue: e.reason })}
-                  {e.note && (
-                    <div className="text-[11px] text-gray-400">{e.note}</div>
-                  )}
-                </td>
-                {/*
-                  ⚠️ ISHORANING O'ZI YETARLI EMAS. «+20 000» ni admin
-                  «kuryer yutdi» deb o'qishi mumkin — aslida plyus
-                  kuryerning QARZI oshgani. Shuning uchun raqam ostida
-                  yo'nalish so'zi turadi.
-                */}
-                <td
-                  className={`px-3 py-2 text-right font-semibold tabular-nums ${
-                    e.amount > 0
-                      ? "text-red-600 dark:text-red-400"
-                      : "text-green-600 dark:text-green-400"
-                  }`}
-                >
+      {/* ─── Telefon: o'sha yozuvlar kartalarda (dizayn «…LedgerMob») ─── */}
+      <div className="flex flex-col gap-2.5 md:hidden">
+        {isLoading && (
+          <Card className="px-3.5 py-6 text-center text-bp-faint">…</Card>
+        )}
+        {!isLoading && !isError && !data?.items?.length && (
+          <Card className="px-3.5 py-6 text-center text-sm text-bp-faint">
+            {t("ledger.empty")}
+          </Card>
+        )}
+        {data?.items?.map((e) => (
+          <Card key={e.id} className="flex flex-col gap-2 px-3.5 py-3">
+            <div className="flex items-center gap-1.5">
+              {kindChip(e.kind)}
+              {e.shadow && (
+                <span className={SHADOW_PILL} title={t("ledger.shadowHint")}>
+                  {t("ledger.shadow")}
+                </span>
+              )}
+              <span className="ml-auto text-xs text-bp-faint tabular-nums">
+                {formatDate(e.created_at)}
+              </span>
+            </div>
+            <div className="flex min-w-0 items-baseline gap-2">
+              <span className="shrink-0 text-[15px] font-bold tabular-nums">
+                #{e.order_number ?? "—"}
+              </span>
+              <span className="truncate text-sm text-bp-muted">
+                {e.courier_name || "—"}
+              </span>
+            </div>
+            <div className="text-[13px] text-bp-muted">
+              {t(`reason.${e.reason}`, { defaultValue: e.reason })}
+              {e.note && <div className="text-xs text-bp-faint">{e.note}</div>}
+            </div>
+            <div className="flex items-center justify-between gap-2.5 border-t border-bp-border pt-2">
+              <div
+                className={`flex flex-col text-[15px] font-bold tabular-nums ${
+                  e.amount > 0 ? "text-bp-bad" : "text-bp-ok"
+                }`}
+              >
+                <span>
                   {e.amount > 0 ? "+" : ""}
                   {formatSum(e.amount)}
-                  <div className="text-[10px] font-normal text-gray-400">
-                    {e.amount > 0 ? t("ledger.debtUp") : t("ledger.debtDown")}
-                  </div>
-                </td>
-                <td className="px-3 py-2 text-right">
-                  {/*
-                    Bekor qilish faqat shtrafga. Bonusni bekor qilish
-                    ma'nosiz, `waiver` ning o'zini esa server rad etadi.
-
-                    ⚠️ ALLAQACHON BEKOR QILINGANDA TUGMA YO'Q. Belgi
-                    SERVERDAN keladi: daftar sahifalanadi, ya'ni bekor
-                    qilish qatori boshqa sahifada bo'lishi mumkin va uni
-                    ekranda hisoblab bo'lmasdi — tugma bosilganda server
-                    xato qaytarardi.
-                  */}
-                  {e.kind === "penalty" && e.waived && (
-                    <span className="text-xs text-gray-400">
-                      {t("ledger.alreadyWaived")}
-                    </span>
-                  )}
-                  {e.kind === "penalty" && !e.waived && (
-                    <button
-                      type="button"
-                      onClick={() => setTarget(e)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-gray-300 px-2 py-1 text-xs text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
-                    >
-                      <Undo2 className="h-3 w-3" />
-                      {t("ledger.waive")}
-                    </button>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                </span>
+                <span className="text-xs font-normal text-bp-faint">
+                  {e.amount > 0 ? t("ledger.debtUp") : t("ledger.debtDown")}
+                </span>
+              </div>
+              {e.kind === "penalty" && e.waived && (
+                <span className="text-xs font-semibold text-bp-faint">
+                  {t("ledger.alreadyWaived")}
+                </span>
+              )}
+              {e.kind === "penalty" && !e.waived && (
+                <Button variant="danger" onClick={() => setTarget(e)}>
+                  <Undo2 />
+                  {t("ledger.waive")}
+                </Button>
+              )}
+            </div>
+          </Card>
+        ))}
       </div>
+
+      {/* ─── Planshet / kompyuter: jadval ─── */}
+      <Card className="hidden overflow-hidden md:block">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[760px] border-collapse text-sm">
+            <thead className="bg-bp-head text-xs uppercase tracking-[0.02em] text-bp-head-ink">
+              <tr className={HEAD_ROW}>
+                <th className={cx(TH, "text-left")}>{t("ledger.date")}</th>
+                <th className={cx(TH, "text-left")}>{t("order")}</th>
+                <th className={cx(TH, "text-left")}>{t("courier")}</th>
+                <th className={cx(TH, "text-left")}>{t("ledger.kind")}</th>
+                <th className={cx(TH, "text-left")}>{t("ledger.reason")}</th>
+                <th className={cx(TH, "text-right")}>{t("ledger.amount")}</th>
+                <th className={cx(TH, "text-right")}>{t("ledger.action")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {isLoading && (
+                <tr className={ROW}>
+                  <td colSpan={7} className={TD_WIDE}>
+                    …
+                  </td>
+                </tr>
+              )}
+              {!isLoading && !isError && !data?.items?.length && (
+                <tr className={ROW}>
+                  <td colSpan={7} className={TD_WIDE}>
+                    {t("ledger.empty")}
+                  </td>
+                </tr>
+              )}
+              {data?.items?.map((e) => (
+                <tr key={e.id} className={cx(ROW, "transition-colors hover:bg-bp-row-hover")}>
+                  <td className={cx(TD, "whitespace-nowrap text-bp-muted! tabular-nums")}>
+                    {formatDate(e.created_at)}
+                  </td>
+                  <td className={cx(TD, "font-semibold text-bp-text! tabular-nums")}>
+                    #{e.order_number ?? "—"}
+                  </td>
+                  <td className={cx(TD, "text-bp-text!")}>
+                    {e.courier_name || "—"}
+                  </td>
+                  <td className={TD}>
+                    <div className="flex items-center gap-1.5">
+                      {kindChip(e.kind)}
+                      {/* Soya — pul tegilmagani ochiq ko'rinsin */}
+                      {e.shadow && (
+                        <span
+                          className={SHADOW_PILL}
+                          title={t("ledger.shadowHint")}
+                        >
+                          {t("ledger.shadow")}
+                        </span>
+                      )}
+                    </div>
+                  </td>
+                  <td className={cx(TD, "text-bp-muted!")}>
+                    {t(`reason.${e.reason}`, { defaultValue: e.reason })}
+                    {e.note && (
+                      <div className="text-xs text-bp-faint">{e.note}</div>
+                    )}
+                  </td>
+                  {/*
+                    ⚠️ ISHORANING O'ZI YETARLI EMAS. «+20 000» ni admin
+                    «kuryer yutdi» deb o'qishi mumkin — aslida plyus
+                    kuryerning QARZI oshgani. Shuning uchun raqam ostida
+                    yo'nalish so'zi turadi.
+                  */}
+                  <td
+                    className={`${TD} whitespace-nowrap text-right font-bold tabular-nums ${
+                      e.amount > 0
+                        ? "text-bp-bad!"
+                        : "text-bp-ok!"
+                    }`}
+                  >
+                    {e.amount > 0 ? "+" : ""}
+                    {formatSum(e.amount)}
+                    <div className="text-xs font-normal text-bp-faint">
+                      {e.amount > 0 ? t("ledger.debtUp") : t("ledger.debtDown")}
+                    </div>
+                  </td>
+                  <td className={cx(TD, "whitespace-nowrap text-right")}>
+                    {/*
+                      Bekor qilish faqat shtrafga. Bonusni bekor qilish
+                      ma'nosiz, `waiver` ning o'zini esa server rad etadi.
+
+                      ⚠️ ALLAQACHON BEKOR QILINGANDA TUGMA YO'Q. Belgi
+                      SERVERDAN keladi: daftar sahifalanadi, ya'ni bekor
+                      qilish qatori boshqa sahifada bo'lishi mumkin va uni
+                      ekranda hisoblab bo'lmasdi — tugma bosilganda server
+                      xato qaytarardi.
+                    */}
+                    {e.kind === "penalty" && e.waived && (
+                      <span className="text-xs font-semibold text-bp-faint">
+                        {t("ledger.alreadyWaived")}
+                      </span>
+                    )}
+                    {e.kind === "penalty" && !e.waived && (
+                      <Button
+                        variant="danger"
+                        size="sm"
+                        onClick={() => setTarget(e)}
+                      >
+                        <Undo2 />
+                        {t("ledger.waive")}
+                      </Button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
 
       {!!data?.total && data.total > data.limit && (
         <div className="flex justify-center">
@@ -305,6 +409,7 @@ const LedgerTab = () => {
             pageSize={data.limit}
             showSizeChanger={false}
             onChange={setPage}
+            className={PAGER}
           />
         </div>
       )}
@@ -315,7 +420,13 @@ const LedgerTab = () => {
         onOk={submit}
         okButtonProps={{ disabled: !reason, loading: waive.isPending }}
         okText={t("ledger.waive")}
-        title={t("ledger.waiveTitle", { n: target?.order_number ?? "" })}
+        title={
+          <span className="flex items-center gap-3 pr-6">
+            <IconTile icon={<Undo2 />} tone="amber" />
+            {t("ledger.waiveTitle", { n: target?.order_number ?? "" })}
+          </span>
+        }
+        className={MODAL_FOOT}
       >
         {/*
           ⚠️ SABAB MAJBURIY va YOPIQ RO'YXATDAN — qulflangan qaror.
@@ -323,21 +434,21 @@ const LedgerTab = () => {
           qilingan» savoliga javob «kelishildi», «ok» kabi ma'nosiz
           qatorlar bo'lardi.
         */}
-        <div className="space-y-3 pt-2">
-          <div className="text-sm text-gray-600 dark:text-gray-300">
+        <div className="flex flex-col gap-4 pt-2">
+          <div className="rounded-bp-in border border-bp-border bg-bp-strip px-3.5 py-3 text-sm text-bp-text">
             {t("ledger.waiveAmount")}:{" "}
             <b className="tabular-nums">{formatSum(target?.amount ?? 0)}</b>{" "}
             {t("currency")}
           </div>
 
-          <label className="block text-sm">
-            <span className="mb-1 block font-medium text-gray-700 dark:text-gray-200">
-              {t("ledger.reason")} *
+          <label className={LABEL}>
+            <span>
+              {t("ledger.reason")} <span className="text-bp-danger">*</span>
             </span>
             <select
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="h-10 w-full rounded-lg border border-gray-300 bg-white px-2 text-sm dark:border-gray-600 dark:bg-[#0E2A3E] dark:text-white"
+              className={INPUT}
             >
               <option value="">—</option>
               {reasons?.map((r) => (
@@ -348,8 +459,8 @@ const LedgerTab = () => {
             </select>
           </label>
 
-          <label className="block text-sm">
-            <span className="mb-1 block font-medium text-gray-700 dark:text-gray-200">
+          <label className={LABEL}>
+            <span>
               {t("ledger.note")}
             </span>
             <input
@@ -357,7 +468,7 @@ const LedgerTab = () => {
               onChange={(e) => setNote(e.target.value)}
               maxLength={256}
               placeholder={t("ledger.notePlaceholder")}
-              className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-600 dark:bg-[#0E2A3E] dark:text-white"
+              className={INPUT}
             />
           </label>
         </div>

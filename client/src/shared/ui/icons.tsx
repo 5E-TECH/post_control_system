@@ -117,6 +117,7 @@ import {
   RiIndeterminateCircleFill,
   RiInformationFill,
   RiKey2Fill,
+  RiLineChartFill,
   RiLinkM,
   RiLinkUnlinkM,
   RiListCheck3,
@@ -330,6 +331,7 @@ export const Landmark = make(RiBankFill, "Landmark");
 export const Languages = make(RiTranslate2, "Languages");
 export const Layers = make(RiStackFill, "Layers");
 export const LayoutDashboard = make(RiDashboardFill, "LayoutDashboard");
+export const LineChart = make(RiLineChartFill, "LineChart");
 export const Link2 = make(RiLinkM, "Link2");
 export const List = make(RiListUnordered, "List");
 export const ListChecks = make(RiListCheck3, "ListChecks");
