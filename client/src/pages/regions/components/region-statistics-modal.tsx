@@ -24,6 +24,73 @@ const MD_TD = "max-[900px]:table-cell! max-[900px]:border-b-0! max-[900px]:px-1.
 /** Ichki blok (dizayn `%IN%`). */
 const INNER = "rounded-bp-in border border-bp-border bg-bp-card-2";
 
+/**
+ * Oyna ko'rinishi rolga qarab — faqat klasslar:
+ *  - `admin` (superadmin/admin) — dizayn «BRegionsModal», «BRegionsModalMob»;
+ *  - `logist` — «RegionsLogistModal», «RegionsLogistModalMob»: tushum yo'q, shuning
+ *    uchun oyna 896 px va 5 karta 5 ustunda; telefonda sarlavha ham gradientli,
+ *    bo'limlar quti ichida, kuryer raqamlari «yorliq ustida qiymat», tuman
+ *    kuryerlari tugmasi kartaning pastida to'liq enli (44 px).
+ */
+const LOOK = {
+  admin: {
+    dialog: "md:max-w-[1000px]",
+    handle: "mx-auto mt-2 block h-1 w-10 shrink-0 rounded-full bg-bp-border md:hidden",
+    head: "sticky top-0 z-10 flex shrink-0 items-start justify-between gap-3 px-4 pb-3 pt-2.5 md:items-center md:bp-hero md:px-6 md:py-4",
+    headTile: "bp-primary flex size-[38px] shrink-0 items-center justify-center rounded-[10px] md:size-[42px] md:bg-white/20",
+    headTitle: "m-0 text-lg font-bold leading-snug tracking-[-0.01em] text-bp-text md:text-[19px] md:text-white",
+    headSub: "m-0 text-[13px] text-bp-muted md:text-white/80",
+    close: "bp-focus flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl border border-bp-line bg-bp-card text-bp-text transition-colors hover:border-bp-line-hover md:size-10 md:border-0 md:bg-white/20 md:text-white md:hover:bg-white/30",
+    body: "flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-1 md:px-6 md:pb-[26px] md:pt-[22px]",
+    cards: "grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-2.5 lg:grid-cols-6",
+    section: "flex flex-col gap-2.5 md:gap-3 md:rounded-bp-in md:border md:border-bp-border md:bg-bp-card-2 md:px-[18px] md:py-4",
+    mCourier: cx(INNER, "flex flex-col gap-2.5 p-3"),
+    mStats: "grid grid-cols-2 gap-x-3 gap-y-1.5 text-[13px] tabular-nums",
+    mStat: "flex justify-between gap-1.5",
+    mStatLabel: "text-bp-muted",
+    mStatValue: "",
+    distSide: "flex shrink-0 items-center gap-3 max-md:items-end max-md:justify-between",
+    distToggle: "bp-focus inline-flex h-[26px] shrink-0 cursor-pointer items-center gap-1 rounded-bp-seg border border-bp-line bg-bp-card px-2 text-xs text-bp-muted transition-colors hover:border-bp-line-hover hover:text-bp-text max-md:h-10 max-md:gap-1.5 max-md:rounded-bp-ctl max-md:px-3 max-md:text-[13px] max-md:font-semibold",
+    distChevron: "size-3 max-md:size-3.5",
+    list: "flex flex-col gap-1.5 border-t border-bp-border bg-bp-strip px-3.5 pb-3 pt-2.5 max-md:px-3 max-md:pb-2.5 max-md:pt-2",
+    listRow: "flex items-center justify-between gap-2 rounded-bp-seg bg-bp-card py-1.5 pl-2.5 pr-1.5 max-md:py-1",
+    listWho: "flex min-w-0 items-center gap-2 max-md:flex-col max-md:items-start max-md:gap-0.5",
+    listAvatar: "flex size-6 shrink-0 items-center justify-center rounded-full bg-bp-brand-soft text-bp-brand-ink max-md:hidden",
+    listAvatarIcon: "size-3",
+    listTrash: "bp-focus flex size-[26px] shrink-0 cursor-pointer items-center justify-center rounded-bp-seg text-bp-danger transition-colors hover:bg-bp-danger-soft-hover disabled:cursor-not-allowed disabled:text-bp-dis-fg max-md:size-10",
+    addLink: "bp-focus inline-flex h-[26px] cursor-pointer items-center gap-1 self-start text-xs font-semibold text-bp-brand-ink hover:text-bp-link-hover max-md:h-10 max-md:gap-1.5 max-md:px-1 max-md:text-[13px]",
+    addLinkIcon: "size-3 max-md:size-3.5",
+  },
+  logist: {
+    dialog: "md:max-w-[896px]",
+    handle: "absolute left-1/2 top-2 z-20 block h-1 w-9 -translate-x-1/2 rounded-full bg-white/50 md:hidden",
+    head: "sticky top-0 z-10 flex shrink-0 items-center justify-between gap-3 bp-hero px-4 pb-3.5 pt-5 md:px-6 md:py-4",
+    headTile: "flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-white/20 text-white",
+    headTitle: "m-0 text-[17px] font-bold leading-snug tracking-[-0.01em] text-white md:text-[19px]",
+    headSub: "m-0 text-[13px] text-white/80",
+    close: "bp-focus flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl bg-white/20 text-white transition-colors hover:bg-white/30 md:size-10",
+    body: "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-4 md:gap-5 md:px-6 md:pb-6 md:pt-[22px]",
+    cards: "grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-3 lg:grid-cols-5",
+    section: "flex flex-col gap-2.5 rounded-bp-in border border-bp-border bg-bp-card-2 p-3 md:gap-3 md:p-4",
+    mCourier: "flex flex-col gap-2.5 rounded-bp-in border border-bp-border bg-bp-card p-3",
+    mStats: "grid grid-cols-2 gap-x-3 gap-y-2.5 border-t border-bp-border pt-2.5 tabular-nums",
+    mStat: "flex flex-col gap-0.5",
+    mStatLabel: "text-xs leading-tight text-bp-muted",
+    mStatValue: "text-[15px]",
+    distSide: "flex shrink-0 items-center gap-3 max-md:flex-col max-md:items-stretch max-md:gap-2.5",
+    distToggle: "bp-focus inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-bp-seg border border-bp-line bg-bp-card px-2 text-xs text-bp-muted transition-colors hover:border-bp-line-hover hover:text-bp-text max-md:-mx-3 max-md:-mb-2.5 max-md:h-11 max-md:gap-1.5 max-md:rounded-none max-md:border-0 max-md:border-t max-md:border-bp-border max-md:bg-transparent max-md:px-3 max-md:text-[13px] max-md:font-semibold",
+    distChevron: "size-3 max-md:ml-auto max-md:size-4",
+    list: "flex flex-col gap-2 border-t border-bp-border px-3.5 pb-3 pt-2.5 max-md:px-3",
+    listRow: "flex items-center justify-between gap-2.5 rounded-bp-seg bg-bp-card-2 py-[7px] pl-2.5 pr-1.5 max-md:py-0 max-md:pr-0",
+    listWho: "flex min-w-0 items-center gap-2 max-md:grid max-md:grid-cols-[28px_minmax(0,1fr)] max-md:gap-x-2.5 max-md:gap-y-px",
+    listAvatar: "flex size-6 shrink-0 items-center justify-center rounded-full bg-bp-brand-soft text-bp-brand-ink max-md:row-span-2 max-md:size-7",
+    listAvatarIcon: "size-3 max-md:size-3.5",
+    listTrash: "bp-focus flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-bp-seg text-bp-danger transition-colors hover:bg-bp-danger-soft-hover disabled:cursor-not-allowed disabled:text-bp-dis-fg max-md:size-11",
+    addLink: "bp-focus inline-flex h-7 cursor-pointer items-center gap-1 self-start text-[13px] font-semibold text-bp-brand-ink hover:text-bp-link-hover max-md:h-11 max-md:gap-1.5 max-md:text-sm",
+    addLinkIcon: "size-3.5 max-md:size-4",
+  },
+} as const;
+
 interface CourierStat {
   id: string;
   name: string;
@@ -77,6 +144,7 @@ const RegionStatisticsModal: React.FC<RegionStatisticsModalProps> = ({
   const { t } = useTranslation(["regions"]);
   const { role } = useSelector((state: RootState) => state.roleSlice);
   const isLogist = role === "logist";
+  const look = isLogist ? LOOK.logist : LOOK.admin;
   const { getRegionDetailedStats } = useRegion();
   const { addDistrictCourier, removeDistrictCourier } = useDistrict();
 
@@ -194,26 +262,26 @@ const RegionStatisticsModal: React.FC<RegionStatisticsModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center">
       <div className="absolute inset-0 bg-bp-scrim" onClick={onClose} />
 
-      <div className="relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[24px] bg-bp-main text-bp-text shadow-bp-pop md:m-4 md:max-h-[90vh] md:max-w-[1000px] md:rounded-bp-card">
-        <span aria-hidden="true" className="mx-auto mt-2 block h-1 w-10 shrink-0 rounded-full bg-bp-border md:hidden" />
-        {/* Header — telefonda oq varaqa sarlavhasi, kompyuterda gradient */}
-        <div className="sticky top-0 z-10 flex shrink-0 items-start justify-between gap-3 px-4 pb-3 pt-2.5 md:items-center md:bp-hero md:px-6 md:py-4">
+      <div className={cx("relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[24px] bg-bp-main text-bp-text shadow-bp-pop md:m-4 md:max-h-[90vh] md:rounded-bp-card", look.dialog)}>
+        <span aria-hidden="true" className={look.handle} />
+        {/* Header — telefonda oq varaqa sarlavhasi (logistda gradient), kompyuterda gradient */}
+        <div className={look.head}>
           <div className="flex min-w-0 items-center gap-3">
-            <div className="bp-primary flex size-[38px] shrink-0 items-center justify-center rounded-[10px] md:size-[42px] md:bg-white/20">
+            <div className={look.headTile}>
               <MapPin className="size-5" />
             </div>
             <div className="min-w-0">
-              <h2 className="m-0 text-lg font-bold leading-snug tracking-[-0.01em] text-bp-text md:text-[19px] md:text-white">{regionName}</h2>
-              <p className="m-0 text-[13px] text-bp-muted md:text-white/80">{t("detailedStats")}</p>
+              <h2 className={look.headTitle}>{regionName}</h2>
+              <p className={look.headSub}>{t("detailedStats")}</p>
             </div>
           </div>
-          <button onClick={onClose} className="bp-focus flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl border border-bp-line bg-bp-card text-bp-text transition-colors hover:border-bp-line-hover md:size-10 md:border-0 md:bg-white/20 md:text-white md:hover:bg-white/30">
+          <button onClick={onClose} className={look.close}>
             <X className="size-[18px]" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-1 md:px-6 md:pb-[26px] md:pt-[22px]">
+        <div className={look.body}>
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-20">
               <Loader2 className="mb-4 size-10 animate-spin text-bp-brand" />
@@ -222,9 +290,9 @@ const RegionStatisticsModal: React.FC<RegionStatisticsModalProps> = ({
           ) : (
             <>
               {/* Summary Cards */}
-              <div className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-2.5 lg:grid-cols-6">
+              <div className={look.cards}>
                 {summaryCards.map((card, idx) => (
-                  <div key={idx} className={cx(INNER, "flex min-w-0 flex-col gap-1.5 p-3 max-md:px-3 max-md:py-2.5")}>
+                  <div key={idx} className={cx(INNER, "flex min-w-0 flex-col gap-1.5 p-3 max-md:px-3 max-md:py-2.5 max-md:odd:last:col-span-2")}>
                     <div className="flex items-center gap-2">
                       <div className={`flex size-8 shrink-0 items-center justify-center rounded-bp-seg max-md:size-7 ${card.color}`}>
                         <card.icon className={`size-4 max-md:size-3.5 ${card.iconColor}`} />
@@ -240,7 +308,7 @@ const RegionStatisticsModal: React.FC<RegionStatisticsModalProps> = ({
               </div>
 
               {/* Couriers Section */}
-              <div className="flex flex-col gap-2.5 md:gap-3 md:rounded-bp-in md:border md:border-bp-border md:bg-bp-card-2 md:px-[18px] md:py-4">
+              <div className={look.section}>
                 <div className="flex items-center gap-2">
                   <Users className="size-[18px] text-bp-warn" />
                   <h3 className="m-0 text-[15px] font-bold text-bp-text">{t("mainCourier")} ({couriers.length})</h3>
@@ -253,7 +321,7 @@ const RegionStatisticsModal: React.FC<RegionStatisticsModalProps> = ({
                   {/* Telefon: kartalar (jadvaldagi bir xil ma'lumot) */}
                   <div className="flex flex-col gap-2.5 md:hidden">
                     {couriers.map((courier, idx) => (
-                      <div key={courier.id} className={cx(INNER, "flex flex-col gap-2.5 p-3")}>
+                      <div key={courier.id} className={look.mCourier}>
                         <div className="flex items-center gap-2.5">
                           {courier.isUnassigned ? (
                             <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-bp-sub text-bp-muted">
@@ -278,11 +346,11 @@ const RegionStatisticsModal: React.FC<RegionStatisticsModalProps> = ({
                             )}
                           </div>
                         </div>
-                        <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[13px] tabular-nums">
-                          <span className="flex justify-between gap-1.5"><span className="text-bp-muted">{t("totalOrders")}</span><b className="text-bp-text">{courier.totalOrders}</b></span>
-                          <span className="flex justify-between gap-1.5"><span className="text-bp-muted">{t("delivered")}</span><b className="text-bp-ok">{courier.deliveredOrders}</b></span>
-                          <span className="flex justify-between gap-1.5"><span className="text-bp-muted">{t("cancelled")}</span><b className="text-bp-bad">{courier.cancelledOrders}</b></span>
-                          <span className="flex justify-between gap-1.5"><span className="text-bp-muted">{t("pending")}</span><b className="text-bp-warn">{courier.pendingOrders}</b></span>
+                        <div className={look.mStats}>
+                          <span className={look.mStat}><span className={look.mStatLabel}>{t("totalOrders")}</span><b className={cx(look.mStatValue, "text-bp-text")}>{courier.totalOrders}</b></span>
+                          <span className={look.mStat}><span className={look.mStatLabel}>{t("delivered")}</span><b className={cx(look.mStatValue, "text-bp-ok")}>{courier.deliveredOrders}</b></span>
+                          <span className={look.mStat}><span className={look.mStatLabel}>{t("cancelled")}</span><b className={cx(look.mStatValue, "text-bp-bad")}>{courier.cancelledOrders}</b></span>
+                          <span className={look.mStat}><span className={look.mStatLabel}>{t("pending")}</span><b className={cx(look.mStatValue, "text-bp-warn")}>{courier.pendingOrders}</b></span>
                         </div>
                         <div className="flex items-center justify-between gap-2 border-t border-bp-border pt-2">
                           <span className="flex items-center gap-1.5 text-xs text-bp-muted">
@@ -370,7 +438,7 @@ const RegionStatisticsModal: React.FC<RegionStatisticsModalProps> = ({
               </div>
 
               {/* Districts Section */}
-              <div className="flex flex-col gap-2.5 md:gap-3 md:rounded-bp-in md:border md:border-bp-border md:bg-bp-card-2 md:px-[18px] md:py-4">
+              <div className={look.section}>
                 <div className="flex items-center gap-2">
                   <MapPin className="size-[18px] text-bp-ok" />
                   <h3 className="m-0 text-[15px] font-bold text-bp-text">{t("districtsHeader")} ({districts.length})</h3>
@@ -397,7 +465,7 @@ const RegionStatisticsModal: React.FC<RegionStatisticsModalProps> = ({
                                 </span>
                               )}
                             </div>
-                            <div className="flex shrink-0 items-center gap-3 max-md:items-end max-md:justify-between">
+                            <div className={look.distSide}>
                               <div className="flex items-center gap-3 whitespace-nowrap text-[13px] tabular-nums max-md:flex-wrap max-md:gap-x-3.5 max-md:gap-y-1.5">
                                 <span className="font-bold text-bp-text">{district.totalOrders}</span>
                                 <span className="-ml-2 text-xs text-bp-faint">{t("orders")}</span>
@@ -424,24 +492,24 @@ const RegionStatisticsModal: React.FC<RegionStatisticsModalProps> = ({
                               {/* Courier toggle button */}
                               <button
                                 onClick={() => toggleDistrict(district.id)}
-                                className="bp-focus inline-flex h-[26px] shrink-0 cursor-pointer items-center gap-1 rounded-bp-seg border border-bp-line bg-bp-card px-2 text-xs text-bp-muted transition-colors hover:border-bp-line-hover hover:text-bp-text max-md:h-10 max-md:gap-1.5 max-md:rounded-bp-ctl max-md:px-3 max-md:text-[13px] max-md:font-semibold"
+                                className={look.distToggle}
                               >
                                 <Users className="size-[13px] max-md:size-[15px]" />
                                 <span>{district.couriers.length}</span>
-                                {isExpanded ? <ChevronUp className="size-3 max-md:size-3.5" /> : <ChevronDown className="size-3 max-md:size-3.5" />}
+                                {isExpanded ? <ChevronUp className={look.distChevron} /> : <ChevronDown className={look.distChevron} />}
                               </button>
                             </div>
                           </div>
 
                           {/* Expanded courier list */}
                           {isExpanded && (
-                            <div className="flex flex-col gap-1.5 border-t border-bp-border bg-bp-strip px-3.5 pb-3 pt-2.5 max-md:px-3 max-md:pb-2.5 max-md:pt-2">
+                            <div className={look.list}>
                               {district.couriers.length > 0 ? (
                                 district.couriers.map((c) => (
-                                  <div key={c.id} className="flex items-center justify-between gap-2 rounded-bp-seg bg-bp-card py-1.5 pl-2.5 pr-1.5 max-md:py-1">
-                                    <div className="flex min-w-0 items-center gap-2 max-md:flex-col max-md:items-start max-md:gap-0.5">
-                                      <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-bp-brand-soft text-bp-brand-ink max-md:hidden">
-                                        <Users className="size-3" />
+                                  <div key={c.id} className={look.listRow}>
+                                    <div className={look.listWho}>
+                                      <div className={look.listAvatar}>
+                                        <Users className={look.listAvatarIcon} />
                                       </div>
                                       <span className="text-[13px] font-semibold text-bp-text">{c.name}</span>
                                       <span className="flex items-center gap-1 text-xs text-bp-muted tabular-nums">
@@ -451,7 +519,7 @@ const RegionStatisticsModal: React.FC<RegionStatisticsModalProps> = ({
                                     <button
                                       onClick={() => removeDistrictCourier.mutate(c.id)}
                                       disabled={removeDistrictCourier.isPending}
-                                      className="bp-focus flex size-[26px] shrink-0 cursor-pointer items-center justify-center rounded-bp-seg text-bp-danger transition-colors hover:bg-bp-danger-soft-hover disabled:cursor-not-allowed disabled:text-bp-dis-fg max-md:size-10"
+                                      className={look.listTrash}
                                     >
                                       <Trash2 className="size-3.5 max-md:size-4" />
                                     </button>
@@ -469,20 +537,20 @@ const RegionStatisticsModal: React.FC<RegionStatisticsModalProps> = ({
                                     placeholder={t("namePlaceholder")}
                                     value={newCourierName}
                                     onChange={(e) => setNewCourierName(e.target.value)}
-                                    className={cx(FIELD, "min-w-0 flex-1 max-md:h-12 max-md:basis-full max-md:text-base")}
+                                    className={cx(FIELD, "min-w-0 flex-1 max-md:h-12 max-md:basis-full max-md:text-base md:h-[34px] md:px-2.5 md:text-[13px]")}
                                   />
                                   <input
                                     type="text"
                                     placeholder={t("phonePlaceholder")}
                                     value={newCourierPhone}
                                     onChange={(e) => setNewCourierPhone(e.target.value)}
-                                    className={cx(FIELD, "min-w-0 flex-1 max-md:h-12 max-md:basis-full max-md:text-base")}
+                                    className={cx(FIELD, "min-w-0 flex-1 max-md:h-12 max-md:basis-full max-md:text-base md:h-[34px] md:px-2.5 md:text-[13px]")}
                                   />
                                   <Button
                                     variant="primary"
                                     onClick={() => handleAddCourier(district.id)}
                                     disabled={addDistrictCourier.isPending || !newCourierName.trim() || !newCourierPhone.trim()}
-                                    className="shrink-0 max-md:h-11 max-md:flex-1"
+                                    className="shrink-0 max-md:order-1 max-md:h-11 max-md:flex-1 md:h-[34px] md:px-3 md:text-[13px]"
                                   >
                                     {addDistrictCourier.isPending ? <Loader2 className="animate-spin" /> : <Check />}
                                     {t("save")}
@@ -490,7 +558,7 @@ const RegionStatisticsModal: React.FC<RegionStatisticsModalProps> = ({
                                   <Button
                                     variant="secondary"
                                     onClick={() => setAddingForDistrict(null)}
-                                    className="shrink-0 max-md:h-11 max-md:flex-1"
+                                    className="shrink-0 max-md:h-11 max-md:flex-1 md:h-[34px] md:px-3 md:text-[13px]"
                                   >
                                     {t("cancel")}
                                   </Button>
@@ -498,9 +566,9 @@ const RegionStatisticsModal: React.FC<RegionStatisticsModalProps> = ({
                               ) : (
                                 <button
                                   onClick={() => handleStartAdd(district.id)}
-                                  className="bp-focus inline-flex h-[26px] cursor-pointer items-center gap-1 self-start text-xs font-semibold text-bp-brand-ink hover:text-bp-link-hover max-md:h-10 max-md:gap-1.5 max-md:px-1 max-md:text-[13px]"
+                                  className={look.addLink}
                                 >
-                                  <Plus className="size-3 max-md:size-3.5" /> {t("addCourier")}
+                                  <Plus className={look.addLinkIcon} /> {t("addCourier")}
                                 </button>
                               )}
                             </div>

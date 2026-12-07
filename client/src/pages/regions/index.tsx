@@ -104,12 +104,20 @@ const Regions = () => {
   };
 
   const isAdminOrSuperadmin = role === "admin" || role === "superadmin" || role === "logist";
+  // Faqat ko'rinish uchun: logistda bo'lim tugmalari yo'q (dizayn «RegionsLogist»).
+  const isLogist = role === "logist";
 
   return (
     <div className="px-4 pb-6 pt-[18px] md:p-5 lg:px-7 lg:pb-8 lg:pt-6">
       <div className="flex flex-col gap-4 lg:gap-5">
-        {/* Header — sarlavha, ostida davr va bo'lim tugmalari */}
-        <div className="flex flex-col gap-4">
+        {/* Header — sarlavha, ostida davr va bo'lim tugmalari.
+            Logist (dizayn «RegionsLogist»): kompyuterda davr sarlavha yonida, o'ngda. */}
+        <div
+          className={cx(
+            "flex flex-col gap-4",
+            isLogist && "lg:flex-row lg:flex-wrap lg:items-center lg:justify-between",
+          )}
+        >
           <PageHeader
             icon={<MapPin />}
             title={t("title")}
@@ -119,7 +127,12 @@ const Regions = () => {
             {/* Controls */}
             <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:gap-2.5">
               {isAdminOrSuperadmin && (
-                <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-1 md:rounded-bp-ctl md:border md:border-bp-border md:bg-bp-seg-bg md:p-1">
+                <div
+                  className={cx(
+                    "flex flex-col md:flex-row md:items-center md:gap-1 md:rounded-bp-ctl md:border md:border-bp-border md:bg-bp-seg-bg md:p-1",
+                    isLogist ? "gap-2" : "gap-3",
+                  )}
+                >
                   <div className="grid grid-cols-4 gap-1 rounded-bp-ctl border border-bp-border bg-bp-seg-bg p-1 md:flex md:items-center md:border-0 md:bg-transparent md:p-0">
                   <Calendar className="ml-2 mr-1 hidden size-4 shrink-0 text-bp-faint md:block" />
                   {(
@@ -134,7 +147,8 @@ const Regions = () => {
                       key={option.value}
                       onClick={() => setDateRange(option.value)}
                       className={cx(
-                        "bp-focus h-8 cursor-pointer whitespace-nowrap rounded-bp-seg px-3.5 text-sm font-semibold transition max-md:h-10 max-md:px-1",
+                        "bp-focus h-8 cursor-pointer whitespace-nowrap rounded-bp-seg px-3.5 text-sm font-semibold transition max-md:px-1",
+                        isLogist ? "max-md:h-11 max-md:text-[13px]" : "max-md:h-10",
                         dateRange === option.value
                           ? "bp-primary shadow-bp-brand"
                           : "text-bp-muted hover:text-bp-text",

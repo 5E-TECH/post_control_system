@@ -1,5 +1,6 @@
 import { memo, useState } from "react";
 import { Download } from "../../../shared/ui/icons";
+import { Button } from "../../../shared/ui/bp";
 import { saveAs } from "file-saver";
 import { message } from "antd";
 import { useTranslation } from "react-i18next";
@@ -55,14 +56,15 @@ const ExportButton = ({ scope = "business", from, to }: Props) => {
   };
 
   return (
-    <button
+    <Button
+      variant="secondary"
       onClick={onClick}
       disabled={loading}
-      className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium bg-emerald-500 hover:bg-emerald-600 text-white disabled:opacity-50 transition-colors"
+      className="max-md:h-11 max-md:w-full"
     >
-      <Download className="w-4 h-4" />
+      <Download className="text-bp-ok" />
       {loading ? t("exporting", "Yuklanmoqda...") : t("export", "Excel")}
-    </button>
+    </Button>
   );
 };
 

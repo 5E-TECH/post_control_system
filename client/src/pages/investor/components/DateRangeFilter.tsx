@@ -21,7 +21,8 @@ const DateRangeFilter = ({ from, to, onChange }: Props) => {
           dates?.[1] ? dates[1].format("YYYY-MM-DD") : undefined,
         )
       }
-      className="w-full sm:w-72 dark:bg-[#123349]! dark:border-[#1F4A64]!"
+      size="large"
+      className="w-full max-md:h-11! md:w-72"
       allowClear
     />
   );

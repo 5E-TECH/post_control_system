@@ -26,6 +26,7 @@ import dayjs from "dayjs";
 import CountUp from "react-countup";
 import CustomCalendar from "../../shared/components/customDate";
 import logo from "../../shared/assets/logo.svg";
+import { Card, PageHeader, TONE_SOFT, cx } from "../../shared/ui/bp";
 
 const { RangePicker } = DatePicker;
 
@@ -63,6 +64,35 @@ const fmtDate = (ts: string | number) => {
 
 type Tab = "earnings" | "payments";
 
+/** Bo'lim tugmasi (Okean segment): telefonda ikonka matn ustida, 56 px. */
+const TAB_BTN =
+  "bp-focus flex h-[38px] min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-bp-seg px-3.5 text-sm font-semibold transition max-md:h-14 max-md:flex-col max-md:gap-0.5 max-md:px-1.5 max-md:text-[13px] max-md:leading-tight";
+const TAB_ON = "bg-bp-seg-on text-bp-seg-on-ink shadow-bp-seg";
+const TAB_OFF = "text-bp-muted hover:text-bp-text";
+
+/** Ro'yxat sarlavhasi (bo'lim kartasi tepasi, `strip` fonda). */
+const LIST_HEAD = "border-b border-bp-border bg-bp-strip p-3.5 md:px-5 md:py-4";
+const LIST_TILE =
+  "flex size-8 shrink-0 items-center justify-center rounded-bp-seg bg-bp-brand-soft text-bp-brand-ink md:size-[38px] md:rounded-[10px]";
+const COUNT_PILL =
+  "flex h-7 shrink-0 items-center gap-1 rounded-bp-pill bg-bp-brand-soft px-2.5 text-xs font-semibold text-bp-brand-ink md:gap-1.5 md:px-3";
+
+/** Ro'yxat qatori va uning belgisi. */
+const ROW =
+  "flex items-center justify-between gap-3 px-3.5 py-3 transition-colors hover:bg-bp-row-hover md:gap-4 md:px-5 md:py-3.5 group";
+const ROW_TILE =
+  "flex size-10 shrink-0 items-center justify-center rounded-[10px] md:size-11 [&_svg]:size-5";
+const CHIP = "rounded-bp-pill px-2 py-px text-xs";
+
+/** Bo'sh ro'yxat (dizayn tizimi → «Holatlar»). */
+const EMPTY_WRAP =
+  "flex flex-col items-center justify-center gap-2 px-5 py-11 text-center md:px-6 md:py-16";
+const EMPTY_ICON =
+  "flex size-16 items-center justify-center rounded-full bg-bp-sub text-bp-faint md:size-[72px] [&_svg]:size-7 md:[&_svg]:size-[30px]";
+const EMPTY_TITLE =
+  "m-0 text-base font-bold text-bp-text md:text-sm md:font-medium md:text-bp-muted";
+const EMPTY_SUB = "m-0 text-sm text-bp-muted md:text-xs md:text-bp-faint";
+
 const OperatorEarnings = () => {
   const { getMyEarnings } = useUser();
   const [activeTab, setActiveTab] = useState<Tab>("earnings");
@@ -83,18 +113,20 @@ const OperatorEarnings = () => {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-60">
-        <Loader2 className="w-7 h-7 animate-spin text-purple-500" />
+      <div aria-busy="true" className="flex h-60 items-center justify-center">
+        <Loader2 className="size-7 animate-spin text-bp-brand-ink" />
       </div>
     );
   }
 
   if (!earnings || earnings.visible === false) {
     return (
-      <div className="flex flex-col items-center justify-center h-60 text-gray-400 p-6">
-        <EyeOff className="w-12 h-12 mb-3 opacity-30" />
-        <p className="text-base font-medium">Daromad ma'lumotlari yashirin</p>
-        <p className="text-sm mt-1 text-center">
+      <div className="flex min-h-[320px] flex-col items-center justify-center gap-2.5 px-4 py-10 text-center">
+        <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-full bg-bp-sub text-bp-faint">
+          <EyeOff className="size-7" />
+        </span>
+        <p className="m-0 text-base font-bold text-bp-text">Daromad ma'lumotlari yashirin</p>
+        <p className="m-0 text-sm text-bp-muted">
           Market ushbu bo'limni hali yoqmagan
         </p>
       </div>
@@ -112,63 +144,56 @@ const OperatorEarnings = () => {
   const commission = earnings.operator;
 
   return (
-    <div className="px-4 sm:px-6 py-6">
-      <div className="max-w-screen-2xl mx-auto flex gap-8 lg:gap-16 max-lg:flex-col">
+    <div className="px-4 pb-6 pt-[18px] text-bp-text md:p-5 lg:px-7 lg:pb-8 lg:pt-6">
+      <div className="mx-auto flex max-w-screen-2xl gap-4 max-lg:flex-col md:gap-5 lg:items-start lg:gap-7">
         {/* Left Section - Balance Card */}
-        <div className="lg:max-w-[520px] w-full">
+        <div className="flex w-full min-w-0 flex-col gap-3.5 lg:max-w-[480px]">
           {/* Header */}
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-purple-500/30">
-              <Wallet className="w-6 h-6 text-white" />
-            </div>
-            <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-white">
-                Mening daromadlarim
-              </h1>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                Operator kassasi
-              </p>
-            </div>
-          </div>
+          <PageHeader
+            icon={<Wallet />}
+            title="Mening daromadlarim"
+            subtitle="Operator kassasi"
+          />
 
-          {/* Gradient Balance Card */}
-          <div className="w-full max-w-[500px]">
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#071A28] via-[#0B3B5C] to-[#0B3B5C] text-white shadow-2xl h-[180px] sm:h-[200px]">
+          {/* Qahramon karta (sahifada bitta) — To'lanmagan qoldiq */}
+          <div className="w-full">
+            <div className="bp-hero relative h-[180px] overflow-hidden rounded-bp-card shadow-bp-brand md:h-[200px]">
               {/* Background pattern */}
-              <div className="absolute inset-0 opacity-10">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-white rounded-full -translate-y-1/2 translate-x-1/2" />
-                <div className="absolute bottom-0 left-0 w-48 h-48 bg-white rounded-full translate-y-1/2 -translate-x-1/2" />
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+                <div className="absolute -right-[70px] -top-[90px] size-[220px] rounded-full bg-white/8" />
+                <div className="absolute -bottom-[80px] -left-[60px] size-[170px] rounded-full bg-white/6" />
               </div>
 
-              <div className="relative p-4 sm:p-6 flex flex-col h-full justify-between">
+              <div className="relative flex h-full flex-col justify-between p-[18px] md:p-[22px]">
                 {/* Header */}
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center">
-                      <img src={logo} alt="logo" className="w-6 h-6" />
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-white/15">
+                      <img src={logo} alt="logo" className="size-6" />
                     </div>
-                    <div>
-                      <h1 className="font-bold text-lg tracking-wide">
+                    <div className="flex flex-col">
+                      <h1 className="m-0 text-base font-bold leading-tight tracking-[0.08em] text-white md:text-[17px]">
                         BEEPOST
                       </h1>
-                      <p className="text-xs text-white/60">Operator</p>
+                      <p className="m-0 text-xs text-white/75">Operator</p>
                     </div>
                   </div>
                   <button
                     onClick={() => setShowBalance((prev) => !prev)}
-                    className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center hover:bg-white/20 transition-all duration-200 cursor-pointer"
+                    aria-label={showBalance ? "Balansni yashirish" : "Balansni ko'rsatish"}
+                    className="bp-focus flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl bg-white/15 text-white transition-colors hover:bg-white/25 md:size-10"
                   >
                     {showBalance ? <EyeOff size={20} /> : <Eye size={20} />}
                   </button>
                 </div>
 
                 {/* Main Balance - To'lanmagan qoldiq */}
-                <div className="mt-6">
-                  <p className="text-sm text-white/60 mb-1 flex items-center gap-2">
+                <div className="flex flex-col gap-1">
+                  <p className="m-0 flex items-center gap-1.5 text-[13px] text-white/75">
                     <Wallet size={16} />
                     To'lanmagan qoldiq
                   </p>
-                  <p className="text-2xl sm:text-4xl font-bold tracking-tight">
+                  <p className="m-0 text-[28px] font-bold leading-tight tracking-[-0.02em] tabular-nums md:text-[34px]">
                     {showBalance ? (
                       <CountUp
                         end={balance}
@@ -186,25 +211,25 @@ const OperatorEarnings = () => {
           </div>
 
           {/* Jami / To'langan — compact row */}
-          <div className="mt-3 flex gap-2 max-w-[500px]">
-            <div className="flex-1 bg-white dark:bg-[#0E2A3E] rounded-xl px-3 py-2.5 border border-gray-100 dark:border-gray-800 flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center flex-shrink-0">
-                <TrendingUp size={15} className="text-emerald-500" />
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="flex min-w-0 items-center gap-2.5 rounded-bp-card border border-bp-border bg-bp-card px-3 py-2.5 shadow-bp-card">
+              <div className={cx("flex size-8 shrink-0 items-center justify-center rounded-bp-seg", TONE_SOFT.emerald)}>
+                <TrendingUp size={15} />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] text-gray-400 leading-none mb-0.5">Jami ishlab topildi</p>
-                <p className="text-xs font-bold text-gray-700 dark:text-gray-200 truncate">
+                <p className="m-0 text-xs text-bp-muted">Jami ishlab topildi</p>
+                <p className="m-0 truncate text-[13px] font-bold text-bp-text tabular-nums">
                   {showBalance ? `${fmt(allEarned)} so'm` : "●●●●"}
                 </p>
               </div>
             </div>
-            <div className="flex-1 bg-white dark:bg-[#0E2A3E] rounded-xl px-3 py-2.5 border border-gray-100 dark:border-gray-800 flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
-                <CreditCard size={15} className="text-blue-500" />
+            <div className="flex min-w-0 items-center gap-2.5 rounded-bp-card border border-bp-border bg-bp-card px-3 py-2.5 shadow-bp-card">
+              <div className={cx("flex size-8 shrink-0 items-center justify-center rounded-bp-seg", TONE_SOFT.blue)}>
+                <CreditCard size={15} />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] text-gray-400 leading-none mb-0.5">To'langan</p>
-                <p className="text-xs font-bold text-gray-700 dark:text-gray-200 truncate">
+                <p className="m-0 text-xs text-bp-muted">To'langan</p>
+                <p className="m-0 truncate text-[13px] font-bold text-bp-text tabular-nums">
                   {showBalance ? `${fmt(allPaid)} so'm` : "●●●●"}
                 </p>
               </div>
@@ -213,19 +238,19 @@ const OperatorEarnings = () => {
 
           {/* Komissiya Badge */}
           {commission && (
-            <div className="mt-4 bg-white dark:bg-[#0E2A3E] rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-800 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
+            <div className="flex items-center gap-3 rounded-bp-card border border-bp-border bg-bp-card p-3.5 shadow-bp-card md:p-4">
+              <div className={cx("flex size-[38px] shrink-0 items-center justify-center rounded-[10px]", TONE_SOFT.amber)}>
                 {commission.commission_type === "percent" ? (
-                  <Percent className="w-5 h-5 text-white" />
+                  <Percent className="size-[18px]" />
                 ) : (
-                  <Coins className="w-5 h-5 text-white" />
+                  <Coins className="size-[18px]" />
                 )}
               </div>
-              <div>
-                <p className="text-sm font-semibold text-gray-800 dark:text-white">
+              <div className="flex flex-col gap-0.5">
+                <p className="m-0 text-sm font-semibold text-bp-text">
                   Komissiya stavkasi
                 </p>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <p className="m-0 text-[13px] text-bp-muted">
                   {commission.commission_type === "percent"
                     ? `Har bir sotuvdan ${commission.commission_value}%`
                     : `Har bir sotuvdan ${Number(commission.commission_value || 0).toLocaleString()} so'm`}
@@ -236,36 +261,36 @@ const OperatorEarnings = () => {
         </div>
 
         {/* Right Section */}
-        <div className="w-full lg:flex-1">
+        <div className="flex w-full min-w-0 flex-col gap-4 lg:flex-1">
           {/* Date Filter */}
-          <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 p-5 mb-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-purple-500/30">
-                  <Clock size={18} className="text-white" />
+          <Card className="p-3.5 md:px-5 md:py-4">
+            <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-bp-brand-soft text-bp-brand-ink">
+                  <Clock size={18} />
                 </div>
-                <div>
+                <div className="flex min-w-0 flex-col">
                   {/* Sana tanlanmaganda server BUTUN DAVRni qaytaradi —
                       avval bu yerda «Bugun / Bugungi operatsiyalar» deyilardi. */}
                   {!fromDate ? (
                     <>
-                      <h3 className="font-bold text-gray-800 dark:text-white">Barcha vaqt</h3>
-                      <p className="text-xs text-gray-400">Barcha operatsiyalar</p>
+                      <h3 className="m-0 text-base font-bold text-bp-text">Barcha vaqt</h3>
+                      <p className="m-0 text-xs text-bp-muted">Barcha operatsiyalar</p>
                     </>
                   ) : fromDate === toDate ? (
                     <>
-                      <h3 className="font-bold text-gray-800 dark:text-white">{fromDate}</h3>
-                      <p className="text-xs text-gray-400">Kunlik operatsiyalar</p>
+                      <h3 className="m-0 text-base font-bold text-bp-text tabular-nums">{fromDate}</h3>
+                      <p className="m-0 text-xs text-bp-muted">Kunlik operatsiyalar</p>
                     </>
                   ) : (
                     <>
-                      <h3 className="font-bold text-gray-800 dark:text-white">{fromDate} — {toDate}</h3>
-                      <p className="text-xs text-gray-400">Tanlangan davr</p>
+                      <h3 className="m-0 text-base font-bold text-bp-text tabular-nums">{fromDate} — {toDate}</h3>
+                      <p className="m-0 text-xs text-bp-muted">Tanlangan davr</p>
                     </>
                   )}
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex w-full items-center gap-2 md:w-auto">
                 {!isMobile ? (
                   <RangePicker
                     value={[
@@ -276,7 +301,8 @@ const OperatorEarnings = () => {
                       setFromDate(dates?.[0] ? dates[0].format("YYYY-MM-DD") : undefined);
                       setToDate(dates?.[1] ? dates[1].format("YYYY-MM-DD") : undefined);
                     }}
-                    className="w-64 dark:bg-[#123349]! dark:border-[#1F4A64]! dark:[&_.ant-picker-input>input]:text-white! dark:[&_.ant-picker-input>input]:placeholder-gray-300!"
+                    size="large"
+                    className="w-full rounded-bp-ctl! md:w-64 [&.ant-picker-focused]:border-bp-focus! [&.ant-picker-focused]:shadow-bp-ring! [&_.ant-picker-separator]:text-bp-faint! [&_.ant-picker-suffix]:text-bp-faint!"
                   />
                 ) : (
                   <CustomCalendar
@@ -289,110 +315,114 @@ const OperatorEarnings = () => {
                 {(fromDate || toDate) && (
                   <button
                     onClick={() => { setFromDate(undefined); setToDate(undefined); }}
-                    className="w-10 h-10 rounded-xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center text-red-500 hover:bg-red-200 dark:hover:bg-red-900/50 transition-all cursor-pointer"
+                    className="bp-focus flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl border border-bp-danger-line bg-bp-card text-bp-danger transition-colors hover:border-bp-danger hover:bg-bp-danger-soft-hover md:size-10"
                   >
-                    <X className="w-5 h-5" />
+                    <X className="size-[18px]" />
                   </button>
                 )}
               </div>
             </div>
-          </div>
+          </Card>
 
-          {/* Period Summary Cards */}
-          <div className="grid grid-cols-2 gap-2 sm:gap-4 mb-6">
+          {/* Period Summary Cards — tepasida 3 px rangli chiziq */}
+          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-[repeat(auto-fit,minmax(220px,1fr))] md:gap-4">
             {/* Earned in period */}
-            <div className="relative overflow-hidden rounded-xl sm:rounded-2xl bg-gradient-to-br from-emerald-500 via-green-500 to-teal-600 p-3 sm:p-5 shadow-2xl shadow-emerald-500/25">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-2xl" />
-              <div className="relative">
-                <div className="flex items-center justify-between mb-2 sm:mb-3">
-                  <div className="flex items-center gap-1.5 sm:gap-2">
-                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                      <ArrowDownLeft className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+            <div className="min-w-0 rounded-bp-card border border-t-[3px] border-bp-border border-t-emerald-600 bg-bp-card p-3.5 shadow-bp-card md:p-[18px] dark:border-t-emerald-300">
+              <div className="flex flex-col gap-2 md:gap-2.5">
+                <div className="flex items-start justify-between gap-1.5 md:items-center">
+                  <div className="flex min-w-0 flex-col items-start gap-2 md:flex-row md:items-center md:gap-2.5">
+                    <div className={cx("flex size-8 shrink-0 items-center justify-center rounded-bp-seg md:size-[38px] md:rounded-[10px]", TONE_SOFT.emerald)}>
+                      <ArrowDownLeft className="size-4 md:size-[18px]" />
                     </div>
-                    <span className="text-xs sm:text-sm text-white/80 font-medium">
+                    <span className="text-xs font-semibold text-bp-muted md:text-[13px]">
                       {fromDate ? "Davrdagi daromad" : "Jami daromad"}
                     </span>
                   </div>
-                  <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-white/60" />
+                  <TrendingUp className="size-4 shrink-0 text-emerald-600 md:size-[18px] dark:text-emerald-300" />
                 </div>
-                <p className="text-lg sm:text-2xl md:text-3xl font-bold text-white tracking-tight break-all">
+                <p className="m-0 text-xl font-bold tracking-[-0.02em] text-emerald-700 tabular-nums [overflow-wrap:anywhere] md:text-[28px] md:leading-tight dark:text-emerald-300">
                   +{(totalEarned).toLocaleString("uz-UZ")}
                 </p>
-                <p className="text-xs sm:text-sm text-white/60 mt-0.5 sm:mt-1">UZS</p>
+                <p className="m-0 text-xs text-bp-muted">UZS</p>
               </div>
             </div>
 
             {/* Paid in period */}
-            <div className="relative overflow-hidden rounded-xl sm:rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 p-3 sm:p-5 shadow-2xl shadow-blue-500/25">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-2xl" />
-              <div className="relative">
-                <div className="flex items-center justify-between mb-2 sm:mb-3">
-                  <div className="flex items-center gap-1.5 sm:gap-2">
-                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                      <ArrowUpRight className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+            <div className="min-w-0 rounded-bp-card border border-t-[3px] border-bp-border border-t-blue-600 bg-bp-card p-3.5 shadow-bp-card md:p-[18px] dark:border-t-blue-300">
+              <div className="flex flex-col gap-2 md:gap-2.5">
+                <div className="flex items-start justify-between gap-1.5 md:items-center">
+                  <div className="flex min-w-0 flex-col items-start gap-2 md:flex-row md:items-center md:gap-2.5">
+                    <div className={cx("flex size-8 shrink-0 items-center justify-center rounded-bp-seg md:size-[38px] md:rounded-[10px]", TONE_SOFT.blue)}>
+                      <ArrowUpRight className="size-4 md:size-[18px]" />
                     </div>
-                    <span className="text-xs sm:text-sm text-white/80 font-medium">
+                    <span className="text-xs font-semibold text-bp-muted md:text-[13px]">
                       {fromDate ? "Davrdagi to'lov" : "Jami to'lov"}
                     </span>
                   </div>
-                  <CreditCard className="w-4 h-4 sm:w-5 sm:h-5 text-white/60" />
+                  <CreditCard className="size-4 shrink-0 text-blue-600 md:size-[18px] dark:text-blue-300" />
                 </div>
-                <p className="text-lg sm:text-2xl md:text-3xl font-bold text-white tracking-tight break-all">
+                <p className="m-0 text-xl font-bold tracking-[-0.02em] text-blue-700 tabular-nums [overflow-wrap:anywhere] md:text-[28px] md:leading-tight dark:text-blue-300">
                   {(totalPaid).toLocaleString("uz-UZ")}
                 </p>
-                <p className="text-xs sm:text-sm text-white/60 mt-0.5 sm:mt-1">UZS</p>
+                <p className="m-0 text-xs text-bp-muted">UZS</p>
               </div>
             </div>
           </div>
 
           {/* Tabs */}
-          <div className="flex gap-1 bg-gray-100 dark:bg-gray-800 rounded-xl p-1 mb-4">
+          <div
+            role="tablist"
+            aria-label="Daromad bo'limlari"
+            className="flex gap-1 rounded-bp-ctl border border-bp-border bg-bp-seg-bg p-1"
+          >
             <button
               onClick={() => setActiveTab("earnings")}
-              className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer flex items-center justify-center gap-2 ${
-                activeTab === "earnings"
-                  ? "bg-white dark:bg-[#0E2A3E] text-purple-700 dark:text-purple-300 shadow-sm"
-                  : "text-gray-500 dark:text-gray-400"
-              }`}
+              role="tab"
+              aria-selected={activeTab === "earnings"}
+              className={cx(
+                TAB_BTN,
+                activeTab === "earnings" ? TAB_ON : TAB_OFF,
+              )}
             >
-              <ShoppingBag className="w-4 h-4" />
+              <ShoppingBag className="size-4 shrink-0" />
               Buyurtma daromadlari
             </button>
             <button
               onClick={() => setActiveTab("payments")}
-              className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer flex items-center justify-center gap-2 ${
-                activeTab === "payments"
-                  ? "bg-white dark:bg-[#0E2A3E] text-purple-700 dark:text-purple-300 shadow-sm"
-                  : "text-gray-500 dark:text-gray-400"
-              }`}
+              role="tab"
+              aria-selected={activeTab === "payments"}
+              className={cx(
+                TAB_BTN,
+                activeTab === "payments" ? TAB_ON : TAB_OFF,
+              )}
             >
-              <History className="w-4 h-4" />
+              <History className="size-4 shrink-0" />
               To'lov tarixi
             </button>
           </div>
 
           {/* Earnings History */}
           {activeTab === "earnings" && (
-            <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 overflow-hidden">
+            <div className="overflow-hidden rounded-bp-card border border-bp-border bg-bp-card shadow-bp-card">
               {/* Header */}
-              <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800 bg-gradient-to-r from-gray-50 to-white dark:from-[#113049] dark:to-[#0E2A3E]">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-purple-500/30">
-                      <ShoppingBag size={18} className="text-white" />
+              <div className={LIST_HEAD}>
+                <div className="flex w-full items-center justify-between gap-2.5 md:gap-3">
+                  <div className="flex min-w-0 items-center gap-2.5 md:gap-3">
+                    <div className={LIST_TILE}>
+                      <ShoppingBag size={18} className="size-4 md:size-[18px]" />
                     </div>
-                    <div>
-                      <h3 className="font-bold text-gray-800 dark:text-white">
+                    <div className="flex min-w-0 flex-col">
+                      <h3 className="m-0 text-[15px] font-bold text-bp-text md:text-base">
                         Har bir buyurtmadan daromad
                       </h3>
-                      <p className="text-xs text-gray-400">
+                      <p className="m-0 text-xs text-bp-muted">
                         So'nggi operatsiyalar
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-purple-100 dark:bg-purple-900/30">
-                    <Sparkles size={14} className="text-purple-500" />
-                    <span className="text-xs font-semibold text-purple-600 dark:text-purple-400">
+                  <div className={COUNT_PILL}>
+                    <Sparkles size={14} className="shrink-0" />
+                    <span className="tabular-nums">
                       {earnings.earnings?.length || 0} ta
                     </span>
                   </div>
@@ -402,17 +432,17 @@ const OperatorEarnings = () => {
               {/* Items */}
               <div className="max-h-[520px] overflow-y-auto">
                 {!earnings.earnings?.length ? (
-                  <div className="flex flex-col items-center justify-center py-20 text-gray-400">
-                    <div className="w-20 h-20 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4">
-                      <ShoppingBag size={32} className="opacity-50" />
+                  <div className={EMPTY_WRAP}>
+                    <div aria-hidden="true" className={EMPTY_ICON}>
+                      <ShoppingBag size={32} />
                     </div>
-                    <p className="text-sm font-medium">Hali daromad yo'q</p>
-                    <p className="text-xs text-gray-300 dark:text-gray-600 mt-1">
+                    <p className={EMPTY_TITLE}>Hali daromad yo'q</p>
+                    <p className={EMPTY_SUB}>
                       Buyurtmalar sotilganda daromad ko'rinadi
                     </p>
                   </div>
                 ) : (
-                  <div className="divide-y divide-gray-100 dark:divide-gray-800">
+                  <div className="divide-y divide-bp-border">
                     {earnings.earnings.map((e: any) => {
                       const isCancelled = e.order?.is_cancelled;
                       const dateInfo = fmtDate(e.created_at);
@@ -420,46 +450,43 @@ const OperatorEarnings = () => {
                       return (
                         <div
                           key={e.id}
-                          className="px-5 py-4 flex items-center justify-between gap-4 hover:bg-gradient-to-r hover:from-purple-50/50 hover:to-transparent dark:hover:from-purple-900/10 dark:hover:to-transparent transition-all duration-300 group"
+                          className={ROW}
                         >
                           {/* Left Side */}
-                          <div className="flex items-center gap-4 min-w-0 flex-1">
+                          <div className="flex min-w-0 flex-1 items-center gap-3 md:gap-3.5">
                             {/* Icon */}
-                            <div className="relative">
+                            <div className="shrink-0">
                               <div
-                                className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-110 ${
-                                  isCancelled
-                                    ? "bg-gradient-to-br from-red-100 to-rose-100 dark:from-red-900/40 dark:to-rose-900/40"
-                                    : "bg-gradient-to-br from-emerald-100 to-green-100 dark:from-emerald-900/40 dark:to-green-900/40"
-                                }`}
+                                className={cx(
+                                  ROW_TILE,
+                                  isCancelled ? TONE_SOFT.red : TONE_SOFT.emerald,
+                                )}
                               >
                                 {isCancelled ? (
                                   <XCircle
                                     size={22}
-                                    className="text-red-600 dark:text-red-400"
                                   />
                                 ) : (
                                   <CheckCircle2
                                     size={22}
-                                    className="text-emerald-600 dark:text-emerald-400"
                                   />
                                 )}
                               </div>
                             </div>
 
                             {/* Info */}
-                            <div className="min-w-0 flex-1">
-                              <p className="font-semibold text-gray-800 dark:text-white truncate text-sm">
+                            <div className="flex min-w-0 flex-1 flex-col gap-1">
+                              <p className="m-0 truncate text-sm font-semibold text-bp-text">
                                 {e.order?.customer_name || "Buyurtma"}
                               </p>
-                              <div className="flex items-center gap-2 flex-wrap mt-0.5">
+                              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
                                 {e.order && (
-                                  <span className="text-[10px] px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 font-medium">
+                                  <span className={cx(CHIP, "whitespace-nowrap bg-bp-sub font-medium text-bp-muted tabular-nums")}>
                                     {fmt(e.order.total_price)} so'm
                                   </span>
                                 )}
                                 {e.order?.items?.length > 0 && (
-                                  <span className="text-[10px] text-gray-400 truncate max-w-[150px]">
+                                  <span className="text-xs leading-snug text-bp-faint max-md:order-last max-md:basis-full md:max-w-[220px] md:truncate">
                                     {e.order.items
                                       .map(
                                         (item: any) =>
@@ -469,7 +496,7 @@ const OperatorEarnings = () => {
                                   </span>
                                 )}
                                 {isCancelled && (
-                                  <span className="text-[10px] px-2 py-0.5 rounded-md bg-red-100 dark:bg-red-900/30 text-red-500 dark:text-red-400 font-medium">
+                                  <span className={cx(CHIP, "bg-bp-bad-soft font-semibold text-bp-bad")}>
                                     Bekor qilindi
                                   </span>
                                 )}
@@ -478,37 +505,38 @@ const OperatorEarnings = () => {
                           </div>
 
                           {/* Right Side */}
-                          <div className="flex items-center gap-3 flex-shrink-0">
-                            <div className="text-right">
+                          <div className="flex shrink-0 items-center gap-2 md:gap-3">
+                            <div className="flex flex-col items-end gap-0.5">
                               <p
-                                className={`font-bold text-base ${
+                                className={cx(
+                                  "m-0 whitespace-nowrap text-sm font-bold tabular-nums md:text-[15px]",
                                   isCancelled
-                                    ? "text-red-600 dark:text-red-400 line-through"
-                                    : "text-emerald-600 dark:text-emerald-400"
-                                }`}
+                                    ? "text-bp-bad line-through"
+                                    : "text-bp-ok",
+                                )}
                               >
                                 {isCancelled ? "−" : "+"}
                                 {fmt(e.amount)}
-                                <span className="text-xs font-normal ml-0.5">
+                                <span className="ml-0.5 text-xs font-medium">
                                   so'm
                                 </span>
                               </p>
-                              <div className="flex items-center gap-1.5 justify-end mt-0.5">
+                              <div className="flex items-center justify-end gap-1.5 text-xs tabular-nums">
                                 <Calendar
                                   size={10}
-                                  className="text-gray-300 dark:text-gray-600"
+                                  className="size-[11px] shrink-0 text-bp-faint max-md:hidden"
                                 />
-                                <span className="text-[10px] text-gray-400 dark:text-gray-500">
+                                <span className="text-bp-muted">
                                   {dateInfo.primary}
                                 </span>
-                                <span className="text-[10px] text-gray-300 dark:text-gray-600">
+                                <span className="text-bp-faint">
                                   {dateInfo.secondary}
                                 </span>
                               </div>
                             </div>
                             <ChevronRight
                               size={18}
-                              className="text-gray-200 dark:text-gray-700 group-hover:text-purple-400 group-hover:translate-x-1 transition-all"
+                              className="shrink-0 text-bp-faint transition-transform group-hover:translate-x-0.5"
                             />
                           </div>
                         </div>
@@ -522,26 +550,26 @@ const OperatorEarnings = () => {
 
           {/* Payment History */}
           {activeTab === "payments" && (
-            <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 overflow-hidden">
+            <div className="overflow-hidden rounded-bp-card border border-bp-border bg-bp-card shadow-bp-card">
               {/* Header */}
-              <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800 bg-gradient-to-r from-gray-50 to-white dark:from-[#113049] dark:to-[#0E2A3E]">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-purple-500/30">
-                      <Clock size={18} className="text-white" />
+              <div className={LIST_HEAD}>
+                <div className="flex w-full items-center justify-between gap-2.5 md:gap-3">
+                  <div className="flex min-w-0 items-center gap-2.5 md:gap-3">
+                    <div className={LIST_TILE}>
+                      <Clock size={18} className="size-4 md:size-[18px]" />
                     </div>
-                    <div>
-                      <h3 className="font-bold text-gray-800 dark:text-white">
+                    <div className="flex min-w-0 flex-col">
+                      <h3 className="m-0 text-[15px] font-bold text-bp-text md:text-base">
                         To'lov tarixi
                       </h3>
-                      <p className="text-xs text-gray-400">
+                      <p className="m-0 text-xs text-bp-muted">
                         Market tomonidan to'langan
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-purple-100 dark:bg-purple-900/30">
-                    <Sparkles size={14} className="text-purple-500" />
-                    <span className="text-xs font-semibold text-purple-600 dark:text-purple-400">
+                  <div className={COUNT_PILL}>
+                    <Sparkles size={14} className="shrink-0" />
+                    <span className="tabular-nums">
                       {earnings.payments?.length || 0} ta
                     </span>
                   </div>
@@ -551,41 +579,40 @@ const OperatorEarnings = () => {
               {/* Items */}
               <div className="max-h-[520px] overflow-y-auto">
                 {!earnings.payments?.length ? (
-                  <div className="flex flex-col items-center justify-center py-20 text-gray-400">
-                    <div className="w-20 h-20 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4">
-                      <Clock size={32} className="opacity-50" />
+                  <div className={EMPTY_WRAP}>
+                    <div aria-hidden="true" className={EMPTY_ICON}>
+                      <Clock size={32} />
                     </div>
-                    <p className="text-sm font-medium">
+                    <p className={EMPTY_TITLE}>
                       Hali to'lov amalga oshirilmagan
                     </p>
-                    <p className="text-xs text-gray-300 dark:text-gray-600 mt-1">
+                    <p className={EMPTY_SUB}>
                       Hozircha operatsiyalar yo'q
                     </p>
                   </div>
                 ) : (
-                  <div className="divide-y divide-gray-100 dark:divide-gray-800">
+                  <div className="divide-y divide-bp-border">
                     {earnings.payments.map((p: any) => {
                       const dateInfo = fmtDate(p.created_at);
 
                       return (
                         <div
                           key={p.id}
-                          className="px-5 py-4 flex items-center justify-between gap-4 hover:bg-gradient-to-r hover:from-purple-50/50 hover:to-transparent dark:hover:from-purple-900/10 dark:hover:to-transparent transition-all duration-300 group"
+                          className={ROW}
                         >
                           {/* Left Side */}
-                          <div className="flex items-center gap-4 min-w-0 flex-1">
-                            <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-gradient-to-br from-emerald-100 to-green-100 dark:from-emerald-900/40 dark:to-green-900/40 transition-transform group-hover:scale-110">
+                          <div className="flex min-w-0 flex-1 items-center gap-3 md:gap-3.5">
+                            <div className={cx(ROW_TILE, TONE_SOFT.emerald)}>
                               <CreditCard
                                 size={22}
-                                className="text-emerald-600 dark:text-emerald-400"
                               />
                             </div>
-                            <div className="min-w-0 flex-1">
-                              <p className="font-semibold text-gray-800 dark:text-white text-sm">
+                            <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+                              <p className="m-0 truncate text-sm font-semibold text-bp-text">
                                 To'lov qabul qilindi
                               </p>
                               {p.note && (
-                                <span className="text-[10px] px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 font-medium mt-0.5 inline-block">
+                                <span className={cx(CHIP, "inline-block bg-bp-sub font-medium text-bp-muted")}>
                                   {p.note}
                                 </span>
                               )}
@@ -593,30 +620,30 @@ const OperatorEarnings = () => {
                           </div>
 
                           {/* Right Side */}
-                          <div className="flex items-center gap-3 flex-shrink-0">
-                            <div className="text-right">
-                              <p className="font-bold text-base text-emerald-600 dark:text-emerald-400">
+                          <div className="flex shrink-0 items-center gap-2 md:gap-3">
+                            <div className="flex flex-col items-end gap-0.5">
+                              <p className="m-0 whitespace-nowrap text-sm font-bold text-bp-ok tabular-nums md:text-[15px]">
                                 +{fmt(p.amount)}
-                                <span className="text-xs font-normal ml-0.5">
+                                <span className="ml-0.5 text-xs font-medium">
                                   so'm
                                 </span>
                               </p>
-                              <div className="flex items-center gap-1.5 justify-end mt-0.5">
+                              <div className="flex items-center justify-end gap-1.5 text-xs tabular-nums">
                                 <Calendar
                                   size={10}
-                                  className="text-gray-300 dark:text-gray-600"
+                                  className="size-[11px] shrink-0 text-bp-faint max-md:hidden"
                                 />
-                                <span className="text-[10px] text-gray-400 dark:text-gray-500">
+                                <span className="text-bp-muted">
                                   {dateInfo.primary}
                                 </span>
-                                <span className="text-[10px] text-gray-300 dark:text-gray-600">
+                                <span className="text-bp-faint">
                                   {dateInfo.secondary}
                                 </span>
                               </div>
                             </div>
                             <ChevronRight
                               size={18}
-                              className="text-gray-200 dark:text-gray-700 group-hover:text-purple-400 group-hover:translate-x-1 transition-all"
+                              className="shrink-0 text-bp-faint transition-transform group-hover:translate-x-0.5"
                             />
                           </div>
                         </div>

@@ -1,13 +1,15 @@
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  TrendingUp,
+  LineChart,
   ShoppingCart,
   PackageCheck,
   Wallet,
   ArrowUpRight,
   ArrowDownRight,
+  PieChart,
 } from "../../../shared/ui/icons";
+import { Card, IconTile, PageHeader } from "../../../shared/ui/bp";
 import { useInvestor } from "../../../shared/api/hooks/useInvestor";
 import StatCard from "../components/StatCard";
 import InvestorRevenueChart from "../components/InvestorRevenueChart";
@@ -34,18 +36,15 @@ const InvestorOverview = () => {
   const series = Array.isArray(rev.data) ? rev.data : [];
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4 lg:gap-5">
       {/* Sarlavha + sana filtri */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-white">
-            {t("overviewTitle", "Umumiy ko'rinish")}
-          </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            {t("overviewSubtitle", "Biznes salomatligi — ulushdor ko'rinishi")}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
+      <div className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-center md:justify-between">
+        <PageHeader
+          icon={<PieChart />}
+          title={t("overviewTitle", "Umumiy ko'rinish")}
+          subtitle={t("overviewSubtitle", "Biznes salomatligi — ulushdor ko'rinishi")}
+        />
+        <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row md:flex-wrap md:items-center md:gap-2.5">
           <DateRangeFilter
             from={from}
             to={to}
@@ -59,30 +58,30 @@ const InvestorOverview = () => {
       </div>
 
       {/* KPI kartalari */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 gap-2.5 md:gap-3 lg:grid-cols-4 lg:gap-4">
         <StatCard
-          icon={<TrendingUp className="w-5 h-5" />}
+          icon={<LineChart />}
           label={t("netProfit", "Sof foyda (davr)")}
           value={ovLoading ? "…" : formatMoney(ov.profit)}
-          gradient="from-emerald-500 to-green-600"
+          tone="emerald"
         />
         <StatCard
-          icon={<ShoppingCart className="w-5 h-5" />}
+          icon={<ShoppingCart />}
           label={t("acceptedOrders", "Qabul qilingan buyurtmalar")}
           value={ovLoading ? "…" : ov.acceptedCount ?? 0}
-          gradient="from-blue-500 to-cyan-500"
+          tone="blue"
         />
         <StatCard
-          icon={<PackageCheck className="w-5 h-5" />}
+          icon={<PackageCheck />}
           label={t("soldPaid", "Sotilgan / to'langan")}
           value={ovLoading ? "…" : ov.soldAndPaid ?? 0}
-          gradient="from-indigo-500 to-violet-600"
+          tone="violet"
         />
         <StatCard
-          icon={<Wallet className="w-5 h-5" />}
+          icon={<Wallet />}
           label={t("netCash", "Sof naqd pozitsiya")}
           value={formatMoney(cash.netCashPosition)}
-          gradient="from-purple-500 to-fuchsia-600"
+          tone="rose"
           badge={t("current", "joriy")}
         />
       </div>
@@ -95,29 +94,29 @@ const InvestorOverview = () => {
       />
 
       {/* Buyurtma oqimi qisqacha */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="bg-white dark:bg-[#0E2A3E] p-5 rounded-2xl shadow-sm flex items-center justify-between">
-          <div>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
+      <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 md:gap-4">
+        <Card className="flex items-center justify-between gap-3 p-4 md:p-5">
+          <div className="flex min-w-0 flex-col gap-1">
+            <p className="m-0 text-[13px] text-bp-muted">
               {t("successRate", "Muvaffaqiyat darajasi")}
             </p>
-            <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+            <p className="m-0 text-2xl font-bold tracking-[-0.02em] tabular-nums text-emerald-600 md:text-[26px] dark:text-emerald-300">
               {flow.successRate ?? 0}%
             </p>
           </div>
-          <ArrowUpRight className="w-8 h-8 text-emerald-500" />
-        </div>
-        <div className="bg-white dark:bg-[#0E2A3E] p-5 rounded-2xl shadow-sm flex items-center justify-between">
-          <div>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
+          <IconTile icon={<ArrowUpRight />} tone="emerald" size="lg" />
+        </Card>
+        <Card className="flex items-center justify-between gap-3 p-4 md:p-5">
+          <div className="flex min-w-0 flex-col gap-1">
+            <p className="m-0 text-[13px] text-bp-muted">
               {t("returnRate", "Qaytish / bekor darajasi")}
             </p>
-            <p className="text-2xl font-bold text-rose-500">
+            <p className="m-0 text-2xl font-bold tracking-[-0.02em] tabular-nums text-rose-600 md:text-[26px] dark:text-rose-300">
               {flow.returnRate ?? 0}%
             </p>
           </div>
-          <ArrowDownRight className="w-8 h-8 text-rose-400" />
-        </div>
+          <IconTile icon={<ArrowDownRight />} tone="rose" size="lg" />
+        </Card>
       </div>
     </div>
   );
