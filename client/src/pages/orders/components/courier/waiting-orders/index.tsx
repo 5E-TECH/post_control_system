@@ -27,7 +27,9 @@ import {
   CheckCircle2,
   XCircle,
   Package,
+  MessageSquare,
 } from "../../../../../shared/ui/icons";
+import { Card, TABLE, TONE_SOFT, cx } from "../../../../../shared/ui/bp";
 import { useApiNotification } from "../../../../../shared/hooks/useApiNotification";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
@@ -45,6 +47,14 @@ export type FieldType = {
   comment?: string;
   extraCost?: number;
 };
+
+/* «Okean» jadval katagi (zich: 11 ustun) va sahifalash (namuna: order-view). */
+const TH = "h-10 px-2.5 font-semibold";
+const TD = "px-2.5 py-3";
+const PAGINATION_CLS =
+  "tabular-nums max-md:flex-wrap max-md:justify-center max-md:gap-y-2.5 [&_.ant-pagination-item]:rounded-bp-seg! [&_.ant-pagination-item]:border-bp-line! [&_.ant-pagination-item]:font-semibold [&_.ant-pagination-item-link]:rounded-bp-seg! [&_.ant-pagination-item-link]:border-bp-line! [&_.ant-pagination-item.ant-pagination-item-active]:border-transparent! [&_.ant-pagination-item-active]:bp-primary! [&_.ant-pagination-item-active_a]:text-white! max-sm:[&_.ant-pagination-options]:block! max-md:[&_.ant-pagination-options]:ms-0! max-md:[&_.ant-pagination-options]:basis-full max-md:[&_.ant-pagination-options]:text-center";
+/* Yuklanish skeleti bo'laklari. */
+const SK = "block rounded-md bg-bp-skel";
 
 const WaitingOrders = () => {
   const { t } = useTranslation("orderList");
@@ -363,135 +373,155 @@ const WaitingOrders = () => {
   };
 
   if (isLoading) {
+    // Skelet — kartalar shaklida (dizayn: «yuklanish · telefon»), kompyuterda jadval qatorlari.
     return (
-      <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-8 h-8 animate-spin text-amber-500" />
+      <div className="animate-pulse" aria-hidden="true">
+        <div className="grid gap-3 md:grid-cols-2 lg:hidden">
+          {[0, 1, 2].map((k) => (
+            <div key={k} className="flex flex-col gap-3 rounded-bp-card border border-bp-border bg-bp-card p-3.5 shadow-bp-card">
+              <div className="flex justify-between"><span className={cx(SK, "h-[26px] w-24 rounded-bp-pill")} /><span className={cx(SK, "h-3 w-7")} /></div>
+              <div className="flex items-center gap-3"><span className={cx(SK, "size-10 rounded-[10px]")} /><div className="flex flex-1 flex-col gap-2"><span className={cx(SK, "h-3.5 w-3/5")} /><span className={cx(SK, "h-3 w-2/5")} /></div></div>
+              <span className={cx(SK, "h-3 w-4/5")} />
+              <div className="flex justify-between border-b border-bp-border pb-3"><span className={cx(SK, "h-3 w-28")} /><span className={cx(SK, "h-3.5 w-24")} /></div>
+              <div className="grid grid-cols-2 gap-2"><span className={cx(SK, "h-11 rounded-bp-ctl")} /><span className={cx(SK, "h-11 rounded-bp-ctl")} /></div>
+            </div>
+          ))}
+        </div>
+        <Card className="hidden flex-col gap-5 p-5 lg:flex">
+          {[0, 1, 2, 3, 4].map((k) => (
+            <div key={k} className="flex items-center gap-4"><span className={cx(SK, "size-7 rounded-[10px]")} /><span className={cx(SK, "h-3.5 flex-1")} /><span className={cx(SK, "h-3.5 w-24")} /><span className={cx(SK, "h-8 w-32 rounded-bp-seg")} /></div>
+          ))}
+        </Card>
       </div>
     );
   }
 
   if (orders.length === 0) {
+    // Bo'sh ro'yxat — karta ichida, kichik logotip doirada (dizayn).
     return (
-      <div className="py-12">
+      <Card className="px-6 py-14 [&_img]:mb-3 [&_img]:size-16 [&_img]:rounded-full [&_img]:bg-bp-brand-soft [&_img]:p-4 [&_p]:text-base [&_p]:font-bold [&_p]:text-bp-text">
         <EmptyPage />
-      </div>
+      </Card>
     );
   }
 
   return (
-    <div>
+    <div className="flex flex-col gap-3">
       {/* Qaror banneri — kuryerga Telegram yo'q, bu YAGONA kanal */}
-      <div className="px-3 pt-3 lg:px-0">
-        <ExtraCostDecisionBanner />
-      </div>
+      <ExtraCostDecisionBanner />
 
+      {/* Ro'yxat: telefon/planshetda kartalar, kompyuterda karta ichida jadval + sahifalash */}
+      {/* `overflow-clip` — burchaklar kesiladi, lekin jadval sarlavhasining `sticky` holati buzilmaydi. */}
+      <div className="lg:overflow-clip lg:rounded-bp-card lg:border lg:border-bp-border lg:bg-bp-card lg:shadow-bp-card">
       {/* Mobile Card View */}
-      <div className="lg:hidden p-3 space-y-3">
+      <div className="grid gap-3 md:grid-cols-2 lg:hidden">
         {orders.map((item: any, index: number) => (
           <div
             key={item?.id}
             onClick={() => navigate(`/orders/order-detail/${item.id}`)}
-            className="bg-white dark:bg-[#0E2A3E] rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-800 active:scale-[0.98] transition-transform"
+            className="flex cursor-pointer flex-col gap-3 rounded-bp-card border border-bp-border bg-bp-card p-3.5 text-bp-text shadow-bp-card transition-colors hover:border-bp-line-hover active:bg-bp-row-hover"
           >
             {/* Header: Status + Index */}
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
-                  <Package className="w-3.5 h-3.5" />
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className={cx("inline-flex h-[26px] items-center gap-1.5 rounded-bp-pill px-2.5 text-xs font-semibold", TONE_SOFT.orange)}>
+                  <Package className="size-[13px]" />
                   {st("waiting")}
                 </span>
                 {item?.return_requested && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-medium bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400">
+                  <span className={cx("inline-flex h-[26px] items-center rounded-bp-pill px-2.5 text-xs font-semibold", TONE_SOFT.orange)}>
                     Qaytarish kutilmoqda
                   </span>
                 )}
-                <DeadlineBadge row={deadlineById.get(item?.id)} />
+                <DeadlineBadge row={deadlineById.get(item?.id)} className="min-h-[26px] rounded-bp-pill! px-2.5!" />
               </div>
-              <span className="text-xs text-gray-400">
+              <span className="text-xs text-bp-faint tabular-nums">
                 #{(page - 1) * limit + index + 1}
               </span>
             </div>
 
             {/* Customer Info */}
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center flex-shrink-0">
-                <User className="w-5 h-5 text-white" />
+            <div className="flex items-center gap-3">
+              <div className={cx("flex size-10 flex-shrink-0 items-center justify-center rounded-[10px]", TONE_SOFT.amber)}>
+                <User className="size-5" />
               </div>
-              <div className="flex-1 min-w-0">
-                <h3 className="font-bold text-base text-gray-800 dark:text-white truncate">
+              <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
+                <div className="flex min-w-0 items-center gap-1.5">
+                <h3 className="m-0 min-w-0 truncate text-[15px] font-bold text-bp-text">
                   {item?.customer?.name || "Noma'lum"}
                 </h3>
                 <ReplacementBadge order={item} className="my-0.5" />
+                </div>
                 <a
                   href={`tel:${item?.customer?.phone_number}`}
                   onClick={(e) => e.stopPropagation()}
-                  className="inline-flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-300"
+                  className="-mt-3 inline-flex min-h-9 items-end gap-1.5 self-start pb-[3px] text-[13px] text-bp-muted tabular-nums"
                 >
-                  <Phone className="w-3.5 h-3.5 text-green-500 flex-shrink-0" />
+                  <Phone className="size-[13px] flex-shrink-0 text-bp-ok" />
                   <span>{formatPhone(item?.customer?.phone_number)}</span>
                 </a>
               </div>
             </div>
 
             {/* Info Row */}
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs mb-3">
-              <div className="flex items-center gap-1 text-gray-600 dark:text-gray-300">
-                <MapPin className="w-3.5 h-3.5 text-gray-400" />
-                <span className="truncate max-w-[100px]">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-bp-muted">
+              <div className="flex min-w-0 items-center gap-1">
+                <MapPin className="size-3.5 flex-shrink-0 text-bp-faint" />
+                <span className="max-w-[140px] truncate">
                   {item?.district?.name ||
                     item?.customer?.district?.name ||
                     "-"}
                 </span>
               </div>
-              <div className="flex items-center gap-1 text-gray-600 dark:text-gray-300">
-                <Store className="w-3.5 h-3.5 text-gray-400" />
-                <span className="truncate max-w-[80px]">
+              <div className="flex min-w-0 items-center gap-1">
+                <Store className="size-3.5 flex-shrink-0 text-bp-faint" />
+                <span className="max-w-[130px] truncate">
                   {item?.market?.name || "-"}
                 </span>
               </div>
               <div
-                className={`flex items-center gap-1 px-2 py-0.5 rounded-md ${
+                className={`flex h-[22px] items-center gap-1 rounded-bp-seg px-2 font-semibold ${
                   item?.where_deliver === "address"
-                    ? "bg-orange-100 dark:bg-orange-900/20 text-orange-700 dark:text-orange-400"
-                    : "bg-blue-100 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400"
+                    ? TONE_SOFT.orange
+                    : TONE_SOFT.blue
                 }`}
               >
                 {item?.where_deliver === "address" ? (
-                  <Home className="w-3 h-3" />
+                  <Home className="size-3" />
                 ) : (
-                  <Truck className="w-3 h-3" />
+                  <Truck className="size-3" />
                 )}
                 <span>{t(`${item?.where_deliver}`)}</span>
               </div>
             </div>
 
             {/* Price & Date */}
-            <div className="flex items-center justify-between mb-3 pb-3 border-b border-gray-100 dark:border-gray-700">
-              <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
-                <Calendar className="w-3.5 h-3.5" />
+            <div className="flex items-center justify-between gap-2 border-b border-bp-border pb-3">
+              <div className="flex items-center gap-1 text-xs text-bp-muted tabular-nums">
+                <Calendar className="size-3.5" />
                 <span>{formatDate(item?.created_at)}</span>
               </div>
               <div className="text-right">
-                <p className="font-bold text-amber-600 dark:text-amber-400">
+                <p className="m-0 text-[15px] font-bold tabular-nums text-amber-800 dark:text-amber-300">
                   {formatPrice(item?.total_price)} so'm
                 </p>
               </div>
             </div>
 
             {/* Action Buttons */}
-            <div className="flex gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={(e) => handleSellOrder(e, item)}
-                className="flex-1 h-11 rounded-xl bg-gradient-to-r from-green-500 to-emerald-600 text-white font-medium flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
+                className="bp-focus flex h-11 cursor-pointer items-center justify-center gap-2 rounded-bp-ctl bg-bp-ok-soft font-bold text-bp-ok transition active:scale-[0.98]"
               >
-                <CheckCircle2 className="w-4 h-4" />
+                <CheckCircle2 className="size-[18px]" />
                 Sotish
               </button>
               <button
                 onClick={(e) => handleCancelOrder(e, item)}
-                className="flex-1 h-11 rounded-xl bg-gradient-to-r from-red-500 to-rose-600 text-white font-medium flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
+                className="bp-focus flex h-11 cursor-pointer items-center justify-center gap-2 rounded-bp-ctl border border-bp-danger-line bg-transparent font-bold text-bp-danger transition hover:bg-bp-danger-soft-hover active:scale-[0.98]"
               >
-                <XCircle className="w-4 h-4" />
+                <XCircle className="size-[18px]" />
                 Bekor
               </button>
             </div>
@@ -500,35 +530,35 @@ const WaitingOrders = () => {
       </div>
 
       {/* Desktop Table View */}
-      <div className="hidden lg:block bg-white dark:bg-[#0E2A3E] rounded-xl shadow-sm border border-gray-100 dark:border-gray-800">
-        <table className="w-full table-fixed">
+      <div className="hidden lg:block">
+        <table className={cx(TABLE.table, "table-fixed")}>
           <thead className="sticky top-0 z-20">
-            <tr className="bg-gradient-to-r from-amber-500 to-orange-500 text-white">
-              <th className="px-3 py-3 text-left text-sm font-semibold w-[50px]">
+            <tr className={TABLE.headRow}>
+              <th className={cx(TH, "text-left w-[50px]")}>
                 #
               </th>
-              <th className="px-3 py-3 text-left text-sm font-semibold w-[15%]">
+              <th className={cx(TH, "text-left w-[15%]")}>
                 {t("mijoz")}
               </th>
-              <th className="px-3 py-3 text-left text-sm font-semibold w-[12%]">
+              <th className={cx(TH, "text-left w-[12%]")}>
                 {t("phone")}
               </th>
-              <th className="px-3 py-3 text-left text-sm font-semibold w-[10%]">
+              <th className={cx(TH, "text-left w-[10%]")}>
                 {t("detail.address")}
               </th>
-              <th className="px-3 py-3 text-left text-sm font-semibold w-[10%]">
+              <th className={cx(TH, "text-left w-[10%]")}>
                 {t("market")}
               </th>
-              <th className="px-3 py-3 text-left text-sm font-semibold w-[10%]">
+              <th className={cx(TH, "text-left w-[10%]")}>
                 {t("status")}
               </th>
-              <th className="px-3 py-3 text-right text-sm font-semibold w-[10%]">
+              <th className={cx(TH, "text-right w-[10%]")}>
                 {t("price")}
               </th>
-              <th className="px-3 py-3 text-left text-sm font-semibold w-[9%]">
+              <th className={cx(TH, "text-left w-[9%]")}>
                 {t("delivery")}
               </th>
-              <th className="px-3 py-3 text-left text-sm font-semibold w-[10%]">
+              <th className={cx(TH, "text-left w-[10%]")}>
                 {t("sana")}
               </th>
               {/*
@@ -537,67 +567,67 @@ const WaitingOrders = () => {
                 tor ustunda matn uch qatorga tushib, jadval o'qilmas
                 bo'lib qolgandi.
               */}
-              <th className="px-3 py-3 text-left text-sm font-semibold w-[15%]">
+              <th className={cx(TH, "text-left w-[15%]")}>
                 {t("deadline.columnDeadline")}
               </th>
-              <th className="px-3 py-3 text-center text-sm font-semibold w-[140px]">
+              <th className={cx(TH, "text-center w-[140px]")}>
                 {t("harakat")}
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+          <tbody>
             {orders.map((item: any, index: number) => (
               <tr
                 key={item?.id}
                 onClick={() => navigate(`/orders/order-detail/${item.id}`)}
-                className="hover:bg-amber-50 dark:hover:bg-[#17384F] cursor-pointer transition-colors"
+                className={cx(TABLE.row, "cursor-pointer")}
               >
-                <td className="px-3 py-3 text-sm text-gray-500 dark:text-gray-400">
+                <td className={cx(TD, "text-bp-faint tabular-nums")}>
                   {(page - 1) * limit + index + 1}
                 </td>
-                <td className="px-3 py-3">
-                  <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center flex-shrink-0">
-                      <User className="w-3.5 h-3.5 text-white" />
+                <td className={TD}>
+                  <div className="flex min-w-0 items-center gap-2">
+                    <div className={cx("flex size-7 flex-shrink-0 items-center justify-center rounded-bp-seg", TONE_SOFT.amber)}>
+                      <User className="size-3.5" />
                     </div>
-                    <span className="font-medium text-gray-800 dark:text-white truncate">
+                    <span className="min-w-0 truncate font-semibold text-bp-text">
                       {item?.customer?.name}
                     </span>
                     <ReplacementBadge order={item} />
                   </div>
                 </td>
-                <td className="px-3 py-3 text-sm text-gray-600 dark:text-gray-300">
+                <td className={cx(TD, "text-xs text-bp-muted tabular-nums")}>
                   <span className="truncate block">
                     {formatPhone(item?.customer?.phone_number)}
                   </span>
                 </td>
-                <td className="px-3 py-3 text-sm text-gray-600 dark:text-gray-300">
+                <td className={cx(TD, "text-bp-text")}>
                   <span className="truncate block">
                     {item?.district?.name ||
                       item?.customer?.district?.name ||
                       "-"}
                   </span>
                 </td>
-                <td className="px-3 py-3 text-sm text-gray-600 dark:text-gray-300">
+                <td className={cx(TD, "text-xs text-bp-muted")}>
                   <span className="truncate block">{item?.market?.name}</span>
                 </td>
-                <td className="px-3 py-3">
-                  <span className="inline-flex items-center px-2 py-1 rounded-lg text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
+                <td className={TD}>
+                  <span className={cx("inline-flex h-6 max-w-full items-center truncate rounded-bp-pill px-2.5 text-xs font-semibold", TONE_SOFT.orange)}>
                     {st("waiting")}
                   </span>
                 </td>
-                <td className="px-3 py-3 text-right">
-                  <span className="font-semibold text-gray-800 dark:text-white">
+                <td className={cx(TD, TABLE.num)}>
+                  <span className="font-bold text-bp-text">
                     {formatPrice(item?.total_price)}
                   </span>
                 </td>
-                <td className="px-3 py-3 text-sm text-gray-600 dark:text-gray-300">
+                <td className={cx(TD, "truncate text-bp-muted")}>
                   {t(`${item?.where_deliver}`)}
                 </td>
-                <td className="px-3 py-3 text-sm text-gray-500 dark:text-gray-400">
+                <td className={cx(TD, "text-xs leading-[1.4] text-bp-muted tabular-nums")}>
                   {formatDate(item?.created_at)}
                 </td>
-                <td className="px-3 py-3">
+                <td className={TD}>
                   {/*
                     Muddat nishoni — `safe` holatda KO'RINMAYDI, shuning
                     uchun kataklar ko'pincha bo'sh turadi. Bu ataylab:
@@ -606,17 +636,17 @@ const WaitingOrders = () => {
                   */}
                   <DeadlineBadge row={deadlineById.get(item?.id)} />
                 </td>
-                <td className="px-3 py-3">
+                <td className={TD}>
                   <div className="flex items-center justify-center gap-1.5">
                     <button
                       onClick={(e) => handleSellOrder(e, item)}
-                      className="px-2.5 py-1.5 rounded-lg bg-green-500 hover:bg-green-600 text-white text-xs font-medium transition-colors"
+                      className="bp-focus h-8 cursor-pointer whitespace-nowrap rounded-bp-seg bg-bp-ok-soft px-2.5 text-xs font-bold text-bp-ok transition-opacity hover:opacity-85"
                     >
                       {t("sotish")}
                     </button>
                     <button
                       onClick={(e) => handleCancelOrder(e, item)}
-                      className="px-2.5 py-1.5 rounded-lg border border-red-400 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 text-xs font-medium transition-colors"
+                      className="bp-focus h-8 cursor-pointer whitespace-nowrap rounded-bp-seg border border-bp-danger-line bg-transparent px-2.5 text-xs font-bold text-bp-danger transition-colors hover:bg-bp-danger-soft-hover"
                     >
                       Bekor
                     </button>
@@ -629,30 +659,32 @@ const WaitingOrders = () => {
       </div>
 
       {/* Pagination */}
-      <div className="flex justify-center py-4 border-t border-gray-100 dark:border-gray-800">
+      <div className="flex justify-center pt-3 lg:border-t lg:border-bp-border lg:px-3.5 lg:pb-3.5">
         <Pagination
           showSizeChanger
           current={page}
           total={total}
           pageSize={limit}
           onChange={onChange}
-          className="[&_.ant-pagination-item-active]:bg-amber-500 [&_.ant-pagination-item-active]:border-amber-500"
+          className={PAGINATION_CLS}
         />
+      </div>
       </div>
 
       {/* Popup Modal */}
-      <Popup isShow={isShow} onClose={closePopup}>
-        <div className="w-[95vw] max-w-[420px] bg-white dark:bg-[#0E2A3E] shadow-2xl rounded-2xl relative max-h-[90vh] overflow-hidden flex flex-col">
-          {/* Header with gradient */}
+      <Popup isShow={isShow} onClose={closePopup} sheetOnPhone>
+        <div className="relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[20px] bg-bp-card text-bp-text shadow-bp-pop md:max-h-[90vh] md:w-[420px] md:max-w-[calc(100vw-48px)] md:rounded-2xl md:border md:border-bp-border">
+          {/* Header — och yashil (sotish) / och qizil (bekor qilish) */}
           <div
-            className={`px-5 pt-5 pb-4 ${
+            className={`flex shrink-0 flex-col gap-3 px-4 pb-3.5 pt-2 md:pt-4 ${
               urlType.current === "sell"
-                ? "bg-gradient-to-r from-green-500 to-emerald-600"
-                : "bg-gradient-to-r from-red-500 to-rose-600"
+                ? TONE_SOFT.green
+                : TONE_SOFT.red
             }`}
           >
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-lg font-bold text-white">
+            <span aria-hidden="true" className="mx-auto block h-1 w-9 rounded-full bg-current opacity-30 md:hidden" />
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="m-0 text-lg font-bold">
                 {partleSoldShow
                   ? `Qisman ${urlType.current === "sell" ? "sotish" : "bekor qilish"}`
                   : urlType.current === "sell"
@@ -661,24 +693,24 @@ const WaitingOrders = () => {
               </h2>
               <button
                 onClick={closePopup}
-                className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center text-white hover:bg-white/30 transition-colors"
+                className="bp-focus flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl bg-bp-card transition-opacity hover:opacity-80"
               >
-                <X className="w-5 h-5" />
+                <X className="size-5" />
               </button>
             </div>
 
             {/* Customer Info Card */}
-            <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3">
+            <div className="rounded-bp-in border border-bp-border bg-bp-card p-3">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
-                  <User className="w-6 h-6 text-white" />
+                <div className="flex size-12 flex-shrink-0 items-center justify-center rounded-[10px] bg-current/10">
+                  <User className="size-6" />
                 </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-white truncate">
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <h3 className="m-0 truncate text-[15px] font-bold text-bp-text">
                     {order.current?.customer?.name || "—"}
                   </h3>
-                  <div className="flex items-center gap-1 text-white/80 text-sm">
-                    <Phone className="w-3.5 h-3.5" />
+                  <div className="flex items-center gap-1.5 text-[13px] text-bp-muted tabular-nums">
+                    <Phone className="size-[13px]" />
                     <span>
                       {formatPhone(order.current?.customer?.phone_number) ||
                         "—"}
@@ -686,22 +718,22 @@ const WaitingOrders = () => {
                   </div>
                 </div>
               </div>
-              <div className="flex items-center justify-between mt-3 pt-3 border-t border-white/20">
-                <div className="flex items-center gap-1 text-white/80 text-sm">
-                  <MapPin className="w-3.5 h-3.5" />
+              <div className="mt-3 flex items-end justify-between gap-2 border-t border-bp-border pt-3">
+                <div className="flex min-w-0 items-center gap-1.5 text-[13px] text-bp-muted">
+                  <MapPin className="size-3.5 shrink-0" />
                   <span>
                     {order.current?.district?.name ||
                       order.current?.customer?.district?.name ||
                       "—"}
                   </span>
                 </div>
-                <div className="text-right">
-                  <p className="text-white/70 text-xs">Jami summa</p>
-                  <p className="font-bold text-white text-lg">
+                <div className="shrink-0 text-right">
+                  <p className="m-0 text-xs text-bp-muted">Jami summa</p>
+                  <p className="m-0 text-lg font-bold text-bp-text tabular-nums">
                     {order.current?.total_price
                       ? formatPrice(order.current.total_price)
                       : "0"}{" "}
-                    <span className="text-sm font-normal">so'm</span>
+                    <span className="text-[13px] font-medium">so'm</span>
                   </p>
                 </div>
               </div>
@@ -709,14 +741,14 @@ const WaitingOrders = () => {
           </div>
 
           {/* Scrollable Content */}
-          <div className="flex-1 overflow-y-auto px-5 py-4">
+          <div className="min-h-0 flex-1 overflow-y-auto p-4">
             {/* ALMASHTIRISH (kafolat-swap) — majburiy tasdiq */}
             {urlType.current === "sell" &&
               order.current?.replacement_of_order_id && (
-                <div className="mb-4 rounded-xl border-2 border-amber-400 dark:border-amber-600 bg-amber-50 dark:bg-amber-900/20 overflow-hidden">
-                  <div className="flex items-start gap-2 p-3 bg-amber-100 dark:bg-amber-900/30">
-                    <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
-                    <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
+                <div className="mb-4 overflow-hidden rounded-bp-in border-2 border-amber-600 bg-amber-100 dark:border-amber-300 dark:bg-amber-500/15">
+                  <div className="flex items-start gap-2 bg-amber-200 p-3 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+                    <AlertCircle className="mt-px size-5 flex-shrink-0" />
+                    <p className="m-0 text-sm font-bold leading-[1.4]">
                       ALMASHTIRISH: eski buyurtma
                       {order.current?.replacementOf?.order_number
                         ? ` #${order.current.replacementOf.order_number}`
@@ -724,14 +756,14 @@ const WaitingOrders = () => {
                       mahsulotini mijozdan olib, marketga qaytaring!
                     </p>
                   </div>
-                  <label className="flex items-center gap-3 p-3 cursor-pointer select-none">
+                  <label className="flex min-h-[52px] cursor-pointer select-none items-center gap-3 p-3">
                     <input
                       type="checkbox"
                       checked={oldItemCollected}
                       onChange={(e) => setOldItemCollected(e.target.checked)}
-                      className="w-5 h-5 accent-amber-600 cursor-pointer flex-shrink-0"
+                      className="size-[22px] flex-shrink-0 cursor-pointer accent-amber-600"
                     />
-                    <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
+                    <span className="text-sm font-medium leading-[1.4] text-bp-text">
                       Eski mahsulotni mijozdan oldim (marketga qaytarish uchun)
                     </span>
                   </label>
@@ -744,44 +776,44 @@ const WaitingOrders = () => {
               <button
                 type="button"
                 onClick={() => setPartlySoldShow((p) => !p)}
-                className={`w-full mb-4 p-3 rounded-xl border-2 border-dashed transition-all flex items-center gap-3 ${
+                className={`bp-focus mb-4 flex w-full cursor-pointer items-center gap-3 rounded-bp-in border-2 border-dashed p-3 text-left transition-colors ${
                   partleSoldShow
-                    ? "border-amber-500 bg-amber-50 dark:bg-amber-900/20"
-                    : "border-gray-200 dark:border-gray-700 hover:border-amber-300 dark:hover:border-amber-700"
+                    ? "border-amber-600 bg-amber-100 dark:border-amber-300 dark:bg-amber-500/15"
+                    : "border-bp-border bg-transparent hover:border-bp-line-hover"
                 }`}
               >
                 <div
-                  className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                  className={`flex size-10 flex-shrink-0 items-center justify-center rounded-[10px] ${
                     partleSoldShow
-                      ? "bg-amber-500 text-white"
-                      : "bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400"
+                      ? "bg-amber-600 text-white dark:bg-amber-300 dark:text-bp-card"
+                      : "bg-bp-sub text-bp-muted"
                   }`}
                 >
-                  <AlertCircle className="w-5 h-5" />
+                  <AlertCircle className="size-5" />
                 </div>
-                <div className="text-left flex-1">
+                <div className="flex flex-1 flex-col gap-0.5 text-left">
                   <p
-                    className={`font-medium text-sm ${
+                    className={`m-0 text-sm font-semibold ${
                       partleSoldShow
-                        ? "text-amber-700 dark:text-amber-400"
-                        : "text-gray-700 dark:text-gray-300"
+                        ? "text-amber-800 dark:text-amber-300"
+                        : "text-bp-text"
                     }`}
                   >
                     Qisman sotish
                   </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                  <p className="m-0 text-xs text-bp-muted">
                     Mahsulotlarni alohida tanlash
                   </p>
                 </div>
                 <div
-                  className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                  className={`flex size-5 shrink-0 items-center justify-center rounded-full border-2 ${
                     partleSoldShow
-                      ? "border-amber-500 bg-amber-500"
-                      : "border-gray-300 dark:border-gray-600"
+                      ? "border-amber-600 bg-amber-600 dark:border-amber-300 dark:bg-amber-300"
+                      : "border-bp-faint"
                   }`}
                 >
                   {partleSoldShow && (
-                    <div className="w-2 h-2 rounded-full bg-white" />
+                    <div className="size-2 rounded-full bg-bp-card" />
                   )}
                 </div>
               </button>
@@ -789,22 +821,22 @@ const WaitingOrders = () => {
 
             {/* Partial Sell Items - ONLY FOR SELL */}
             {partleSoldShow && urlType.current === "sell" && (
-              <div className="mb-4 p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl">
-                <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center gap-2">
-                  <Package className="w-4 h-4" />
+              <div className="mb-4 rounded-bp-in bg-bp-sub p-3.5">
+                <p className="m-0 mb-2.5 flex items-center gap-2 text-sm font-semibold text-bp-text">
+                  <Package className="size-4" />
                   Mahsulotlar
                 </p>
                 <div className="space-y-2 max-h-36 overflow-y-auto">
                   {orderItemInfo.map((item, index) => (
                     <div
                       key={item.product_id}
-                      className="flex items-center gap-3 p-2.5 bg-white dark:bg-gray-800 rounded-lg shadow-sm"
+                      className="flex items-center gap-2.5 rounded-bp-seg bg-bp-card p-2.5"
                     >
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-gray-800 dark:text-white truncate">
+                      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <p className="m-0 truncate text-sm font-medium text-bp-text">
                           {item.name}
                         </p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                        <p className="m-0 text-xs text-bp-muted">
                           Max: {item.maxQuantity} ta
                         </p>
                       </div>
@@ -819,11 +851,11 @@ const WaitingOrders = () => {
                               0,
                             ) <= 1
                           }
-                          className="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center disabled:opacity-30 active:scale-95 transition-transform"
+                          className="bp-focus flex size-10 cursor-pointer items-center justify-center rounded-bp-seg bg-bp-sub text-bp-muted transition-transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-35"
                         >
-                          <Minus className="w-4 h-4 text-gray-600 dark:text-gray-300" />
+                          <Minus className="size-4" />
                         </button>
-                        <span className="w-10 text-center font-bold text-gray-800 dark:text-white text-lg">
+                        <span className="w-9 text-center text-lg font-bold text-bp-text tabular-nums">
                           {item.quantity}
                         </span>
                         <button
@@ -832,9 +864,9 @@ const WaitingOrders = () => {
                           disabled={
                             item.quantity >= (item.maxQuantity ?? Infinity)
                           }
-                          className="w-9 h-9 rounded-lg bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 flex items-center justify-center disabled:opacity-30 active:scale-95 transition-transform"
+                          className="bp-focus flex size-10 cursor-pointer items-center justify-center rounded-bp-seg bg-bp-ok-soft text-bp-ok transition-transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-35"
                         >
-                          <Plus className="w-4 h-4" />
+                          <Plus className="size-4" />
                         </button>
                       </div>
                     </div>
@@ -842,12 +874,12 @@ const WaitingOrders = () => {
                 </div>
 
                 <div className="mt-4">
-                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
-                    To'lov summasi <span className="text-red-500">*</span>
+                  <label className="mb-2 block text-sm font-medium text-bp-text">
+                    To'lov summasi <span className="text-bp-bad">*</span>
                   </label>
                   <div className="relative">
                     <Input
-                      className="h-12 rounded-xl text-lg font-semibold pr-16"
+                      className="h-12 rounded-bp-ctl! pr-16! text-[17px]! font-semibold tabular-nums"
                       placeholder="0"
                       value={totalPrice}
                       onChange={(e) => {
@@ -858,7 +890,7 @@ const WaitingOrders = () => {
                         setTotalPrice(formatted);
                       }}
                     />
-                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 font-medium">
+                    <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 font-medium text-bp-faint">
                       so'm
                     </span>
                   </div>
@@ -908,10 +940,10 @@ const WaitingOrders = () => {
                   parsedExtra > maxExtraCost && maxExtraCost > 0;
 
                 return (
-                  <div className="mb-4">
-                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3 flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                        <Plus className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                  <div className="mb-4 flex flex-col gap-2.5">
+                    <label className="flex items-center gap-2 text-sm font-medium text-bp-text">
+                      <div className={cx("flex size-7 shrink-0 items-center justify-center rounded-bp-seg", TONE_SOFT.blue)}>
+                        <Plus className="size-4" />
                       </div>
                       Qo'shimcha to'lov
                     </label>
@@ -932,25 +964,25 @@ const WaitingOrders = () => {
                             raw ? Number(raw) : undefined,
                           );
                         }}
-                        className={`w-full h-14 px-4 pr-16 rounded-xl text-lg font-semibold bg-white dark:bg-[#113049] border text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent ${
+                        className={`h-14 w-full rounded-bp-ctl border bg-bp-card px-4 pr-16 text-lg font-semibold text-bp-text tabular-nums outline-none transition placeholder:text-bp-faint ${
                           isOverLimit
-                            ? "border-red-400 focus:ring-red-400"
-                            : "border-gray-200 dark:border-gray-600 focus:ring-blue-500"
+                            ? "border-bp-danger shadow-bp-ring-bad"
+                            : "border-bp-line hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring"
                         }`}
                       />
-                      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 font-medium text-base">
+                      <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-base font-medium text-bp-faint">
                         so'm
                       </span>
                     </div>
                     {maxExtraCost > 0 && (
                       <div
-                        className={`mt-2 flex items-start gap-2 text-xs rounded-lg px-3 py-2 ${
+                        className={`flex items-start gap-2 rounded-bp-seg px-3 py-2 text-xs leading-[1.4] ${
                           isOverLimit
-                            ? "bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400"
-                            : "bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400"
+                            ? "bg-bp-bad-soft text-bp-bad"
+                            : "bg-bp-warn-soft text-bp-warn"
                         }`}
                       >
-                        <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                        <AlertCircle className="size-4 shrink-0" />
                         <span>
                           {isOverLimit
                             ? `Limit oshib ketdi! Maks ortiqcha xarajat: ${maxExtraCost.toLocaleString("uz-UZ")} so'm`
@@ -959,8 +991,8 @@ const WaitingOrders = () => {
                       </div>
                     )}
                     {isSell && !isCenter && parsedExtra > 0 && (
-                      <div className="mt-2 flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600 dark:bg-red-900/20 dark:text-red-400">
-                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                      <div className="flex items-start gap-2 rounded-bp-seg bg-bp-bad-soft px-3 py-2 text-xs leading-[1.4] text-bp-bad">
+                        <AlertCircle className="size-4 shrink-0" />
                         <span>
                           Uyga yetkaziladigan buyurtmada qo'shimcha xarajat
                           yozib bo'lmaydi — uy tarifi allaqachon yuqori.
@@ -982,31 +1014,19 @@ const WaitingOrders = () => {
               })()}
 
               {/* Izoh */}
-              <div className="mb-2">
-                <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3 flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
-                    <svg
-                      className="w-4 h-4 text-purple-600 dark:text-purple-400"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"
-                      />
-                    </svg>
+              <div className="mb-1">
+                <label className="mb-2.5 flex items-center gap-2 text-sm font-medium text-bp-text">
+                  <div className="flex size-7 shrink-0 items-center justify-center rounded-bp-seg bg-bp-brand-soft text-bp-brand-ink">
+                    <MessageSquare className="size-4" />
                   </div>
                   Izoh
-                  <span className="text-xs text-gray-400 font-normal">
+                  <span className="text-xs font-normal text-bp-faint">
                     (ixtiyoriy)
                   </span>
                 </label>
                 <Form.Item name="comment" className="mb-0">
                   <Input.TextArea
-                    className="!rounded-xl !bg-white dark:!bg-[#113049] !border-gray-200 dark:!border-gray-600 dark:!text-white !min-h-[100px] !text-base !p-4"
+                    className="min-h-[100px]! rounded-bp-ctl! border-bp-line! bg-bp-card! px-4! py-3.5! text-[15px]! text-bp-text! placeholder:text-bp-faint! hover:border-bp-line-hover! focus:border-bp-focus! focus:shadow-bp-ring!"
                     placeholder="Izoh yozing..."
                     rows={3}
                     style={{ resize: "none" }}
@@ -1017,7 +1037,7 @@ const WaitingOrders = () => {
           </div>
 
           {/* Fixed Bottom Button - Single Full Width */}
-          <div className="px-5 py-4 border-t border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
+          <div className="shrink-0 border-t border-bp-border bg-bp-strip px-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-3 md:pb-4">
             {(() => {
               const blockReplacement =
                 urlType.current === "sell" &&
@@ -1029,22 +1049,22 @@ const WaitingOrders = () => {
               type="button"
               onClick={() => form.submit()}
               disabled={disabled}
-              className={`w-full h-14 rounded-xl font-semibold text-base flex items-center justify-center gap-2 transition-all active:scale-[0.98] ${
+              className={`bp-focus flex h-14 w-full cursor-pointer items-center justify-center gap-2 rounded-bp-ctl text-base font-semibold transition-colors active:scale-[0.98] ${
                 urlType.current === "sell"
-                  ? "bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-lg shadow-green-500/25"
-                  : "bg-gradient-to-r from-red-500 to-rose-600 text-white shadow-lg shadow-red-500/25"
+                  ? "bp-primary shadow-bp-brand hover:bg-bp-primary-hover"
+                  : "bg-bp-danger-fill text-white hover:bg-bp-danger-hover"
               } ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
             >
               {getIsPending() ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
+                <Loader2 className="size-5 animate-spin" />
               ) : urlType.current === "sell" ? (
                 <>
-                  <CheckCircle2 className="w-5 h-5" />
+                  <CheckCircle2 className="size-5" />
                   Sotish
                 </>
               ) : (
                 <>
-                  <XCircle className="w-5 h-5" />
+                  <XCircle className="size-5" />
                   Bekor qilish
                 </>
               )}

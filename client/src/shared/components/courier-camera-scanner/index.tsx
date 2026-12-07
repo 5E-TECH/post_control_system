@@ -126,7 +126,7 @@ export function CourierCameraScanner({
         <button
           type="button"
           onClick={onClose}
-          className="w-11 h-11 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white active:scale-90 transition-all"
+          className="bp-focus w-11 h-11 rounded-bp-ctl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white active:scale-90 transition-all"
         >
           <X className="w-5 h-5" />
         </button>
@@ -141,9 +141,9 @@ export function CourierCameraScanner({
         <button
           type="button"
           onClick={() => setTorchOn((v) => !v)}
-          className={`w-11 h-11 rounded-xl backdrop-blur-md border flex items-center justify-center transition-all active:scale-90 ${
+          className={`bp-focus w-11 h-11 rounded-bp-ctl backdrop-blur-md border flex items-center justify-center transition-all active:scale-90 ${
             torchOn
-              ? "bg-yellow-500/30 border-yellow-500/50 text-yellow-400"
+              ? "bg-amber-500/30 border-amber-400/60 text-amber-300"
               : "bg-white/10 border-white/20 text-white"
           }`}
         >
@@ -153,7 +153,7 @@ export function CourierCameraScanner({
 
       {/* Camera */}
       <div className="flex-1 flex flex-col items-center justify-center px-4 pb-6">
-        <p className="text-gray-300 text-sm text-center mb-4 max-w-xs">
+        <p className="text-white/75 text-sm text-center mb-4 max-w-xs">
           {hint}
         </p>
 
@@ -182,11 +182,11 @@ export function CourierCameraScanner({
                 <Camera className="w-8 h-8 text-red-500" />
               </div>
               <p className="text-white font-semibold mb-2">{error}</p>
-              <p className="text-gray-400 text-xs mb-5">{errorHint}</p>
+              <p className="text-white/60 text-xs mb-5">{errorHint}</p>
               <button
                 type="button"
                 onClick={() => setError("")}
-                className="flex items-center gap-2 px-5 py-3 bg-emerald-600 text-white font-medium rounded-xl active:scale-95 transition-all"
+                className="bp-focus bp-primary flex h-12 items-center gap-2 px-5 font-semibold rounded-bp-ctl active:scale-95 transition-all hover:bg-bp-primary-hover"
               >
                 <RefreshCw className="w-4 h-4" />
                 Qayta urinish
@@ -210,7 +210,7 @@ export function CourierCameraScanner({
         <button
           type="button"
           onClick={onClose}
-          className="mt-4 w-full max-w-sm h-12 rounded-xl bg-white/10 border border-white/20 text-white font-medium active:scale-[0.98] transition-all"
+          className="bp-focus mt-4 w-full max-w-sm h-12 rounded-bp-ctl bg-white/10 border border-white/20 text-white font-semibold active:scale-[0.98] transition-all"
         >
           Skanerlashni yakunlash
         </button>
