@@ -34,7 +34,7 @@ const steps = [
 export default function ShippingActivity() {
   return (
     <div className="mx-auto p-6">
-      <h2 className="text-[18px] font-medium text-[#0F2233E5] mb-6 dark:text-[#E6F1F7E5]">
+      <h2 className="mb-6 text-lg font-bold tracking-[-0.02em] text-bp-text">
         Shipping activity
       </h2>
 
@@ -43,22 +43,22 @@ export default function ShippingActivity() {
           <div key={index} className="flex items-start gap-4">
             {/* Line + Dot */}
             <div className="relative flex flex-col items-center">
-              <span className="w-3 h-3 rounded-full bg-purple-500 relative z-10"></span>
+              <span className="relative z-10 size-3 rounded-full bg-bp-primary"></span>
               {index !== steps.length - 2 &&  index !== steps.length - 1 && (
-                <span className="absolute top-5  left-1.4 w-0.5 h-[42px] bg-purple-300"></span>
+                <span className="absolute left-1.4 top-5 h-[42px] w-0.5 bg-bp-border"></span>
               )}
             </div>
 
             {/* Content */}
             <div className="flex-1 gap-1">
-              <h3 className="text-[15px] text-[#0F2233E5] font-medium dark:text-[#E6F1F7E5]">
+              <h3 className="m-0 text-[15px] font-semibold text-bp-text">
                 {step.title}
               </h3>
-              <p className="text-[15px] text-[#0F2233E5] dark:text-[#E6F1F7B2]">{step.description}</p>
+              <p className="m-0 text-sm text-bp-muted">{step.description}</p>
             </div>
 
             {/* Time */}
-            <div className="text-[13px] text-[#0F223366] whitespace-nowrap dark:text-[#E6F1F766]">
+            <div className="bp-num whitespace-nowrap text-[13px] text-bp-faint">
               {step.time}
             </div>
           </div>

@@ -18,18 +18,19 @@ import {
   Warehouse,
   PackageCheck,
 } from "../../../../shared/ui/icons";
+import { TONE_SOFT } from "../../../../shared/ui/bp";
 
 const actionConfig: Record<string, { icon: any; color: string; ringColor: string; label: string }> = {
   created: {
     icon: Package,
-    color: "text-blue-500 bg-blue-100 dark:bg-blue-900/30",
-    ringColor: "ring-blue-200 dark:ring-blue-900/50",
+    color: "text-blue-600 bg-blue-100 dark:bg-blue-500/15 dark:text-blue-300",
+    ringColor: "ring-blue-100 dark:ring-blue-500/20",
     label: "Yaratildi",
   },
   status_change: {
     icon: ArrowRight,
-    color: "text-purple-500 bg-purple-100 dark:bg-purple-900/30",
-    ringColor: "ring-purple-200 dark:ring-purple-900/50",
+    color: TONE_SOFT.violet,
+    ringColor: "ring-bp-border",
     label: "Holat o'zgardi",
   },
   /*
@@ -40,118 +41,118 @@ const actionConfig: Record<string, { icon: any; color: string; ringColor: string
   */
   center_received: {
     icon: Warehouse,
-    color: "text-sky-500 bg-sky-100 dark:bg-sky-900/30",
-    ringColor: "ring-sky-200 dark:ring-sky-900/50",
+    color: "text-sky-600 bg-sky-100 dark:bg-sky-500/15 dark:text-sky-300",
+    ringColor: "ring-sky-100 dark:ring-sky-500/20",
     label: "Viloyatdan markazga qabul qilindi",
   },
   market_handover: {
     icon: PackageCheck,
-    color: "text-zinc-500 bg-zinc-100 dark:bg-zinc-800",
-    ringColor: "ring-zinc-200 dark:ring-zinc-800",
+    color: "text-zinc-600 bg-zinc-100 dark:bg-zinc-500/25 dark:text-zinc-300",
+    ringColor: "ring-zinc-100 dark:ring-zinc-500/20",
     label: "Marketga topshirildi",
   },
   handover_escalated: {
     icon: AlertTriangle,
-    color: "text-red-500 bg-red-100 dark:bg-red-900/30",
-    ringColor: "ring-red-200 dark:ring-red-900/50",
+    color: "text-red-600 bg-red-100 dark:bg-red-500/15 dark:text-red-300",
+    ringColor: "ring-red-100 dark:ring-red-500/20",
     label: "Market olib ketmadi — eskalatsiya",
   },
   sold: {
     icon: CheckCircle,
-    color: "text-green-500 bg-green-100 dark:bg-green-900/30",
-    ringColor: "ring-green-200 dark:ring-green-900/50",
+    color: "text-green-600 bg-green-100 dark:bg-green-500/15 dark:text-green-300",
+    ringColor: "ring-green-100 dark:ring-green-500/20",
     label: "Sotildi",
   },
   partly_sold: {
     icon: DollarSign,
-    color: "text-teal-500 bg-teal-100 dark:bg-teal-900/30",
-    ringColor: "ring-teal-200 dark:ring-teal-900/50",
+    color: "text-teal-600 bg-teal-100 dark:bg-teal-500/15 dark:text-teal-300",
+    ringColor: "ring-teal-100 dark:ring-teal-500/20",
     label: "Qisman sotildi",
   },
   payment: {
     icon: DollarSign,
-    color: "text-emerald-500 bg-emerald-100 dark:bg-emerald-900/30",
-    ringColor: "ring-emerald-200 dark:ring-emerald-900/50",
+    color: "text-emerald-600 bg-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-300",
+    ringColor: "ring-emerald-100 dark:ring-emerald-500/20",
     label: "To'lov",
   },
   cancelled: {
     icon: XCircle,
-    color: "text-red-500 bg-red-100 dark:bg-red-900/30",
-    ringColor: "ring-red-200 dark:ring-red-900/50",
+    color: "text-red-600 bg-red-100 dark:bg-red-500/15 dark:text-red-300",
+    ringColor: "ring-red-100 dark:ring-red-500/20",
     label: "Bekor qilindi",
   },
   rollback: {
     icon: RotateCcw,
-    color: "text-amber-500 bg-amber-100 dark:bg-amber-900/30",
-    ringColor: "ring-amber-200 dark:ring-amber-900/50",
+    color: "text-amber-600 bg-amber-100 dark:bg-amber-500/15 dark:text-amber-300",
+    ringColor: "ring-amber-100 dark:ring-amber-500/20",
     label: "Qaytarildi",
   },
   deleted: {
     icon: Trash2,
-    color: "text-red-600 bg-red-100 dark:bg-red-900/30",
-    ringColor: "ring-red-200 dark:ring-red-900/50",
+    color: "text-red-600 bg-red-100 dark:bg-red-500/15 dark:text-red-300",
+    ringColor: "ring-red-100 dark:ring-red-500/20",
     label: "O'chirildi",
   },
   return_requested: {
     icon: AlertTriangle,
-    color: "text-orange-500 bg-orange-100 dark:bg-orange-900/30",
-    ringColor: "ring-orange-200 dark:ring-orange-900/50",
+    color: "text-orange-600 bg-orange-100 dark:bg-orange-500/15 dark:text-orange-300",
+    ringColor: "ring-orange-100 dark:ring-orange-500/20",
     label: "Qaytarish so'rovi",
   },
   updated: {
     icon: Edit3,
-    color: "text-indigo-500 bg-indigo-100 dark:bg-indigo-900/30",
-    ringColor: "ring-indigo-200 dark:ring-indigo-900/50",
+    color: TONE_SOFT.violet,
+    ringColor: "ring-bp-border",
     label: "Yangilandi",
   },
   dispatched: {
     icon: Package,
-    color: "text-blue-500 bg-blue-100 dark:bg-blue-900/30",
-    ringColor: "ring-blue-200 dark:ring-blue-900/50",
+    color: "text-blue-600 bg-blue-100 dark:bg-blue-500/15 dark:text-blue-300",
+    ringColor: "ring-blue-100 dark:ring-blue-500/20",
     label: "LDG'ga yuborildi",
   },
   ldg_mismatch: {
     icon: AlertTriangle,
-    color: "text-red-500 bg-red-100 dark:bg-red-900/30",
-    ringColor: "ring-red-200 dark:ring-red-900/50",
+    color: "text-red-600 bg-red-100 dark:bg-red-500/15 dark:text-red-300",
+    ringColor: "ring-red-100 dark:ring-red-500/20",
     label: "LDG nomuvofiqligi",
   },
   mismatch_resolved: {
     icon: CheckCircle,
-    color: "text-green-500 bg-green-100 dark:bg-green-900/30",
-    ringColor: "ring-green-200 dark:ring-green-900/50",
+    color: "text-green-600 bg-green-100 dark:bg-green-500/15 dark:text-green-300",
+    ringColor: "ring-green-100 dark:ring-green-500/20",
     label: "Nomuvofiqlik hal qilindi",
   },
   courier_changed: {
     icon: RotateCcw,
-    color: "text-indigo-500 bg-indigo-100 dark:bg-indigo-900/30",
-    ringColor: "ring-indigo-200 dark:ring-indigo-900/50",
+    color: TONE_SOFT.violet,
+    ringColor: "ring-bp-border",
     label: "Kuryer o'zgartirildi",
   },
   reassigned: {
     icon: RotateCcw,
-    color: "text-purple-500 bg-purple-100 dark:bg-purple-900/30",
-    ringColor: "ring-purple-200 dark:ring-purple-900/50",
+    color: TONE_SOFT.violet,
+    ringColor: "ring-bp-border",
     label: "Qayta biriktirildi",
   },
   return_approved: {
     icon: CheckCircle,
-    color: "text-green-500 bg-green-100 dark:bg-green-900/30",
-    ringColor: "ring-green-200 dark:ring-green-900/50",
+    color: "text-green-600 bg-green-100 dark:bg-green-500/15 dark:text-green-300",
+    ringColor: "ring-green-100 dark:ring-green-500/20",
     label: "Qaytarish tasdiqlandi",
   },
   return_rejected: {
     icon: XCircle,
-    color: "text-red-500 bg-red-100 dark:bg-red-900/30",
-    ringColor: "ring-red-200 dark:ring-red-900/50",
+    color: "text-red-600 bg-red-100 dark:bg-red-500/15 dark:text-red-300",
+    ringColor: "ring-red-100 dark:ring-red-500/20",
     label: "Qaytarish rad etildi",
   },
 };
 
 const defaultConfig = {
   icon: Clock,
-  color: "text-gray-500 bg-gray-100 dark:bg-gray-800",
-  ringColor: "ring-gray-200 dark:ring-gray-700",
+  color: "bg-bp-sub text-bp-muted",
+  ringColor: "ring-bp-border",
   label: "Harakat",
 };
 
@@ -199,12 +200,11 @@ const SOURCE_LABELS: Record<string, string> = {
   telegram_bot: "Bot orqali",
 };
 const SOURCE_BADGE: Record<string, string> = {
-  manual:
-    "bg-gray-100 text-gray-700 dark:bg-gray-700/40 dark:text-gray-200 border-gray-200 dark:border-gray-600",
-  ai: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300 border-purple-200 dark:border-purple-700",
-  bot: "bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300 border-sky-200 dark:border-sky-700",
+  manual: "border-transparent bg-bp-sub text-bp-text",
+  ai: `border-transparent ${TONE_SOFT.violet}`,
+  bot: "border-transparent bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300",
   telegram_bot:
-    "bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300 border-sky-200 dark:border-sky-700",
+    "border-transparent bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300",
 };
 
 // *_id yoniga *_name kelganda, xom UUID qatorini yashiramiz.
@@ -389,55 +389,55 @@ const OrderTracking = ({ orderId }: { orderId: string }) => {
 
   const getRoleBadge = (role: string) => {
     const styles: Record<string, string> = {
-      superadmin: "bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400",
-      admin: "bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400",
-      registrator: "bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400",
-      courier: "bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400",
-      market: "bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400",
-      operator: "bg-cyan-100 text-cyan-600 dark:bg-cyan-900/30 dark:text-cyan-400",
-      logist: "bg-pink-100 text-pink-600 dark:bg-pink-900/30 dark:text-pink-400",
+      superadmin: TONE_SOFT.red,
+      admin: TONE_SOFT.violet,
+      registrator: TONE_SOFT.blue,
+      courier: TONE_SOFT.amber,
+      market: TONE_SOFT.green,
+      operator: TONE_SOFT.teal,
+      logist: TONE_SOFT.rose,
     };
-    return styles[role] || "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400";
+    return styles[role] || TONE_SOFT.neutral;
   };
 
   if (isLoading) {
     return (
-      <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-8 flex items-center justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-purple-500" />
+      <div className="flex items-center justify-center rounded-bp-card border border-bp-border bg-bp-card p-8 shadow-bp-card">
+        <Loader2 className="size-6 animate-spin text-bp-brand" />
       </div>
     );
   }
 
   if (logs.length === 0) {
     return (
-      <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-6 text-center">
-        <Clock className="w-10 h-10 mx-auto text-gray-300 dark:text-gray-600 mb-2" />
-        <p className="text-sm text-gray-500 dark:text-gray-400">Tracking tarix topilmadi</p>
+      <div className="rounded-bp-card border border-bp-border bg-bp-card p-6 text-center shadow-bp-card">
+        <Clock className="mx-auto mb-2 size-10 text-bp-faint opacity-60" />
+        <p className="m-0 text-sm text-bp-muted">Tracking tarix topilmadi</p>
       </div>
     );
   }
 
   return (
-    <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm overflow-hidden">
+    <div className="overflow-hidden rounded-bp-card border border-bp-border bg-bp-card text-bp-text shadow-bp-card">
       {/* Header */}
-      <div className="p-4 border-b border-gray-100 dark:border-gray-700/50 flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
-            <ShieldCheck className="w-5 h-5 text-white" />
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-bp-border px-5 py-4 max-md:px-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="bp-primary flex size-[38px] shrink-0 items-center justify-center rounded-[10px]">
+            <ShieldCheck className="size-[18px]" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="font-semibold text-gray-800 dark:text-white">Tracking tarix</h3>
-              <span className="text-[10px] px-1.5 py-0.5 rounded font-medium bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400">
+          <div className="flex min-w-0 flex-col">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="m-0 text-base font-bold tracking-[-0.02em] text-bp-text">Tracking tarix</h3>
+              <span className="inline-flex h-5 items-center rounded-bp-pill bg-bp-bad-soft px-1.5 text-[10px] font-semibold text-bp-bad max-md:h-6 max-md:px-2 max-md:text-xs">
                 Faqat admin
               </span>
             </div>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
-              {logs.length} ta yozuv — eskidan yangiga (chapdan o'ngga)
+            <p className="m-0 text-xs text-bp-muted">
+              {logs.length} ta yozuv — eskidan yangiga <span className="hidden lg:inline">(chapdan o'ngga)</span><span className="lg:hidden">(yuqoridan pastga)</span>
             </p>
           </div>
         </div>
-        <div className="text-[11px] text-gray-400 dark:text-gray-500 italic flex items-center gap-1">
+        <div className="hidden items-center gap-1 text-[11px] italic text-bp-faint lg:flex">
           <span>🖱️ Sichqoncha bilan ushlab tortib scroll qiling</span>
         </div>
       </div>
@@ -450,16 +450,17 @@ const OrderTracking = ({ orderId }: { orderId: string }) => {
         onMouseUp={stopDragging}
         onMouseLeave={stopDragging}
         onClickCapture={onClickCapture}
-        className={`order-tracking-scroll overflow-x-auto overflow-y-hidden select-none ${
-          isDragging ? "cursor-grabbing" : "cursor-grab"
+        className={`order-tracking-scroll lg:select-none lg:overflow-x-auto lg:overflow-y-hidden ${
+          isDragging ? "lg:cursor-grabbing" : "lg:cursor-grab"
         }`}
         style={{ scrollBehavior: isDragging ? "auto" : "smooth" }}
       >
-        <div className="relative px-6 py-6 min-w-max">
+        <div className="relative px-4 pt-4 md:px-5 lg:min-w-max lg:px-6 lg:pb-6 lg:pt-5">
           {/* Horizontal timeline line — kartochkalar tepasidagi ikon markazi orqali */}
-          <div className="absolute left-6 right-6 top-[52px] h-0.5 bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 dark:from-gray-700 dark:via-gray-600 dark:to-gray-700" />
+          <div className="absolute left-6 right-6 top-[59px] hidden h-0.5 bg-bp-border lg:block" />
 
-          <div className="flex items-start gap-4 relative">
+          {/* Planshet va telefonda — tik lenta (yuqoridan pastga), kompyuterda — gorizontal */}
+          <div className="relative flex flex-col lg:flex-row lg:items-start lg:gap-4">
             {logs.map((log: any, idx: number) => {
               const config = actionConfig[log.action] || defaultConfig;
               const Icon = config.icon;
@@ -479,32 +480,38 @@ const OrderTracking = ({ orderId }: { orderId: string }) => {
               return (
                 <div
                   key={log.id || idx}
-                  className="flex flex-col items-center w-[280px] flex-shrink-0"
+                  className="group grid grid-cols-[40px_minmax(0,1fr)] grid-rows-[auto_auto_1fr] gap-x-3 lg:flex lg:w-[244px] lg:shrink-0 lg:flex-col lg:items-center"
                 >
                   {/* Step number */}
-                  <span className="text-[10px] font-semibold text-gray-400 dark:text-gray-500 mb-1">
+                  <span className="col-start-1 row-start-2 mt-1 text-center text-xs font-bold text-bp-faint lg:mb-1 lg:mt-0 lg:text-[10px]">
                     #{idx + 1}
                   </span>
 
                   {/* Icon — timeline line ustida */}
                   <div
-                    className={`relative z-10 w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ring-4 ring-white dark:ring-[#0E2A3E] ${config.color}`}
+                    className={`relative z-10 col-start-1 row-start-1 flex size-10 shrink-0 items-center justify-center rounded-[10px] lg:ring-4 lg:ring-bp-card ${config.color}`}
                   >
-                    <Icon className="w-5 h-5" />
+                    <Icon className="size-5" />
                   </div>
+
+                  {/* Tik lentadagi bog'lovchi chiziq (faqat planshet/telefon) */}
+                  <span
+                    aria-hidden="true"
+                    className="col-start-1 row-start-3 my-1 w-0.5 justify-self-center rounded-full bg-bp-border group-last:hidden lg:hidden"
+                  />
 
                   {/* Card */}
                   <div
-                    className={`mt-3 w-full rounded-xl border bg-gray-50/60 dark:bg-gray-800/40 border-gray-200 dark:border-gray-700/60 p-3 ring-1 ${config.ringColor}`}
+                    className={`col-start-2 row-span-3 row-start-1 mb-4 flex min-w-0 flex-col gap-2 rounded-bp-in border border-bp-border bg-bp-card-2 p-3 ring-1 lg:mb-0 lg:mt-3 lg:w-full ${config.ringColor}`}
                   >
                     {/* Action label + manba badge */}
-                    <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
-                      <span className="text-[11px] px-2 py-0.5 rounded-md font-semibold bg-white dark:bg-gray-900/50 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <span className="inline-flex h-[22px] items-center rounded-bp-pill border border-bp-border bg-bp-card px-2 text-[11px] font-semibold text-bp-text max-md:h-6 max-md:text-xs">
                         {config.label}
                       </span>
                       {createdSource && (
                         <span
-                          className={`text-[10px] px-2 py-0.5 rounded-md font-bold border ${
+                          className={`inline-flex h-5 items-center rounded-bp-pill border px-2 text-[10px] font-bold max-md:h-6 max-md:text-xs ${
                             SOURCE_BADGE[createdSource] || SOURCE_BADGE.manual
                           }`}
                           title="Buyurtma qanday yaratilgani"
@@ -514,31 +521,31 @@ const OrderTracking = ({ orderId }: { orderId: string }) => {
                       )}
                     </div>
 
-                    <p className="text-[10px] text-gray-400 dark:text-gray-500 mb-2 font-mono">
+                    <p className="m-0 font-mono text-[10px] text-bp-faint max-md:text-xs">
                       {formatDate(log.created_at)}
                     </p>
 
                     {/* JAVOBGAR — kim bajargan (yorqin, ko'zga tashlanadigan) */}
                     <div
-                      className={`mb-2 p-2 rounded-lg border-l-4 ${
+                      className={`rounded-bp-ctl border-l-[3px] p-2 ${
                         log.user_name || log.user_id
-                          ? "bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 border-indigo-500 dark:border-indigo-400"
-                          : "bg-gray-50 dark:bg-gray-800/40 border-gray-300 dark:border-gray-600"
+                          ? "border-bp-focus bg-bp-brand-soft"
+                          : "border-bp-line bg-bp-sub"
                       }`}
                     >
-                      <p className="text-[9px] uppercase tracking-wide font-bold text-indigo-600 dark:text-indigo-400 mb-1 flex items-center gap-1">
-                        <User className="w-3 h-3" />
+                      <p className="m-0 mb-1 flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.06em] text-bp-brand-ink max-md:text-xs">
+                        <User className="size-3 shrink-0" />
                         Javobgar foydalanuvchi
                       </p>
                       {log.user_name ? (
                         <>
-                          <p className="text-xs font-bold text-gray-900 dark:text-white truncate" title={log.user_name}>
+                          <p className="m-0 truncate text-xs font-bold text-bp-text" title={log.user_name}>
                             {log.user_name}
                           </p>
-                          <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                          <div className="mt-1 flex flex-wrap items-center gap-1.5">
                             {log.user_role && (
                               <span
-                                className={`text-[10px] px-1.5 py-0.5 rounded font-semibold uppercase ${getRoleBadge(
+                                className={`inline-flex h-[18px] items-center rounded-bp-pill px-1.5 text-[10px] font-semibold uppercase max-md:h-5 max-md:text-xs ${getRoleBadge(
                                   log.user_role,
                                 )}`}
                               >
@@ -548,7 +555,7 @@ const OrderTracking = ({ orderId }: { orderId: string }) => {
                             {log.user_phone && (
                               <a
                                 href={`tel:${log.user_phone}`}
-                                className="text-[10px] text-indigo-600 dark:text-indigo-400 hover:underline font-medium"
+                                className="bp-num text-[10px] font-semibold text-bp-brand-ink hover:underline max-md:text-xs"
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 {formatPhone(log.user_phone)}
@@ -558,12 +565,12 @@ const OrderTracking = ({ orderId }: { orderId: string }) => {
                         </>
                       ) : log.user_id ? (
                         <>
-                          <p className="text-xs font-medium text-gray-700 dark:text-gray-300">
+                          <p className="m-0 text-xs font-medium text-bp-text">
                             ID: <span className="font-mono">{String(log.user_id).slice(0, 8)}…</span>
                           </p>
                           {log.user_role && (
                             <span
-                              className={`mt-1 inline-block text-[10px] px-1.5 py-0.5 rounded font-semibold uppercase ${getRoleBadge(
+                              className={`mt-1 inline-flex h-[18px] items-center rounded-bp-pill px-1.5 text-[10px] font-semibold uppercase max-md:h-5 max-md:text-xs ${getRoleBadge(
                                 log.user_role,
                               )}`}
                             >
@@ -572,7 +579,7 @@ const OrderTracking = ({ orderId }: { orderId: string }) => {
                           )}
                         </>
                       ) : (
-                        <p className="text-xs italic text-gray-500 dark:text-gray-400">
+                        <p className="m-0 text-xs italic text-bp-muted">
                           Tizim tomonidan (avtomatik)
                         </p>
                       )}
@@ -580,7 +587,7 @@ const OrderTracking = ({ orderId }: { orderId: string }) => {
 
                     {/* Field diffs */}
                     {diffs.length > 0 && (
-                      <div className="space-y-1 mb-1.5">
+                      <div className="flex flex-col gap-1">
                         {diffs.slice(0, 4).map((diff) => {
                           const label = fieldLabels[diff.key] || diff.key;
                           const hasOld =
@@ -591,32 +598,32 @@ const OrderTracking = ({ orderId }: { orderId: string }) => {
                           return (
                             <div
                               key={diff.key}
-                              className="flex flex-col gap-0.5 text-[11px]"
+                              className="flex flex-col gap-0.5 text-[11px] max-md:text-xs"
                             >
-                              <span className="text-gray-500 dark:text-gray-400 font-medium">
+                              <span className="font-semibold text-bp-muted">
                                 {label}
                               </span>
-                              <div className="flex items-center gap-1 flex-wrap">
+                              <div className="flex flex-wrap items-center gap-1">
                                 {hasOld && (
                                   <>
-                                    <span className="px-1.5 py-0.5 rounded bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-400 line-through decoration-1 truncate max-w-[110px]">
+                                    <span className="max-w-[110px] truncate rounded bg-bp-sub px-1.5 py-px text-bp-muted line-through decoration-1">
                                       {formatValue(diff.key, diff.old)}
                                     </span>
-                                    <ArrowRight className="w-2.5 h-2.5 text-gray-400 flex-shrink-0" />
+                                    <ArrowRight className="size-2.5 shrink-0 text-bp-faint" />
                                   </>
                                 )}
                                 {hasNew ? (
                                   <span
-                                    className={`px-1.5 py-0.5 rounded font-medium truncate max-w-[140px] ${
+                                    className={`max-w-[140px] truncate rounded px-1.5 py-px font-semibold ${
                                       diff.key === "status"
-                                        ? "bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400"
-                                        : "bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400"
+                                        ? "bg-bp-brand-soft text-bp-brand-ink"
+                                        : "bg-bp-ok-soft text-bp-ok"
                                     }`}
                                   >
                                     {formatValue(diff.key, diff.new)}
                                   </span>
                                 ) : (
-                                  <span className="px-1.5 py-0.5 rounded bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 italic">
+                                  <span className="rounded bg-bp-bad-soft px-1.5 py-px italic text-bp-bad">
                                     o'chirildi
                                   </span>
                                 )}
@@ -625,7 +632,7 @@ const OrderTracking = ({ orderId }: { orderId: string }) => {
                           );
                         })}
                         {diffs.length > 4 && (
-                          <p className="text-[10px] text-gray-400 italic">
+                          <p className="m-0 text-[10px] italic text-bp-faint max-md:text-xs">
                             +{diffs.length - 4} ta ko'proq...
                           </p>
                         )}
@@ -634,26 +641,26 @@ const OrderTracking = ({ orderId }: { orderId: string }) => {
 
                     {/* Metadata */}
                     {metadataKeys.length > 0 && (
-                      <div className="mt-2 px-2 py-1.5 rounded-md bg-blue-50/60 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/30">
-                        <p className="text-[9px] uppercase tracking-wide text-blue-600 dark:text-blue-400 font-semibold mb-1">
+                      <div className="rounded-md bg-sky-100 px-2 py-1.5 dark:bg-sky-500/15">
+                        <p className="m-0 mb-1 text-[9px] font-bold uppercase tracking-[0.06em] text-sky-700 dark:text-sky-300 max-md:text-xs">
                           Qo'shimcha
                         </p>
-                        <div className="space-y-0.5">
+                        <div className="flex flex-col gap-0.5">
                           {metadataKeys.slice(0, 3).map((key) => (
                             <div
                               key={key}
-                              className="flex items-start gap-1 text-[10px]"
+                              className="flex items-start gap-1 text-[10px] max-md:text-xs"
                             >
-                              <span className="text-gray-500 dark:text-gray-400 truncate">
+                              <span className="truncate text-bp-muted">
                                 {fieldLabels[key] || key}:
                               </span>
-                              <span className="text-gray-700 dark:text-gray-300 font-medium truncate">
+                              <span className="truncate font-semibold text-bp-text">
                                 {formatValue(key, metadata[key])}
                               </span>
                             </div>
                           ))}
                           {metadataKeys.length > 3 && (
-                            <p className="text-[9px] text-gray-400 italic">
+                            <p className="m-0 text-[9px] italic text-bp-faint max-md:text-xs">
                               +{metadataKeys.length - 3} ta...
                             </p>
                           )}

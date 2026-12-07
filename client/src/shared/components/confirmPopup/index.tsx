@@ -1,5 +1,6 @@
-import { type FC } from "react";
+import { useId, type FC } from "react";
 import Popup from "../../ui/Popup";
+import { Button, cx } from "../../ui/bp";
 
 interface IConfirmPopupProps {
   isShow: boolean;
@@ -7,11 +8,24 @@ interface IConfirmPopupProps {
   description?: string;
   confirmText?: string;
   cancelText?: string;
+  /**
+   * Tasdiqlash tugmasining rangi (masalan, Okean asosiy rangi yoki yashil).
+   * Berilmasa — qaytarib bo'lmaydigan amal uchun to'la qizil tugma.
+   */
   confirmClassName?: string;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
+/** Tugma o'lchami va shakli — rang `confirmClassName` dan keladi. */
+const CONFIRM_BASE =
+  "bp-focus inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-bp-ctl px-4 text-sm font-semibold transition-colors";
+
+/**
+ * «Okean» tasdiqlash oynasi (dizayn tizimi → «Oynalar»): sarlavha, izoh,
+ * pastda ikki tugma — chapda «Bekor qilish», o'ngda amal. Telefonda
+ * pastdan chiqadigan varaqa.
+ */
 const ConfirmPopup: FC<IConfirmPopupProps> = ({
   isShow,
   title = "Tasdiqlaysizmi?",
@@ -22,29 +36,40 @@ const ConfirmPopup: FC<IConfirmPopupProps> = ({
   onConfirm,
   onCancel,
 }) => {
+  const titleId = useId();
+
   return (
-    <Popup isShow={isShow} onClose={onCancel}>
-      <div className="bg-white dark:bg-[#2B2B3C] p-6 rounded-2xl shadow-lg w-[350px] text-center">
-        <h2 className="text-lg font-semibold mb-3">{title}</h2>
+    <Popup isShow={isShow} onClose={onCancel} sheetOnPhone>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="w-full rounded-t-[24px] border border-bp-border bg-bp-card px-4 pb-[calc(20px+env(safe-area-inset-bottom,0px))] pt-7 text-center text-bp-text shadow-bp-pop md:w-[400px] md:rounded-bp-card md:p-6"
+      >
+        <h2 id={titleId} className="m-0 text-lg font-bold tracking-[-0.01em]">
+          {title}
+        </h2>
         {description && (
-          <p className="text-gray-500 dark:text-gray-300 mb-6">{description}</p>
+          <p className="mb-0 mt-2 text-sm text-bp-muted">{description}</p>
         )}
 
-        <div className="flex justify-center gap-3">
-          <button
-            onClick={onConfirm}
-            type="button"
-            className={confirmClassName || "bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600"}
-          >
-            {confirmText}
-          </button>
-          <button
-            onClick={onCancel}
-            type="button"
-            className="bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 px-4 py-2 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-500"
-          >
+        <div className="mt-6 grid grid-cols-2 gap-2.5">
+          <Button variant="secondary" onClick={onCancel} className="max-md:h-12">
             {cancelText}
-          </button>
+          </Button>
+          {confirmClassName ? (
+            <button
+              onClick={onConfirm}
+              type="button"
+              className={cx(CONFIRM_BASE, "max-md:h-12", confirmClassName)}
+            >
+              {confirmText}
+            </button>
+          ) : (
+            <Button variant="danger-solid" onClick={onConfirm} className="max-md:h-12">
+              {confirmText}
+            </Button>
+          )}
         </div>
       </div>
     </Popup>

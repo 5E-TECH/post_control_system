@@ -14,6 +14,13 @@ import {
   Calendar,
   MessageSquare,
 } from "../../../../../shared/ui/icons";
+import {
+  Card,
+  FIELD,
+  IconTile,
+  TONE_SOFT,
+  cx,
+} from "../../../../../shared/ui/bp";
 import { useOrder } from "../../../../../shared/api/hooks/useOrder";
 
 interface HistoryOrder {
@@ -130,16 +137,14 @@ const ReplacementPicker = ({
   };
 
   return (
-    <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-5">
-      <div className="flex items-center gap-3 mb-3">
-        <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center flex-shrink-0">
-          <Repeat className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-        </div>
-        <div className="min-w-0">
-          <h3 className="font-semibold text-gray-800 dark:text-white text-sm">
+    <Card className="flex flex-col gap-3.5 p-4 md:p-5">
+      <div className="flex items-center gap-3">
+        <IconTile icon={<Repeat />} tone="amber" />
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <h3 className="m-0 text-[15px] font-bold tracking-[-0.02em] text-bp-text">
             Almashtirish (ixtiyoriy)
           </h3>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
+          <p className="m-0 text-xs text-bp-muted">
             Bu buyurtma avval yetkazilgan buyurtma o'rniga bo'lsa, eskisini
             tanlang — kuryer yangisini topshirib eskisini qaytarib oladi.
           </p>
@@ -148,10 +153,10 @@ const ReplacementPicker = ({
 
       {/* Tanlangan eski buyurtma */}
       {value ? (
-        <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
-          <div className="flex items-center gap-2 min-w-0">
-            <Check className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />
-            <span className="text-sm font-medium text-amber-800 dark:text-amber-300 truncate">
+        <div className="flex items-center justify-between gap-3 rounded-bp-in bg-bp-warn-soft px-3.5 py-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <Check className="size-4 shrink-0 text-bp-warn" />
+            <span className="truncate text-[13px] font-semibold text-bp-warn">
               Eski #{value.order_number} ({formatDate(value.created_at)})
               {value.customer_name ? ` — ${value.customer_name}` : ""}{" "}
               almashtirilmoqda
@@ -160,9 +165,9 @@ const ReplacementPicker = ({
           <button
             type="button"
             onClick={() => onChange(null)}
-            className="flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 px-2 py-1 rounded-lg transition-colors flex-shrink-0 cursor-pointer"
+            className="bp-focus flex h-[30px] shrink-0 cursor-pointer items-center gap-1 rounded-bp-ctl px-2.5 text-xs font-semibold text-bp-danger transition-colors hover:bg-bp-bad-soft max-md:h-10"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="size-3.5" />
             Bekor
           </button>
         </div>
@@ -172,111 +177,111 @@ const ReplacementPicker = ({
             type="button"
             disabled={!marketId}
             onClick={() => setOpen((p) => !p)}
-            className={`w-full flex items-center justify-between gap-2 h-11 px-4 rounded-xl text-sm font-medium transition-all ${
+            className={`bp-focus flex min-h-11 w-full items-center justify-between gap-2.5 rounded-bp-ctl px-4 text-left text-sm font-semibold transition-colors max-md:min-h-12 max-md:px-3.5 max-md:py-2.5 ${
               !marketId
-                ? "bg-gray-100 dark:bg-gray-800 text-gray-400 cursor-not-allowed"
-                : "bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/30 cursor-pointer"
+                ? "cursor-not-allowed bg-bp-dis-bg text-bp-dis-fg"
+                : "cursor-pointer bg-bp-warn-soft text-bp-warn hover:brightness-[0.97]"
             }`}
           >
             <span className="flex items-center gap-2">
-              <Repeat className="w-4 h-4" />
+              <Repeat className="size-4 shrink-0" />
               Almashtirish uchun — eski buyurtmani tanlash
             </span>
             {open ? (
-              <ChevronUp className="w-4 h-4" />
+              <ChevronUp className="size-4 shrink-0" />
             ) : (
-              <ChevronDown className="w-4 h-4" />
+              <ChevronDown className="size-4 shrink-0" />
             )}
           </button>
 
           {open && (
-            <div className="mt-3">
+            <div className="flex flex-col gap-2.5">
               {/* Qidiruv — boshqa mijoz buyurtmasini ham topish uchun */}
-              <div className="relative mb-3">
-                <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-bp-faint" />
                 <input
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   placeholder="Telefon yoki buyurtma raqami bo'yicha qidirish..."
-                  className="w-full h-10 pl-9 pr-3 rounded-xl text-sm bg-gray-50 dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-white placeholder:text-gray-400 focus:outline-none focus:border-amber-400 dark:focus:border-amber-600"
+                  className={cx(FIELD, "w-full pl-10 max-md:h-12 max-md:text-base")}
                 />
               </div>
-              <p className="text-xs text-gray-400 dark:text-gray-500 mb-2">
+              <p className="m-0 text-xs text-bp-faint">
                 {isSearching
                   ? "Market bo'ylab qidiruv natijalari"
                   : "Shu mijozning oldingi buyurtmalari (boshqa mijoznikini qidirish uchun yuqorida yozing)"}
               </p>
 
               {isLoading ? (
-                <div className="flex items-center justify-center gap-2 py-6 text-sm text-gray-500 dark:text-gray-400">
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                <div className="flex items-center justify-center gap-2 py-6 text-sm text-bp-muted">
+                  <Loader2 className="size-4 animate-spin" />
                   Yuklanmoqda...
                 </div>
               ) : orders.length === 0 ? (
-                <div className="flex items-center gap-2 py-4 px-3 rounded-xl bg-gray-50 dark:bg-gray-800/50 text-sm text-gray-500 dark:text-gray-400">
-                  <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+                <div className="flex items-center gap-2 rounded-bp-in bg-bp-sub px-3 py-3.5 text-[13px] text-bp-muted">
+                  <AlertTriangle className="size-4 shrink-0" />
                   {isSearching
                     ? "Qidiruv bo'yicha yetkazilgan buyurtma topilmadi."
                     : "Bu mijozning shu marketdan yetkazilgan buyurtmasi yo'q. Boshqa mijoznikini qidiring."}
                 </div>
               ) : (
-                <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
+                <div className="flex max-h-96 flex-col gap-2.5 overflow-y-auto pr-1">
                   {orders.map((o) => (
                     <button
                       type="button"
                       key={o.id}
                       onClick={() => handleSelect(o)}
-                      className="w-full text-left p-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-amber-400 dark:hover:border-amber-600 hover:bg-amber-50/50 dark:hover:bg-amber-900/10 transition-all cursor-pointer"
+                      className="bp-focus flex w-full cursor-pointer flex-col gap-1.5 rounded-bp-in border border-bp-border bg-bp-card-2 px-3.5 py-3 text-left text-bp-text transition-colors hover:border-bp-focus"
                     >
                       {/* Qator 1: #raqam + sana + status */}
-                      <div className="flex items-center justify-between gap-2 mb-1.5">
-                        <span className="flex items-center gap-2">
-                          <span className="text-sm font-semibold text-gray-800 dark:text-white">
+                      <div className="flex w-full items-center justify-between gap-2">
+                        <span className="flex items-center gap-2.5">
+                          <span className="text-sm font-bold bp-num">
                             #{o.order_number}
                           </span>
-                          <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
-                            <Calendar className="w-3 h-3" />
+                          <span className="flex items-center gap-1 text-xs text-bp-muted bp-num">
+                            <Calendar className="size-3" />
                             {formatDate(o.created_at)}
                           </span>
                         </span>
-                        <span className="text-[11px] px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 font-medium">
+                        <span className={cx("inline-flex h-[22px] shrink-0 items-center rounded-full px-2.5 text-xs font-semibold", TONE_SOFT.emerald)}>
                           {statusLabel(o.status)}
                         </span>
                       </div>
 
                       {/* Qator 2: mijoz (boshqa mijoz bo'lishi mumkin) */}
-                      <div className="flex items-center gap-3 mb-1 text-xs text-gray-600 dark:text-gray-300">
-                        <span className="flex items-center gap-1 min-w-0">
-                          <User className="w-3 h-3 flex-shrink-0" />
+                      <div className="flex w-full flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-bp-muted">
+                        <span className="flex min-w-0 items-center gap-1">
+                          <User className="size-3 shrink-0" />
                           <span className="truncate">
                             {o.customer?.name || "—"}
                           </span>
                         </span>
-                        <span className="flex items-center gap-1">
-                          <Phone className="w-3 h-3 flex-shrink-0" />
+                        <span className="flex items-center gap-1 bp-num">
+                          <Phone className="size-3 shrink-0" />
                           {formatPhone(o.customer?.phone_number)}
                         </span>
                       </div>
 
                       {/* Qator 3: mahsulotlar + narx */}
-                      <div className="flex items-start justify-between gap-2">
-                        <span className="flex items-start gap-1 text-xs text-gray-500 dark:text-gray-400 min-w-0">
-                          <Package className="w-3 h-3 flex-shrink-0 mt-0.5" />
+                      <div className="flex w-full items-start justify-between gap-2">
+                        <span className="flex min-w-0 items-start gap-1 text-xs text-bp-muted">
+                          <Package className="mt-0.5 size-3 shrink-0" />
                           <span className="break-words">
                             {o.items
                               .map((i) => `${i.product_name} x${i.quantity}`)
                               .join(", ")}
                           </span>
                         </span>
-                        <span className="text-xs font-semibold text-gray-700 dark:text-gray-200 flex-shrink-0 whitespace-nowrap">
+                        <span className="shrink-0 whitespace-nowrap text-xs font-bold text-bp-text bp-num">
                           {Number(o.total_price).toLocaleString()} so'm
                         </span>
                       </div>
 
                       {/* Qator 4: izoh (mavjud bo'lsa — ajratish uchun muhim) */}
                       {o.comment && (
-                        <div className="flex items-start gap-1 mt-1.5 pt-1.5 border-t border-gray-100 dark:border-gray-700/50 text-xs text-amber-700 dark:text-amber-400">
-                          <MessageSquare className="w-3 h-3 flex-shrink-0 mt-0.5" />
+                        <div className="flex w-full items-start gap-1 border-t border-bp-border pt-1.5 text-xs text-bp-warn">
+                          <MessageSquare className="mt-0.5 size-3 shrink-0" />
                           <span className="break-words">{o.comment}</span>
                         </div>
                       )}
@@ -288,7 +293,7 @@ const ReplacementPicker = ({
           )}
         </>
       )}
-    </div>
+    </Card>
   );
 };
 
