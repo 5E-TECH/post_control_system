@@ -2,7 +2,6 @@ import { memo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../app/store";
-import { Empty } from "antd";
 import { useTranslation } from "react-i18next";
 import {
   ArrowLeft,
@@ -19,14 +18,18 @@ import { summarizeProducts } from "../../shared/lib/orderProducts";
 import ReplacementBadge from "../../shared/components/replacement-badge";
 import OrderEvidenceModal from "./OrderEvidenceModal";
 import type { HandoverBatchOrder } from "../../shared/api/hooks/useMarketHandover";
+import { EmptyState, IconTile, TABLE, cx } from "../../shared/ui/bp";
 
 const money = (n: number) => `${Number(n || 0).toLocaleString()} so'm`;
 
+/** Jadval katagi — dizayndagi 12/16 ichki oraliq, qator yuqoriga tekis. */
+const TD = "px-4 py-3 align-top";
+
 const RowSkeleton = () => (
-  <tr className="animate-pulse">
+  <tr className="animate-pulse border-t border-bp-border">
     {[...Array(6)].map((_, i) => (
-      <td key={i} className="px-4 py-4">
-        <div className="h-4 rounded bg-gray-200 dark:bg-gray-700" />
+      <td key={i} className={TD}>
+        <div className="h-3.5 rounded-md bg-bp-skel" />
       </td>
     ))}
   </tr>
@@ -88,35 +91,36 @@ function BatchDetail() {
   const session = data?.session;
 
   return (
-    <div className="mx-auto w-full max-w-screen-2xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+    <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-4 px-4 pb-6 pt-[18px] text-bp-text sm:px-7 sm:pb-8 sm:pt-6 md:gap-5">
+      <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
           onClick={goBack}
-          className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-700 dark:bg-[#0E2A3E] dark:text-gray-300 dark:hover:bg-[#123349]"
+          className="bp-focus flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-bp-ctl border border-bp-line bg-bp-card px-4 text-sm font-semibold text-bp-text transition-colors hover:border-bp-line-hover hover:bg-bp-strip md:h-10"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="size-4" />
           {t("backToHistory")}
         </button>
-        <div className="min-w-0">
-          <h1 className="text-lg font-bold text-gray-800 sm:text-xl dark:text-white">
+        <IconTile icon={<Package />} tone="gradient" size="lg" />
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <h1 className="m-0 text-[22px] font-bold leading-tight tracking-[-0.02em] text-bp-text">
             {t("batchDetailTitle")}
           </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          <p className="m-0 text-[13px] tabular-nums text-bp-muted">
             {t("batchOf", { count: data?.total ?? 0 })} ·{" "}
             {money(data?.total_price ?? 0)}
           </p>
         </div>
 
         {session?.channel === "offline" ? (
-          <span className="ml-auto inline-flex items-center gap-1 rounded-md bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
-            <FileSignature className="h-3.5 w-3.5" />
+          <span className="ml-auto inline-flex h-[30px] items-center gap-1.5 whitespace-nowrap rounded-bp-pill bg-amber-100 px-3 text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+            <FileSignature className="size-3.5 shrink-0" />
             {t("channelOffline")}
           </span>
         ) : (
           session && (
-            <span className="ml-auto inline-flex items-center gap-1 rounded-md bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
-              <QrCode className="h-3.5 w-3.5" />
+            <span className="ml-auto inline-flex h-[30px] items-center gap-1.5 whitespace-nowrap rounded-bp-pill bg-green-100 px-3 text-xs font-semibold text-green-700 dark:bg-green-500/15 dark:text-green-300">
+              <QrCode className="size-3.5 shrink-0" />
               {t("channelWeb")}
             </span>
           )
@@ -125,35 +129,35 @@ function BatchDetail() {
 
       {/* Offline akt bo'lsa VAKIL dalili — hisobotda shu dalil so'raladi. */}
       {session?.channel === "offline" && (
-        <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-sm dark:border-amber-900/40 dark:bg-amber-900/10">
-          <span className="font-semibold text-amber-800 dark:text-amber-300">
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 rounded-bp-card border border-amber-600 bg-bp-warn-soft px-4 py-3 text-[13px] text-bp-warn md:px-[18px] dark:border-amber-300">
+          <span className="font-semibold">
             {session.representative_name || "—"}
           </span>
           {session.representative_phone && (
-            <span className="ml-2 tabular-nums text-amber-700 dark:text-amber-300/80">
+            <span className="tabular-nums">
               {formatPhone(session.representative_phone)}
             </span>
           )}
           {session.override_reason && (
-            <span className="ml-2 italic text-amber-700/80 dark:text-amber-300/70">
+            <span className="italic">
               «{session.override_reason}»
             </span>
           )}
         </div>
       )}
 
-      {/* ─────── Mobil: karta ro'yxati ─────── */}
-      <div className="block space-y-3 lg:hidden">
+      {/* ─────── Mobil va planshet (< 1280): karta ro'yxati, planshetda 2 ustun ─────── */}
+      <div className="grid grid-cols-1 gap-2.5 rounded-bp-card border border-bp-border bg-bp-card p-3 shadow-bp-card md:grid-cols-2 xl:hidden">
         {isLoading ? (
           [...Array(4)].map((_, i) => (
             <div
               key={i}
-              className="h-24 animate-pulse rounded-xl bg-white dark:bg-[#0E2A3E]"
+              className="h-[148px] animate-pulse rounded-bp-in border border-bp-border bg-bp-card-2"
             />
           ))
         ) : orders.length === 0 ? (
-          <div className="rounded-xl bg-white py-12 dark:bg-[#0E2A3E]">
-            <Empty description={t("emptyHistory")} />
+          <div className="md:col-span-2">
+            <EmptyState icon={<Package />} title={t("emptyHistory")} />
           </div>
         ) : (
           orders.map((o) => {
@@ -163,36 +167,42 @@ function BatchDetail() {
                 key={o.id}
                 type="button"
                 onClick={() => setPicked(o)}
-                className="w-full rounded-xl bg-white p-4 text-left shadow-sm transition-transform active:scale-[0.99] dark:bg-[#0E2A3E]"
+                className="bp-focus flex w-full min-w-0 cursor-pointer flex-col gap-2 rounded-bp-in border border-bp-border bg-bp-card-2 px-3.5 py-3 text-left text-[13px] text-bp-text transition hover:border-bp-focus active:scale-[0.99]"
               >
-                <div className="min-w-0">
-                  <div className="truncate text-base font-bold text-gray-800 dark:text-white">
-                    {o.customer_name || "—"}
+                <div className="flex w-full items-start justify-between gap-2.5">
+                  <div className="flex min-w-0 flex-col gap-[3px]">
+                    <div className="truncate text-[15px] font-semibold text-bp-text">
+                      {o.customer_name || "—"}
+                    </div>
+                    <div className="flex items-center gap-2 text-xs tabular-nums text-bp-muted">
+                      #{o.order_number}
+                      <ReplacementBadge order={o} />
+                    </div>
                   </div>
-                  <div className="text-xs tabular-nums text-gray-500 dark:text-gray-400">
-                    #{o.order_number}
-                  </div>
+                  <span className="whitespace-nowrap font-semibold tabular-nums text-bp-text">
+                    {money(o.total_price)}
+                  </span>
                 </div>
                 {o.customer_phone && (
                   <a
                     href={`tel:${o.customer_phone}`}
-                    className="mt-1 inline-flex items-center gap-1.5 text-base font-semibold tabular-nums text-purple-700 dark:text-purple-300"
+                    className="inline-flex min-h-10 items-center gap-1.5 self-start text-[15px] font-semibold tabular-nums text-bp-brand-ink no-underline"
                   >
-                    <Phone className="h-4 w-4 shrink-0 text-emerald-500" />
+                    <Phone className="size-4 shrink-0 text-bp-ok" />
                     {formatPhone(o.customer_phone)}
                   </a>
                 )}
-                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600 dark:text-gray-300">
-                  <span className="inline-flex items-center gap-1">
-                    <MapPin className="h-3 w-3 text-gray-400" />
+                <div className="flex w-full min-w-0 flex-col gap-2">
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin className="size-3.5 shrink-0 text-bp-faint" />
                     {[o.region_name, o.district_name].filter(Boolean).join(", ")}
                   </span>
                   <span
-                    className="inline-flex min-w-0 items-center gap-1"
+                    className="flex min-w-0 items-center gap-1.5 border-t border-bp-border pt-2"
                     title={p.nameless ? t("noProductName") : p.fullText}
                   >
-                    <Package className="h-3 w-3 shrink-0 text-gray-400" />
-                    <span className="truncate">
+                    <Package className="size-3.5 shrink-0 text-bp-faint" />
+                    <span className={`truncate ${p.nameless ? "text-bp-faint" : ""}`}>
                       {p.nameless
                         ? t("pcs", { count: p.totalQuantity })
                         : p.visible
@@ -202,11 +212,7 @@ function BatchDetail() {
                         ` ${t("moreProducts", { count: p.hiddenCount })}`}
                     </span>
                   </span>
-                  <span className="ml-auto font-semibold tabular-nums text-gray-800 dark:text-white">
-                    {money(o.total_price)}
-                  </span>
                 </div>
-                <ReplacementBadge order={o} className="mt-1.5" />
               </button>
             );
           })
@@ -214,41 +220,41 @@ function BatchDetail() {
       </div>
 
       {/* ─────── Desktop: jadval ─────── */}
-      <div className="hidden overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm lg:block dark:border-gray-800 dark:bg-[#0E2A3E]">
-        <div className="overflow-x-auto">
-          <table className="w-full">
+      <div className="hidden overflow-hidden rounded-bp-card border border-bp-border bg-bp-card shadow-bp-card xl:block">
+        <div className={TABLE.wrap}>
+          <table className={cx(TABLE.table, "min-w-[900px]")}>
             <thead>
-              <tr className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white">
-                <th className="w-14 px-4 py-4 text-left text-sm font-semibold">
+              <tr className={TABLE.headRow}>
+                <th className={cx(TABLE.th, "w-14")}>
                   {t("colIndex")}
                 </th>
-                <th className="min-w-[200px] px-4 py-4 text-left text-sm font-semibold">
+                <th className={cx(TABLE.th, "min-w-[200px]")}>
                   {t("colCustomer")}
                 </th>
-                <th className="min-w-[160px] whitespace-nowrap px-4 py-4 text-left text-sm font-semibold">
+                <th className={cx(TABLE.th, "min-w-[160px]")}>
                   {t("colPhone")}
                 </th>
-                <th className="min-w-[150px] px-4 py-4 text-left text-sm font-semibold">
+                <th className={cx(TABLE.th, "min-w-[150px]")}>
                   {t("colAddress")}
                 </th>
                 <th
-                  className="min-w-[160px] px-4 py-4 text-left text-sm font-semibold"
+                  className={cx(TABLE.th, "min-w-[160px]")}
                   title={t("productsHint")}
                 >
                   {t("colProduct")}
                 </th>
-                <th className="whitespace-nowrap px-4 py-4 text-right text-sm font-semibold">
+                <th className={cx(TABLE.th, "text-right")}>
                   {t("colPrice")}
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+            <tbody>
               {isLoading ? (
                 [...Array(6)].map((_, i) => <RowSkeleton key={i} />)
               ) : orders.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="py-12">
-                    <Empty description={t("emptyHistory")} />
+                <tr className="border-t border-bp-border">
+                  <td colSpan={6} className="p-0">
+                    <EmptyState icon={<Package />} title={t("emptyHistory")} />
                   </td>
                 </tr>
               ) : (
@@ -258,80 +264,80 @@ function BatchDetail() {
                     <tr
                       key={o.id}
                       onClick={() => setPicked(o)}
-                      className="cursor-pointer transition-colors hover:bg-purple-50 dark:hover:bg-[#17384F]"
+                      className={cx(TABLE.row, "cursor-pointer")}
                     >
-                      <td className="px-4 py-4 text-sm tabular-nums text-gray-500 dark:text-gray-400">
+                      <td className={cx(TD, "tabular-nums text-bp-faint")}>
                         {index + 1}
                       </td>
-                      <td className="px-4 py-4">
-                        <div className="min-w-0">
-                          <span className="block truncate font-semibold text-gray-800 dark:text-white">
+                      <td className={TD}>
+                        <div className="flex min-w-0 flex-col items-start gap-[3px]">
+                          <span className="block max-w-full truncate font-semibold text-bp-text">
                             {o.customer_name || "—"}
                           </span>
-                          <span className="text-xs tabular-nums text-gray-500 dark:text-gray-400">
+                          <span className="text-xs tabular-nums text-bp-muted">
                             #{o.order_number}
                           </span>
-                          <ReplacementBadge order={o} className="mt-0.5" />
+                          <ReplacementBadge order={o} />
                         </div>
                       </td>
                       <td
-                        className="whitespace-nowrap px-4 py-4"
+                        className={cx(TD, "whitespace-nowrap")}
                         onClick={(e) => e.stopPropagation()}
                       >
                         {o.customer_phone ? (
                           <a
                             href={`tel:${o.customer_phone}`}
-                            className="text-base font-semibold tabular-nums text-purple-700 hover:underline dark:text-purple-300"
+                            className="text-[15px] font-semibold tabular-nums text-bp-brand-ink no-underline hover:text-bp-link-hover hover:underline"
                           >
                             {formatPhone(o.customer_phone)}
                           </a>
                         ) : (
-                          <span className="text-gray-400">—</span>
+                          <span className="text-bp-faint">—</span>
                         )}
                       </td>
-                      <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-300">
-                        <div className="font-medium text-gray-800 dark:text-gray-100">
+                      <td className={cx(TD, "text-[13px]")}>
+                        <div className="font-medium text-bp-text">
                           {o.region_name || "—"}
                         </div>
-                        <div className="text-xs text-gray-500 dark:text-gray-400">
+                        <div className="text-xs text-bp-muted">
                           {o.district_name || "—"}
                         </div>
                       </td>
-                      <td className="max-w-[200px] px-4 py-4 text-sm">
+                      <td className={cx(TD, "max-w-[220px] text-[13px]")}>
                         {p.nameless ? (
                           <span
-                            className="text-gray-400"
+                            className="text-bp-faint"
                             title={t("noProductName")}
                           >
                             {t("pcs", { count: p.totalQuantity })}
                           </span>
                         ) : (
-                          <div className="min-w-0" title={p.fullText}>
+                          <div className="flex min-w-0 flex-col gap-0.5" title={p.fullText}>
                             {p.visible.map((it) => (
                               <div
                                 key={it.name}
-                                className="truncate text-gray-800 dark:text-gray-200"
+                                className="truncate text-bp-text"
                               >
                                 {it.name}
-                                <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">
+                                <span className="ml-1 text-xs text-bp-muted">
                                   x{it.quantity}
                                 </span>
                               </div>
                             ))}
                             {p.hiddenCount > 0 && (
-                              <div className="text-xs text-gray-500 dark:text-gray-400">
+                              <div className="text-xs text-bp-muted">
                                 {t("moreProducts", { count: p.hiddenCount })}
                               </div>
                             )}
                           </div>
                         )}
                       </td>
-                      <td className="px-4 py-4 text-right">
-                        <div className="text-sm font-semibold tabular-nums text-gray-800 dark:text-white">
+                      <td className={cx(TD, "text-right")}>
+                        <div className="whitespace-nowrap font-semibold tabular-nums text-bp-text">
                           {money(o.total_price)}
                         </div>
                         <div
-                          className="text-xs tabular-nums text-gray-500 dark:text-gray-400"
+                          className="mt-0.5 whitespace-nowrap text-xs tabular-nums text-bp-muted"
                           title={t("handedAt")}
                         >
                           {formatMoment(o.market_handover_at)}

@@ -2,6 +2,7 @@ import { memo } from "react";
 import { Modal } from "antd";
 import { useTranslation } from "react-i18next";
 import {
+  AlertTriangle,
   FileSignature,
   MapPin,
   Package,
@@ -11,6 +12,7 @@ import {
   User,
   Warehouse,
 } from "../../shared/ui/icons";
+import { IconTile } from "../../shared/ui/bp";
 import type {
   HandoverBatchDetail,
   HandoverBatchOrder,
@@ -38,11 +40,11 @@ function Row({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex gap-3 border-b border-gray-100 py-2 last:border-0 dark:border-gray-700">
-      <span className="w-40 shrink-0 text-xs text-gray-500 dark:text-gray-400">
+    <div className="flex flex-col gap-px border-b border-bp-border py-1.5 text-[13px] last:border-0 md:grid md:grid-cols-[180px_minmax(0,1fr)] md:gap-3 md:py-[9px]">
+      <span className="text-xs text-bp-muted md:text-[13px]">
         {label}
       </span>
-      <span className="min-w-0 flex-1 text-sm text-gray-800 dark:text-gray-100">
+      <span className="min-w-0 font-semibold text-bp-text">
         {children}
       </span>
     </div>
@@ -84,49 +86,53 @@ function OrderEvidenceModal({ order, session, onClose }: Props) {
       onCancel={onClose}
       footer={null}
       width={560}
-      styles={{ content: { padding: 16 } }}
+      styles={{ content: { padding: "20px 24px" } }}
       title={
-        <span className="flex items-center gap-2">
-          <Package className="h-5 w-5 text-purple-600" />
+        <span className="flex items-center gap-3 border-b border-bp-border pb-4 text-lg font-bold tracking-[-0.01em] text-bp-text">
+          <IconTile icon={<Package />} tone="gradient" />
           {t("orderDetailTitle")}
         </span>
       }
     >
       {/* ─────── Qanday topshirildi — ENG MUHIM FAKT, tepada ─────── */}
       <div
-        className={`mb-3 rounded-xl border px-3 py-2 ${
+        className={`mb-3 mt-2 flex flex-col gap-2 rounded-bp-in border px-3.5 py-3 ${
           manual || offline
-            ? "border-amber-200 bg-amber-50/70 dark:border-amber-900/40 dark:bg-amber-900/10"
-            : "border-emerald-200 bg-emerald-50/70 dark:border-emerald-900/40 dark:bg-emerald-900/10"
+            ? "border-amber-600 bg-bp-warn-soft dark:border-amber-300"
+            : "border-green-600 bg-bp-ok-soft dark:border-green-300"
         }`}
       >
-        <div className="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400">
+        <div className={`text-xs font-bold uppercase tracking-[0.04em] ${
+          manual || offline ? "text-bp-warn" : "text-bp-ok"
+        }`}>
           {t("wayLabel")}
         </div>
-        <div className="mt-0.5 flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {manual ? (
-            <span className="inline-flex items-center gap-1.5 font-semibold text-amber-800 dark:text-amber-300">
-              <FileSignature className="h-4 w-4" />
+            <span className="inline-flex h-[26px] items-center gap-1 whitespace-nowrap rounded-bp-pill bg-orange-100 px-2.5 text-xs font-semibold text-orange-700 dark:bg-orange-500/15 dark:text-orange-300">
+              <AlertTriangle className="size-3 shrink-0" />
               {t("wayManual")}
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-300">
-              <ScanLine className="h-4 w-4" />
+            <span className="inline-flex h-[26px] items-center gap-1 whitespace-nowrap rounded-bp-pill bg-green-100 px-2.5 text-xs font-semibold text-green-700 dark:bg-green-500/15 dark:text-green-300">
+              <ScanLine className="size-3 shrink-0" />
               {t("wayScanned")}
             </span>
           )}
           {/* Sabab — xodim YOPIQ ro'yxatdan tanlagan matn. */}
           {manual && (
-            <span className="rounded-md bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+            <span className="text-[13px] font-semibold text-bp-text">
               {order.market_handover_override_reason}
             </span>
           )}
         </div>
-        <div className="mt-1 inline-flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300">
+        <div className={`inline-flex items-center gap-1.5 text-[13px] ${
+          manual || offline ? "text-bp-warn" : "text-bp-ok"
+        }`}>
           {offline ? (
-            <FileSignature className="h-3.5 w-3.5" />
+            <FileSignature className="size-3.5 shrink-0" />
           ) : (
-            <QrCode className="h-3.5 w-3.5" />
+            <QrCode className="size-3.5 shrink-0" />
           )}
           {t(
             MODE_KEY[String(order.market_handover_mode ?? "")] ??
@@ -146,9 +152,9 @@ function OrderEvidenceModal({ order, session, onClose }: Props) {
         {order.customer_phone ? (
           <a
             href={`tel:${order.customer_phone}`}
-            className="inline-flex items-center gap-1.5 font-semibold tabular-nums text-purple-700 dark:text-purple-300"
+            className="inline-flex items-center gap-1.5 font-semibold tabular-nums text-bp-brand-ink no-underline hover:text-bp-link-hover"
           >
-            <Phone className="h-3.5 w-3.5 text-emerald-500" />
+            <Phone className="size-3.5 shrink-0 text-bp-ok" />
             {formatPhone(order.customer_phone)}
           </a>
         ) : (
@@ -158,7 +164,7 @@ function OrderEvidenceModal({ order, session, onClose }: Props) {
 
       <Row label={t("colAddress")}>
         <span className="inline-flex items-center gap-1.5">
-          <MapPin className="h-3.5 w-3.5 text-gray-400" />
+          <MapPin className="size-3.5 shrink-0 text-bp-faint" />
           {[order.region_name, order.district_name].filter(Boolean).join(", ") ||
             "—"}
         </span>
@@ -166,11 +172,11 @@ function OrderEvidenceModal({ order, session, onClose }: Props) {
 
       <Row label={t("productsLabel")}>
         {items.length ? (
-          <ul className="m-0 list-none space-y-0.5 p-0">
+          <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
             {items.map((it) => (
               <li key={it.name} className="truncate">
                 {it.name}
-                <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">
+                <span className="ml-1 text-xs font-medium text-bp-muted">
                   x{it.quantity}
                 </span>
               </li>
@@ -178,7 +184,7 @@ function OrderEvidenceModal({ order, session, onClose }: Props) {
           </ul>
         ) : (
           // Marketplace buyurtmalarida `order_item` yaratilmaydi.
-          <span className="text-gray-400">
+          <span className="font-medium text-bp-faint">
             {t("pcs", { count: Number(order.product_quantity ?? 0) })}
           </span>
         )}
@@ -192,13 +198,13 @@ function OrderEvidenceModal({ order, session, onClose }: Props) {
 
       <Row label={t("centerReceivedBy")}>
         <span className="inline-flex flex-wrap items-center gap-1.5">
-          <Warehouse className="h-3.5 w-3.5 text-sky-600" />
-          <span className="tabular-nums">
+          <Warehouse className="size-3.5 shrink-0 text-sky-600 dark:text-sky-300" />
+          <span className="font-medium tabular-nums text-bp-muted">
             {formatMoment(order.center_received_at)}
           </span>
           {order.center_received_by_name && (
-            <span className="inline-flex items-center gap-1 text-gray-600 dark:text-gray-300">
-              <User className="h-3 w-3 text-gray-400" />
+            <span className="inline-flex items-center gap-1 text-bp-text">
+              <User className="size-3 shrink-0 text-bp-faint" />
               {order.center_received_by_name}
             </span>
           )}
@@ -207,12 +213,12 @@ function OrderEvidenceModal({ order, session, onClose }: Props) {
 
       <Row label={t("handedBy")}>
         <span className="inline-flex flex-wrap items-center gap-1.5">
-          <span className="tabular-nums">
+          <span className="font-medium tabular-nums text-bp-muted">
             {formatMoment(order.market_handover_at)}
           </span>
           {order.market_handover_by_name && (
-            <span className="inline-flex items-center gap-1 text-gray-600 dark:text-gray-300">
-              <User className="h-3 w-3 text-gray-400" />
+            <span className="inline-flex items-center gap-1 text-bp-text">
+              <User className="size-3 shrink-0 text-bp-faint" />
               {order.market_handover_by_name}
             </span>
           )}
@@ -231,12 +237,12 @@ function OrderEvidenceModal({ order, session, onClose }: Props) {
               {session?.representative_name || "—"}
             </span>
             {session?.representative_phone && (
-              <span className="tabular-nums text-gray-600 dark:text-gray-300">
+              <span className="font-medium tabular-nums text-bp-muted">
                 {formatPhone(session.representative_phone)}
               </span>
             )}
             {session?.override_reason && (
-              <span className="italic text-gray-500 dark:text-gray-400">
+              <span className="font-medium italic text-bp-muted">
                 «{session.override_reason}»
               </span>
             )}
@@ -246,7 +252,7 @@ function OrderEvidenceModal({ order, session, onClose }: Props) {
 
       {order.comment && (
         <Row label={t("orderComment")}>
-          <span className="italic">«{order.comment}»</span>
+          <span className="font-medium italic">«{order.comment}»</span>
         </Row>
       )}
     </Modal>

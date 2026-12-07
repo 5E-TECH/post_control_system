@@ -188,18 +188,24 @@
   color: var(--bp-text) !important;
 }
 
+/*
+ * Eski qoida: 900 px dan tor ekranda jadval kartaga aylanadi (hali «Okean»ga
+ * o'tkazilmagan sahifalar uchun). antd sana tanlagichi ham <table> bilan
+ * chiziladi — u bu qoidadan chiqarilgan, aks holda kunlar bitta ustunga
+ * tizilib qolardi. Hamma bo'limlar o'tkazilgach qoida olib tashlanadi.
+ */
 @media (max-width: 900px) {
-  table {
+  table:not(.ant-picker-content) {
     border-collapse: collapse;
     border-spacing: 0;
     width: 100%;
   }
 
-  th {
+  th:not(.ant-picker-content th) {
     display: none;
   }
 
-  td {
+  td:not(.ant-picker-content td) {
     display: grid;
     justify-content: space-between;
     align-items: center;
@@ -211,31 +217,31 @@
     font-size: 14px;
   }
 
-  td::before {
+  td:not(.ant-picker-content td)::before {
     content: attr(data-cell);
     color: var(--bp-text);
     font-weight: 600;
   }
 
-  tr {
+  tr:not(.ant-picker-content tr) {
     border-bottom: 10px solid var(--bp-page);
   }
 
-  tr:last-child {
+  tr:not(.ant-picker-content tr):last-child {
     border-bottom: 0;
   }
 
   /* 🌙 Dark mode (faqat <html class="dark"> bo‘lsa ishlaydi) */
-  .dark td {
+  .dark td:not(.ant-picker-content td) {
     border-bottom: 1px solid var(--bp-border);
     color: var(--bp-text);
   }
 
-  .dark td::before {
+  .dark td:not(.ant-picker-content td)::before {
     color: var(--bp-muted);
   }
 
-  .dark tr {
+  .dark tr:not(.ant-picker-content tr) {
     border-bottom: 10px solid var(--bp-page);
   }
 }
@@ -683,5 +689,25 @@
 
   .ant-modal-wrap .ant-modal .ant-modal-close {
     top: 14px;
+  }
+}
+
+/*
+ * Telefonda sana oralig'i tanlagichi: antd ikki oyni yonma-yon chizadi
+ * (576 px) va ekrandan chiqib ketadi. Telefonda bitta oy ko'rinadi, uning
+ * sarlavhasidagi oldinga/orqaga tugmalari ochiladi — oylar orasida
+ * shu tugmalar bilan yuriladi.
+ */
+@media (max-width: 767.98px) {
+  .ant-picker-dropdown-range .ant-picker-panels > .ant-picker-panel:not(:first-child) {
+    display: none;
+  }
+
+  .ant-picker-dropdown-range .ant-picker-panels > .ant-picker-panel:first-child .ant-picker-header button {
+    visibility: visible !important;
+  }
+
+  .ant-picker-dropdown-range .ant-picker-range-arrow {
+    display: none;
   }
 }
