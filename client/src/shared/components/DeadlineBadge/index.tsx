@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, Clock } from "../../ui/icons";
+import { TONE_SOFT } from "../../ui/bp";
 import {
   deadlineCountdown,
   deadlineTone,
@@ -34,11 +35,12 @@ const DeadlineBadge = ({
   // ogohlantirish bilan bezovta qilmaymiz.
   if (tone === "safe" || row.immune) return null;
 
+  // «Okean» muddat belgilari: o'tgan — bad (qizil), bugun — warn (amber),
+  // 2 kun va kamroq — sky (dizayn tizimi qoidasi).
   const palette = {
-    late: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
-    today:
-      "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
-    soon: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
+    late: TONE_SOFT.red,
+    today: TONE_SOFT.amber,
+    soon: TONE_SOFT.sky,
     safe: "",
   }[tone];
 
@@ -64,7 +66,7 @@ const DeadlineBadge = ({
       shart edi.
     */
     <span
-      className={`inline-flex flex-wrap items-center gap-x-1 rounded-lg px-2 py-0.5 text-xs font-medium ${palette} ${className}`}
+      className={`inline-flex flex-wrap items-center gap-x-1 gap-y-0.5 rounded-[10px] px-2 py-1 text-xs font-semibold leading-[1.3] ${palette} ${className}`}
       title={t("deadline.badgeTitle", {
         days: row.deadline_days,
         date: new Date(row.deadline_at).toLocaleString(),
@@ -77,9 +79,9 @@ const DeadlineBadge = ({
       */}
       <span className="inline-flex items-center gap-1 whitespace-nowrap">
         {tone === "late" ? (
-          <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+          <AlertTriangle className="size-3 shrink-0" />
         ) : (
-          <Clock className="h-3.5 w-3.5 shrink-0" />
+          <Clock className="size-3 shrink-0" />
         )}
         {label}
       </span>

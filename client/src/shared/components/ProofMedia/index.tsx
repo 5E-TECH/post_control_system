@@ -76,10 +76,10 @@ export default function ProofMedia({
   if (failed) {
     return (
       <div
-        className={`flex items-center justify-center bg-gray-100 text-gray-400 dark:bg-gray-800 ${className ?? ""}`}
+        className={`flex items-center justify-center bg-bp-sub text-bp-faint ${className ?? ""}`}
         title="Isbot fayli ochilmadi"
       >
-        <FileWarning className="h-5 w-5" />
+        <FileWarning className="size-5" />
       </div>
     );
   }
@@ -87,9 +87,9 @@ export default function ProofMedia({
   if (!state) {
     return (
       <div
-        className={`flex items-center justify-center bg-gray-100 dark:bg-gray-800 ${className ?? ""}`}
+        className={`flex items-center justify-center bg-bp-sub ${className ?? ""}`}
       >
-        <Loader2 className="h-4 w-4 animate-spin text-gray-400" />
+        <Loader2 className="size-4 animate-spin text-bp-faint" />
       </div>
     );
   }
@@ -108,7 +108,7 @@ export default function ProofMedia({
             preload="metadata"
           />
           <span className="absolute inset-0 flex items-center justify-center bg-black/25">
-            <Play className="h-5 w-5 fill-white text-white" />
+            <Play className="size-5 fill-white text-white" />
           </span>
         </div>
       );

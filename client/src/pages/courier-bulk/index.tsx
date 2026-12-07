@@ -11,8 +11,10 @@ import {
   RotateCcw,
   CheckCircle,
   AlertTriangle,
+  ChevronDown,
 } from "../../shared/ui/icons";
 import { Modal } from "antd";
+import { Button, Card, IconTile, cx } from "../../shared/ui/bp";
 import { useTranslation } from "react-i18next";
 import CourierCameraScanner from "../../shared/components/courier-camera-scanner";
 import CourierDeadlineBanner from "../../shared/components/CourierDeadlineBanner";
@@ -35,6 +37,64 @@ type ScanMode = "cancel" | "keep";
 type FlashKind = "cancel" | "keep" | "warning" | "error" | null;
 
 const STORAGE_KEY = "courier-bulk-scan-state";
+
+/*
+ * «Okean» ko'rinishi (dizayn «CourierBulk»): uch ma'no rangi — bekor (rose),
+ * ertaga (amber), sotildi (emerald). Yorug' rejimda faol tugma to'la rangli,
+ * tungi rejimda och fon + rangli chegara. Klasslar LITERAL — Tailwind
+ * shablon ifodasidan klass yasay olmaydi.
+ */
+const SOLID = {
+  cancel:
+    "bg-rose-600 text-white shadow-md shadow-rose-500/20 dark:bg-rose-500/15 dark:text-rose-300 dark:shadow-none dark:ring-[1.5px] dark:ring-inset dark:ring-rose-300",
+  keep: "bg-amber-600 text-white shadow-md shadow-amber-500/20 dark:bg-amber-500/15 dark:text-amber-300 dark:shadow-none dark:ring-[1.5px] dark:ring-inset dark:ring-amber-300",
+} as const;
+const SOFT = {
+  cancel: "bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300",
+  keep: "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300",
+  sell: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
+} as const;
+const INK = {
+  cancel: "text-rose-700 dark:text-rose-300",
+  keep: "text-amber-800 dark:text-amber-300",
+  sell: "text-emerald-700 dark:text-emerald-300",
+} as const;
+const DOT = {
+  cancel: "bg-rose-600 dark:bg-rose-300",
+  keep: "bg-amber-600 dark:bg-amber-300",
+  sell: "bg-emerald-600 dark:bg-emerald-300",
+} as const;
+/** Tasdiqlash / natija oynasidagi qator: belgi + nom chapda, son o'ngda. */
+const SUM_ROW =
+  "flex min-h-12 items-center justify-between gap-2.5 rounded-bp-in px-3 py-2.5";
+const SUM_LABEL =
+  "flex items-center gap-2 text-sm font-semibold [&_svg]:size-4 [&_svg]:shrink-0";
+const SUM_VALUE = "bp-num text-right text-sm font-bold";
+/** Telefonda pastki varaqa tugmalari — chiziq bilan ajratilgan, to'liq enli. */
+const DLG_FOOT =
+  "flex flex-col-reverse gap-2.5 max-md:-mx-4 max-md:border-t max-md:border-bp-border max-md:px-4 max-md:pt-3 md:flex-row md:justify-end";
+const DLG_BTN = "w-full md:h-10 md:w-auto md:px-4 md:text-sm md:[&_svg]:size-4";
+const DLG_CLS =
+  "md:[&_.ant-modal-content]:rounded-2xl! md:[&_.ant-modal-content]:p-6!";
+
+/*
+ * «Barcha belgilarni tozalaysizmi?» (dizayn «CourierBulkDlgResetMob»):
+ * statik `Modal.confirm` ConfigProvider mavzusini olmaydi — ko'rinish
+ * tokenlar bilan shu yerda. Telefonda tugmalar to'liq enli, amal tepada.
+ */
+const RESET_CONFIRM_CLS = cx(
+  "[font-family:inherit]!",
+  "md:[&_.ant-modal-content]:rounded-2xl! md:[&_.ant-modal-content]:p-6!",
+  "[&_.ant-modal-content]:bg-bp-card! [&_.ant-modal-content]:shadow-bp-pop!",
+  "[&_.ant-modal-confirm-body]:items-center!",
+  "[&_.ant-modal-confirm-title]:text-[17px]! [&_.ant-modal-confirm-title]:font-bold! [&_.ant-modal-confirm-title]:leading-snug! [&_.ant-modal-confirm-title]:text-bp-text!",
+  "[&_.ant-modal-confirm-btns]:mt-5! [&_.ant-btn]:h-10! [&_.ant-btn]:rounded-bp-ctl! [&_.ant-btn]:px-4! [&_.ant-btn]:font-semibold! [&_.ant-btn]:shadow-none!",
+  "[&_.ant-btn-default:not(.ant-btn-dangerous)]:border-bp-line! [&_.ant-btn-default:not(.ant-btn-dangerous)]:bg-bp-card! [&_.ant-btn-default:not(.ant-btn-dangerous)]:text-bp-text!",
+  "[&_.ant-btn-default:not(.ant-btn-dangerous):hover]:border-bp-line-hover! [&_.ant-btn-default:not(.ant-btn-dangerous):hover]:bg-bp-strip!",
+  "[&_.ant-btn-dangerous]:border-transparent! [&_.ant-btn-dangerous]:bg-bp-danger-fill! [&_.ant-btn-dangerous]:text-white! [&_.ant-btn-dangerous:hover]:bg-bp-danger-hover!",
+  "max-md:[&_.ant-modal-confirm-btns]:flex! max-md:[&_.ant-modal-confirm-btns]:flex-col-reverse! max-md:[&_.ant-modal-confirm-btns]:gap-2.5",
+  "max-md:[&_.ant-btn]:m-0! max-md:[&_.ant-btn]:h-12! max-md:[&_.ant-btn]:w-full max-md:[&_.ant-btn]:text-[15px]!",
+);
 
 const formatPrice = (n: number) =>
   new Intl.NumberFormat("uz-UZ").format(Math.round(n || 0));
@@ -491,8 +551,18 @@ const CourierBulkPage = () => {
   const resetAll = () => {
     Modal.confirm({
       title: t("reset_confirm_title"),
+      icon: (
+        <span
+          aria-hidden="true"
+          className="me-3 flex size-11 shrink-0 items-center justify-center rounded-full bg-bp-bad-soft text-bp-bad [&_svg]:size-5"
+        >
+          <RotateCcw />
+        </span>
+      ),
       okText: t("reset_confirm_yes"),
       cancelText: t("reset_confirm_no"),
+      okButtonProps: { danger: true, icon: <RotateCcw className="size-4" /> },
+      className: RESET_CONFIRM_CLS,
       onOk: () => {
         setCancelIds(new Set());
         setKeepIds(new Set());
@@ -632,39 +702,41 @@ const CourierBulkPage = () => {
   const needsSafetyConfirm = confirmType === "full";
 
   return (
-    <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233] p-3 sm:p-6 relative">
+    <div className="relative px-4 pb-6 pt-[18px] md:p-5 lg:px-7 lg:pb-8 lg:pt-6">
       {/* ============ KATTA MARKAZIY VIZUAL FEEDBACK (today-orders uslubi) ============ */}
       {flash &&
         (() => {
           // Har bir holat uchun aniq farqlanadigan rang sxemasi
+          // (dizayn «CourierBulkScanMob»: sahifa xiralashadi, ustida rangli parda)
           const styles = {
             cancel: {
-              bgOverlay: "bg-rose-500/20",
+              bgOverlay: "bg-rose-500/30",
               circleBg: "bg-rose-500",
-              circleShadow: "shadow-rose-500/50",
+              circleShadow: "shadow-rose-500/30",
               textColor: "text-rose-700 dark:text-rose-300",
             },
             keep: {
-              bgOverlay: "bg-amber-500/20",
+              bgOverlay: "bg-amber-500/30",
               circleBg: "bg-amber-500",
-              circleShadow: "shadow-amber-500/50",
-              textColor: "text-amber-700 dark:text-amber-300",
+              circleShadow: "shadow-amber-500/30",
+              textColor: "text-amber-800 dark:text-amber-300",
             },
             warning: {
-              bgOverlay: "bg-blue-500/20",
-              circleBg: "bg-blue-500",
-              circleShadow: "shadow-blue-500/50",
-              textColor: "text-blue-700 dark:text-blue-300",
+              bgOverlay: "bg-orange-500/30",
+              circleBg: "bg-orange-500",
+              circleShadow: "shadow-orange-500/30",
+              textColor: "text-orange-700 dark:text-orange-300",
             },
             error: {
               bgOverlay: "bg-red-700/30",
               circleBg: "bg-red-700",
-              circleShadow: "shadow-red-700/60",
-              textColor: "text-red-800 dark:text-red-300",
+              circleShadow: "shadow-red-700/30",
+              textColor: "text-red-700 dark:text-red-300",
             },
           }[flash];
           return (
             <div className="fixed inset-0 z-[100] flex items-center justify-center pointer-events-none">
+              <div className="absolute inset-0 bg-bp-page/85" />
               <div
                 className={`absolute inset-0 transition-opacity duration-200 ${styles.bgOverlay}`}
               />
@@ -699,13 +771,13 @@ const CourierBulkPage = () => {
                 </div>
                 {lastScan?.title && (
                   <p
-                    className={`mt-6 text-2xl sm:text-3xl font-bold drop-shadow-lg text-center px-4 ${styles.textColor}`}
+                    className={`m-0 mt-6 px-4 text-center text-2xl font-bold leading-[1.3] sm:text-3xl ${styles.textColor}`}
                   >
                     {lastScan.title}
                   </p>
                 )}
                 {lastScan?.subtitle && (
-                  <p className="mt-2 text-base sm:text-lg font-semibold text-gray-700 dark:text-gray-200 drop-shadow text-center px-4">
+                  <p className="m-0 mt-2 px-4 text-center text-base font-semibold text-bp-text sm:text-lg">
                     {lastScan.subtitle}
                   </p>
                 )}
@@ -714,27 +786,28 @@ const CourierBulkPage = () => {
           );
         })()}
 
-      <div className="max-w-5xl mx-auto">
-        {/* Header */}
-        <div className="mb-4 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg">
-            <Zap className="w-5 h-5 text-white" />
-          </div>
-          <div className="flex-1">
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-white">
-              {t("title")}
-            </h1>
-            <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-              {t("subtitle")}
-            </p>
-          </div>
+      <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-4 lg:gap-5">
+        {/* Header — telefonda ham nom va «Tozalash» bir qatorda, izoh ostida */}
+        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5">
+          <IconTile
+            icon={<Zap />}
+            tone="gradient"
+            size="lg"
+            className="row-span-2 self-start"
+          />
+          <h1 className="m-0 min-w-0 text-[22px] font-bold leading-tight tracking-[-0.02em] text-bp-text">
+            {t("title")}
+          </h1>
           <button
             onClick={resetAll}
-            className="px-3 py-2 rounded-lg text-xs text-gray-500 hover:bg-rose-50 hover:text-rose-600 flex items-center gap-1 transition-all"
+            className="bp-focus flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-bp-ctl border border-bp-line bg-bp-card px-2.5 text-[13px] font-semibold text-bp-muted transition-colors hover:border-bp-line-hover hover:bg-bp-strip hover:text-bp-text md:h-10"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateCcw className="size-3.5 shrink-0" />
             {t("reset")}
           </button>
+          <p className="col-span-2 col-start-2 m-0 text-[13px] leading-[1.35] text-bp-muted">
+            {t("subtitle")}
+          </p>
         </div>
 
         {/*
@@ -742,244 +815,255 @@ const CourierBulkPage = () => {
           ekranda (skaner bilan) belgilaydi — ogohlantirish shu yerda ham
           ko'rinishi kerak, aks holda eng faol ishlatiladigan sahifada
           chetda qolardi.
+          O'rovchi: banner o'z `mb-4` i bilan keladi — bu yerda oraliqni ustun
+          `gap` i beradi; banner chiqmasa (null) o'rovchi ham yashirinadi.
         */}
-        <CourierDeadlineBanner />
-
-        {/* 2 ta tab + skan zonasi */}
-        <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-4 mb-4 border border-gray-100 dark:border-gray-800">
-          <div className="grid grid-cols-2 gap-2 mb-3">
-            <button
-              onClick={() => setScanMode("cancel")}
-              className={`h-12 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 ${
-                scanMode === "cancel"
-                  ? "bg-rose-500 text-white shadow-lg shadow-rose-500/30"
-                  : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200"
-              }`}
-            >
-              <XCircle className="w-4 h-4" />
-              {t("mode_cancel")} ({stats.cancel.count})
-            </button>
-            <button
-              onClick={() => setScanMode("keep")}
-              className={`h-12 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 ${
-                scanMode === "keep"
-                  ? "bg-amber-500 text-white shadow-lg shadow-amber-500/30"
-                  : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200"
-              }`}
-            >
-              <Clock className="w-4 h-4" />
-              {t("mode_keep")} ({stats.keep.count})
-            </button>
-          </div>
-
-          {/* ⚠️ TELEFON KAMERASI — kuryer uchun ASOSIY yo'l.
-              Uning qo'lida hardware skaner yo'q; busiz bu sahifa telefonda
-              umuman ishlatib bo'lmasdi. */}
-          <button
-            type="button"
-            onClick={() => setCameraOpen(true)}
-            className={`w-full h-14 rounded-xl flex items-center justify-center gap-2 text-white font-semibold transition-all active:scale-[0.99] ${
-              scanMode === "cancel"
-                ? "bg-rose-500 shadow-lg shadow-rose-500/30"
-                : "bg-amber-500 shadow-lg shadow-amber-500/30"
-            }`}
-          >
-            <Camera className="w-5 h-5" />
-            {scanMode === "cancel"
-              ? "Kamera bilan skanerlash — BEKOR"
-              : "Kamera bilan skanerlash — QOLDIRISH"}
-          </button>
-
-          {/* Skan zonasi — HARDWARE skaner indikatori (klaviatura handler global).
-              Telefonda hardware skaner yo'q, shuning uchun u kichik ko'rinadi. */}
-          <div
-            className={`mt-2 h-11 rounded-xl border-2 border-dashed flex items-center justify-center gap-2 px-3 transition-all ${
-              scanMode === "cancel"
-                ? "border-rose-300 dark:border-rose-900 bg-rose-50/50 dark:bg-rose-900/10"
-                : "border-amber-300 dark:border-amber-900 bg-amber-50/50 dark:bg-amber-900/10"
-            }`}
-          >
-            <ScanLine
-              className={`w-4 h-4 shrink-0 ${
-                scanMode === "cancel" ? "text-rose-500" : "text-amber-500"
-              }`}
-            />
-            <span
-              className={`truncate text-xs sm:text-sm font-medium ${
-                scanMode === "cancel" ? "text-rose-700" : "text-amber-700"
-              }`}
-            >
-              {scanMode === "cancel"
-                ? t("scan_zone_ready_cancel")
-                : t("scan_zone_ready_keep")}
-            </span>
-          </div>
-
-          {/* Caps Lock ogohlantirishi — skan baribir ishlaydi (avto-normalize),
-              lekin foydalanuvchi yaxshiroq UX uchun bilishi kerak */}
-          {capsLockOn && (
-            <div className="mt-2 px-3 py-2 rounded-lg bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 flex items-center gap-2 text-xs text-yellow-800 dark:text-yellow-200">
-              <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
-              <span>{t("caps_lock_warning")}</span>
-            </div>
-          )}
+        <div className="empty:hidden [&>div]:mb-0">
+          <CourierDeadlineBanner />
         </div>
 
-        {/* Order ro'yxati — ranglar bilan */}
-        <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden mb-4">
-          <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
-            <h3 className="font-semibold text-gray-800 dark:text-white text-sm">
-              {t("orders_list_title")} ({t("orders_total", { count: allOrders.length })})
-            </h3>
-            <div className="flex items-center gap-3 text-xs">
-              <span className="flex items-center gap-1 text-rose-600">
-                <span className="w-2 h-2 rounded-full bg-rose-500" />
-                {stats.cancel.count}
-              </span>
-              <span className="flex items-center gap-1 text-amber-600">
-                <span className="w-2 h-2 rounded-full bg-amber-500" />
-                {stats.keep.count}
-              </span>
-              <span className="flex items-center gap-1 text-emerald-600">
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                {stats.sell.count}
-              </span>
-            </div>
-          </div>
+        {/*
+          Asosiy qism. Telefon/planshet: skan → ro'yxat → pastda yopishgan
+          amallar. Kompyuter (≥ 1024): chapda 380 px ustun (skan + amallar,
+          birga yopishadi), o'ngda ro'yxat. Chap ustun telefonda `contents` —
+          uning bolalari to'g'ridan-to'g'ri shu ustunga tushadi, amallar
+          `order` bilan ro'yxatdan keyin chiqadi.
+        */}
+        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start lg:gap-5">
+          <div className="contents lg:sticky lg:top-4 lg:flex lg:flex-col lg:gap-4">
+            {/* 2 ta tab + skan zonasi */}
+            <Card className="flex flex-col gap-2.5 p-3.5">
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => setScanMode("cancel")}
+                  aria-pressed={scanMode === "cancel"}
+                  className={`bp-focus flex min-h-14 min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-bp-ctl px-1 py-1.5 text-center text-[13px] font-bold leading-tight transition-colors md:min-h-12 md:flex-row md:gap-2 md:px-2.5 lg:min-h-14 lg:flex-col lg:gap-1 lg:px-1 [&_svg]:size-[18px] [&_svg]:shrink-0 ${
+                    scanMode === "cancel"
+                      ? SOLID.cancel
+                      : "bg-bp-sub text-bp-muted hover:text-bp-text"
+                  }`}
+                >
+                  <XCircle />
+                  <span className="min-w-0">
+                    {t("mode_cancel")} ({stats.cancel.count})
+                  </span>
+                </button>
+                <button
+                  onClick={() => setScanMode("keep")}
+                  aria-pressed={scanMode === "keep"}
+                  className={`bp-focus flex min-h-14 min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-bp-ctl px-1 py-1.5 text-center text-[13px] font-bold leading-tight transition-colors md:min-h-12 md:flex-row md:gap-2 md:px-2.5 lg:min-h-14 lg:flex-col lg:gap-1 lg:px-1 [&_svg]:size-[18px] [&_svg]:shrink-0 ${
+                    scanMode === "keep"
+                      ? SOLID.keep
+                      : "bg-bp-sub text-bp-muted hover:text-bp-text"
+                  }`}
+                >
+                  <Clock />
+                  <span className="min-w-0">
+                    {t("mode_keep")} ({stats.keep.count})
+                  </span>
+                </button>
+              </div>
 
-          {isLoading ? (
-            <div className="flex items-center justify-center py-20">
-              <Loader2 className="w-8 h-8 animate-spin text-purple-500" />
-            </div>
-          ) : allOrders.length === 0 ? (
-            <div className="text-center py-20 text-gray-500 text-sm">
-              {t("no_orders")}
-            </div>
-          ) : (
-            <div className="space-y-1.5 max-h-[55vh] overflow-y-auto px-1 py-1">
-              {allOrders.map((o) => {
-                const st = getOrderStatus(o.id);
-                const colorClass = {
-                  cancel:
-                    "bg-rose-50 dark:bg-rose-900/20 border-l-4 border-l-rose-500",
-                  keep: "bg-amber-50 dark:bg-amber-900/20 border-l-4 border-l-amber-500",
-                  sell: "bg-emerald-50/50 dark:bg-emerald-900/10 border-l-4 border-l-emerald-500",
-                }[st];
-                return (
-                  <div
-                    key={o.id}
-                    onClick={() => st !== "sell" && removeFromAny(o.id)}
-                    className={`px-3 sm:px-4 py-3 rounded-md border border-gray-200/70 dark:border-gray-700/50 transition-all ${colorClass} ${
-                      st !== "sell" ? "cursor-pointer hover:opacity-80" : ""
+              {/* ⚠️ TELEFON KAMERASI — kuryer uchun ASOSIY yo'l.
+                  Uning qo'lida hardware skaner yo'q; busiz bu sahifa telefonda
+                  umuman ishlatib bo'lmasdi. */}
+              <button
+                type="button"
+                onClick={() => setCameraOpen(true)}
+                className={`bp-focus flex h-14 w-full cursor-pointer items-center justify-center gap-2 rounded-bp-ctl px-3 text-sm font-bold transition-all active:scale-[0.99] ${
+                  scanMode === "cancel" ? SOLID.cancel : SOLID.keep
+                }`}
+              >
+                <Camera className="size-5 shrink-0" />
+                {scanMode === "cancel"
+                  ? "Kamera bilan skanerlash — BEKOR"
+                  : "Kamera bilan skanerlash — QOLDIRISH"}
+              </button>
+
+              {/* Skan zonasi — HARDWARE skaner indikatori (klaviatura handler global).
+                  Telefonda hardware skaner yo'q, shuning uchun u kichik ko'rinadi. */}
+              <div
+                className={`flex min-h-11 items-center justify-center gap-2 rounded-bp-ctl border-2 border-dashed px-3 text-[13px] font-semibold transition-colors ${
+                  scanMode === "cancel"
+                    ? "border-rose-600 bg-rose-100 text-rose-700 dark:border-rose-300 dark:bg-rose-500/15 dark:text-rose-300"
+                    : "border-amber-600 bg-amber-100 text-amber-800 dark:border-amber-300 dark:bg-amber-500/15 dark:text-amber-300"
+                }`}
+              >
+                <ScanLine className="size-4 shrink-0" />
+                <span className="truncate">
+                  {scanMode === "cancel"
+                    ? t("scan_zone_ready_cancel")
+                    : t("scan_zone_ready_keep")}
+                </span>
+              </div>
+
+              {/* Caps Lock ogohlantirishi — skan baribir ishlaydi (avto-normalize),
+                  lekin foydalanuvchi yaxshiroq UX uchun bilishi kerak */}
+              {capsLockOn && (
+                <div className="flex items-center gap-2 rounded-bp-in border border-bp-warn/40 bg-bp-warn-soft px-3 py-2 text-xs font-medium text-bp-warn">
+                  <AlertTriangle className="size-3.5 shrink-0" />
+                  <span>{t("caps_lock_warning")}</span>
+                </div>
+              )}
+            </Card>
+
+            {/* Pastki — Yakunlash tugmasi
+             *
+             * Telefon/planshetda skroll oynasining pastiga yopishadi. «Okean»
+             * qobig'ida asosiy karta mobil navdan YUQORIDA tugaydi — shuning
+             * uchun `bottom-3` yetarli (avvalgi `max-[650px]:bottom-20` endi
+             * tugmalarni navdan 80px yuqorida osiltirib qo'yardi).
+             * Kompyuterda chap ustun bilan birga tepaga yopishadi.
+             */}
+            <Card className="sticky bottom-3 z-[2] p-3.5 shadow-bp-pop! max-lg:order-last lg:static">
+              <div className="flex flex-col gap-3">
+                <div className="bp-num flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs font-semibold">
+                  <span className={INK.cancel}>
+                    {t("stat_cancel", { count: stats.cancel.count })}
+                  </span>
+                  <span className={INK.sell}>
+                    {t("stat_sell", { count: stats.sell.count })}
+                  </span>
+                  <span className={INK.keep}>
+                    {t("stat_keep", { count: stats.keep.count })}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-2 lg:grid-cols-1 lg:gap-3">
+                  {/* Tugma 1: Faqat bekorlarni bajarish — kun davomida bir necha marta ishlatish mumkin */}
+                  <button
+                    onClick={() => {
+                      setConfirmType("cancel-only");
+                      setSafetyChecked(false);
+                    }}
+                    disabled={stats.cancel.count === 0}
+                    className={`bp-focus flex h-12 min-w-0 items-center justify-center gap-2 rounded-bp-ctl px-4 text-sm font-bold transition-colors ${
+                      stats.cancel.count === 0
+                        ? "cursor-not-allowed bg-bp-sub text-bp-faint"
+                        : `cursor-pointer hover:brightness-95 ${SOLID.cancel}`
                     }`}
-                    title={st !== "sell" ? t("remove_marker_hint") : ""}
                   >
-                    {/* 1-qator: ism (chap) + narx (o'ng) */}
-                    <div className="flex items-baseline justify-between gap-3">
-                      <div className="font-semibold text-base text-gray-800 dark:text-white truncate min-w-0">
-                        {o.customer?.name || "—"}
-                      </div>
-                      <div className="font-bold text-base text-gray-800 dark:text-white shrink-0">
-                        {formatPrice(o.total_price)}
-                        <span className="ml-0.5 text-xs font-normal text-gray-500">
-                          so'm
-                        </span>
-                      </div>
-                    </div>
-                    {/* 2-qator: telefon · tuman · market · sana (kompakt, wrap) */}
-                    <div className="mt-1 text-sm text-gray-500 dark:text-gray-400 flex items-center gap-x-2 gap-y-0.5 flex-wrap">
-                      <span className="font-mono text-gray-600 dark:text-gray-300">
-                        {formatPhone(o.customer?.phone_number)}
-                      </span>
-                      {o.district?.name && (
-                        <>
-                          <span className="text-gray-300 dark:text-gray-600">·</span>
-                          <span>{o.district.name}</span>
-                        </>
-                      )}
-                      {o.market?.name && (
-                        <>
-                          <span className="text-gray-300 dark:text-gray-600">·</span>
-                          <span className="text-purple-600 dark:text-purple-400 font-medium truncate max-w-[160px]">
-                            {o.market.name}
-                          </span>
-                        </>
-                      )}
-                      {o.created_at && (
-                        <>
-                          <span className="text-gray-300 dark:text-gray-600">·</span>
-                          <span className="font-mono text-xs">
-                            {formatShortDate(o.created_at)}
-                          </span>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Pastki — Yakunlash tugmasi
-         *
-         * ⚠️ `max-[650px]:bottom-20` — MOBIL NAV USTIDA turishi uchun.
-         * `sticky bottom-3` skroll oynasining pastidan 12px da yopishadi,
-         * mobil nav esa EKRANGA (fixed) yopishgan va ~60px balandlikda —
-         * ya'ni telefonda "Yakunlash" tugmalari nav ostida qolib, kuryer
-         * ularni umuman bosa olmasdi.
-         */}
-        <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-lg p-4 sticky bottom-3 max-[650px]:bottom-20 border border-gray-100 dark:border-gray-800">
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-3 text-xs flex-wrap">
-              <span className="text-rose-600 font-medium">
-                {t("stat_cancel", { count: stats.cancel.count })}
-              </span>
-              <span className="text-emerald-600 font-medium">
-                {t("stat_sell", { count: stats.sell.count })}
-              </span>
-              <span className="text-amber-600 font-medium">
-                {t("stat_keep", { count: stats.keep.count })}
-              </span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {/* Tugma 1: Faqat bekorlarni bajarish — kun davomida bir necha marta ishlatish mumkin */}
-              <button
-                onClick={() => {
-                  setConfirmType("cancel-only");
-                  setSafetyChecked(false);
-                }}
-                disabled={stats.cancel.count === 0}
-                className={`h-12 px-4 rounded-xl flex items-center justify-center gap-2 text-sm font-bold transition-all ${
-                  stats.cancel.count === 0
-                    ? "bg-gray-100 dark:bg-gray-800 text-gray-400 cursor-not-allowed"
-                    : "bg-rose-500 text-white hover:bg-rose-600 shadow-lg shadow-rose-500/30"
-                }`}
-              >
-                <XCircle className="w-4 h-4" />
-                {t("btn_cancel_only", { count: stats.cancel.count })}
-              </button>
-              {/* Tugma 2: Kun yakunlash — bekor + qolganlarni avto-sotish */}
-              <button
-                onClick={() => {
-                  setConfirmType("full");
-                  setSafetyChecked(false);
-                }}
-                disabled={totalAction === 0}
-                className={`h-12 px-4 rounded-xl flex items-center justify-center gap-2 text-sm font-bold transition-all ${
-                  totalAction === 0
-                    ? "bg-gray-100 dark:bg-gray-800 text-gray-400 cursor-not-allowed"
-                    : "bg-gradient-to-r from-purple-600 to-indigo-600 text-white hover:shadow-xl"
-                }`}
-              >
-                <Zap className="w-4 h-4" />
-                {t("btn_finalize", {
-                  cancel: stats.cancel.count,
-                  sell: stats.sell.count,
-                })}
-              </button>
-            </div>
+                    <XCircle className="size-4 shrink-0" />
+                    {t("btn_cancel_only", { count: stats.cancel.count })}
+                  </button>
+                  {/* Tugma 2: Kun yakunlash — bekor + qolganlarni avto-sotish */}
+                  <button
+                    onClick={() => {
+                      setConfirmType("full");
+                      setSafetyChecked(false);
+                    }}
+                    disabled={totalAction === 0}
+                    className={`bp-focus bp-primary flex h-12 min-w-0 items-center justify-center gap-2 rounded-bp-ctl px-4 text-sm font-bold transition-colors ${
+                      totalAction === 0
+                        ? "cursor-not-allowed opacity-45"
+                        : "cursor-pointer shadow-bp-brand hover:bg-bp-primary-hover active:bg-bp-primary-press"
+                    }`}
+                  >
+                    <Zap className="size-4 shrink-0" />
+                    {t("btn_finalize", {
+                      cancel: stats.cancel.count,
+                      sell: stats.sell.count,
+                    })}
+                  </button>
+                </div>
+              </div>
+            </Card>
           </div>
+
+          {/* Order ro'yxati — ranglar bilan */}
+          <Card className="overflow-hidden">
+            <div className="flex items-center justify-between gap-2.5 border-b border-bp-border px-3.5 py-3">
+              <h3 className="m-0 min-w-0 text-sm font-bold tracking-[-0.01em] text-bp-text">
+                {t("orders_list_title")} ({t("orders_total", { count: allOrders.length })})
+              </h3>
+              <div className="bp-num flex shrink-0 items-center gap-2.5 text-xs font-semibold">
+                <span className={`flex items-center gap-1 ${INK.cancel}`}>
+                  <span className={`size-2 rounded-full ${DOT.cancel}`} />
+                  {stats.cancel.count}
+                </span>
+                <span className={`flex items-center gap-1 ${INK.keep}`}>
+                  <span className={`size-2 rounded-full ${DOT.keep}`} />
+                  {stats.keep.count}
+                </span>
+                <span className={`flex items-center gap-1 ${INK.sell}`}>
+                  <span className={`size-2 rounded-full ${DOT.sell}`} />
+                  {stats.sell.count}
+                </span>
+              </div>
+            </div>
+
+            {isLoading ? (
+              <div className="flex items-center justify-center py-20">
+                <Loader2 className="size-8 animate-spin text-bp-brand-ink" />
+              </div>
+            ) : allOrders.length === 0 ? (
+              <div className="px-4 py-14 text-center text-sm text-bp-muted">
+                {t("no_orders")}
+              </div>
+            ) : (
+              <div className="flex flex-col gap-1.5 p-1.5">
+                {allOrders.map((o) => {
+                  const st = getOrderStatus(o.id);
+                  const colorClass = {
+                    cancel:
+                      "border-l-rose-600 bg-rose-100 dark:border-l-rose-300 dark:bg-rose-500/15",
+                    keep: "border-l-amber-600 bg-amber-100 dark:border-l-amber-300 dark:bg-amber-500/15",
+                    sell: "border-l-emerald-600 bg-bp-card-2 dark:border-l-emerald-300",
+                  }[st];
+                  return (
+                    <div
+                      key={o.id}
+                      onClick={() => st !== "sell" && removeFromAny(o.id)}
+                      className={`flex flex-col gap-1 rounded-bp-seg border border-l-4 border-bp-border px-3 py-2.5 text-bp-text transition-opacity ${colorClass} ${
+                        st !== "sell" ? "cursor-pointer hover:opacity-80" : ""
+                      }`}
+                      title={st !== "sell" ? t("remove_marker_hint") : ""}
+                    >
+                      {/* 1-qator: ism (chap) + narx (o'ng) */}
+                      <div className="flex items-baseline justify-between gap-2.5">
+                        <div className="min-w-0 truncate text-[15px] font-semibold">
+                          {o.customer?.name || "—"}
+                        </div>
+                        <div className="bp-num shrink-0 text-[15px] font-bold">
+                          {formatPrice(o.total_price)}
+                          <span className="ml-[3px] text-xs font-normal text-bp-muted">
+                            so'm
+                          </span>
+                        </div>
+                      </div>
+                      {/* 2-qator: telefon · tuman · market · sana (kompakt, wrap) */}
+                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] text-bp-muted">
+                        <span className="font-mono text-xs text-bp-text">
+                          {formatPhone(o.customer?.phone_number)}
+                        </span>
+                        {o.district?.name && (
+                          <>
+                            <span className="text-bp-faint">·</span>
+                            <span>{o.district.name}</span>
+                          </>
+                        )}
+                        {o.market?.name && (
+                          <>
+                            <span className="text-bp-faint">·</span>
+                            <span className="max-w-[150px] truncate font-semibold text-bp-brand-ink">
+                              {o.market.name}
+                            </span>
+                          </>
+                        )}
+                        {o.created_at && (
+                          <>
+                            <span className="text-bp-faint">·</span>
+                            <span className="font-mono text-xs">
+                              {formatShortDate(o.created_at)}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </Card>
         </div>
 
         {/* Tasdiqlash modali */}
@@ -992,22 +1076,23 @@ const CourierBulkPage = () => {
           footer={null}
           centered
           width={460}
+          className={DLG_CLS}
         >
-          <div>
-            <h3 className="text-lg font-bold text-gray-800 dark:text-white mb-4">
+          <div className="flex flex-col gap-4 md:gap-5">
+            <h3 className="m-0 pr-8 text-[17px] font-bold leading-snug tracking-[-0.01em] text-bp-text md:text-lg">
               {confirmType === "cancel-only"
                 ? t("confirm_title_cancel_only")
                 : t("confirm_title_full")}
             </h3>
 
-            <div className="space-y-3 mb-5">
+            <div className="flex flex-col gap-2">
               {stats.cancel.count > 0 && (
-                <div className="flex items-center justify-between p-3 rounded-xl bg-rose-50 dark:bg-rose-900/20">
-                  <span className="text-sm font-medium text-rose-700 dark:text-rose-400 flex items-center gap-2">
-                    <XCircle className="w-4 h-4" />
+                <div className={cx(SUM_ROW, SOFT.cancel)}>
+                  <span className={SUM_LABEL}>
+                    <XCircle />
                     {t("row_cancel")}
                   </span>
-                  <span className="font-bold text-rose-700 dark:text-rose-400">
+                  <span className={SUM_VALUE}>
                     {stats.cancel.count} ta ·{" "}
                     {formatPrice(stats.cancel.total)} so'm
                   </span>
@@ -1015,24 +1100,24 @@ const CourierBulkPage = () => {
               )}
 
               {confirmType === "full" && stats.sell.count > 0 && (
-                <div className="flex items-center justify-between p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/20">
-                  <span className="text-sm font-medium text-emerald-700 dark:text-emerald-400 flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4" />
+                <div className={cx(SUM_ROW, SOFT.sell)}>
+                  <span className={SUM_LABEL}>
+                    <CheckCircle2 />
                     {t("row_sell")}
                   </span>
-                  <span className="font-bold text-emerald-700 dark:text-emerald-400">
+                  <span className={SUM_VALUE}>
                     {stats.sell.count} ta · {formatPrice(stats.sell.total)}{" "}
                     so'm
                   </span>
                 </div>
               )}
 
-              <div className="flex items-center justify-between p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 opacity-70">
-                <span className="text-sm font-medium text-amber-700 dark:text-amber-400 flex items-center gap-2">
-                  <Clock className="w-4 h-4" />
+              <div className={cx(SUM_ROW, SOFT.keep, "opacity-75")}>
+                <span className={SUM_LABEL}>
+                  <Clock />
                   {t("row_keep")}
                 </span>
-                <span className="font-bold text-amber-700 dark:text-amber-400">
+                <span className={SUM_VALUE}>
                   {confirmType === "cancel-only"
                     ? stats.sell.count + stats.keep.count
                     : stats.keep.count}{" "}
@@ -1042,117 +1127,105 @@ const CourierBulkPage = () => {
             </div>
 
             {needsSafetyConfirm && (
-              <div className="mb-4 p-3 rounded-xl bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-300 dark:border-yellow-800">
-                <div className="flex items-start gap-2 mb-2">
-                  <AlertTriangle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
-                  <div className="text-sm text-yellow-800 dark:text-yellow-200">
-                    <strong className="block mb-1">
+              <div className="flex flex-col gap-2 rounded-bp-in border border-amber-600 bg-amber-100 p-3 text-amber-800 dark:border-amber-300 dark:bg-amber-500/15 dark:text-amber-300">
+                <div className="flex items-start gap-2">
+                  <AlertTriangle className="size-5 shrink-0" />
+                  <div className="text-sm leading-normal">
+                    <strong className="mb-0.5 block font-bold">
                       {t("warning_title")}
                     </strong>
                     {t("warning_message", { count: stats.sell.count })}
                   </div>
                 </div>
-                <label className="flex items-center gap-2 cursor-pointer mt-2">
+                <label className="flex min-h-11 cursor-pointer items-center gap-2.5">
                   <input
                     type="checkbox"
                     checked={safetyChecked}
                     onChange={(e) => setSafetyChecked(e.target.checked)}
-                    className="w-4 h-4 accent-yellow-600"
+                    className="size-5 shrink-0 cursor-pointer accent-amber-600"
                   />
-                  <span className="text-sm font-medium text-yellow-800 dark:text-yellow-200">
+                  <span className="text-sm font-semibold">
                     {t("warning_checkbox")}
                   </span>
                 </label>
               </div>
             )}
 
-            <div className="flex gap-2 justify-end">
-              <button
+            <div className={DLG_FOOT}>
+              <Button
+                size="lg"
                 onClick={() => {
                   setConfirmType(null);
                   setSafetyChecked(false);
                 }}
-                className="px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm font-medium hover:bg-gray-200"
+                className={DLG_BTN}
               >
                 {t("btn_cancel")}
-              </button>
-              <button
+              </Button>
+              <Button
+                size="lg"
+                variant={confirmType === "cancel-only" ? "danger-solid" : "primary"}
                 disabled={needsSafetyConfirm && !safetyChecked}
                 onClick={() => handleSubmit(confirmType!)}
-                className={`px-5 py-2 rounded-lg text-white text-sm font-semibold transition-all ${
-                  needsSafetyConfirm && !safetyChecked
-                    ? "bg-gray-300 dark:bg-gray-700 cursor-not-allowed"
-                    : confirmType === "cancel-only"
-                      ? "bg-rose-500 hover:bg-rose-600"
-                      : "bg-gradient-to-r from-purple-600 to-indigo-600"
-                }`}
+                className={DLG_BTN}
               >
+                {confirmType === "cancel-only" ? <XCircle /> : <Zap />}
                 {t("btn_confirm")}
-              </button>
+              </Button>
             </div>
           </div>
         </Modal>
 
         {/* Loading modali — bekor va sotish uchun ALOHIDA */}
         {progress.isProcessing && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
-            <div className="relative bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-2xl w-full max-w-md p-6">
+          <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
+            <div className="absolute inset-0 bg-bp-scrim" />
+            <div className="relative flex w-full max-w-md flex-col items-center gap-3 rounded-2xl bg-bp-card p-6 text-center text-bp-text shadow-bp-pop">
               <div
-                className={`w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-4 ${
-                  progress.type === "cancel"
-                    ? "bg-rose-100 dark:bg-rose-900/30"
-                    : "bg-emerald-100 dark:bg-emerald-900/30"
+                className={`flex size-20 items-center justify-center rounded-full ${
+                  progress.type === "cancel" ? SOFT.cancel : SOFT.sell
                 }`}
               >
-                <Loader2
-                  className={`w-10 h-10 animate-spin ${
-                    progress.type === "cancel"
-                      ? "text-rose-600"
-                      : "text-emerald-600"
-                  }`}
-                />
+                <Loader2 className="size-10 animate-spin" />
               </div>
-              <h3 className="text-lg font-bold text-center text-gray-800 dark:text-white mb-2">
+              <h3 className="m-0 text-lg font-bold text-bp-text">
                 {progress.type === "cancel"
                   ? t("loading_cancelling")
                   : t("loading_selling")}
               </h3>
-              <p className="text-center text-sm text-gray-600 dark:text-gray-300 mb-4">
+              <p className="bp-num m-0 text-sm text-bp-muted">
                 {t("loading_count", {
                   current: progress.current,
                   total: progress.total,
                 })}
               </p>
-              <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3 mb-4 overflow-hidden">
+              <div className="h-3 w-full overflow-hidden rounded-full bg-bp-border">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ease-out ${
-                    progress.type === "cancel"
-                      ? "bg-gradient-to-r from-rose-500 to-pink-600"
-                      : "bg-gradient-to-r from-emerald-500 to-green-600"
+                    progress.type === "cancel" ? DOT.cancel : DOT.sell
                   }`}
                   style={{
                     width: `${progress.total > 0 ? (progress.current / progress.total) * 100 : 0}%`,
                   }}
                 />
               </div>
-              <div className="flex justify-center gap-6 text-sm">
-                <div className="flex items-center gap-1.5">
-                  <CheckCircle className="w-4 h-4 text-green-500" />
-                  <span className="text-green-600 dark:text-green-400 font-medium">
+              <div className="bp-num flex justify-center gap-6 text-sm font-bold">
+                <div className="flex items-center gap-1.5 text-bp-ok">
+                  <CheckCircle className="size-4" />
+                  <span>
                     {progress.successCount}
                   </span>
                 </div>
                 {progress.failedCount > 0 && (
-                  <div className="flex items-center gap-1.5">
-                    <AlertCircle className="w-4 h-4 text-red-500" />
-                    <span className="text-red-600 dark:text-red-400 font-medium">
+                  <div className="flex items-center gap-1.5 text-bp-bad">
+                    <AlertCircle className="size-4" />
+                    <span>
                       {progress.failedCount}
                     </span>
                   </div>
                 )}
               </div>
-              <p className="text-xs text-center text-gray-500 dark:text-gray-400 mt-4">
+              <p className="m-0 text-xs text-bp-muted">
                 {t("loading_warning")}
               </p>
             </div>
@@ -1166,28 +1239,29 @@ const CourierBulkPage = () => {
           footer={null}
           centered
           width={460}
+          className={DLG_CLS}
         >
           {result && (
-            <div>
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
-                  <CheckCircle2 className="w-6 h-6 text-emerald-600" />
+            <div className="flex flex-col gap-4 md:gap-5">
+              <div className="flex items-center gap-3 pr-8">
+                <div className={cx("flex size-12 shrink-0 items-center justify-center rounded-full", SOFT.sell)}>
+                  <CheckCircle2 className="size-6" />
                 </div>
-                <div>
-                  <h3 className="text-lg font-bold text-gray-800 dark:text-white">
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <h3 className="m-0 text-[17px] font-bold leading-snug text-bp-text">
                     {t("result_title")}
                   </h3>
-                  <p className="text-xs text-gray-500">
+                  <p className="m-0 text-[13px] text-bp-muted">
                     {t("result_subtitle")}
                   </p>
                 </div>
               </div>
-              <div className="space-y-2">
-                <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-900/20 flex items-center justify-between">
-                  <span className="text-sm font-medium text-rose-700">
+              <div className="flex flex-col gap-2">
+                <div className={cx(SUM_ROW, SOFT.cancel)}>
+                  <span className={SUM_LABEL}>
                     {t("result_cancelled")}
                   </span>
-                  <span className="font-bold text-rose-700">
+                  <span className={SUM_VALUE}>
                     {result.cancelFailed.length > 0
                       ? t("result_with_errors", {
                           count: result.cancelSuccess,
@@ -1196,11 +1270,11 @@ const CourierBulkPage = () => {
                       : t("result_count", { count: result.cancelSuccess })}
                   </span>
                 </div>
-                <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-between">
-                  <span className="text-sm font-medium text-emerald-700">
+                <div className={cx(SUM_ROW, SOFT.sell)}>
+                  <span className={SUM_LABEL}>
                     {t("result_sold")}
                   </span>
-                  <span className="font-bold text-emerald-700">
+                  <span className={SUM_VALUE}>
                     {result.sellFailed.length > 0
                       ? t("result_with_errors", {
                           count: result.sellSuccess,
@@ -1211,18 +1285,19 @@ const CourierBulkPage = () => {
                 </div>
                 {(result.cancelFailed.length > 0 ||
                   result.sellFailed.length > 0) && (
-                  <details className="mt-3">
-                    <summary className="text-xs text-gray-500 cursor-pointer hover:text-gray-700">
+                  <details className="group rounded-bp-in border border-bp-border bg-bp-card-2 px-3 pb-1">
+                    <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1.5 text-[13px] font-semibold text-bp-muted transition-colors hover:text-bp-text [&::-webkit-details-marker]:hidden">
+                      <ChevronDown className="size-3.5 shrink-0 transition-transform group-open:rotate-180" />
                       {t("result_show_errors")}
                     </summary>
-                    <div className="mt-2 max-h-40 overflow-y-auto text-xs space-y-1 p-2 bg-gray-50 dark:bg-gray-900/40 rounded">
+                    <div className="mb-2 max-h-40 space-y-1 overflow-y-auto font-mono text-xs leading-normal">
                       {result.cancelFailed.map((f) => (
-                        <div key={`c-${f.id}`} className="text-rose-600">
+                        <div key={`c-${f.id}`} className={INK.cancel}>
                           {f.id.slice(0, 8)}…: {f.reason}
                         </div>
                       ))}
                       {result.sellFailed.map((f) => (
-                        <div key={`s-${f.id}`} className="text-emerald-600">
+                        <div key={`s-${f.id}`} className={INK.sell}>
                           {f.id.slice(0, 8)}…: {f.reason}
                         </div>
                       ))}
@@ -1230,13 +1305,15 @@ const CourierBulkPage = () => {
                   </details>
                 )}
               </div>
-              <div className="flex justify-end mt-5">
-                <button
+              <div className={DLG_FOOT}>
+                <Button
+                  size="lg"
+                  variant="primary"
                   onClick={() => setResult(null)}
-                  className="px-5 py-2 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-sm font-semibold"
+                  className={DLG_BTN}
                 >
                   {t("result_close")}
-                </button>
+                </Button>
               </div>
             </div>
           )}
@@ -1278,25 +1355,27 @@ const CourierBulkPage = () => {
             <button
               type="button"
               onClick={() => setScanMode("cancel")}
-              className={`h-12 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all active:scale-[0.98] ${
+              aria-pressed={scanMode === "cancel"}
+              className={`bp-focus flex h-12 cursor-pointer items-center justify-center gap-2 rounded-bp-ctl text-sm font-bold transition-all active:scale-[0.98] ${
                 scanMode === "cancel"
-                  ? "bg-rose-500 text-white"
-                  : "bg-white/10 border border-white/20 text-white/70"
+                  ? "bg-rose-600 text-white"
+                  : "border border-white/20 bg-white/10 text-white/75"
               }`}
             >
-              <XCircle className="w-4 h-4" />
+              <XCircle className="size-4 shrink-0" />
               Bekor ({stats.cancel.count})
             </button>
             <button
               type="button"
               onClick={() => setScanMode("keep")}
-              className={`h-12 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all active:scale-[0.98] ${
+              aria-pressed={scanMode === "keep"}
+              className={`bp-focus flex h-12 cursor-pointer items-center justify-center gap-2 rounded-bp-ctl text-sm font-bold transition-all active:scale-[0.98] ${
                 scanMode === "keep"
-                  ? "bg-amber-500 text-white"
-                  : "bg-white/10 border border-white/20 text-white/70"
+                  ? "bg-amber-600 text-white"
+                  : "border border-white/20 bg-white/10 text-white/75"
               }`}
             >
-              <Clock className="w-4 h-4" />
+              <Clock className="size-4 shrink-0" />
               Qoldirish ({stats.keep.count})
             </button>
           </div>

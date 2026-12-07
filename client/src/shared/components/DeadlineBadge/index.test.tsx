@@ -47,9 +47,10 @@ describe("DeadlineBadge — buyurtma muddati nishoni", () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it("2 kun qolganda sariq, bugun tugasa amber, kechikkanda qizil", () => {
+  // «Okean» dizayn tizimi: 2+ kun — sky, bugun — warn (amber), o'tgan — bad (qizil).
+  it("2 kun qolganda sky, bugun tugasa amber, kechikkanda qizil", () => {
     const cases: Array<[Partial<CourierDeadlineRowLike>, string]> = [
-      [{ days_left: 2, ms_left: 2 * DAY }, "yellow"],
+      [{ days_left: 2, ms_left: 2 * DAY }, "sky"],
       [{ days_left: 0, ms_left: 5 * HOUR, due_today: true }, "amber"],
       [{ days_left: null, ms_left: -DAY, late_days: 2 }, "red"],
     ];

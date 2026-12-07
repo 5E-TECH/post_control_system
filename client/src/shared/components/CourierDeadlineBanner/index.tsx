@@ -33,40 +33,42 @@ const CourierDeadlineBanner = () => {
   if (!tone) return null;
 
   const late = tone === "late";
+  // «Okean»: kechikkan — bad (qizil), bugun tugaydi — warn (amber).
+  // Ranglar `--bp-bad*` / `--bp-warn*` bilan bir xil palitra qiymatlari.
   const palette = late
     ? {
-        box: "border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-900/20",
-        chip: "bg-red-500/20",
-        icon: "text-red-600 dark:text-red-400",
-        title: "text-red-800 dark:text-red-300",
-        sub: "text-red-700 dark:text-red-400",
+        box: "border-bp-danger-line bg-red-100 dark:bg-red-500/15",
+        chip: "bg-bp-card",
+        icon: "text-red-700 dark:text-red-300",
+        title: "text-red-700 dark:text-red-300",
+        sub: "text-red-700 dark:text-red-300",
       }
     : {
-        box: "border-amber-300 bg-amber-50 dark:border-amber-700 dark:bg-amber-900/20",
-        chip: "bg-amber-500/20",
-        icon: "text-amber-600 dark:text-amber-400",
-        title: "text-amber-800 dark:text-amber-300",
-        sub: "text-amber-700 dark:text-amber-400",
+        box: "border-amber-200 bg-amber-100 dark:border-amber-500/35 dark:bg-amber-500/15",
+        chip: "bg-bp-card",
+        icon: "text-amber-700 dark:text-amber-300",
+        title: "text-amber-700 dark:text-amber-300",
+        sub: "text-amber-700 dark:text-amber-300",
       };
 
   return (
     <div
-      className={`mb-4 w-full rounded-xl border px-4 py-3 ${palette.box}`}
+      className={`mb-4 w-full rounded-bp-in border px-3.5 py-3 ${palette.box}`}
       role="status"
     >
       <div className="flex items-start gap-3">
         <div
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${palette.chip}`}
+          className={`flex size-9 shrink-0 items-center justify-center rounded-[10px] ${palette.chip}`}
         >
           {late ? (
-            <AlertTriangle className={`h-4 w-4 ${palette.icon}`} />
+            <AlertTriangle className={`size-[18px] ${palette.icon}`} />
           ) : (
-            <Clock className={`h-4 w-4 ${palette.icon}`} />
+            <Clock className={`size-[18px] ${palette.icon}`} />
           )}
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className={`text-sm font-semibold ${palette.title}`}>
+          <div className={`text-sm font-bold leading-[1.35] ${palette.title}`}>
             {late
               ? t("deadline.bannerLate", { count: summary.overdue })
               : t("deadline.bannerToday", { count: summary.due_today })}
@@ -77,7 +79,7 @@ const CourierDeadlineBanner = () => {
             bugun bosish qarorini AYNAN shu o'zgartiradi.
           */}
           <div
-            className={`mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] ${palette.sub}`}
+            className={`mt-1.5 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs tabular-nums ${palette.sub}`}
           >
             {summary.penalty_now > 0 && (
               <span>
@@ -101,7 +103,7 @@ const CourierDeadlineBanner = () => {
           </div>
 
           {summary.due_today > 0 && late && (
-            <div className={`mt-1 text-[11px] ${palette.sub}`}>
+            <div className={`mt-1.5 text-xs ${palette.sub}`}>
               {t("deadline.alsoDueToday", { count: summary.due_today })}
             </div>
           )}
@@ -111,7 +113,7 @@ const CourierDeadlineBanner = () => {
             yolg'on gapirgan bo'lardi.
           */}
           {!module.active && (
-            <div className="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-gray-600 dark:text-gray-400">
+            <div className="mt-2 flex items-center gap-1.5 text-xs font-medium text-bp-muted">
               <FlaskConical className="h-3.5 w-3.5 shrink-0" />
               {t("deadline.shadowNotice")}
             </div>
