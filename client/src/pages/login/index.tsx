@@ -1,10 +1,8 @@
 import { Button, Input, message } from "antd";
 import React, { useEffect, useState, type FC } from "react";
 
-import logo from "../../shared/assets/login/logo.svg";
-import left from "../../shared/assets/login/Frame 1.svg";
-import right from "../../shared/assets/login/Tree.svg";
-import line from "../../shared/assets/login/Mask.svg";
+import logo from "../../shared/assets/logo.svg";
+import { AlertCircle, Eye, EyeOff, Lock, Phone } from "../../shared/ui/icons";
 
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
@@ -20,6 +18,76 @@ import { useTranslation } from "react-i18next";
 import { buildAdminPath, MESSAGE_CONFIG } from "../../shared/const/index";
 
 message.config(MESSAGE_CONFIG);
+
+/*
+ * «Okean» kirish paneli bezagi: nozik to'r, nuqtali yo'nalishlar va qahrabo
+ * nuqtalar (dizayn: okean.py → kirish sahifasi). Faqat ko'rinish, ekran
+ * o'quvchidan yashirin. Kompyuterda yo'nalishlar pastki chiziq va forma
+ * atrofida — chap ustundagi yozuv ustiga tushmaydi.
+ */
+type Pt = [number, number];
+
+const buildArt = (w: number, h: number, pts: Pt[], links: Pt[]) => {
+  let grid = "";
+  for (let x = 0; x <= w; x += 60) grid += `M${x} 0V${h} `;
+  for (let y = 0; y <= h; y += 60) grid += `M0 ${y}H${w} `;
+  const routes = links
+    .map(([a, b]) => {
+      const [x0, y0] = pts[a];
+      const [x1, y1] = pts[b];
+      return `M${x0} ${y0} Q${(x0 + x1) / 2} ${Math.min(y0, y1) - 60} ${x1} ${y1}`;
+    })
+    .join(" ");
+  const dots = pts
+    .map(([x, y]) => `M${x - 5} ${y}a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z`)
+    .join(" ");
+  return { w, h, grid, routes, dots };
+};
+
+const ART_DESKTOP = buildArt(
+  1440,
+  900,
+  [[90, 820], [330, 790], [600, 840], [800, 650], [1060, 760], [1360, 560], [1180, 110], [820, 170], [700, 80]],
+  [[0, 1], [1, 2], [2, 4], [2, 3], [3, 4], [4, 5], [3, 7], [7, 6], [6, 5], [7, 8]],
+);
+
+// Planshet va telefon: nuqtalar ekranning pastki yarmida (forma orqasi va osti).
+const PT_SMALL: Pt[] = [[120, 760], [380, 610], [620, 700], [840, 470], [1080, 560], [1320, 300], [980, 160], [560, 230], [260, 330]];
+const LINKS_SMALL: Pt[] = [[0, 1], [1, 2], [2, 4], [1, 3], [3, 4], [4, 5], [3, 6], [6, 5], [3, 7], [7, 8], [8, 1]];
+const scaledArt = (w: number, h: number) =>
+  buildArt(
+    w,
+    h,
+    PT_SMALL.map(([x, y]): Pt => [Math.round((x * w) / 1440), Math.round(h * (0.5 + y / 1800))]),
+    LINKS_SMALL,
+  );
+const ART_TABLET = scaledArt(768, 1024);
+const ART_PHONE = scaledArt(390, 960);
+
+const LoginArt = ({ art, className }: { art: ReturnType<typeof buildArt>; className: string }) => (
+  <svg
+    aria-hidden="true"
+    viewBox={`0 0 ${art.w} ${art.h}`}
+    preserveAspectRatio="xMidYMid slice"
+    fill="none"
+    className={`pointer-events-none absolute inset-0 size-full stroke-white ${className}`}
+  >
+    <path d={art.grid} strokeOpacity={0.06} />
+    <path d={art.routes} strokeOpacity={0.35} strokeWidth={2} strokeDasharray="2 12" strokeLinecap="round" />
+    <path d={art.dots} stroke="none" className="fill-[var(--bp-logo-bg)]" />
+  </svg>
+);
+
+/** Maydon: 50 px, 15 px yozuv (telefonda 16), chapda belgi. */
+const FIELD_CLS =
+  "h-[50px]! rounded-bp-ctl! px-3.5! text-[15px]! font-medium! max-md:text-base! [&_.ant-input-prefix]:me-2.5!";
+/** Parolni ko'rsatish tugmasi: 38 px (telefonda 44 px) bosish maydoni. */
+const PW_EYE =
+  "[&_.ant-input-password-icon]:flex [&_.ant-input-password-icon]:size-[38px] [&_.ant-input-password-icon]:-me-1.5 [&_.ant-input-password-icon]:cursor-pointer [&_.ant-input-password-icon]:items-center [&_.ant-input-password-icon]:justify-center [&_.ant-input-password-icon]:rounded-bp-ctl [&_.ant-input-password-icon]:text-bp-muted [&_.ant-input-password-icon]:hover:text-bp-text max-md:[&_.ant-input-password-icon]:size-11 max-md:[&_.ant-input-password-icon]:-me-2.5";
+const FIELD_ERR =
+  "mt-1.5 flex items-start gap-1.5 text-[13px] leading-[1.4] font-medium text-bp-danger";
+const NET_BANNER =
+  "rounded-bp-ctl px-[22px] py-2.5 text-center text-sm font-semibold text-white shadow-bp-pop";
 
 const Login: FC = () => {
   const { t } = useTranslation("login");
@@ -103,60 +171,53 @@ const Login: FC = () => {
 
   return (
     <>
-      <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50">
+      <div className="fixed top-6 left-1/2 z-50 w-max max-w-[calc(100%-32px)] -translate-x-1/2 max-md:top-4">
         {!network.online ? (
-          <div className="bg-red-500 text-white px-6 py-2 rounded-lg shadow-lg">
+          <div className={`${NET_BANNER} bg-bp-danger-fill`}>
             {t("offline")}
           </div>
         ) : (
           showOnline && (
-            <div className="bg-green-500 text-white px-6 py-2 rounded-lg shadow-lg">
+            <div className={`${NET_BANNER} bg-green-600`}>
               {t("online")}
             </div>
           )
         )}
       </div>
 
-      <div className="flex items-center justify-center min-h-[100vh] bg-gray-100 relative px-4 sm:px-10">
-        <div className="absolute bottom-0 left-0 w-full">
-          <img
-            src={line}
-            alt="line"
-            className="w-full absolute bottom-0 left-0"
-          />
-          <div className="w-full flex justify-between items-center h-[30vh] px-6">
-            <img src={left} alt="Left plant" className=" w-[200px]" />
+      <div className="bp-hero relative flex min-h-dvh flex-col gap-7 overflow-hidden px-4 pt-8 pb-6 md:items-center md:justify-center md:gap-10 md:px-16 md:py-14 lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14 lg:px-20">
+        <LoginArt art={ART_PHONE} className="md:hidden" />
+        <LoginArt art={ART_TABLET} className="hidden md:block lg:hidden" />
+        <LoginArt art={ART_DESKTOP} className="hidden lg:block" />
 
-            <img src={right} alt="Right plant" className=" w-[80px]" />
-          </div>
+        <div className="relative flex items-center gap-2.5 px-1 md:gap-3 md:px-0">
+          <img src={logo} alt="" className="size-9 shrink-0 md:size-10 lg:size-11" />
+          <strong className="text-[22px] font-extrabold tracking-[-0.01em] md:text-2xl lg:text-[26px]">Beepost</strong>
         </div>
 
-        <div className="bg-white p-6 sm:p-8 rounded-lg shadow-2xl w-[460px] max-w-full mx-4">
+        <div className="relative w-full rounded-[20px] bg-bp-card px-5 pt-7 pb-5 text-bp-text shadow-[0_30px_80px_rgba(2,20,35,0.35)] md:w-[480px] md:max-w-full md:px-9 md:pt-9 md:pb-7 lg:w-[440px] lg:justify-self-end lg:py-10">
           <Formik
             initialValues={initialValues}
             validationSchema={validationSchema}
             onSubmit={onFinish}
             enableReinitialize={false}>
             {({ handleSubmit, isSubmitting }: FormikProps<ILogin>) => (
-              <Form onSubmit={handleSubmit}>
-                <div className="flex items-center justify-center gap-2 text-xl sm:text-2xl mb-6">
-                  <img src={logo} alt="" className="h-8 sm:h-10" />
-                  <strong className="bold">Beepost</strong>
-                </div>
-
-                <div className="mb-5 text-center">
-                  <p className="text-lg sm:text-2xl">{t("welcome_message")}</p>
+              <Form onSubmit={handleSubmit} className="flex flex-col gap-[18px]">
+                <div>
+                  <p className="m-0 text-[22px] leading-tight font-extrabold tracking-[-0.01em] md:text-[26px]">{t("welcome_message")}</p>
                 </div>
 
                 {/* Phone number */}
                 {/* Phone number */}
-                <div className="mb-4">
+                <div className="flex flex-col">
                   <Field name="phone_number">
                     {({ field, form }: any) => (
                       <Input
                         {...field}
                         size="large"
                         placeholder="+998 90 123 45 67"
+                        prefix={<Phone className="size-[18px] text-bp-faint" />}
+                        className={FIELD_CLS}
                         value={(function () {
                           if (!field.value) return "+998 ";
                           let digits = field.value.replace(/\D/g, "");
@@ -187,26 +248,39 @@ const Login: FC = () => {
                     )}
                   </Field>
 
-                  <ErrorMessage
-                    name="phone_number"
-                    component="div"
-                    className="text-red-500 text-sm mt-1"
-                  />
+                  <ErrorMessage name="phone_number">
+                    {(msg) => (
+                      <div className={FIELD_ERR}>
+                        <AlertCircle className="mt-px size-4 shrink-0" />
+                        {msg}
+                      </div>
+                    )}
+                  </ErrorMessage>
                 </div>
 
                 {/* Password */}
-                <div className="mb-4">
+                <div className="flex flex-col">
                   <Field
                     as={Input.Password}
                     name="password"
                     size="large"
                     placeholder={t("placeholder.password")}
+                    prefix={<Lock className="size-[18px] text-bp-faint" />}
+                    iconRender={(visible: boolean) => (
+                      <span>
+                        {visible ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}
+                      </span>
+                    )}
+                    className={`${FIELD_CLS} ${PW_EYE}`}
                   />
-                  <ErrorMessage
-                    name="password"
-                    component="div"
-                    className="text-red-500 text-sm mt-1"
-                  />
+                  <ErrorMessage name="password">
+                    {(msg) => (
+                      <div className={FIELD_ERR}>
+                        <AlertCircle className="mt-px size-4 shrink-0" />
+                        {msg}
+                      </div>
+                    )}
+                  </ErrorMessage>
                 </div>
 
                 <Button
@@ -214,7 +288,7 @@ const Login: FC = () => {
                   type="primary"
                   htmlType="submit"
                   size="large"
-                  className="bg-[#0E7490]! w-full">
+                  className="mt-1 h-[50px]! w-full rounded-bp-ctl! text-base! font-semibold! shadow-bp-brand!">
                   {t("button.submit")}
                 </Button>
               </Form>

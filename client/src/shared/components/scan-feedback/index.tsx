@@ -37,22 +37,22 @@ const TONE = {
   success: {
     veil: "bg-green-500/20",
     circle: "bg-green-500 shadow-green-500/50",
-    text: "text-green-600",
+    text: "text-green-700 dark:text-green-300",
   },
   info: {
     veil: "bg-sky-500/20",
     circle: "bg-sky-500 shadow-sky-500/50",
-    text: "text-sky-600",
+    text: "text-sky-700 dark:text-sky-300",
   },
   warning: {
     veil: "bg-amber-500/20",
     circle: "bg-amber-500 shadow-amber-500/50",
-    text: "text-amber-600",
+    text: "text-amber-700 dark:text-amber-300",
   },
   error: {
     veil: "bg-red-500/20",
     circle: "bg-red-500 shadow-red-500/50",
-    text: "text-red-600",
+    text: "text-red-700 dark:text-red-300",
   },
 } as const;
 
@@ -88,7 +88,7 @@ function ScanFeedback({ state }: { state: ScanFeedbackState }) {
         </div>
         {state.message && (
           <p
-            className={`mt-6 text-2xl font-bold sm:text-3xl ${tone.text}`}
+            className={`mt-6 text-center text-[26px] font-extrabold leading-tight sm:text-[32px] ${tone.text}`}
           >
             {state.message}
           </p>

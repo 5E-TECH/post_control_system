@@ -18,6 +18,7 @@ import {
   ScanLine,
   XCircle,
 } from "../../../../../../shared/ui/icons";
+import { Button, cx } from "../../../../../../shared/ui/bp";
 
 // Skaner natijasidan tokenni ajratib olish (URL bo'lsa oxirgi segment) +
 // server bilan bir xil normalize (Caps Lock / RU layout).
@@ -40,6 +41,12 @@ function extractToken(result: unknown): string {
     : scannedValue;
   return normalizeQrToken(raw);
 }
+
+// Sarlavhadagi kvadrat tugmalar (orqaga / chiroq) — 48 px bosish maydoni.
+const TOP_BTN =
+  "bp-focus flex size-12 shrink-0 items-center justify-center rounded-bp-ctl border transition-colors active:scale-90 touch-manipulation";
+const TOP_BTN_IDLE =
+  "border-bp-line bg-bp-card text-bp-text hover:border-bp-line-hover hover:bg-bp-strip";
 
 export default function ScanPage() {
   const navigate = useNavigate();
@@ -199,46 +206,47 @@ export default function ScanPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 flex flex-col">
+    <div className="min-h-screen bg-bp-page text-bp-text flex flex-col">
       {/* Header */}
       <div className="safe-area-top" />
-      <header className="flex items-center justify-between px-4 py-4 relative z-10">
+      <header className="relative z-10 flex items-center justify-between gap-3 p-4 md:px-8 md:py-5">
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="w-12 h-12 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white hover:bg-white/20 transition-all active:scale-90 touch-manipulation"
+          className={cx(TOP_BTN, TOP_BTN_IDLE)}
         >
-          <ArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="size-5" />
         </button>
 
-        <div className="flex items-center gap-2">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center">
-            <QrCode className="w-5 h-5 text-white" />
+        <div className="flex items-center gap-2.5">
+          <div className="bp-primary flex size-10 shrink-0 items-center justify-center rounded-[10px]">
+            <QrCode className="size-5" />
           </div>
-          <span className="text-white font-semibold text-lg">QR skaner</span>
+          <span className="text-lg font-bold tracking-[-0.01em] text-bp-text">QR skaner</span>
         </div>
 
         <button
           type="button"
           onClick={toggleTorch}
-          className={`w-12 h-12 rounded-xl backdrop-blur-md border flex items-center justify-center transition-all active:scale-90 touch-manipulation ${
+          className={cx(
+            TOP_BTN,
             torchOn
-              ? "bg-yellow-500/30 border-yellow-500/50 text-yellow-400"
-              : "bg-white/10 border-white/20 text-white hover:bg-white/20"
-          }`}
+              ? "border-bp-warn bg-bp-warn-soft text-bp-warn"
+              : TOP_BTN_IDLE,
+          )}
         >
-          {torchOn ? <Zap className="w-5 h-5" /> : <ZapOff className="w-5 h-5" />}
+          {torchOn ? <Zap className="size-5" /> : <ZapOff className="size-5" />}
         </button>
       </header>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col items-center justify-center px-4 pb-8">
+      <div className="flex flex-1 flex-col items-center gap-6 px-4 pt-2 pb-8 md:justify-center md:gap-7 md:px-8 md:pb-14">
         {/* Instructions */}
-        <div className="text-center mb-6">
-          <h1 className="text-white text-xl font-bold mb-2">
+        <div className="flex flex-col items-center gap-1.5 text-center">
+          <h1 className="m-0 text-xl font-bold tracking-[-0.01em] text-bp-text">
             QR kodni skanerlang
           </h1>
-          <p className="text-gray-400 text-sm max-w-xs">
+          <p className="m-0 max-w-[300px] text-sm leading-normal text-bp-muted">
             {isCourier
               ? "Ketma-ket skanerlang — buyurtma avtomatik qabul qilinadi"
               : "Buyurtma QR kodini ramka ichiga joylashtiring"}
@@ -246,12 +254,12 @@ export default function ScanPage() {
         </div>
 
         {/* Scanner Container */}
-        <div className="relative w-full max-w-sm aspect-square">
+        <div className="relative aspect-square w-full max-w-[358px] md:max-w-[460px]">
           {/* Outer glow effect */}
-          <div className="absolute -inset-2 bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-600 rounded-3xl opacity-30 blur-xl animate-pulse" />
+          <div className="bp-hero absolute inset-0 rounded-[28px] shadow-bp-brand" />
 
           {/* Scanner frame */}
-          <div className="relative w-full h-full rounded-3xl overflow-hidden bg-black/50 backdrop-blur-sm border-2 border-white/20">
+          <div className="absolute inset-[3px] overflow-hidden rounded-[25px] bg-slate-950/95 text-white">
             {/* Camera view */}
             {!error && (
               <Scanner
@@ -288,9 +296,9 @@ export default function ScanPage() {
 
             {/* Loading state */}
             {!cameraReady && !error && (
-              <div className="absolute inset-0 bg-gray-900 flex flex-col items-center justify-center">
-                <div className="w-16 h-16 rounded-full border-4 border-purple-500/30 border-t-purple-500 animate-spin mb-4" />
-                <p className="text-gray-400 text-sm">Kamera yuklanmoqda...</p>
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-slate-950">
+                <div className="size-16 animate-spin rounded-full border-4 border-white/15 border-t-bp-focus" />
+                <p className="m-0 text-sm text-white/70">Kamera yuklanmoqda...</p>
               </div>
             )}
 
@@ -300,34 +308,34 @@ export default function ScanPage() {
                 {/* Corner markers */}
                 <div className="absolute inset-8 pointer-events-none">
                   {/* Top Left */}
-                  <div className="absolute top-0 left-0 w-12 h-12 border-l-4 border-t-4 border-purple-500 rounded-tl-xl" />
+                  <div className="absolute top-0 left-0 size-12 rounded-tl-[14px] border-t-4 border-l-4 border-bp-focus" />
                   {/* Top Right */}
-                  <div className="absolute top-0 right-0 w-12 h-12 border-r-4 border-t-4 border-purple-500 rounded-tr-xl" />
+                  <div className="absolute top-0 right-0 size-12 rounded-tr-[14px] border-t-4 border-r-4 border-bp-focus" />
                   {/* Bottom Left */}
-                  <div className="absolute bottom-0 left-0 w-12 h-12 border-l-4 border-b-4 border-purple-500 rounded-bl-xl" />
+                  <div className="absolute bottom-0 left-0 size-12 rounded-bl-[14px] border-b-4 border-l-4 border-bp-focus" />
                   {/* Bottom Right */}
-                  <div className="absolute bottom-0 right-0 w-12 h-12 border-r-4 border-b-4 border-purple-500 rounded-br-xl" />
+                  <div className="absolute bottom-0 right-0 size-12 rounded-br-[14px] border-r-4 border-b-4 border-bp-focus" />
                 </div>
 
                 {/* Scanning line animation */}
                 <div className="absolute inset-8 overflow-hidden pointer-events-none">
-                  <div className="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-purple-500 to-transparent animate-scan-line" />
+                  <div className="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-bp-focus to-transparent animate-scan-line" />
                 </div>
 
                 {/* Scan icon */}
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                  <ScanLine className="w-16 h-16 text-white/20" />
+                  <ScanLine className="size-16 text-white/20" />
                 </div>
               </>
             )}
 
             {/* Success overlay (non-courier — bitta skan) */}
             {scanSuccess && (
-              <div className="absolute inset-0 bg-green-500/20 backdrop-blur-sm flex flex-col items-center justify-center animate-fade-in">
-                <div className="w-20 h-20 rounded-full bg-green-500 flex items-center justify-center mb-4 animate-bounce-in">
-                  <CheckCircle2 className="w-12 h-12 text-white" />
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-green-500/25 px-4 animate-fade-in">
+                <div className="flex size-20 items-center justify-center rounded-full bg-green-500 animate-bounce-in">
+                  <CheckCircle2 className="size-11 text-white" />
                 </div>
-                <p className="text-white font-semibold text-lg">
+                <p className="m-0 text-center text-lg font-bold text-white">
                   QR kod topildi!
                 </p>
               </div>
@@ -336,26 +344,26 @@ export default function ScanPage() {
             {/* Kuryer feedback overlay (doimiy rejim — qabul/xato) */}
             {courierFeedback.show && (
               <div
-                className={`absolute inset-0 backdrop-blur-sm flex flex-col items-center justify-center animate-fade-in ${
+                className={`absolute inset-0 flex flex-col items-center justify-center gap-4 px-4 animate-fade-in ${
                   courierFeedback.type === "success"
                     ? "bg-green-500/25"
                     : "bg-red-500/25"
                 }`}
               >
                 <div
-                  className={`w-20 h-20 rounded-full flex items-center justify-center mb-4 animate-bounce-in ${
+                  className={`flex size-20 items-center justify-center rounded-full animate-bounce-in ${
                     courierFeedback.type === "success"
                       ? "bg-green-500"
                       : "bg-red-500"
                   }`}
                 >
                   {courierFeedback.type === "success" ? (
-                    <CheckCircle2 className="w-12 h-12 text-white" />
+                    <CheckCircle2 className="size-11 text-white" />
                   ) : (
-                    <XCircle className="w-12 h-12 text-white" />
+                    <XCircle className="size-11 text-white" />
                   )}
                 </div>
-                <p className="text-white font-semibold text-lg text-center px-4">
+                <p className="m-0 text-center text-lg font-bold text-white">
                   {courierFeedback.message}
                 </p>
               </div>
@@ -363,39 +371,40 @@ export default function ScanPage() {
 
             {/* Error overlay */}
             {error && (
-              <div className="absolute inset-0 bg-gray-900/95 flex flex-col items-center justify-center p-6">
-                <div className="w-20 h-20 rounded-full bg-red-500/20 flex items-center justify-center mb-4">
-                  <AlertCircle className="w-12 h-12 text-red-500" />
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-950 p-6 text-center">
+                <div className="mb-2 flex size-20 items-center justify-center rounded-full bg-red-500/20">
+                  <AlertCircle className="size-11 text-red-400" />
                 </div>
-                <p className="text-white font-semibold text-lg mb-2 text-center">
+                <p className="m-0 text-lg font-bold text-white">
                   Xatolik yuz berdi
                 </p>
-                <p className="text-gray-400 text-sm text-center mb-6">{error}</p>
-                <button
-                  type="button"
+                <p className="m-0 mb-4 text-sm text-white/65">{error}</p>
+                <Button
+                  variant="primary"
+                  size="lg"
                   onClick={handleRetry}
-                  className="flex items-center gap-2 px-6 py-4 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-xl transition-all active:scale-95 touch-manipulation"
+                  className="h-13! gap-2! px-6! touch-manipulation"
                 >
-                  <RefreshCw className="w-5 h-5" />
+                  <RefreshCw />
                   Qayta urinish
-                </button>
+                </Button>
               </div>
             )}
           </div>
         </div>
 
         {/* Tips */}
-        <div className="mt-8 w-full max-w-sm">
-          <div className="bg-white/5 backdrop-blur-md rounded-2xl border border-white/10 p-4">
+        <div className="w-full max-w-[358px] md:max-w-[460px]">
+          <div className="rounded-bp-card border border-bp-border bg-bp-card p-4 shadow-bp-card">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center flex-shrink-0">
-                <Camera className="w-5 h-5 text-purple-400" />
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-bp-brand-soft text-bp-brand-ink">
+                <Camera className="size-5" />
               </div>
               <div>
-                <h3 className="text-white font-medium text-sm mb-1">
+                <h3 className="m-0 mb-1.5 text-sm font-bold text-bp-text">
                   Maslahatlar
                 </h3>
-                <ul className="text-gray-400 text-xs space-y-1">
+                <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[13px] text-bp-muted">
                   <li>• QR kodni to'g'ri yorug'likda skanerlang</li>
                   <li>• Kamerani QR kodga yaqinlashtiring</li>
                   <li>• Qorong'ida chiroqni yoqing</li>

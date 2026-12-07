@@ -11,6 +11,8 @@ import {
 } from "../../shared/lib/features/login/authSlice";
 import { setId, setRegion, setRole, setName, setMarketId } from "../../shared/lib/features/roleSlice";
 import Suspensee from "../../shared/ui/Suspensee";
+import { Button } from "../../shared/ui/bp";
+import { RefreshCw, WifiOff } from "../../shared/ui/icons";
 const Auth = () => {
   const dispatch = useDispatch();
   const token = useSelector((state: RootState) => state.authSlice.token);
@@ -111,29 +113,38 @@ const Auth = () => {
 
   if (loading)
     return (
-      <div>
+      <div className="min-h-dvh bg-bp-page">
         <Suspensee />
       </div>
     );
 
   if (loadError)
     return (
-      <div className="min-h-screen flex items-center justify-center p-6">
-        <div className="max-w-sm text-center space-y-3">
-          <p className="text-lg font-semibold text-gray-800 dark:text-white">
-            Server bilan aloqa yo'q
-          </p>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            Internet aloqasini tekshiring yoki birozdan keyin qayta urinib
-            ko'ring. Tizimdan chiqarilmadingiz.
-          </p>
-          <button
-            type="button"
+      <div className="flex min-h-dvh flex-col bg-bp-page px-4 pt-4 pb-6 text-bp-text md:items-center md:justify-center md:p-6">
+        {/* Telefonda tugma pastda, kompyuter/planshetda karta ichida (dizayn). */}
+        <div className="flex flex-1 flex-col gap-4 md:w-[400px] md:max-w-full md:flex-none md:items-center md:gap-0 md:rounded-bp-card md:border md:border-bp-border md:bg-bp-card md:px-8 md:pt-9 md:pb-8 md:shadow-bp-card">
+          <div className="flex flex-1 items-center md:flex-none">
+            <div className="flex w-full flex-col items-center gap-3 rounded-bp-card border border-bp-border bg-bp-card px-5 pt-8 pb-7 text-center shadow-bp-card md:border-0 md:bg-transparent md:p-0 md:shadow-none">
+              <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-bp-warn-soft text-bp-warn">
+                <WifiOff className="size-[26px]" />
+              </span>
+              <p className="m-0 mt-1 text-lg font-bold tracking-[-0.01em]">
+                Server bilan aloqa yo'q
+              </p>
+              <p className="m-0 text-sm leading-[1.55] text-bp-muted">
+                Internet aloqasini tekshiring yoki birozdan keyin qayta urinib
+                ko'ring. Tizimdan chiqarilmadingiz.
+              </p>
+            </div>
+          </div>
+          <Button
+            variant="primary"
             onClick={() => setAttempt((n) => n + 1)}
-            className="px-4 py-2 rounded-lg bg-[#0E7490] text-white font-medium"
+            className="md:mt-5 max-md:h-12 max-md:w-full max-md:px-5 max-md:text-[15px] max-md:[&_svg]:size-[18px]"
           >
+            <RefreshCw />
             Qayta urinish
-          </button>
+          </Button>
         </div>
       </div>
     );

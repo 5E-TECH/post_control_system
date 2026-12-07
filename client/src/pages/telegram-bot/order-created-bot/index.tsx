@@ -160,29 +160,35 @@ const CreateOrderBot = () => {
   }, [isInsideTelegram, tg]);
 
   return (
-    <div className="bg-white">
-      <div className="flex flex-col gap-4.5 w-full">
-        <h2 className="text-center text-[25px] font-bold">Buyurtma qo'shish</h2>
-        <CustomerInfo />
-      </div>
+    <div className="min-h-screen bg-bp-page text-bp-text">
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-3.5 px-3 pt-5 pb-4">
+        <div className="flex w-full flex-col gap-3.5">
+          <h2 className="m-0 mb-1 text-center text-2xl font-bold tracking-[-0.02em] text-bp-text">Buyurtma qo'shish</h2>
+          <CustomerInfo />
+        </div>
 
-      <div className="flex flex-col w-full">
-        <OrderItems />
-        <ProductInfo />
+        <div className="flex w-full flex-col gap-3.5">
+          <OrderItems />
+          <ProductInfo />
+        </div>
       </div>
 
       {/* Telegram tashqarisida (oddiy brauzer testi uchun) HTML tugmasi ko'rinadi.
           Telegram ichida MainButton ishlatiladi, bu tugma yashiriladi. */}
       {!isInsideTelegram && (
-        <div className="p-5 text-center mb-5 w-full">
-          <Button
-            onClick={handleSubmit}
-            loading={createOrderBot.isPending}
-            disabled={createOrderBot.isPending}
-            className="!w-full !h-[45px] !text-[16px] !font-bold !text-white !bg-[#9069fe]"
-          >
-            {success ? "Buyurtma qo'shildi" : "Buyurtmani qo'shish"}
-          </Button>
+        <div className="sticky bottom-0 z-10 w-full border-t border-bp-border bg-bp-main p-3">
+          <div className="mx-auto w-full max-w-2xl">
+            <Button
+              type="primary"
+              size="large"
+              onClick={handleSubmit}
+              loading={createOrderBot.isPending}
+              disabled={createOrderBot.isPending}
+              className="!h-12 !w-full !rounded-bp-ctl !text-base !font-bold !shadow-bp-brand disabled:!shadow-none"
+            >
+              {success ? "Buyurtma qo'shildi" : "Buyurtmani qo'shish"}
+            </Button>
+          </div>
         </div>
       )}
     </div>

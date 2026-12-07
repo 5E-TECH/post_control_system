@@ -11,6 +11,8 @@ import {
 } from "../../../shared/lib/features/roleSlice";
 import Suspensee from "../../../shared/ui/Suspensee";
 import { setTarif } from "../../../shared/lib/features/login/authSlice";
+import { Card, TONE_SOFT, cx } from "../../../shared/ui/bp";
+import { AlertCircle } from "../../../shared/ui/icons";
 
 const AuthTelegram = () => {
   const dispatch = useDispatch();
@@ -56,13 +58,22 @@ const AuthTelegram = () => {
   if (valid) return <Outlet />;
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-white p-6">
-      <div className="max-w-md text-center">
-        <h2 className="text-xl font-semibold mb-2">Kirish amalga oshmadi</h2>
-        <p className="text-gray-600">
+    <div className="flex min-h-screen items-center justify-center bg-bp-page px-4 py-6 text-bp-text">
+      <Card className="flex w-full max-w-md flex-col items-center gap-2.5 px-5.5 py-8 text-center">
+        <span
+          aria-hidden="true"
+          className={cx(
+            "mb-1.5 flex size-14 shrink-0 items-center justify-center rounded-bp-pill [&_svg]:size-[26px]",
+            TONE_SOFT.red,
+          )}
+        >
+          <AlertCircle />
+        </span>
+        <h2 className="m-0 text-xl font-bold tracking-[-0.02em] text-bp-text">Kirish amalga oshmadi</h2>
+        <p className="m-0 text-sm leading-relaxed text-bp-muted">
           {errorMsg || "Iltimos, botga qaytib qayta ochishga urinib ko'ring."}
         </p>
-      </div>
+      </Card>
     </div>
   );
 };
