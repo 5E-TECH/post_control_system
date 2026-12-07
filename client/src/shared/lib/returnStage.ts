@@ -143,10 +143,11 @@ export function formatMoment(ts?: number | string | null): string {
  */
 export function returnAgeTone(days: number): string {
   if (days >= 14)
-    return "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300";
+    return "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300";
   if (days >= 7)
-    return "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300";
+    return "bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300";
   if (days >= 3)
-    return "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300";
-  return "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400";
+    return "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300";
+  // Okean neytral ohangi (bp-sub / bp-muted) bilan bir xil ko'rinadigan kulrang.
+  return "bg-gray-100 text-gray-600 dark:bg-gray-500/20 dark:text-gray-300";
 }

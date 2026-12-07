@@ -22,7 +22,26 @@ import {
 } from "../../../../shared/ui/icons";
 import { returnStageDisplay } from "../../../../shared/lib/returnStage";
 import { useTranslation } from "react-i18next";
+import {
+  Button,
+  Card,
+  EmptyState,
+  FIELD,
+  IconTile,
+  TONE_SOFT,
+  cx,
+} from "../../../../shared/ui/bp";
 
+/**
+ * «Okean» (dizayn «MkOperatorStats»): balans kartalari kompyuter/planshetda
+ * 3 ustun (belgi tepada, markazda), telefonda bitta qator — belgi, nom, summa.
+ */
+const BAL_CARD =
+  "grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-2.5 rounded-bp-card px-3.5 py-3 md:flex md:flex-col md:items-center md:gap-1 md:p-4 md:text-center";
+/** Kartalar sarlavhasi (To'lov tarixi, So'nggi buyurtmalar). */
+const LIST_HEAD = "border-b border-bp-border px-5 py-3.5 max-md:px-3.5";
+
+// Okean'da binafsha yo'q: «Qabul qilindi» ko'k, «Yo'lda» brend rangida.
 const statusColors: Record<string, string> = {
   sold: "bg-green-500",
   paid: "bg-green-500",
@@ -31,8 +50,8 @@ const statusColors: Record<string, string> = {
   cancelled: "bg-red-500",
   "cancelled (sent)": "bg-red-400",
   new: "bg-blue-500",
-  received: "bg-indigo-500",
-  "on the road": "bg-violet-500",
+  received: "bg-blue-500",
+  "on the road": "bg-bp-brand",
   waiting: "bg-amber-500",
   created: "bg-gray-400",
 };
@@ -78,10 +97,10 @@ const StatCard = ({
   value: string | number;
   color: string;
 }) => (
-  <div className={`rounded-2xl p-4 ${color}`}>
-    <div className="mb-2 opacity-80">{icon}</div>
-    <p className="text-2xl font-bold mb-0.5">{value}</p>
-    <p className="text-xs opacity-70">{label}</p>
+  <div className={`flex flex-col gap-1.5 rounded-bp-card p-4 ${color}`}>
+    <div className="opacity-85 [&_svg]:size-[18px]">{icon}</div>
+    <p className="m-0 text-2xl font-bold tracking-[-0.02em] bp-num">{value}</p>
+    <p className="m-0 text-xs opacity-80">{label}</p>
   </div>
 );
 
@@ -119,25 +138,29 @@ const OperatorStats = () => {
   };
 
   return (
-    <div className="p-4 sm:p-6 max-w-3xl mx-auto">
+    /*
+     * Sahifa — panjara: hamma bo'lak to'liq enli; kompyuterda (≥ 1024)
+     * «To'lov tarixi» (2/5) va «So'nggi buyurtmalar» (3/5) yonma-yon.
+     * To'lov tarixi bo'lmasa, so'nggi buyurtmalar to'liq enli qoladi.
+     */
+    <div className="grid grid-cols-1 gap-4 px-4 pb-6 pt-[18px] md:p-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-5 lg:px-7 lg:pb-8 lg:pt-6 lg:*:col-span-2">
       {/* Back + Header */}
-      <div className="flex items-center gap-3 mb-6">
+      <div className="flex items-center gap-3.5 max-md:gap-3">
         <button
           onClick={() => navigate("/market-operators")}
-          className="w-9 h-9 rounded-xl flex items-center justify-center bg-gray-100 dark:bg-gray-700/50 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors cursor-pointer flex-shrink-0"
+          aria-label="Orqaga"
+          className="bp-focus flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl border border-bp-line bg-bp-card text-bp-muted transition-colors hover:border-bp-line-hover hover:bg-bp-strip hover:text-bp-text"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="size-[18px]" />
         </button>
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center">
-            <BarChart2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-          </div>
-          <div>
-            <h1 className="text-lg font-bold text-gray-800 dark:text-white">
+        <div className="flex min-w-0 items-center gap-3.5 max-md:gap-3">
+          <IconTile icon={<BarChart2 />} tone="gradient" size="lg" />
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <h1 className="m-0 text-[22px] font-bold leading-tight tracking-[-0.02em] text-bp-text max-md:text-xl">
               Operator statistikasi
             </h1>
             {stats?.operator && (
-              <p className="text-xs text-gray-500 dark:text-gray-400">
+              <p className="m-0 truncate text-[13px] text-bp-muted">
                 {stats.operator.name}
               </p>
             )}
@@ -146,200 +169,180 @@ const OperatorStats = () => {
       </div>
 
       {isLoading ? (
-        <div className="flex items-center justify-center h-60">
-          <Loader2 className="w-7 h-7 animate-spin text-indigo-500" />
+        <div className="flex h-60 items-center justify-center">
+          <Loader2 className="size-7 animate-spin text-bp-brand" />
         </div>
       ) : isError || !stats ? (
-        <div className="flex flex-col items-center justify-center h-60 text-gray-400">
-          <BarChart2 className="w-10 h-10 mb-2 opacity-30" />
-          <p className="text-sm">Ma'lumot topilmadi</p>
-        </div>
+        <EmptyState icon={<BarChart2 />} title="Ma'lumot topilmadi" />
       ) : (
         <>
           {/* Operator Info */}
-          <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl border border-gray-100 dark:border-gray-700/50 p-5 mb-5">
-            <div className="flex flex-col sm:flex-row gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
-                  <User className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+          <Card className="px-5 py-[18px] max-md:px-4 max-md:py-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-4 max-md:gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className={cx("flex size-12 shrink-0 items-center justify-center rounded-[10px]", TONE_SOFT.blue)}>
+                  <User className="size-5" />
                 </div>
-                <div>
-                  <p className="text-base font-bold text-gray-800 dark:text-white">
+                <div className="min-w-0">
+                  <p className="m-0 truncate text-base font-bold text-bp-text">
                     {stats.operator.name}
                   </p>
-                  <div className="flex items-center gap-1.5 mt-0.5">
-                    <Phone className="w-3 h-3 text-gray-400" />
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                  <div className="mt-0.5 flex items-center gap-1.5">
+                    <Phone className="size-3 text-bp-faint" />
+                    <p className="m-0 text-xs text-bp-muted bp-num">
                       {stats.operator.phone_number}
                     </p>
                   </div>
                 </div>
               </div>
-              <div className="sm:ml-auto flex items-center gap-3">
+              <div className="flex items-center gap-3">
                 <span
-                  className={`text-xs px-3 py-1.5 rounded-full font-semibold ${
+                  className={cx(
+                    "inline-flex h-[26px] items-center rounded-bp-pill px-3 text-xs font-semibold",
                     stats.operator.status === "active"
-                      ? "bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400"
-                      : "bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400"
-                  }`}
+                      ? "bg-bp-ok-soft text-bp-ok"
+                      : "bg-bp-bad-soft text-bp-bad",
+                  )}
                 >
                   {stats.operator.status === "active" ? "Faol" : "Nofaol"}
                 </span>
-                <div className="flex items-center gap-1.5 text-xs text-gray-400">
-                  <CalendarDays className="w-3.5 h-3.5" />
+                <div className="flex items-center gap-1.5 text-xs text-bp-faint bp-num">
+                  <CalendarDays className="size-3.5" />
                   <span>{fmtDate(stats.operator.created_at)}</span>
                 </div>
               </div>
             </div>
-          </div>
+          </Card>
 
           {/* Order Stats */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+          <div className="grid grid-cols-2 gap-2.5 md:gap-3 lg:grid-cols-4">
             <StatCard
-              icon={<ShoppingBag className="w-4 h-4" />}
+              icon={<ShoppingBag className="size-[18px]" />}
               label="Jami buyurtma"
               value={stats.stats.total}
-              color="bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300"
+              color={TONE_SOFT.blue}
             />
             <StatCard
-              icon={<CheckCircle className="w-4 h-4" />}
+              icon={<CheckCircle className="size-[18px]" />}
               label="Sotilgan"
               value={stats.stats.sold}
-              color="bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300"
+              color={TONE_SOFT.green}
             />
             <StatCard
-              icon={<XCircle className="w-4 h-4" />}
+              icon={<XCircle className="size-[18px]" />}
               label="Bekor"
               value={stats.stats.cancelled}
-              color="bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300"
+              color={TONE_SOFT.red}
             />
             <StatCard
-              icon={<Clock className="w-4 h-4" />}
+              icon={<Clock className="size-[18px]" />}
               label="Jarayonda"
               value={stats.stats.pending}
-              color="bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300"
+              color={TONE_SOFT.amber}
             />
           </div>
 
           {/* Success Rate + Revenue */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
-            <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl border border-gray-100 dark:border-gray-700/50 p-5">
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-sm font-semibold text-gray-700 dark:text-gray-200">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
+            <Card className="flex flex-col gap-3 px-5 py-[18px] max-md:px-4 max-md:py-3.5">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-sm font-semibold text-bp-text">
                   Muvaffaqiyat darajasi
                 </span>
-                <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="text-2xl font-bold text-bp-ok bp-num">
                   {stats.stats.success_rate}%
                 </span>
               </div>
-              <div className="h-3 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+              <div className="h-3 overflow-hidden rounded-full bg-bp-sub">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600 transition-all duration-700"
+                  className="h-full rounded-full bg-bp-ok transition-all duration-700"
                   style={{ width: `${stats.stats.success_rate}%` }}
                 />
               </div>
-            </div>
-            <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl border border-gray-100 dark:border-gray-700/50 p-5 flex flex-col justify-between">
-              <div className="flex items-center gap-2 mb-2">
-                <TrendingUp className="w-4 h-4 text-purple-500" />
-                <span className="text-sm font-semibold text-gray-700 dark:text-gray-200">
+            </Card>
+            <Card className="flex flex-col justify-between gap-2.5 px-5 py-[18px] max-md:px-4 max-md:py-3.5">
+              <div className="flex items-center gap-2">
+                <TrendingUp className="size-4 text-bp-brand-ink" />
+                <span className="text-sm font-semibold text-bp-text">
                   Sotilgan buyurtmalar summasi
                 </span>
               </div>
-              <p className="text-xl font-bold text-purple-700 dark:text-purple-300">
+              <p className="m-0 text-[22px] font-bold text-bp-brand-ink bp-num">
                 {fmt(stats.stats.total_revenue)}
               </p>
-            </div>
+            </Card>
           </div>
 
           {/* ─── BALANCE & PAYMENTS SECTION ─── */}
           {balLoading ? (
-            <div className="flex items-center justify-center h-20">
-              <Loader2 className="w-5 h-5 animate-spin text-indigo-500" />
+            <div className="flex h-20 items-center justify-center">
+              <Loader2 className="size-5 animate-spin text-bp-brand" />
             </div>
           ) : bal && bal.operator?.commission_type ? (
             <>
               {/* Balance Cards */}
-              <div className="grid grid-cols-3 gap-3 mb-5">
-                <div className="bg-indigo-50 dark:bg-indigo-900/20 rounded-2xl p-4 text-center">
-                  <Wallet className="w-4 h-4 text-indigo-500 mx-auto mb-1" />
-                  <p className="text-xs text-indigo-500 dark:text-indigo-400">
+              <div className="grid grid-cols-1 gap-2 md:grid-cols-3 md:gap-3">
+                <div className={cx(BAL_CARD, TONE_SOFT.violet)}>
+                  <Wallet className="size-[18px] md:mx-auto" />
+                  <p className="m-0 text-[13px] md:text-xs">
                     Ishlab topdi
                   </p>
-                  <p className="text-base font-bold text-indigo-700 dark:text-indigo-300 mt-0.5">
+                  <p className="m-0 text-[17px] font-bold bp-num">
                     {fmt(bal.total_earned)}
                   </p>
                 </div>
-                <div className="bg-green-50 dark:bg-green-900/20 rounded-2xl p-4 text-center">
-                  <CreditCard className="w-4 h-4 text-green-500 mx-auto mb-1" />
-                  <p className="text-xs text-green-500 dark:text-green-400">
+                <div className={cx(BAL_CARD, TONE_SOFT.green)}>
+                  <CreditCard className="size-[18px] md:mx-auto" />
+                  <p className="m-0 text-[13px] md:text-xs">
                     To'langan
                   </p>
-                  <p className="text-base font-bold text-green-700 dark:text-green-300 mt-0.5">
+                  <p className="m-0 text-[17px] font-bold bp-num">
                     {fmt(bal.total_paid)}
                   </p>
                 </div>
                 <div
-                  className={`rounded-2xl p-4 text-center ${
-                    bal.balance > 0
-                      ? "bg-amber-50 dark:bg-amber-900/20"
-                      : "bg-gray-50 dark:bg-gray-800/40"
-                  }`}
+                  className={cx(
+                    BAL_CARD,
+                    bal.balance > 0 ? TONE_SOFT.amber : TONE_SOFT.neutral,
+                  )}
                 >
-                  <TrendingUp
-                    className={`w-4 h-4 mx-auto mb-1 ${
-                      bal.balance > 0
-                        ? "text-amber-500"
-                        : "text-gray-400"
-                    }`}
-                  />
-                  <p
-                    className={`text-xs ${
-                      bal.balance > 0
-                        ? "text-amber-500 dark:text-amber-400"
-                        : "text-gray-400"
-                    }`}
-                  >
+                  <TrendingUp className="size-[18px] md:mx-auto" />
+                  <p className="m-0 text-[13px] md:text-xs">
                     Qoldiq
                   </p>
-                  <p
-                    className={`text-base font-bold mt-0.5 ${
-                      bal.balance > 0
-                        ? "text-amber-700 dark:text-amber-300"
-                        : "text-gray-500"
-                    }`}
-                  >
+                  <p className="m-0 text-[17px] font-bold bp-num">
                     {fmt(bal.balance)}
                   </p>
                 </div>
               </div>
 
               {/* Commission info */}
-              <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl border border-gray-100 dark:border-gray-700/50 p-4 mb-5 flex items-center justify-between">
-                <div className="text-sm text-gray-600 dark:text-gray-300">
+              <Card className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 max-md:flex-col max-md:items-stretch max-md:p-3.5">
+                <div className="text-sm text-bp-muted">
                   Har bir sotuvdan komissiya:
-                  <span className="font-bold text-indigo-600 dark:text-indigo-400 ml-2">
+                  <span className="ml-2 font-bold text-bp-brand-ink bp-num">
                     {bal.operator.commission_type === "percent"
                       ? `${bal.operator.commission_value}%`
                       : `${Number(bal.operator.commission_value).toLocaleString()} so'm`}
                   </span>
                 </div>
                 {bal.balance > 0 && (
-                  <button
+                  <Button
+                    variant="primary"
                     onClick={() => setShowPayForm(true)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-700 transition-colors cursor-pointer"
+                    className="h-9! px-3.5! max-md:h-12! max-md:w-full max-md:text-[15px] max-md:[&_svg]:size-[18px]"
                   >
-                    <Plus className="w-3.5 h-3.5" />
+                    <Plus />
                     To'lov qilish
-                  </button>
+                  </Button>
                 )}
-              </div>
+              </Card>
 
               {/* Pay Form */}
               {showPayForm && (
-                <div className="bg-indigo-50 dark:bg-indigo-900/20 rounded-2xl border border-indigo-200 dark:border-indigo-700/50 p-4 mb-5">
-                  <div className="flex items-center justify-between mb-3">
-                    <p className="text-sm font-semibold text-indigo-700 dark:text-indigo-300">
+                <div className="flex flex-col gap-2.5 rounded-bp-card border border-bp-focus bg-bp-brand-soft px-5 py-4 max-md:p-3.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="m-0 text-sm font-bold text-bp-brand-ink">
                       Operatorga to'lov
                     </p>
                     <button
@@ -348,114 +351,117 @@ const OperatorStats = () => {
                         setPayAmount("");
                         setPayNote("");
                       }}
-                      className="w-6 h-6 rounded-lg flex items-center justify-center text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 cursor-pointer"
+                      aria-label="Yopish"
+                      className="bp-focus flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-bp-seg text-bp-faint transition-colors hover:bg-bp-card hover:text-bp-text max-md:size-10"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="size-4" />
                     </button>
                   </div>
-                  <div className="space-y-2">
+                  <div className="flex flex-col gap-2.5">
                     <input
                       type="number"
                       min="1"
                       value={payAmount}
                       onChange={(e) => setPayAmount(e.target.value)}
                       placeholder={`Maksimum: ${fmt(bal.balance)}`}
-                      className="w-full h-9 px-3 text-sm rounded-xl border border-indigo-200 dark:border-indigo-600 bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                      className={cx(FIELD, "w-full bp-num max-md:h-12 max-md:text-base")}
                     />
                     <input
                       type="text"
                       value={payNote}
                       onChange={(e) => setPayNote(e.target.value)}
                       placeholder="Izoh (ixtiyoriy)"
-                      className="w-full h-9 px-3 text-sm rounded-xl border border-indigo-200 dark:border-indigo-600 bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                      className={cx(FIELD, "w-full max-md:h-12 max-md:text-base")}
                     />
-                    <button
+                    <Button
+                      variant="primary"
                       onClick={handlePay}
                       disabled={payOperator.isPending || !payAmount || Number(payAmount) <= 0}
-                      className="w-full h-9 rounded-xl bg-indigo-600 text-white text-sm font-medium flex items-center justify-center gap-2 hover:bg-indigo-700 transition-colors cursor-pointer disabled:opacity-50"
+                      className="w-full max-md:h-12 max-md:text-[15px]"
                     >
                       {payOperator.isPending ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <Loader2 className="size-4 animate-spin" />
                       ) : (
                         "To'lovni tasdiqlash"
                       )}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               )}
 
-              {/* Payment History */}
-              <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl border border-gray-100 dark:border-gray-700/50 overflow-hidden mb-5">
-                <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-700/50 flex items-center gap-2">
-                  <History className="w-4 h-4 text-gray-500" />
-                  <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-200">
+              {/* Payment History — kompyuterda so'nggi buyurtmalar yonida (2/5) */}
+              <Card className="op-pay-history overflow-hidden lg:col-span-1! lg:self-start">
+                <div className={cx(LIST_HEAD, "flex items-center gap-2")}>
+                  <History className="size-4 text-bp-muted" />
+                  <h2 className="m-0 text-sm font-bold text-bp-text">
                     To'lov tarixi
                   </h2>
                 </div>
                 {!bal.payments?.length ? (
-                  <div className="flex flex-col items-center justify-center h-24 text-gray-400">
-                    <p className="text-sm">Hech qanday to'lov yo'q</p>
+                  <div className="flex h-24 flex-col items-center justify-center text-bp-faint">
+                    <p className="m-0 text-sm">Hech qanday to'lov yo'q</p>
                   </div>
                 ) : (
-                  <div className="divide-y divide-gray-100 dark:divide-gray-700/30">
+                  <div className="divide-y divide-bp-border">
                     {bal.payments.map((p: any) => (
                       <div
                         key={p.id}
-                        className="flex items-center justify-between px-5 py-3"
+                        className="flex items-center justify-between gap-3 px-5 py-3 max-md:px-3.5"
                       >
-                        <div>
-                          <p className="text-sm font-semibold text-green-600 dark:text-green-400">
+                        <div className="min-w-0">
+                          <p className="m-0 text-sm font-bold text-bp-ok bp-num">
                             + {fmt(p.amount)}
                           </p>
                           {p.note && (
-                            <p className="text-xs text-gray-400 mt-0.5">
+                            <p className="m-0 mt-0.5 text-xs text-bp-faint">
                               {p.note}
                             </p>
                           )}
                         </div>
-                        <p className="text-xs text-gray-400">
+                        <p className="m-0 shrink-0 text-xs text-bp-faint bp-num">
                           {fmtDate(p.created_at)}
                         </p>
                       </div>
                     ))}
                   </div>
                 )}
-              </div>
+              </Card>
             </>
           ) : null}
 
-          {/* Recent Orders Table */}
-          <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl border border-gray-100 dark:border-gray-700/50 overflow-hidden">
-            <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-700/50">
-              <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-200">
+          {/* Recent Orders Table — to'lov tarixi bo'lsa, uning yonida (3/5) */}
+          <Card className="overflow-hidden lg:self-start lg:[.op-pay-history+&]:col-span-1">
+            <div className={cx(LIST_HEAD, "flex flex-col gap-0.5")}>
+              <h2 className="m-0 text-sm font-bold text-bp-text">
                 So'nggi buyurtmalar
               </h2>
-              <p className="text-xs text-gray-400 mt-0.5">
+              <p className="m-0 text-xs text-bp-faint">
                 Oxirgi {stats.recent_orders?.length || 0} ta buyurtma
               </p>
             </div>
             {!stats.recent_orders?.length ? (
-              <div className="flex flex-col items-center justify-center h-32 text-gray-400">
-                <ShoppingBag className="w-8 h-8 mb-2 opacity-30" />
-                <p className="text-sm">Hech qanday buyurtma yo'q</p>
-              </div>
+              <EmptyState
+                icon={<ShoppingBag />}
+                title="Hech qanday buyurtma yo'q"
+                className="py-8!"
+              />
             ) : (
-              <div className="divide-y divide-gray-100 dark:divide-gray-700/30">
+              <div className="divide-y divide-bp-border">
                 {stats.recent_orders.map((order: any, idx: number) => (
                   <div
                     key={order.id}
-                    className="flex items-center justify-between px-5 py-3 hover:bg-gray-50 dark:hover:bg-[#113049] transition-colors"
+                    className="flex items-center justify-between gap-3 px-5 py-[11px] transition-colors hover:bg-bp-row-hover max-md:px-3.5 max-md:py-2.5"
                   >
-                    <div className="flex items-center gap-3">
-                      <span className="text-xs text-gray-400 w-5 text-right">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="w-5 shrink-0 text-right text-xs text-bp-faint bp-num">
                         {idx + 1}
                       </span>
                       <span
-                        className={`w-2 h-2 rounded-full flex-shrink-0 ${
+                        className={`size-2 shrink-0 rounded-full ${
                           statusColors[order.status] ?? "bg-gray-400"
                         }`}
                       />
-                      <span className="text-sm text-gray-700 dark:text-gray-200 font-medium">
+                      <span className="min-w-0 truncate text-sm font-medium text-bp-text">
                         {/* Bekor-qaytarish zanjirida XOM yorliq yarim
                             haqiqat — bosqich yorlig'i ustun turadi. */}
                         {(() => {
@@ -466,11 +472,11 @@ const OperatorStats = () => {
                         })()}
                       </span>
                     </div>
-                    <div className="flex items-center gap-4">
-                      <span className="text-sm font-semibold text-gray-800 dark:text-gray-100">
+                    <div className="flex shrink-0 items-center gap-[18px] max-md:flex-col max-md:items-end max-md:gap-0.5">
+                      <span className="text-sm font-bold text-bp-text bp-num">
                         {fmt(order.total_price)}
                       </span>
-                      <span className="text-xs text-gray-400 hidden sm:block">
+                      <span className="text-xs text-bp-faint bp-num">
                         {fmtDate(order.created_at)}
                       </span>
                     </div>
@@ -478,7 +484,7 @@ const OperatorStats = () => {
                 ))}
               </div>
             )}
-          </div>
+          </Card>
         </>
       )}
     </div>

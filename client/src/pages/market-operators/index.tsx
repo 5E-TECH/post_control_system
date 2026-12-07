@@ -16,8 +16,77 @@ import {
   BarChart2,
   Settings2,
   Check,
+  LockOpen,
 } from "../../shared/ui/icons";
 import { Modal } from "antd";
+import {
+  Button,
+  Card,
+  EmptyState,
+  FIELD,
+  IconTile,
+  PageHeader,
+  cx,
+} from "../../shared/ui/bp";
+
+/**
+ * «Okean» forma ko'rinishi — `users/pages/create-courier` bilan bir xil
+ * (dizayn «MkOperatorsNew»): yorliq 13/600, majburiy «*» qizil; maydon
+ * 40 px (telefonda 48 px / 16 px shrift); xato maydon ostida, chegara qizil.
+ */
+const LABEL = "mb-1.5 block text-[13px] font-semibold text-bp-text";
+const ICON =
+  "pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-bp-faint";
+const INPUT =
+  "h-10 w-full rounded-bp-ctl border bg-bp-card pl-10 text-sm text-bp-text outline-none transition placeholder:text-bp-faint max-md:h-12 max-md:text-base";
+const OK =
+  "border-bp-line hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring";
+const BAD = "border-bp-danger shadow-bp-ring-bad";
+const EYE =
+  "bp-focus absolute right-1 top-1/2 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-bp-seg text-bp-faint transition-colors hover:text-bp-text max-md:size-10";
+const ERR = "mb-0 mt-1.5 text-xs font-medium text-bp-danger";
+
+/** Qatordagi ikonka tugmalar (dizayn «MkOperators»): 32 px, telefonda 40 px. */
+const IBTN =
+  "bp-focus flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-bp-seg transition-colors max-md:size-10";
+/** Qatordagi belgilar (komissiya, holat): telefonda bir xil 36 px. */
+const PILL =
+  "inline-flex items-center whitespace-nowrap rounded-bp-pill text-xs font-semibold max-md:h-9 max-md:px-3 max-md:text-[13px]";
+/** Komissiya turi — segment (tanlangani asosiy rangda); telefonda 2 ustun, 40 px. */
+const SEG_BTN =
+  "bp-focus h-8 cursor-pointer rounded-bp-seg px-3.5 text-[13px] font-semibold transition max-md:h-10";
+const SEG_ON = "bp-primary shadow-bp-brand";
+const SEG_OFF = "text-bp-muted hover:text-bp-text";
+
+/** Tasdiqlash oynasidagi belgi: xavfli amal — qizil doira, qolgani — brend. */
+const CONFIRM_ICON =
+  "me-4 flex size-11 shrink-0 items-center justify-center rounded-full [&_svg]:size-[22px] max-md:me-0 max-md:size-14 max-md:[&_svg]:size-[26px]";
+const CONFIRM_ICON_DANGER = "bg-bp-bad-soft text-bp-bad";
+const CONFIRM_ICON_BRAND = "bg-bp-brand-soft text-bp-brand-ink";
+
+/*
+ * «Okean» tasdiqlash oynasi (dizayn «MkOperatorsDlgBlock/DlgDelete»):
+ * statik `Modal.confirm` ConfigProvider mavzusini olmaydi — ko'rinish
+ * tokenlar bilan shu yerda. Xavfli amal tugmasi to'la qizil
+ * (`danger-solid`), «Bekor» — oq chegarali. Telefonda (< 768) pastki
+ * varaqa: belgi tepada, matn markazda, tugmalar to'liq enli, amal tepada.
+ */
+const CONFIRM_CLS = cx(
+  "[font-family:inherit]!",
+  "md:[&_.ant-modal-content]:rounded-2xl! md:[&_.ant-modal-content]:p-6!",
+  "[&_.ant-modal-content]:bg-bp-card! [&_.ant-modal-content]:shadow-bp-pop!",
+  "[&_.ant-modal-confirm-title]:text-lg! [&_.ant-modal-confirm-title]:font-bold! [&_.ant-modal-confirm-title]:leading-snug! [&_.ant-modal-confirm-title]:text-bp-text!",
+  "[&_.ant-modal-confirm-content]:text-sm! [&_.ant-modal-confirm-content]:leading-[1.55]! [&_.ant-modal-confirm-content]:text-bp-muted!",
+  "[&_.ant-modal-confirm-btns]:mt-5! [&_.ant-btn]:h-10! [&_.ant-btn]:rounded-bp-ctl! [&_.ant-btn]:px-4! [&_.ant-btn]:font-semibold! [&_.ant-btn]:shadow-none!",
+  "[&_.ant-btn-default:not(.ant-btn-dangerous)]:border-bp-line! [&_.ant-btn-default:not(.ant-btn-dangerous)]:bg-bp-card! [&_.ant-btn-default:not(.ant-btn-dangerous)]:text-bp-text!",
+  "[&_.ant-btn-default:not(.ant-btn-dangerous):hover]:border-bp-line-hover! [&_.ant-btn-default:not(.ant-btn-dangerous):hover]:bg-bp-strip!",
+  "[&_.ant-btn-dangerous]:border-transparent! [&_.ant-btn-dangerous]:bg-bp-danger-fill! [&_.ant-btn-dangerous]:text-white! [&_.ant-btn-dangerous:hover]:bg-bp-danger-hover!",
+  "[&_.ant-btn-primary:not(.ant-btn-dangerous)]:bg-bp-primary! [&_.ant-btn-primary:not(.ant-btn-dangerous)]:text-white! [&_.ant-btn-primary:not(.ant-btn-dangerous):hover]:bg-bp-primary-hover!",
+  "max-md:[&_.ant-modal-confirm-body]:flex-col! max-md:[&_.ant-modal-confirm-body]:items-center! max-md:[&_.ant-modal-confirm-body]:gap-3 max-md:[&_.ant-modal-confirm-body]:text-center",
+  "max-md:[&_.ant-modal-confirm-paragraph]:max-w-full!",
+  "max-md:[&_.ant-modal-confirm-btns]:flex! max-md:[&_.ant-modal-confirm-btns]:flex-col-reverse! max-md:[&_.ant-modal-confirm-btns]:gap-2.5",
+  "max-md:[&_.ant-btn]:m-0! max-md:[&_.ant-btn]:h-12! max-md:[&_.ant-btn]:w-full max-md:[&_.ant-btn]:text-[15px]!",
+);
 
 const MarketOperators = () => {
   const navigate = useNavigate();
@@ -117,10 +186,22 @@ const MarketOperators = () => {
       content: blocking
         ? `${op.name} tizimga kira olmaydi va yangi buyurtmaga biriktirilmaydi. Mavjud buyurtmalari va daromadi saqlanadi.`
         : `${op.name} yana ishlay oladi.`,
+      icon: (
+        <span
+          aria-hidden="true"
+          className={cx(
+            CONFIRM_ICON,
+            blocking ? CONFIRM_ICON_DANGER : CONFIRM_ICON_BRAND,
+          )}
+        >
+          {blocking ? <Lock /> : <LockOpen />}
+        </span>
+      ),
       okText: blocking ? "Bloklash" : "Chiqarish",
       cancelText: "Bekor",
       okButtonProps: blocking ? { danger: true } : undefined,
       centered: true,
+      className: CONFIRM_CLS,
       onOk: () =>
         updateOperator.mutate(
           { id: op.id, data: { status: blocking ? "inactive" : "active" } },
@@ -138,9 +219,16 @@ const MarketOperators = () => {
     Modal.confirm({
       title: "Operatorni o'chirish",
       content: `${name} ni o'chirmoqchimisiz?`,
+      icon: (
+        <span aria-hidden="true" className={cx(CONFIRM_ICON, CONFIRM_ICON_DANGER)}>
+          <Trash2 />
+        </span>
+      ),
       okText: "O'chirish",
       okType: "danger",
       cancelText: "Bekor qilish",
+      centered: true,
+      className: CONFIRM_CLS,
       onOk: () => {
         deleteOperator.mutate(id, {
           onSuccess: () => handleSuccess("Operator o'chirildi"),
@@ -195,94 +283,79 @@ const MarketOperators = () => {
   };
 
   return (
-    <div className="p-4 sm:p-6">
+    <div className="flex flex-col gap-4 px-4 pb-6 pt-[18px] md:p-5 lg:gap-5 lg:px-7 lg:pb-8 lg:pt-6">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-            <Users className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-          </div>
-          <div>
-            <h1 className="text-lg font-bold text-gray-800 dark:text-white">
-              Operatorlar
-            </h1>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
-              Marketingiz operatorlarini boshqaring
-            </p>
-          </div>
-        </div>
-        <button
+      <div className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-center md:justify-between">
+        <PageHeader
+          icon={<Users />}
+          title="Operatorlar"
+          subtitle="Marketingiz operatorlarini boshqaring"
+        />
+        <Button
+          variant="primary"
           onClick={() => setShowForm(!showForm)}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-sm font-medium shadow-lg hover:shadow-xl transition-all cursor-pointer"
+          className="max-md:h-12 max-md:w-full max-md:text-[15px] max-md:[&_svg]:size-[18px]"
         >
-          <Plus className="w-4 h-4" />
+          <Plus />
           Yangi operator
-        </button>
+        </Button>
       </div>
 
       {/* Create Form */}
       {showForm && (
-        <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 p-5 mb-6">
-          <h2 className="text-base font-semibold text-gray-700 dark:text-gray-200 mb-4">
+        <Card className="flex flex-col gap-3.5 p-5 max-md:p-4">
+          <h2 className="m-0 text-base font-bold tracking-[-0.02em] text-bp-text">
             Yangi operator yaratish
           </h2>
-          <form onSubmit={handleSubmit} className="space-y-3">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
             <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-                Ism <span className="text-red-500">*</span>
+              <label className={LABEL}>
+                Ism <span className="text-bp-danger">*</span>
               </label>
               <div className="relative">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <User className={ICON} />
                 <input
                   type="text"
                   value={formData.name}
                   onChange={(e) =>
                     setFormData((prev) => ({ ...prev, name: e.target.value }))
                   }
-                  className={`w-full h-10 pl-10 pr-4 text-sm rounded-xl border ${
-                    errors.name
-                      ? "border-red-300 focus:ring-red-500/20 focus:border-red-500"
-                      : "border-gray-200 dark:border-gray-700 focus:ring-blue-500/20 focus:border-blue-500"
-                  } bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
+                  className={cx(INPUT, "pr-3.5", errors.name ? BAD : OK)}
                   placeholder="Operator ismi"
                 />
               </div>
               {errors.name && (
-                <p className="text-red-500 text-xs mt-1">{errors.name}</p>
+                <p className={ERR}>{errors.name}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-                Telefon raqam <span className="text-red-500">*</span>
+              <label className={LABEL}>
+                Telefon raqam <span className="text-bp-danger">*</span>
               </label>
               <div className="relative">
-                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Phone className={ICON} />
                 <input
                   type="text"
                   value={formData.phone_number}
                   onChange={(e) => handlePhoneChange(e.target.value)}
-                  className={`w-full h-10 pl-10 pr-4 text-sm rounded-xl border ${
-                    errors.phone_number
-                      ? "border-red-300 focus:ring-red-500/20 focus:border-red-500"
-                      : "border-gray-200 dark:border-gray-700 focus:ring-blue-500/20 focus:border-blue-500"
-                  } bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
+                  className={cx(INPUT, "pr-3.5 bp-num", errors.phone_number ? BAD : OK)}
                   placeholder="+998 XX XXX XX XX"
                 />
               </div>
               {errors.phone_number && (
-                <p className="text-red-500 text-xs mt-1">
+                <p className={ERR}>
                   {errors.phone_number}
                 </p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-                Parol <span className="text-red-500">*</span>
+              <label className={LABEL}>
+                Parol <span className="text-bp-danger">*</span>
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Lock className={ICON} />
                 <input
                   type={showPassword ? "text" : "password"}
                   value={formData.password}
@@ -292,71 +365,70 @@ const MarketOperators = () => {
                       password: e.target.value,
                     }))
                   }
-                  className={`w-full h-10 pl-10 pr-10 text-sm rounded-xl border ${
-                    errors.password
-                      ? "border-red-300 focus:ring-red-500/20 focus:border-red-500"
-                      : "border-gray-200 dark:border-gray-700 focus:ring-blue-500/20 focus:border-blue-500"
-                  } bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
+                  className={cx(INPUT, "pr-10 max-md:pr-12", errors.password ? BAD : OK)}
                   placeholder="Parol"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                  className={EYE}
                 >
                   {showPassword ? (
-                    <EyeOff className="w-4 h-4" />
+                    <EyeOff className="size-4" />
                   ) : (
-                    <Eye className="w-4 h-4" />
+                    <Eye className="size-4" />
                   )}
                 </button>
               </div>
               {errors.password && (
-                <p className="text-red-500 text-xs mt-1">{errors.password}</p>
+                <p className={ERR}>{errors.password}</p>
               )}
             </div>
 
             <div className="flex gap-3 pt-1">
-              <button
+              <Button
                 type="button"
+                variant="secondary"
                 onClick={() => setShowForm(false)}
-                className="flex-1 h-10 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 text-sm hover:bg-gray-50 dark:hover:bg-gray-800 transition-all cursor-pointer"
+                className="flex-1 max-md:h-12 max-md:text-[15px]"
               >
                 Bekor qilish
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
+                variant="primary"
                 disabled={isSubmitting || createOperator.isPending}
-                className="flex-1 h-10 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-sm font-medium flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition-all disabled:opacity-50 cursor-pointer"
+                className="flex-1 max-md:h-12 max-md:text-[15px]"
               >
                 {isSubmitting || createOperator.isPending ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="size-4 animate-spin" />
                 ) : (
                   <>
                     Yaratish
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="size-4" />
                   </>
                 )}
-              </button>
+              </Button>
             </div>
           </form>
-        </div>
+        </Card>
       )}
 
       {/* Operators List */}
-      <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 overflow-hidden">
+      <Card className="overflow-hidden">
         {isLoading ? (
-          <div className="flex items-center justify-center h-40">
-            <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
+          <div className="flex h-40 items-center justify-center">
+            <Loader2 className="size-6 animate-spin text-bp-brand" />
           </div>
         ) : operators.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-40 text-gray-400">
-            <Users className="w-10 h-10 mb-2 opacity-40" />
-            <p className="text-sm">Hech qanday operator yo'q</p>
-            <p className="text-xs mt-1">Yangi operator yarating</p>
-          </div>
+          <EmptyState
+            icon={<Users />}
+            title="Hech qanday operator yo'q"
+            description="Yangi operator yarating"
+            className="py-10!"
+          />
         ) : (
-          <div className="divide-y divide-gray-100 dark:divide-gray-700/50">
+          <div className="divide-y divide-bp-border">
             {operators.map((op: any) => {
               const isOpen = expandedId === op.id;
               const edit = commissionEdits[op.id] ?? {
@@ -368,24 +440,22 @@ const MarketOperators = () => {
               return (
                 <div key={op.id}>
                   {/* Operator Row */}
-                  <div className="flex items-center justify-between px-5 py-4 hover:bg-gray-50 dark:hover:bg-[#113049] transition-colors">
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
-                        <User className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold text-gray-800 dark:text-white">
+                  <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-bp-row-hover max-md:gap-2.5 max-md:p-3.5">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <IconTile icon={<User />} tone="blue" />
+                      <div className="flex min-w-0 flex-col gap-0.5">
+                        <p className="m-0 truncate text-sm font-semibold text-bp-text">
                           {op.name}
                         </p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                        <p className="m-0 text-xs text-bp-muted bp-num">
                           {op.phone_number}
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 max-md:basis-full">
                       {/* Commission badge */}
                       {op.commission_type && op.commission_value > 0 && (
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 font-medium">
+                        <span className={cx(PILL, "h-[22px] bg-bp-brand-soft px-2 text-bp-brand-ink bp-num")}>
                           {op.commission_type === "percent"
                             ? `${op.commission_value}%`
                             : `${Number(op.commission_value).toLocaleString()} so'm`}
@@ -408,54 +478,62 @@ const MarketOperators = () => {
                             ? "Vaqtincha bloklash"
                             : "Blokdan chiqarish"
                         }
-                        className={`text-xs px-2 py-1 rounded-full font-medium cursor-pointer transition-opacity hover:opacity-80 disabled:opacity-50 ${
+                        className={cx(
+                          PILL,
+                          "bp-focus h-[26px] cursor-pointer px-2.5 transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:bg-bp-dis-bg disabled:text-bp-dis-fg disabled:hover:opacity-100",
                           op.status === "active"
-                            ? "bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400"
-                            : "bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400"
-                        }`}
+                            ? "bg-bp-ok-soft text-bp-ok"
+                            : "bg-bp-bad-soft text-bp-bad",
+                        )}
                       >
                         {op.status === "active" ? "Faol" : "Nofaol"}
                       </button>
                       <button
                         onClick={() => toggleExpand(op)}
-                        className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                        className={cx(
+                          IBTN,
+                          "max-md:ml-auto",
                           isOpen
-                            ? "bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600"
-                            : "text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
-                        }`}
+                            ? "bg-bp-brand-soft text-bp-brand-ink"
+                            : "text-bp-faint hover:bg-bp-sub hover:text-bp-text",
+                        )}
                         title="Komissiya sozlamalari"
+                        aria-label="Komissiya sozlamalari"
                       >
-                        <Settings2 className="w-4 h-4" />
+                        <Settings2 className="size-4" />
                       </button>
                       <button
                         onClick={() =>
                           navigate(`/market-operators/${op.id}/stats`)
                         }
-                        className="w-8 h-8 rounded-lg flex items-center justify-center text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-500 transition-colors cursor-pointer"
+                        className={cx(IBTN, "text-bp-info hover:bg-bp-info-soft")}
                         title="Statistika"
+                        aria-label="Statistika"
                       >
-                        <BarChart2 className="w-4 h-4" />
+                        <BarChart2 className="size-4" />
                       </button>
                       <button
                         onClick={() => handleDelete(op.id, op.name)}
-                        className="w-8 h-8 rounded-lg flex items-center justify-center text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-500 transition-colors cursor-pointer"
+                        className={cx(IBTN, "text-bp-danger hover:bg-bp-danger-soft-hover")}
+                        title="O'chirish"
+                        aria-label="O'chirish"
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="size-4" />
                       </button>
                     </div>
                   </div>
 
                   {/* Commission Settings Panel */}
                   {isOpen && (
-                    <div className="px-5 pb-4 pt-1 bg-indigo-50/50 dark:bg-indigo-900/10 border-t border-indigo-100 dark:border-indigo-800/30">
-                      <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 mb-3 flex items-center gap-1.5">
-                        <Settings2 className="w-3.5 h-3.5" />
+                    <div className="flex flex-col gap-3.5 border-t border-bp-border bg-bp-strip px-5 pb-[18px] pt-3.5 max-md:p-3.5">
+                      <p className="m-0 flex items-center gap-1.5 text-xs font-bold text-bp-brand-ink">
+                        <Settings2 className="size-3.5" />
                         Komissiya sozlamalari
                       </p>
 
-                      <div className="flex flex-col sm:flex-row gap-3 mb-3">
+                      <div className="flex flex-wrap items-center gap-3">
                         {/* Commission Type */}
-                        <div className="flex gap-2">
+                        <div className="flex gap-1 rounded-bp-ctl border border-bp-border bg-bp-seg-bg p-1 max-md:grid max-md:basis-full max-md:grid-cols-2">
                           <button
                             onClick={() =>
                               setCommissionEdits((prev) => ({
@@ -463,11 +541,10 @@ const MarketOperators = () => {
                                 [op.id]: { ...edit, type: "percent" },
                               }))
                             }
-                            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-                              edit.type === "percent"
-                                ? "bg-indigo-600 text-white shadow"
-                                : "bg-white dark:bg-[#113049] text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-600"
-                            }`}
+                            className={cx(
+                              SEG_BTN,
+                              edit.type === "percent" ? SEG_ON : SEG_OFF,
+                            )}
                           >
                             % Foiz
                           </button>
@@ -478,18 +555,17 @@ const MarketOperators = () => {
                                 [op.id]: { ...edit, type: "fixed" },
                               }))
                             }
-                            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-                              edit.type === "fixed"
-                                ? "bg-indigo-600 text-white shadow"
-                                : "bg-white dark:bg-[#113049] text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-600"
-                            }`}
+                            className={cx(
+                              SEG_BTN,
+                              edit.type === "fixed" ? SEG_ON : SEG_OFF,
+                            )}
                           >
                             Aniq summa
                           </button>
                         </div>
 
                         {/* Commission Value */}
-                        <div className="relative flex-1 min-w-0">
+                        <div className="relative min-w-0 flex-[1_1_220px]">
                           <input
                             type="number"
                             min="0"
@@ -508,21 +584,22 @@ const MarketOperators = () => {
                                 ? "Masalan: 5 (5%)"
                                 : "Masalan: 10000 (so'm)"
                             }
-                            className="w-full h-9 px-3 text-sm rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                            className={cx(FIELD, "w-full bp-num max-md:h-12 max-md:text-base")}
                           />
                         </div>
                       </div>
 
                       {/* Show earnings toggle */}
-                      <div className="flex items-center justify-between mb-3">
-                        <div>
-                          <p className="text-xs font-medium text-gray-700 dark:text-gray-300">
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="min-w-0">
+                          <p className="m-0 text-[13px] font-semibold text-bp-text">
                             Operatorga daromadini ko'rsatish
                           </p>
-                          <p className="text-xs text-gray-400 mt-0.5">
+                          <p className="m-0 mt-0.5 text-xs text-bp-muted">
                             Yoqilsa operator o'z balansi va to'lovlarini ko'ra oladi
                           </p>
                         </div>
+                        {/* Kalit: ko'rinishi 44×24, telefonda bosish maydoni 52×44 */}
                         <button
                           onClick={() =>
                             setCommissionEdits((prev) => ({
@@ -530,43 +607,49 @@ const MarketOperators = () => {
                               [op.id]: { ...edit, show: !edit.show },
                             }))
                           }
-                          className={`w-11 h-6 rounded-full transition-all cursor-pointer relative ${
-                            edit.show
-                              ? "bg-indigo-600"
-                              : "bg-gray-200 dark:bg-gray-600"
-                          }`}
+                          aria-label="Operatorga daromadini ko'rsatish"
+                          className="bp-focus flex h-6 w-11 shrink-0 cursor-pointer items-center justify-end rounded-bp-pill max-md:h-11 max-md:w-[52px]"
                         >
                           <span
-                            className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-all ${
-                              edit.show ? "left-5.5 translate-x-0.5" : "left-0.5"
-                            }`}
-                          />
+                            className={cx(
+                              "relative block h-6 w-11 rounded-bp-pill transition-colors",
+                              edit.show ? "bg-bp-primary" : "bg-bp-line",
+                            )}
+                          >
+                            <span
+                              className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-all ${
+                                edit.show ? "left-[22px]" : "left-0.5"
+                              }`}
+                            />
+                          </span>
                         </button>
                       </div>
 
-                      <div className="flex gap-2">
-                        <button
+                      <div className="flex gap-2.5">
+                        <Button
+                          variant="secondary"
                           onClick={() => {
                             setExpandedId(null);
                           }}
-                          className="flex-1 h-8 rounded-xl border border-gray-200 dark:border-gray-600 text-gray-500 dark:text-gray-400 text-xs hover:bg-gray-50 dark:hover:bg-gray-700 transition-all cursor-pointer"
+                          className="h-9! flex-1 max-md:h-11!"
                         >
                           Bekor
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="soft"
                           onClick={() => saveCommission(op.id)}
                           disabled={updateOperatorCommission.isPending}
-                          className="flex-1 h-8 rounded-xl bg-indigo-600 text-white text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-indigo-700 transition-all cursor-pointer disabled:opacity-50"
+                          className="h-9! flex-1 max-md:h-11!"
                         >
                           {updateOperatorCommission.isPending ? (
-                            <Loader2 className="w-3 h-3 animate-spin" />
+                            <Loader2 className="size-4 animate-spin" />
                           ) : (
                             <>
-                              <Check className="w-3 h-3" />
+                              <Check className="size-4" />
                               Saqlash
                             </>
                           )}
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   )}
@@ -575,7 +658,7 @@ const MarketOperators = () => {
             })}
           </div>
         )}
-      </div>
+      </Card>
     </div>
   );
 };
