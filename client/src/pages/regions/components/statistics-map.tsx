@@ -5,7 +5,7 @@ import uzTopology from "@highcharts/map-collection/countries/uz/uz-all.topo.json
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useRegion } from "../../../shared/api/hooks/useRegion/useRegion";
-import { Package, TrendingUp, Loader2, MapPin } from "../../../shared/ui/icons";
+import { Package, TrendingUp, Loader2, MapPin, History } from "../../../shared/ui/icons";
 import type { RootState } from "../../../app/store";
 import { HC_KEY_UZ_LABEL } from "../lib/regionNames";
 import { Button, TONE_SOFT } from "../../../shared/ui/bp";
@@ -17,6 +17,51 @@ import { Button, TONE_SOFT } from "../../../shared/ui/bp";
  */
 const MAP_RAMP_LIGHT = ["#E0F2F7", "#8FD0E2", "#1C8FAE", "#0B4F6C"];
 const MAP_RAMP_DARK = ["#15384F", "#155E75", "#0891B2", "#67E8F9"];
+
+/**
+ * Statistika kartalari va yuklanish skeleti — faqat klasslar, rolga qarab:
+ *  - `admin` (superadmin/admin, dizayn «BRegions», «BRegionsLoading»): 4 karta,
+ *    planshetda 2 ustun, karta yotiq; skelet — xarita shaklidagi fon + yorliq;
+ *  - `logist` (dizayn «RegionsLogist», «RegionsLogistLoading»): tushumsiz 3 karta,
+ *    planshetda 3 ustun, telefon va planshetda karta tik (belgi 38 px, qiymat 20 px,
+ *    kompyuterda 22 px); skelet — ikki chiziqli kartalar va aylanuvchi belgili blok.
+ */
+const SUM_LOOK = {
+  admin: {
+    grid: "lg:grid-cols-4",
+    card: "min-w-0 rounded-bp-card border border-bp-border bg-bp-card px-[18px] py-4 shadow-bp-card max-md:p-3",
+    row: "flex items-center gap-3.5 max-md:flex-col max-md:items-start max-md:gap-2",
+    tile: "flex size-11 shrink-0 items-center justify-center rounded-[10px] max-md:size-8 max-md:rounded-bp-seg",
+    icon: "size-5 max-md:size-4",
+    label: "m-0 text-[13px] text-bp-muted max-md:text-xs",
+    value: "m-0 whitespace-nowrap text-xl font-bold tracking-[-0.02em] tabular-nums max-md:whitespace-normal max-md:text-[17px] max-md:leading-tight",
+    skCard: "flex animate-pulse items-center gap-3.5 rounded-bp-card border border-bp-border bg-bp-card px-[18px] py-4 shadow-bp-card max-md:flex-col max-md:items-start max-md:gap-2 max-md:p-3",
+    skTile: "size-11 shrink-0 rounded-[10px] bg-bp-skel max-md:size-8 max-md:rounded-bp-seg",
+    skValue: "h-5 w-24 rounded-md bg-bp-skel",
+    skMap: "relative flex h-[500px] w-full items-center justify-center overflow-hidden rounded-bp-card border border-bp-border bg-bp-card shadow-bp-card",
+    skMapImg: "absolute inset-4 animate-pulse bg-[url('https://code.highcharts.com/mapdata/countries/uz/uz-all.svg')] bg-contain bg-center bg-no-repeat opacity-25 dark:opacity-15 dark:invert",
+    skMapShine: "absolute inset-0 bg-gradient-to-r from-transparent via-bp-card/40 to-transparent animate-[shine_1.6s_infinite]",
+    skBadge: "z-10 flex items-center gap-2 whitespace-nowrap rounded-full border border-bp-border bg-bp-card px-3.5 py-2 text-[13px] font-semibold text-bp-muted shadow-bp-pop",
+    skSpin: "size-4 animate-spin",
+  },
+  logist: {
+    grid: "md:grid-cols-3",
+    card: "min-w-0 rounded-bp-card border border-bp-border bg-bp-card px-[18px] py-4 shadow-bp-card max-lg:p-3.5",
+    row: "flex items-center gap-3.5 max-lg:flex-col max-lg:items-start max-lg:gap-2",
+    tile: "flex size-11 shrink-0 items-center justify-center rounded-[10px] max-lg:size-[38px]",
+    icon: "size-5 max-lg:size-[18px]",
+    label: "m-0 text-xs text-bp-muted",
+    value: "m-0 whitespace-nowrap text-xl font-bold tracking-[-0.02em] tabular-nums lg:text-[22px] max-md:whitespace-normal max-md:leading-tight",
+    skCard: "flex animate-pulse flex-col gap-2.5 rounded-bp-card border border-bp-border bg-bp-card px-[18px] py-4 shadow-bp-card",
+    skTile: "hidden",
+    skValue: "h-[22px] w-16 rounded-lg bg-bp-skel",
+    skMap: "flex h-[300px] w-full flex-col items-center justify-center gap-2.5 rounded-bp-card bg-bp-skel md:h-[500px]",
+    skMapImg: "hidden",
+    skMapShine: "hidden",
+    skBadge: "flex flex-col items-center gap-2.5 text-sm text-bp-muted",
+    skSpin: "size-8 animate-spin text-bp-faint",
+  },
+} as const;
 
 // SATO kodi -> Highcharts hc-key mapping
 // Bu mapping SATO kodlari asosida ishlaydi - nomlardan ko'ra ishonchli
@@ -75,6 +120,7 @@ const StatisticsMap: React.FC<StatisticsMapProps> = ({
   const [isDarkMode, setIsDarkMode] = useState(false);
   const { role } = useSelector((state: RootState) => state.roleSlice);
   const isLogist = role === "logist";
+  const look = isLogist ? SUM_LOOK.logist : SUM_LOOK.admin;
   const { getAllRegionsStats } = useRegion();
   const { data: statsData, isLoading, isError } = getAllRegionsStats(startDate, endDate);
 
@@ -306,24 +352,25 @@ const StatisticsMap: React.FC<StatisticsMapProps> = ({
     ];
   }, [summary, isLogist, t]);
 
-  // Error holati
+  // Error holati (dizayn «RegionsLogistError»)
   if (isError) {
     return (
-      <div className="rounded-bp-card border border-bp-border bg-bp-card px-6 py-14 text-center shadow-bp-card">
-        <span className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-bp-bad-soft text-bp-bad">
+      <div className="flex flex-col items-center gap-2 rounded-bp-card border border-bp-border bg-bp-card px-5 py-12 text-center shadow-bp-card">
+        <span className="mb-1 flex size-16 items-center justify-center rounded-full bg-bp-bad-soft text-bp-bad">
           <MapPin className="size-7" />
         </span>
-        <h3 className="mb-2 text-base font-bold text-bp-text">
+        <h3 className="m-0 text-base font-bold text-bp-text">
           API xatolik: Ma'lumotlarni yuklab bo'lmadi
         </h3>
-        <p className="mb-4 text-sm text-bp-muted">
+        <p className="m-0 max-w-[300px] text-sm leading-normal text-bp-muted">
           Server javob bermadi yoki ruxsat yo'q. Sahifani yangilang.
         </p>
         <Button
           variant="primary"
           onClick={() => window.location.reload()}
-          className="max-md:h-12 max-md:w-full max-md:text-[15px]"
+          className="mt-2 h-11!"
         >
+          <History />
           Qayta urinish
         </Button>
       </div>
@@ -335,26 +382,26 @@ const StatisticsMap: React.FC<StatisticsMapProps> = ({
     return (
       <div className="flex flex-col gap-3 md:gap-4">
         {/* Summary skeleton */}
-        <div className={`grid grid-cols-2 ${isLogist ? "lg:grid-cols-3" : "lg:grid-cols-4"} gap-2.5 md:gap-3 lg:gap-4`}>
+        <div className={`grid grid-cols-2 ${look.grid} gap-2.5 md:gap-3 lg:gap-4`}>
           {(isLogist ? [1, 2, 3] : [1, 2, 3, 4]).map((i) => (
             <div
               key={i}
-              className="flex animate-pulse items-center gap-3.5 rounded-bp-card border border-bp-border bg-bp-card px-[18px] py-4 shadow-bp-card max-md:flex-col max-md:items-start max-md:gap-2 max-md:p-3"
+              className={look.skCard}
             >
-              <div className="size-11 shrink-0 rounded-[10px] bg-bp-skel max-md:size-8 max-md:rounded-bp-seg" />
+              <div className={look.skTile} />
               <div className="flex flex-col gap-2">
               <div className="h-3.5 w-20 rounded-md bg-bp-skel" />
-              <div className="h-5 w-24 rounded-md bg-bp-skel" />
+              <div className={look.skValue} />
               </div>
             </div>
           ))}
         </div>
         {/* Map skeleton */}
-        <div className="relative flex h-[500px] w-full items-center justify-center overflow-hidden rounded-bp-card border border-bp-border bg-bp-card shadow-bp-card">
-          <div className="absolute inset-4 animate-pulse bg-[url('https://code.highcharts.com/mapdata/countries/uz/uz-all.svg')] bg-contain bg-center bg-no-repeat opacity-25 dark:opacity-15 dark:invert" />
-          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-bp-card/40 to-transparent animate-[shine_1.6s_infinite]" />
-          <div className="z-10 flex items-center gap-2 whitespace-nowrap rounded-full border border-bp-border bg-bp-card px-3.5 py-2 text-[13px] font-semibold text-bp-muted shadow-bp-pop">
-            <Loader2 className="size-4 animate-spin" />
+        <div className={look.skMap}>
+          <div className={look.skMapImg} />
+          <div className={look.skMapShine} />
+          <div className={look.skBadge}>
+            <Loader2 className={look.skSpin} />
             <span>{t("loading")}</span>
           </div>
         </div>
@@ -366,23 +413,23 @@ const StatisticsMap: React.FC<StatisticsMapProps> = ({
     <div className="flex flex-col gap-3 md:gap-4">
       {/* Summary cards */}
       {summaryCards && (
-        <div className={`grid grid-cols-2 ${isLogist ? "lg:grid-cols-3" : "lg:grid-cols-4"} gap-2.5 md:gap-3 lg:gap-4`}>
+        <div className={`grid grid-cols-2 ${look.grid} gap-2.5 md:gap-3 lg:gap-4`}>
           {summaryCards.map((card, idx) => (
             <div
               key={idx}
-              className="min-w-0 rounded-bp-card border border-bp-border bg-bp-card px-[18px] py-4 shadow-bp-card max-md:p-3"
+              className={look.card}
             >
-              <div className="flex items-center gap-3.5 max-md:flex-col max-md:items-start max-md:gap-2">
+              <div className={look.row}>
                 <div
-                  className={`flex size-11 shrink-0 items-center justify-center rounded-[10px] max-md:size-8 max-md:rounded-bp-seg ${card.color}`}
+                  className={`${look.tile} ${card.color}`}
                 >
-                  <card.icon className={`size-5 max-md:size-4 ${card.textColor}`} />
+                  <card.icon className={`${look.icon} ${card.textColor}`} />
                 </div>
                 <div className="flex min-w-0 flex-col gap-0.5">
-                  <p className="m-0 text-[13px] text-bp-muted max-md:text-xs">
+                  <p className={look.label}>
                     {card.label}
                   </p>
-                  <p className={`m-0 whitespace-nowrap text-xl font-bold tracking-[-0.02em] tabular-nums max-md:whitespace-normal max-md:text-[17px] max-md:leading-tight ${card.textColor}`}>
+                  <p className={`${look.value} ${card.textColor}`}>
                     {card.value}
                   </p>
                 </div>

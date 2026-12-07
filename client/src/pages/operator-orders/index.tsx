@@ -4,7 +4,7 @@ import { useUser } from "../../shared/api/hooks/useRegister";
 import { useOrder } from "../../shared/api/hooks/useOrder";
 import { useApiNotification } from "../../shared/hooks/useApiNotification";
 import ConfirmPopup from "../../shared/components/confirmPopup";
-import { Pagination, type PaginationProps, Empty } from "antd";
+import { Pagination, type PaginationProps } from "antd";
 import { useParamsHook } from "../../shared/hooks/useParams";
 import { buildAdminPath } from "../../shared/const";
 import ReplacementBadge from "../../shared/components/replacement-badge";
@@ -29,12 +29,23 @@ import {
   UserCheck,
   Check,
   X,
+  Inbox,
 } from "../../shared/ui/icons";
 import {
   returnStageDisplay,
   type ReturnStageSource,
 } from "../../shared/lib/returnStage";
 import { useTranslation } from "react-i18next";
+import {
+  EmptyState,
+  IconTile,
+  PageHeader,
+  StatCard,
+  TABLE,
+  TONE_SOFT,
+  cx,
+  type Tone,
+} from "../../shared/ui/bp";
 
 const fmt = (val: number) =>
   new Intl.NumberFormat("uz-UZ").format(val || 0);
@@ -56,23 +67,44 @@ const formatPhone = (phone: string) => {
     .replace(/^(\d{3})(\d{2})(\d{3})(\d{2})(\d{2})$/, "+$1 $2 $3 $4 $5");
 };
 
-// Status config
-const statusConfig: Record<
-  string,
-  { bg: string; text: string; darkBg: string; darkText: string; label: string }
-> = {
-  created: { bg: "bg-blue-100", text: "text-blue-700", darkBg: "dark:bg-blue-900/30", darkText: "dark:text-blue-400", label: "Yaratilgan" },
-  new: { bg: "bg-sky-100", text: "text-sky-700", darkBg: "dark:bg-sky-900/30", darkText: "dark:text-sky-400", label: "Yangi" },
-  received: { bg: "bg-green-100", text: "text-green-700", darkBg: "dark:bg-green-900/30", darkText: "dark:text-green-400", label: "Qabul qilingan" },
-  "on the road": { bg: "bg-amber-100", text: "text-amber-700", darkBg: "dark:bg-amber-900/30", darkText: "dark:text-amber-400", label: "Yo'lda" },
-  waiting: { bg: "bg-orange-100", text: "text-orange-700", darkBg: "dark:bg-orange-900/30", darkText: "dark:text-orange-400", label: "Kutilmoqda" },
-  sold: { bg: "bg-violet-100", text: "text-violet-700", darkBg: "dark:bg-violet-900/30", darkText: "dark:text-violet-400", label: "Sotilgan" },
-  cancelled: { bg: "bg-red-100", text: "text-red-700", darkBg: "dark:bg-red-900/30", darkText: "dark:text-red-400", label: "Bekor qilingan" },
-  paid: { bg: "bg-emerald-100", text: "text-emerald-700", darkBg: "dark:bg-emerald-900/30", darkText: "dark:text-emerald-400", label: "To'langan" },
-  partly_paid: { bg: "bg-teal-100", text: "text-teal-700", darkBg: "dark:bg-teal-900/30", darkText: "dark:text-teal-400", label: "Qisman to'langan" },
-  "cancelled (sent)": { bg: "bg-gray-100", text: "text-gray-700", darkBg: "dark:bg-gray-800", darkText: "dark:text-gray-400", label: "Bekor (yuborilgan)" },
-  closed: { bg: "bg-zinc-100", text: "text-zinc-700", darkBg: "dark:bg-zinc-800", darkText: "dark:text-zinc-400", label: "Yopilgan" },
+// Holat ranglari — dizayn tizimidagi yagona holat jadvali (Okean):
+// «Sotilgan» indigo (violet), «Bekor (yuborilgan)» rose.
+const statusConfig: Record<string, { tone: Tone; label: string }> = {
+  created: { tone: "blue", label: "Yaratilgan" },
+  new: { tone: "sky", label: "Yangi" },
+  received: { tone: "green", label: "Qabul qilingan" },
+  "on the road": { tone: "amber", label: "Yo'lda" },
+  waiting: { tone: "orange", label: "Kutilmoqda" },
+  sold: { tone: "violet", label: "Sotilgan" },
+  cancelled: { tone: "red", label: "Bekor qilingan" },
+  paid: { tone: "emerald", label: "To'langan" },
+  partly_paid: { tone: "teal", label: "Qisman to'langan" },
+  "cancelled (sent)": { tone: "rose", label: "Bekor (yuborilgan)" },
+  closed: { tone: "zinc", label: "Yopilgan" },
 };
+
+/** Holat yorlig'i (jadvalda va kartada bir xil, 24 px). */
+const STATUS_PILL =
+  "inline-flex h-6 items-center whitespace-nowrap rounded-bp-pill px-2.5 text-xs font-semibold";
+
+/**
+ * Kompyuter jadvali (dizayn «OperatorMyOrders»): 9 ustun 960 px ga
+ * sig'ishi uchun gorizontal oraliq 9 px. Qator 56 px — amallar ustunidagi
+ * 4 ta tugma bitta qatorda turadi, hamma qatorlar bir xil balandlikda.
+ */
+const TH = "h-10 px-[9px] font-semibold whitespace-nowrap";
+const TD = "h-14 px-[9px] py-3";
+
+/** Jadvaldagi 32 px ikonka tugmalari (nomi `title` dan). */
+const ICON_BTN =
+  "bp-focus flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-bp-seg transition-colors disabled:cursor-not-allowed";
+
+/** Statistika kartasi: telefon/planshetda ixchamroq (14 px oraliq, 22 px raqam). */
+const STAT_CARD = "max-lg:gap-2 max-lg:p-3.5 max-lg:[&>span:last-child]:text-[22px]";
+
+/** «Qabul qilish» — yashil (dizayndagi okBtn); o'chiqda kulrang. */
+const ACCEPT_BG =
+  "bg-gradient-to-br from-emerald-500 to-green-600 text-white hover:shadow-bp-hover disabled:bg-none disabled:bg-bp-dis-bg disabled:text-bp-dis-fg disabled:shadow-none";
 
 const StatusBadge = ({
   status,
@@ -89,7 +121,7 @@ const StatusBadge = ({
     return (
       <span
         title={st(stage.titleKey)}
-        className={`inline-flex items-center rounded-lg px-2.5 py-1 text-xs font-semibold ${stage.tone}`}
+        className={cx(STATUS_PILL, stage.tone)}
       >
         {st(stage.labelKey)}
       </span>
@@ -97,7 +129,7 @@ const StatusBadge = ({
   }
   const config = statusConfig[status] || statusConfig.new;
   return (
-    <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold ${config.bg} ${config.text} ${config.darkBg} ${config.darkText}`}>
+    <span className={cx(STATUS_PILL, TONE_SOFT[config.tone])}>
       {config.label}
     </span>
   );
@@ -150,22 +182,25 @@ const AssignmentActions = ({
 }) => {
   if (!assignment?.needs_acceptance) return null;
   return (
-    <div className="mt-3 rounded-lg bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-800 p-3">
-      <p className="text-xs text-violet-800 dark:text-violet-300 mb-2">
+    <div className={cx("flex flex-col gap-2.5 rounded-bp-in border border-current p-3", TONE_SOFT.violet)}>
+      <p className="m-0 text-[13px]">
         {assignment.assigned_by_name
           ? `Sizga biriktirildi — ${assignment.assigned_by_name}`
           : "Sizga biriktirildi"}
       </p>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           disabled={busy}
           onClick={(e) => {
             e.stopPropagation();
             onAccept();
           }}
-          className="h-8 px-3 rounded-lg bg-gradient-to-r from-emerald-500 to-green-600 text-white text-xs font-medium flex items-center gap-1.5 hover:shadow-md transition-all cursor-pointer disabled:opacity-50"
+          className={cx(
+            "bp-focus flex h-11 flex-[1_1_120px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-bp-ctl px-4 text-sm font-semibold transition disabled:cursor-not-allowed",
+            ACCEPT_BG,
+          )}
         >
-          <Check className="w-3.5 h-3.5" />
+          <Check className="size-4 shrink-0" />
           Qabul qilish
         </button>
         {assignment.can_reject && (
@@ -175,9 +210,9 @@ const AssignmentActions = ({
               e.stopPropagation();
               onReject();
             }}
-            className="h-8 px-3 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 text-xs font-medium flex items-center gap-1.5 hover:bg-gray-50 dark:hover:bg-gray-700 transition-all cursor-pointer disabled:opacity-50"
+            className="bp-focus flex h-11 flex-[1_1_120px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-bp-ctl border border-bp-line bg-bp-card px-4 text-sm font-semibold text-bp-text transition-colors hover:border-bp-line-hover hover:bg-bp-strip disabled:cursor-not-allowed disabled:border-bp-border disabled:bg-bp-dis-bg disabled:text-bp-dis-fg"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="size-4 shrink-0" />
             Rad etish
           </button>
         )}
@@ -209,107 +244,109 @@ const OrderCard = ({
 }) => (
   <div
     onClick={onClick}
-    className="bg-white dark:bg-[#0E2A3E] rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-800 active:scale-[0.98] transition-transform cursor-pointer"
+    className="flex min-w-0 cursor-pointer flex-col gap-3 rounded-bp-card border border-bp-border bg-bp-card p-3.5 text-bp-text shadow-bp-card transition hover:border-bp-focus hover:shadow-bp-hover active:scale-[0.99]"
   >
     {/* Header: Status + Index + Actions */}
-    <div className="flex items-center justify-between mb-3">
-      <div className="flex items-center gap-2">
+    <div className="flex min-h-11 items-center justify-between gap-2 md:min-h-10">
+      <div className="flex min-w-0 items-center gap-2">
         <StatusBadge status={item?.status} order={item} />
-        <span className="text-xs text-gray-400">#{index + 1}</span>
+        <span className="text-xs text-bp-faint tabular-nums">#{index + 1}</span>
       </div>
       {canEditOrder(item?.status) && (
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
           <button
             onClick={(e) => { e.stopPropagation(); onEdit(); }}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-purple-600 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all cursor-pointer"
+            title="Tahrirlash"
+            aria-label="Tahrirlash"
+            className="bp-focus flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl bg-bp-brand-soft text-bp-brand-ink transition-colors hover:bg-bp-brand-press md:size-10"
           >
-            <Edit className="w-4 h-4" />
+            <Edit className="size-[17px]" />
           </button>
           <button
             onClick={(e) => { e.stopPropagation(); onDelete(); }}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 transition-all cursor-pointer"
+            title="O'chirish"
+            aria-label="O'chirish"
+            className="bp-focus flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl bg-bp-bad-soft text-bp-bad transition-colors hover:bg-bp-danger-soft-hover md:size-10"
           >
-            <Trash2 className="w-4 h-4" />
+            <Trash2 className="size-[17px]" />
           </button>
         </div>
       )}
     </div>
 
     {/* Customer info */}
-    <div className="flex items-center gap-3 mb-3">
-      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-500 flex items-center justify-center flex-shrink-0">
-        <User className="w-5 h-5 text-white" />
-      </div>
+    <div className="flex min-w-0 items-center gap-3">
+      <IconTile icon={<User />} />
       <div className="flex-1 min-w-0">
-        <h3 className="font-bold text-base text-gray-800 dark:text-white truncate">
+        <h3 className="m-0 truncate text-[15px] font-bold text-bp-text">
           {item?.customer?.name || "Noma'lum"}
         </h3>
         <ReplacementBadge order={item} className="my-0.5" />
-        <span className="inline-flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-300">
-          <Phone className="w-3.5 h-3.5 text-green-500 flex-shrink-0" />
+        <span className="inline-flex items-center gap-1.5 text-[13px] text-bp-muted tabular-nums">
+          <Phone className="size-3.5 shrink-0 text-bp-ok" />
           {formatPhone(item?.customer?.phone_number)}
         </span>
       </div>
     </div>
 
     {/* Info Row */}
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-3 text-sm">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-bp-muted">
       <div className="flex items-center gap-1.5">
-        <MapPin className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
-        <span className="text-gray-600 dark:text-gray-300">
+        <MapPin className="size-3.5 shrink-0 text-bp-faint" />
+        <span>
           {item?.district?.name || item?.customer?.district?.name || "-"}
         </span>
       </div>
       <div className="flex items-center gap-1.5">
-        <Calendar className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
-        <span className="text-gray-600 dark:text-gray-300">
+        <Calendar className="size-3.5 shrink-0 text-bp-faint" />
+        <span className="tabular-nums">
           {fmtDate(item?.created_at)}
         </span>
       </div>
     </div>
 
     {/* Footer: Price + Earning + Delivery + Arrow */}
-    <div className="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-700">
-      <div className="flex items-center gap-4">
-        <div>
-          <p className="text-xs text-gray-500 dark:text-gray-400">Narxi</p>
-          <p className="font-bold text-gray-800 dark:text-white">
+    <div className="flex items-center justify-between gap-2.5 border-t border-bp-border pt-3">
+      <div className="flex min-w-0 flex-wrap items-end gap-x-4 gap-y-2">
+        <div className="flex flex-col gap-0.5">
+          <p className="m-0 text-xs text-bp-muted">Narxi</p>
+          <p className="m-0 whitespace-nowrap text-[15px] font-bold text-bp-text tabular-nums">
             {fmt(item?.total_price)}{" "}
-            <span className="text-xs font-normal text-gray-500">so'm</span>
+            <span className="text-xs font-medium text-bp-muted">so'm</span>
           </p>
         </div>
 
         {/* Earning */}
         {showEarnings && item?.earning && (
-          <div>
-            <p className="text-xs text-gray-500 dark:text-gray-400">Daromad</p>
+          <div className="flex flex-col gap-0.5">
+            <p className="m-0 text-xs text-bp-muted">Daromad</p>
             {item.is_cancelled ? (
-              <p className="text-sm font-semibold text-red-500 flex items-center gap-1">
-                <TrendingDown className="w-3 h-3" />
+              <p className="m-0 inline-flex items-center gap-1 text-sm font-semibold text-bp-bad tabular-nums">
+                <TrendingDown className="size-3.5 shrink-0" />
                 <span className="line-through">{fmt(item.earning.amount)}</span>
               </p>
             ) : (
-              <p className="text-sm font-semibold text-green-600 dark:text-green-400 flex items-center gap-1">
-                <Wallet className="w-3 h-3" />+{fmt(item.earning.amount)}
+              <p className="m-0 inline-flex items-center gap-1 text-sm font-semibold text-bp-ok tabular-nums">
+                <Wallet className="size-3.5 shrink-0" />+{fmt(item.earning.amount)}
               </p>
             )}
           </div>
         )}
 
         {/* Delivery type */}
-        <div className="flex items-center gap-1 px-2 py-1 rounded-md bg-gray-100 dark:bg-gray-800">
+        <div className="flex h-7 items-center gap-1.5 rounded-bp-seg bg-bp-sub px-2.5">
           {item?.where_deliver === "address" ? (
-            <Home className="w-3.5 h-3.5 text-orange-500" />
+            <Home className="size-3.5 shrink-0 text-orange-600 dark:text-orange-300" />
           ) : (
-            <Truck className="w-3.5 h-3.5 text-blue-500" />
+            <Truck className="size-3.5 shrink-0 text-blue-600 dark:text-blue-300" />
           )}
-          <span className="text-xs text-gray-600 dark:text-gray-400">
+          <span className="whitespace-nowrap text-xs font-medium text-bp-muted">
             {item?.where_deliver === "address" ? "Uyga" : "Markaz"}
           </span>
         </div>
       </div>
 
-      <ChevronRight className="w-5 h-5 text-gray-400" />
+      <ChevronRight className="size-5 shrink-0 text-bp-faint" />
     </div>
 
     <AssignmentActions
@@ -323,30 +360,30 @@ const OrderCard = ({
 
 // Loading Skeletons
 const MobileCardSkeleton = () => (
-  <div className="bg-white dark:bg-[#0E2A3E] rounded-xl p-4 animate-pulse">
-    <div className="flex items-start justify-between mb-3">
-      <div className="h-6 w-16 bg-gray-200 dark:bg-gray-700 rounded-lg" />
-      <div className="h-4 w-8 bg-gray-200 dark:bg-gray-700 rounded" />
+  <div className="flex animate-pulse flex-col gap-3 rounded-bp-card border border-bp-border bg-bp-card p-3.5 shadow-bp-card">
+    <div className="flex items-center justify-between">
+      <div className="h-[26px] w-[72px] rounded-bp-pill bg-bp-skel" />
+      <div className="h-3.5 w-7 rounded-md bg-bp-skel" />
     </div>
-    <div className="flex items-center gap-3 mb-3">
-      <div className="w-10 h-10 bg-gray-200 dark:bg-gray-700 rounded-xl" />
-      <div className="flex-1">
-        <div className="h-4 w-24 bg-gray-200 dark:bg-gray-700 rounded mb-1" />
-        <div className="h-3 w-32 bg-gray-200 dark:bg-gray-700 rounded" />
+    <div className="flex items-center gap-3">
+      <div className="size-10 shrink-0 rounded-[10px] bg-bp-skel" />
+      <div className="flex flex-1 flex-col gap-2">
+        <div className="h-4 w-[55%] rounded-md bg-bp-skel" />
+        <div className="h-[13px] w-[70%] rounded-md bg-bp-skel" />
       </div>
     </div>
-    <div className="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-700">
-      <div className="h-8 w-24 bg-gray-200 dark:bg-gray-700 rounded" />
-      <div className="h-5 w-5 bg-gray-200 dark:bg-gray-700 rounded" />
+    <div className="flex items-center justify-between border-t border-bp-border pt-3">
+      <div className="h-8 w-24 rounded-bp-seg bg-bp-skel" />
+      <div className="size-5 rounded-md bg-bp-skel" />
     </div>
   </div>
 );
 
 const TableRowSkeleton = () => (
-  <tr className="animate-pulse">
+  <tr className="animate-pulse border-t border-bp-border">
     {[...Array(8)].map((_, i) => (
-      <td key={i} className="px-4 py-4">
-        <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-full" />
+      <td key={i} className={TD}>
+        <div className="h-3.5 w-full rounded-md bg-bp-skel" />
       </td>
     ))}
   </tr>
@@ -427,57 +464,21 @@ const OperatorOrders = () => {
   };
 
   return (
-    <div className="p-4 sm:p-6">
+    <div className="flex flex-col gap-4 px-4 pb-6 pt-[18px] text-bp-text md:p-5 lg:gap-5 lg:px-7 lg:pb-8 lg:pt-6">
       {/* Header */}
-      <div className="flex items-center gap-3 mb-5">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg">
-          <ShoppingBag className="w-5 h-5 text-white" />
-        </div>
-        <div>
-          <h1 className="text-xl font-bold text-gray-800 dark:text-white">
-            Mening buyurtmalarim
-          </h1>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            Siz yaratgan va sizga biriktirilgan buyurtmalar
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        icon={<ShoppingBag />}
+        title="Mening buyurtmalarim"
+        subtitle="Siz yaratgan va sizga biriktirilgan buyurtmalar"
+      />
 
-      {/* Stats Cards */}
+      {/* Stats Cards — telefonda 2 ustun, planshet/kompyuterda bir qatorda */}
       {stats && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-5">
-          <div className="relative bg-white dark:bg-[#0E2A3E] p-4 rounded-2xl shadow-sm overflow-hidden group">
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-cyan-500" />
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-white mb-3 shadow-lg">
-              <Package className="w-5 h-5" />
-            </div>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Jami</p>
-            <h2 className="text-xl font-bold text-gray-800 dark:text-white">{stats.total}</h2>
-          </div>
-          <div className="relative bg-white dark:bg-[#0E2A3E] p-4 rounded-2xl shadow-sm overflow-hidden group">
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-green-500 to-emerald-500" />
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center text-white mb-3 shadow-lg">
-              <CheckCircle2 className="w-5 h-5" />
-            </div>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Sotilgan</p>
-            <h2 className="text-xl font-bold text-gray-800 dark:text-white">{stats.sold}</h2>
-          </div>
-          <div className="relative bg-white dark:bg-[#0E2A3E] p-4 rounded-2xl shadow-sm overflow-hidden group">
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-red-500 to-rose-500" />
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 to-rose-500 flex items-center justify-center text-white mb-3 shadow-lg">
-              <XCircle className="w-5 h-5" />
-            </div>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Bekor</p>
-            <h2 className="text-xl font-bold text-gray-800 dark:text-white">{stats.cancelled}</h2>
-          </div>
-          <div className="relative bg-white dark:bg-[#0E2A3E] p-4 rounded-2xl shadow-sm overflow-hidden group">
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-amber-500 to-yellow-500" />
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-yellow-500 flex items-center justify-center text-white mb-3 shadow-lg">
-              <Clock className="w-5 h-5" />
-            </div>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Kutilmoqda</p>
-            <h2 className="text-xl font-bold text-gray-800 dark:text-white">{stats.pending}</h2>
-          </div>
+        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-[repeat(auto-fit,minmax(170px,1fr))] lg:grid-cols-[repeat(auto-fit,minmax(180px,1fr))] lg:gap-4">
+          <StatCard icon={<Package />} tone="blue" label="Jami" value={stats.total} className={STAT_CARD} />
+          <StatCard icon={<CheckCircle2 />} tone="green" label="Sotilgan" value={stats.sold} className={STAT_CARD} />
+          <StatCard icon={<XCircle />} tone="red" label="Bekor" value={stats.cancelled} className={STAT_CARD} />
+          <StatCard icon={<Clock />} tone="amber" label="Kutilmoqda" value={stats.pending} className={STAT_CARD} />
           {/*
             Biriktirilgan, lekin hali tan olinmagan buyurtmalar. Karta
             FAQAT ular bo'lganda ko'rinadi — aks holda ekranda doim nol
@@ -491,26 +492,29 @@ const OperatorOrders = () => {
                 );
                 setPage(1);
               }}
-              className="relative bg-white dark:bg-[#0E2A3E] p-4 rounded-2xl shadow-sm overflow-hidden text-left cursor-pointer hover:shadow-md transition-shadow"
+              aria-pressed={assignmentFilter === "pending"}
+              className={cx(
+                "bp-focus flex cursor-pointer flex-col gap-3 rounded-bp-card border bg-bp-card p-[18px] text-left text-bp-text transition-[border-color,box-shadow] max-lg:gap-2 max-lg:p-3.5 max-md:col-span-full",
+                assignmentFilter === "pending"
+                  ? "border-bp-focus shadow-bp-ring"
+                  : "border-bp-border shadow-bp-card hover:border-bp-line-hover hover:shadow-bp-hover",
+              )}
             >
-              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-violet-500 to-fuchsia-500" />
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-white mb-3 shadow-lg">
-                <UserCheck className="w-5 h-5" />
-              </div>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+              <IconTile icon={<UserCheck />} tone="violet" />
+              <span className="text-[13px] text-bp-muted">
                 Sizga biriktirilgan
-              </p>
-              <h2 className="text-xl font-bold text-gray-800 dark:text-white">
+              </span>
+              <span className="text-2xl font-bold tracking-[-0.02em] text-bp-text tabular-nums max-lg:text-[22px]">
                 {stats.pending_acceptance}
-              </h2>
+              </span>
             </button>
           )}
         </div>
       )}
 
       {assignmentFilter === "pending" && (
-        <div className="mb-4 flex items-center justify-between gap-3 rounded-xl px-4 py-3 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-800">
-          <p className="text-sm text-violet-800 dark:text-violet-300">
+        <div className={cx("flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-bp-in border border-current px-3.5 py-3 lg:p-3", TONE_SOFT.violet)}>
+          <p className="m-0 flex-[1_1_220px] text-sm">
             Faqat sizga biriktirilgan va hali qabul qilinmagan buyurtmalar
           </p>
           <button
@@ -518,16 +522,25 @@ const OperatorOrders = () => {
               setAssignmentFilter(undefined);
               setPage(1);
             }}
-            className="text-xs font-medium text-violet-700 dark:text-violet-300 underline cursor-pointer"
+            className="bp-focus h-11 cursor-pointer text-[13px] font-semibold text-current underline lg:h-auto"
           >
             Filtrni olib tashlash
           </button>
         </div>
       )}
 
+      {/*
+        Kompyuterda (≥ 1024) filtrlar, jadval va sahifalash bitta kartada;
+        planshet/telefonda filtrlar va kartalar alohida turadi.
+      */}
+      <div className="flex flex-col gap-3 lg:gap-0 lg:overflow-hidden lg:rounded-bp-card lg:border lg:border-bp-border lg:bg-bp-card lg:shadow-bp-card">
       {/* Status Filter */}
-      <div className="flex items-center gap-2 mb-4 overflow-x-auto pb-1">
-        <Filter className="w-4 h-4 text-gray-400 flex-shrink-0" />
+      <div
+        role="group"
+        aria-label="Holat bo'yicha saralash"
+        className="flex flex-wrap items-center gap-2 lg:gap-1.5 lg:border-b lg:border-bp-border lg:px-5 lg:py-4"
+      >
+        <Filter className="size-4 shrink-0 text-bp-faint lg:mr-1" />
         {statusFilters.map((f) => (
           <button
             key={f.value}
@@ -535,25 +548,27 @@ const OperatorOrders = () => {
               setStatusFilter(f.value);
               setPage(1);
             }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+            aria-pressed={statusFilter === f.value}
+            className={cx(
+              "bp-focus h-10 shrink-0 cursor-pointer whitespace-nowrap rounded-bp-pill border px-3.5 text-[13px] font-semibold transition-colors lg:h-8 lg:px-3",
               statusFilter === f.value
-                ? "bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300"
-                : "bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700"
-            }`}
+                ? "border-bp-focus bg-bp-brand-soft text-bp-brand-ink"
+                : "border-transparent bg-bp-sub text-bp-muted hover:text-bp-text",
+            )}
           >
             {f.label}
           </button>
         ))}
       </div>
 
-      {/* Mobile View - Card Layout */}
+      {/* Mobile View - Card Layout (planshetda 2 ustun) */}
       <div className="block lg:hidden">
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2">
           {isLoading ? (
             [...Array(5)].map((_, i) => <MobileCardSkeleton key={i} />)
           ) : orders.length === 0 ? (
-            <div className="py-12">
-              <Empty description="Buyurtmalar topilmadi" />
+            <div className="rounded-bp-card border border-bp-border bg-bp-card shadow-bp-card md:col-span-2">
+              <EmptyState icon={<Inbox />} title="Buyurtmalar topilmadi" className="px-5! py-10!" />
             </div>
           ) : (
             orders.map((item: any, index: number) => (
@@ -578,31 +593,31 @@ const OperatorOrders = () => {
       </div>
 
       {/* Desktop View - Table Layout */}
-      <div className="hidden lg:block bg-white dark:bg-[#0E2A3E] rounded-xl overflow-hidden shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full">
+      <div className="hidden lg:block">
+        <div className={TABLE.wrap}>
+          <table className={cx(TABLE.table, "min-w-[960px]")}>
             <thead>
-              <tr className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white">
-                <th className="px-4 py-4 text-left text-sm font-semibold w-12">#</th>
-                <th className="px-4 py-4 text-left text-sm font-semibold min-w-[180px]">Mijoz</th>
-                <th className="px-4 py-4 text-left text-sm font-semibold whitespace-nowrap">Telefon</th>
-                <th className="px-4 py-4 text-left text-sm font-semibold min-w-[100px]">Tuman</th>
-                <th className="px-4 py-4 text-left text-sm font-semibold whitespace-nowrap">Holat</th>
-                <th className="px-4 py-4 text-right text-sm font-semibold whitespace-nowrap">Narxi</th>
+              <tr className={TABLE.headRow}>
+                <th className={cx(TH, "w-10")}>#</th>
+                <th className={cx(TH, "min-w-[180px]")}>Mijoz</th>
+                <th className={TH}>Telefon</th>
+                <th className={cx(TH, "min-w-[100px]")}>Tuman</th>
+                <th className={TH}>Holat</th>
+                <th className={cx(TH, "text-right")}>Narxi</th>
                 {showEarnings && (
-                  <th className="px-4 py-4 text-right text-sm font-semibold whitespace-nowrap">Daromad</th>
+                  <th className={cx(TH, "text-right")}>Daromad</th>
                 )}
-                <th className="px-4 py-4 text-left text-sm font-semibold whitespace-nowrap">Sana</th>
-                <th className="px-4 py-4 text-center text-sm font-semibold w-24">Amallar</th>
+                <th className={TH}>Sana</th>
+                <th className={cx(TH, "w-[146px] text-right")}>Amallar</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+            <tbody>
               {isLoading ? (
                 [...Array(10)].map((_, i) => <TableRowSkeleton key={i} />)
               ) : orders.length === 0 ? (
-                <tr>
-                  <td colSpan={showEarnings ? 9 : 8} className="py-12">
-                    <Empty description="Buyurtmalar topilmadi" />
+                <tr className="border-t border-bp-border">
+                  <td colSpan={showEarnings ? 9 : 8} className="p-0">
+                    <EmptyState icon={<Inbox />} title="Buyurtmalar topilmadi" className="py-12!" />
                   </td>
                 </tr>
               ) : (
@@ -610,86 +625,90 @@ const OperatorOrders = () => {
                   <tr
                     key={item.id}
                     onClick={() => navigate(buildAdminPath(`orders/order-detail/${item.id}`))}
-                    className="hover:bg-purple-50 dark:hover:bg-[#17384F] cursor-pointer transition-colors group"
+                    className={cx(TABLE.row, "cursor-pointer group")}
                   >
-                    <td className="px-4 py-4 text-sm text-gray-500 dark:text-gray-400">
+                    <td className={cx(TD, "text-bp-faint tabular-nums")}>
                       {(page - 1) * limit + index + 1}
                     </td>
-                    <td className="px-4 py-4 max-w-[250px]">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-indigo-500 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
-                          <User className="w-4 h-4 text-white" />
-                        </div>
-                        <span className="font-medium text-gray-800 dark:text-white truncate" title={item?.customer?.name}>
+                    <td className={cx(TD, "max-w-[250px]")}>
+                      <div className="flex items-center gap-2.5">
+                        <IconTile icon={<User />} size="sm" />
+                        <span className="truncate font-semibold text-bp-text" title={item?.customer?.name}>
                           {item?.customer?.name || "Noma'lum"}
                         </span>
                       </div>
                     </td>
-                    <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-300 whitespace-nowrap">
+                    <td className={cx(TD, "whitespace-nowrap text-bp-muted tabular-nums")}>
                       {formatPhone(item?.customer?.phone_number)}
                     </td>
-                    <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-300">
-                      <div className="flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
+                    <td className={cx(TD, "text-bp-text")}>
+                      <div className="flex items-center gap-1.5 whitespace-nowrap">
+                        <MapPin className="size-3.5 shrink-0 text-bp-faint" />
                         <span className="truncate">
                           {item?.district?.name || item?.customer?.district?.name || "-"}
                         </span>
                       </div>
                     </td>
-                    <td className="px-4 py-4">
+                    <td className={TD}>
                       <StatusBadge status={item?.status} order={item} />
                     </td>
-                    <td className="px-4 py-4 text-right">
-                      <span className="font-semibold text-gray-800 dark:text-white">
+                    <td className={cx(TD, TABLE.num)}>
+                      <span className="font-semibold text-bp-text">
                         {fmt(item?.total_price)}
                       </span>
-                      <span className="text-xs text-gray-500 ml-1">so'm</span>
+                      <span className="ml-1 text-xs font-medium text-bp-muted">so'm</span>
                     </td>
                     {showEarnings && (
-                      <td className="px-4 py-4 text-right">
+                      <td className={cx(TD, TABLE.num)}>
                         {item?.earning ? (
                           item.is_cancelled ? (
-                            <span className="text-sm font-semibold text-red-500 flex items-center justify-end gap-1">
-                              <TrendingDown className="w-3.5 h-3.5" />
+                            <span className="inline-flex items-center justify-end gap-1 text-[13px] font-semibold text-bp-bad">
+                              <TrendingDown className="size-3.5 shrink-0" />
                               <span className="line-through">{fmt(item.earning.amount)}</span>
                             </span>
                           ) : (
-                            <span className="text-sm font-semibold text-green-600 dark:text-green-400 flex items-center justify-end gap-1">
-                              <Wallet className="w-3.5 h-3.5" />+{fmt(item.earning.amount)}
+                            <span className="inline-flex items-center justify-end gap-1 text-[13px] font-semibold text-bp-ok">
+                              <Wallet className="size-3.5 shrink-0" />+{fmt(item.earning.amount)}
                             </span>
                           )
                         ) : (
-                          <span className="text-sm text-gray-400">—</span>
+                          <span className="text-bp-faint">—</span>
                         )}
                       </td>
                     )}
-                    <td className="px-4 py-4 text-sm text-gray-500 dark:text-gray-400">
+                    <td className={cx(TD, "whitespace-nowrap text-bp-muted tabular-nums")}>
                       {fmtDate(item?.created_at)}
                     </td>
-                    <td className="px-4 py-4 text-center">
+                    <td className={cx(TD, "w-[146px] whitespace-nowrap py-2 text-right")}>
                       {/*
                         Biriktirish tugmalari tahrirlash/o'chirishdan OLDIN —
                         operator uchun birinchi navbatdagi amal shu.
                         Jadvalda joy kam, shuning uchun ixcham ikonkalar
                         (`title` bilan); mobil kartada to'liq matnli
                         tugmalar ko'rinadi.
+
+                        Okean: 4 ta tugma (✓ ✕ ✎ 🗑) BITTA qatorda, o'ngga
+                        tekis, 32 px, 6 px oraliq. Har guruh 70 px (2 tugma)
+                        joy oladi — tugmasi yo'q qatorda ham ustunlar bir
+                        chiziqda, hamma qatorlar bir xil balandlikda.
                       */}
+                      <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
                       {item?.assignment?.needs_acceptance && (
-                        <div className="flex items-center justify-center gap-1 mb-1">
+                        <div className="flex w-[70px] shrink-0 items-center gap-1.5">
                           <button
                             disabled={assignmentBusy}
                             onClick={(e) => {
                               e.stopPropagation();
                               handleAccept(item.id);
                             }}
-                            className="w-8 h-8 rounded-lg flex items-center justify-center text-white bg-gradient-to-r from-emerald-500 to-green-600 hover:shadow-md transition-all cursor-pointer disabled:opacity-50"
+                            className={cx(ICON_BTN, ACCEPT_BG)}
                             title={
                               item.assignment.assigned_by_name
                                 ? `Biriktirishni qabul qilish — ${item.assignment.assigned_by_name}`
                                 : 'Biriktirishni qabul qilish'
                             }
                           >
-                            <Check className="w-4 h-4" />
+                            <Check className="size-4" />
                           </button>
                           {item.assignment.can_reject && (
                             <button
@@ -698,25 +717,28 @@ const OperatorOrders = () => {
                                 e.stopPropagation();
                                 handleReject(item.id);
                               }}
-                              className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 transition-all cursor-pointer disabled:opacity-50"
+                              className={cx(
+                                ICON_BTN,
+                                "border border-bp-line bg-bp-card text-bp-faint hover:border-bp-danger-line hover:text-bp-danger disabled:border-bp-border disabled:bg-bp-dis-bg disabled:text-bp-dis-fg",
+                              )}
                               title="Biriktirishni rad etish"
                             >
-                              <X className="w-4 h-4" />
+                              <X className="size-4" />
                             </button>
                           )}
                         </div>
                       )}
                       {canEditOrder(item?.status) ? (
-                        <div className="flex items-center justify-center gap-1">
+                        <div className="flex w-[70px] shrink-0 items-center gap-1.5">
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
                               navigate(buildAdminPath(`orders/order-detail/${item.id}`));
                             }}
-                            className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-purple-600 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all cursor-pointer"
+                            className={cx(ICON_BTN, "bg-bp-brand-soft text-bp-brand-ink hover:bg-bp-brand-press")}
                             title="Tahrirlash"
                           >
-                            <Edit className="w-4 h-4" />
+                            <Edit className="size-[15px]" />
                           </button>
                           <button
                             onClick={(e) => {
@@ -724,15 +746,16 @@ const OperatorOrders = () => {
                               setDeleteId(item.id);
                               setIsConfirmOpen(true);
                             }}
-                            className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 transition-all cursor-pointer"
+                            className={cx(ICON_BTN, "bg-bp-bad-soft text-bp-bad hover:bg-bp-danger-soft-hover")}
                             title="O'chirish"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 className="size-[15px]" />
                           </button>
                         </div>
                       ) : (
-                        <span className="text-xs text-gray-400">—</span>
+                        <span className="w-[70px] shrink-0 text-center text-xs text-bp-faint">—</span>
                       )}
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -744,17 +767,18 @@ const OperatorOrders = () => {
 
       {/* Pagination */}
       {total > 0 && (
-        <div className="flex justify-center py-4">
+        <div className="flex justify-center pt-2 lg:border-t lg:border-bp-border lg:py-3.5">
           <Pagination
             showSizeChanger
             current={page}
             total={total}
             pageSize={limit}
             onChange={onChange}
-            className="[&_.ant-pagination-item-active]:bg-purple-600 [&_.ant-pagination-item-active]:border-purple-600 [&_.ant-pagination-item-active_a]:text-white"
+            className="tabular-nums max-md:flex-wrap max-md:justify-center max-md:gap-y-2.5 [&_.ant-pagination-item]:rounded-bp-seg! [&_.ant-pagination-item]:border-bp-line! [&_.ant-pagination-item]:font-semibold [&_.ant-pagination-item-link]:rounded-bp-seg! [&_.ant-pagination-item-link]:border-bp-line! [&_.ant-pagination-item.ant-pagination-item-active]:border-transparent! [&_.ant-pagination-item-active]:bp-primary! [&_.ant-pagination-item-active_a]:text-white! max-sm:[&_.ant-pagination-options]:block! max-md:[&_.ant-pagination-options]:ms-0! max-md:[&_.ant-pagination-options]:basis-full max-md:[&_.ant-pagination-options]:text-center"
           />
         </div>
       )}
+      </div>
 
       <ConfirmPopup
         isShow={isConfirmOpen}
