@@ -281,6 +281,18 @@
   animation: slide-up-slow 0.3s ease-in-out forwards;
 }
 
+/* Kirish sahifasidagi pochta muhri: bir marta «bosiladi». */
+@keyframes bp-stamp {
+  0% {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
 @keyframes shine {
   0% {
     transform: translateX(-100%);

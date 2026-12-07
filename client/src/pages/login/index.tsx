@@ -20,63 +20,109 @@ import { buildAdminPath, MESSAGE_CONFIG } from "../../shared/const/index";
 message.config(MESSAGE_CONFIG);
 
 /*
- * «Okean» kirish paneli bezagi: nozik to'r, nuqtali yo'nalishlar va qahrabo
- * nuqtalar (dizayn: okean.py → kirish sahifasi). Faqat ko'rinish, ekran
- * o'quvchidan yashirin. Kompyuterda yo'nalishlar pastki chiziq va forma
- * atrofida — chap ustundagi yozuv ustiga tushmaydi.
+ * Kirish paneli bezagi — haqiqiy pochta belgilari: forma avia-konvert
+ * chegarasida, fonda esa bugungi sana bosilgan pochta muhri va to'lqinli
+ * so'ndirish chiziqlari (franking). Hammasi ingichka, bir xil qalinlikdagi
+ * «gravyura» chiziqlari — nuqta, yoy va emoji yo'q. Faqat ko'rinish,
+ * ekran o'quvchidan yashirin.
  */
-type Pt = [number, number];
 
-const buildArt = (w: number, h: number, pts: Pt[], links: Pt[]) => {
-  let grid = "";
-  for (let x = 0; x <= w; x += 60) grid += `M${x} 0V${h} `;
-  for (let y = 0; y <= h; y += 60) grid += `M0 ${y}H${w} `;
-  const routes = links
-    .map(([a, b]) => {
-      const [x0, y0] = pts[a];
-      const [x1, y1] = pts[b];
-      return `M${x0} ${y0} Q${(x0 + x1) / 2} ${Math.min(y0, y1) - 60} ${x1} ${y1}`;
-    })
-    .join(" ");
-  const dots = pts
-    .map(([x, y]) => `M${x - 5} ${y}a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z`)
-    .join(" ");
-  return { w, h, grid, routes, dots };
+// Muhr markazi va o'lchamlari (SVG ichidagi birliklar).
+const PM_C = 170;
+const PM_R_OUT = 150;
+const PM_R_IN = 104;
+const PM_TEXT_R = 120;
+const PM_BAR = 26; // sana chizig'i markazdan shuncha yuqori va past
+const PM_BAR_HALF = Math.sqrt(PM_R_IN ** 2 - PM_BAR ** 2);
+
+// So'ndirish to'lqinlari: muhrdan o'ngga 6 ta parallel sinusoida.
+const WAVES = Array.from({ length: 6 }, (_, i) => {
+  const y = 95 + i * 30;
+  return `M335 ${y}` + " q17.5 -18 35 0" + " t35 0".repeat(21);
+}).join(" ");
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+const Postmark = ({ className }: { className: string }) => {
+  const now = new Date();
+  const date = `${pad2(now.getDate())}.${pad2(now.getMonth() + 1)}.${now.getFullYear()}`;
+  const ringPath = `M${PM_C - PM_TEXT_R} ${PM_C}a${PM_TEXT_R} ${PM_TEXT_R} 0 1 1 ${PM_TEXT_R * 2} 0a${PM_TEXT_R} ${PM_TEXT_R} 0 1 1 ${-PM_TEXT_R * 2} 0`;
+
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 1100 340"
+      fill="none"
+      className={`pointer-events-none absolute stroke-white ${className}`}
+    >
+      <defs>
+        <path id="login-pm-ring" d={ringPath} />
+      </defs>
+      <g transform={`rotate(-5 ${PM_C} ${PM_C})`}>
+        <g
+          style={{ transformOrigin: `${PM_C}px ${PM_C}px`, transformBox: "view-box" }}
+          className="motion-safe:animate-[bp-stamp_520ms_cubic-bezier(.2,.8,.2,1)_120ms_both]"
+        >
+          <g opacity={0.24}>
+            <circle cx={PM_C} cy={PM_C} r={PM_R_OUT} strokeWidth={3} />
+            <circle cx={PM_C} cy={PM_C} r={PM_R_IN} strokeWidth={1.5} />
+            <text
+              className="fill-white stroke-none text-[21px] font-extrabold"
+              style={{ letterSpacing: "0.02em" }}
+            >
+              <textPath href="#login-pm-ring" textLength={2 * Math.PI * PM_TEXT_R - 8} lengthAdjust="spacing">
+                BEEPOST · BEEPOST · BEEPOST · BEEPOST ·
+              </textPath>
+            </text>
+            <path
+              d={`M${PM_C - PM_BAR_HALF} ${PM_C - PM_BAR}H${PM_C + PM_BAR_HALF}M${PM_C - PM_BAR_HALF} ${PM_C + PM_BAR}H${PM_C + PM_BAR_HALF}`}
+              strokeWidth={1.5}
+            />
+            <text
+              x={PM_C}
+              y={PM_C}
+              textAnchor="middle"
+              dominantBaseline="central"
+              className="bp-num fill-white stroke-none text-[30px] font-extrabold"
+            >
+              {date}
+            </text>
+            {/* Mamlakat kodi — haqiqiy xalqaro muhrlardagidek sana ostida. */}
+            <text
+              x={PM_C}
+              y={PM_C + PM_BAR + 30}
+              textAnchor="middle"
+              dominantBaseline="central"
+              className="fill-white stroke-none text-[20px] font-extrabold"
+              style={{ letterSpacing: "0.2em" }}
+            >
+              UZ
+            </text>
+            {/* Beepost qutisi — logodagi belgi, muhr ichida. */}
+            <path
+              transform={`translate(${PM_C} 108) scale(2) translate(-16 -16)`}
+              d="M9.5 12.2 16 8.5l6.5 3.7v7.6L16 23.5l-6.5-3.7z M9.5 12.2 16 16l6.5-3.8 M16 16v7.5"
+              strokeWidth={1.4}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+          </g>
+          <path d={WAVES} opacity={0.14} strokeWidth={2.5} strokeLinecap="round" />
+        </g>
+      </g>
+    </svg>
+  );
 };
 
-const ART_DESKTOP = buildArt(
-  1440,
-  900,
-  [[90, 820], [330, 790], [600, 840], [800, 650], [1060, 760], [1360, 560], [1180, 110], [820, 170], [700, 80]],
-  [[0, 1], [1, 2], [2, 4], [2, 3], [3, 4], [4, 5], [3, 7], [7, 6], [6, 5], [7, 8]],
-);
-
-// Planshet va telefon: nuqtalar ekranning pastki yarmida (forma orqasi va osti).
-const PT_SMALL: Pt[] = [[120, 760], [380, 610], [620, 700], [840, 470], [1080, 560], [1320, 300], [980, 160], [560, 230], [260, 330]];
-const LINKS_SMALL: Pt[] = [[0, 1], [1, 2], [2, 4], [1, 3], [3, 4], [4, 5], [3, 6], [6, 5], [3, 7], [7, 8], [8, 1]];
-const scaledArt = (w: number, h: number) =>
-  buildArt(
-    w,
-    h,
-    PT_SMALL.map(([x, y]): Pt => [Math.round((x * w) / 1440), Math.round(h * (0.5 + y / 1800))]),
-    LINKS_SMALL,
-  );
-const ART_TABLET = scaledArt(768, 1024);
-const ART_PHONE = scaledArt(390, 960);
-
-const LoginArt = ({ art, className }: { art: ReturnType<typeof buildArt>; className: string }) => (
-  <svg
-    aria-hidden="true"
-    viewBox={`0 0 ${art.w} ${art.h}`}
-    preserveAspectRatio="xMidYMid slice"
-    fill="none"
-    className={`pointer-events-none absolute inset-0 size-full stroke-white ${className}`}
-  >
-    <path d={art.grid} strokeOpacity={0.06} />
-    <path d={art.routes} strokeOpacity={0.35} strokeWidth={2} strokeDasharray="2 12" strokeLinecap="round" />
-    <path d={art.dots} stroke="none" className="fill-[var(--bp-logo-bg)]" />
-  </svg>
-);
+/*
+ * Avia-konvert chegarasi: qahrabo va dengiz rangli qiya chiziqlar, oralig'i
+ * qog'oz (karta) rangida. Tungi rejimda ikkinchi chiziq ochroq (moviy) —
+ * aks holda qahrabo + to'q fon «ogohlantirish lentasi»ga o'xshab qoladi.
+ */
+const AIRMAIL: React.CSSProperties = {
+  backgroundImage:
+    "repeating-linear-gradient(-45deg, var(--bp-logo-bg) 0 13px, var(--bp-card) 13px 20px, var(--air-b) 20px 33px, var(--bp-card) 33px 40px)",
+};
 
 /** Maydon: 50 px, 15 px yozuv (telefonda 16), chapda belgi. */
 const FIELD_CLS =
@@ -186,114 +232,118 @@ const Login: FC = () => {
       </div>
 
       <div className="bp-hero relative flex min-h-dvh flex-col gap-7 overflow-hidden px-4 pt-8 pb-6 md:items-center md:justify-center md:gap-10 md:px-16 md:py-14 lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14 lg:px-20">
-        <LoginArt art={ART_PHONE} className="md:hidden" />
-        <LoginArt art={ART_TABLET} className="hidden md:block lg:hidden" />
-        <LoginArt art={ART_DESKTOP} className="hidden lg:block" />
+        {/* Telefonda forma ostida, planshetda pastda, kompyuterda chap ustun o'rtasida. */}
+        <Postmark className="bottom-6 -left-3 h-[198px] w-[640px] md:bottom-8 md:-left-6 md:h-[253px] md:w-[820px] lg:top-1/2 lg:bottom-auto lg:left-[calc(28%-195px)] lg:h-[391px] lg:w-[1265px] lg:-translate-y-1/2" />
 
-        <div className="relative flex items-center gap-2.5 px-1 md:gap-3 md:px-0">
+        <div className="relative flex items-center gap-2.5 px-1 md:gap-3 md:px-0 lg:self-start">
           <img src={logo} alt="" className="size-9 shrink-0 md:size-10 lg:size-11" />
           <strong className="text-[22px] font-extrabold tracking-[-0.01em] md:text-2xl lg:text-[26px]">Beepost</strong>
         </div>
 
-        <div className="relative w-full rounded-[20px] bg-bp-card px-5 pt-7 pb-5 text-bp-text shadow-[0_30px_80px_rgba(2,20,35,0.35)] md:w-[480px] md:max-w-full md:px-9 md:pt-9 md:pb-7 lg:w-[440px] lg:justify-self-end lg:py-10">
-          <Formik
-            initialValues={initialValues}
-            validationSchema={validationSchema}
-            onSubmit={onFinish}
-            enableReinitialize={false}>
-            {({ handleSubmit, isSubmitting }: FormikProps<ILogin>) => (
-              <Form onSubmit={handleSubmit} className="flex flex-col gap-[18px]">
-                <div>
-                  <p className="m-0 text-[22px] leading-tight font-extrabold tracking-[-0.01em] md:text-[26px]">{t("welcome_message")}</p>
-                </div>
+        <div
+          style={AIRMAIL}
+          className="relative w-full rounded-bp-main bg-bp-card p-[7px] [--air-b:var(--bp-primary)] dark:[--air-b:#22d3ee] shadow-[0_30px_80px_rgba(2,20,35,0.35)] md:w-[480px] md:max-w-full lg:w-[440px] lg:justify-self-end"
+        >
+          <div className="rounded-[7px] bg-bp-card px-5 pt-6 pb-5 text-bp-text md:px-8 md:pt-8 md:pb-7 lg:py-9">
+            <Formik
+              initialValues={initialValues}
+              validationSchema={validationSchema}
+              onSubmit={onFinish}
+              enableReinitialize={false}>
+              {({ handleSubmit, isSubmitting }: FormikProps<ILogin>) => (
+                <Form onSubmit={handleSubmit} className="flex flex-col gap-[18px]">
+                  <div>
+                    <p className="m-0 text-[22px] leading-tight font-extrabold tracking-[-0.01em] md:text-[26px]">{t("welcome_message")}</p>
+                  </div>
 
-                {/* Phone number */}
-                {/* Phone number */}
-                <div className="flex flex-col">
-                  <Field name="phone_number">
-                    {({ field, form }: any) => (
-                      <Input
-                        {...field}
-                        size="large"
-                        placeholder="+998 90 123 45 67"
-                        prefix={<Phone className="size-[18px] text-bp-faint" />}
-                        className={FIELD_CLS}
-                        value={(function () {
-                          if (!field.value) return "+998 ";
-                          let digits = field.value.replace(/\D/g, "");
-                          if (digits.startsWith("998")) {
-                            digits = digits.slice(3);
-                          }
+                  {/* Phone number */}
+                  {/* Phone number */}
+                  <div className="flex flex-col">
+                    <Field name="phone_number">
+                      {({ field, form }: any) => (
+                        <Input
+                          {...field}
+                          size="large"
+                          placeholder="+998 90 123 45 67"
+                          prefix={<Phone className="size-[18px] text-bp-faint" />}
+                          className={FIELD_CLS}
+                          value={(function () {
+                            if (!field.value) return "+998 ";
+                            let digits = field.value.replace(/\D/g, "");
+                            if (digits.startsWith("998")) {
+                              digits = digits.slice(3);
+                            }
 
-                          let formatted = "+998 ";
-                          if (digits.length > 0) {
-                            formatted += digits
-                              .replace(
-                                /(\d{2})(\d{0,3})(\d{0,2})(\d{0,2}).*/,
-                                (_: any, a: any, b: any, c: any, d: any) =>
-                                  [a, b, c, d].filter(Boolean).join(" ")
-                              )
-                              .trim();
-                          }
-                          return formatted;
-                        })()}
-                        onChange={(e) => {
-                          let val = e.target.value.replace(/\D/g, ""); // faqat raqamlar
-                          if (val.startsWith("998")) {
-                            val = val.slice(3);
-                          }
-                          form.setFieldValue("phone_number", "+998" + val);
-                        }}
-                      />
-                    )}
-                  </Field>
+                            let formatted = "+998 ";
+                            if (digits.length > 0) {
+                              formatted += digits
+                                .replace(
+                                  /(\d{2})(\d{0,3})(\d{0,2})(\d{0,2}).*/,
+                                  (_: any, a: any, b: any, c: any, d: any) =>
+                                    [a, b, c, d].filter(Boolean).join(" ")
+                                )
+                                .trim();
+                            }
+                            return formatted;
+                          })()}
+                          onChange={(e) => {
+                            let val = e.target.value.replace(/\D/g, ""); // faqat raqamlar
+                            if (val.startsWith("998")) {
+                              val = val.slice(3);
+                            }
+                            form.setFieldValue("phone_number", "+998" + val);
+                          }}
+                        />
+                      )}
+                    </Field>
 
-                  <ErrorMessage name="phone_number">
-                    {(msg) => (
-                      <div className={FIELD_ERR}>
-                        <AlertCircle className="mt-px size-4 shrink-0" />
-                        {msg}
-                      </div>
-                    )}
-                  </ErrorMessage>
-                </div>
+                    <ErrorMessage name="phone_number">
+                      {(msg) => (
+                        <div className={FIELD_ERR}>
+                          <AlertCircle className="mt-px size-4 shrink-0" />
+                          {msg}
+                        </div>
+                      )}
+                    </ErrorMessage>
+                  </div>
 
-                {/* Password */}
-                <div className="flex flex-col">
-                  <Field
-                    as={Input.Password}
-                    name="password"
+                  {/* Password */}
+                  <div className="flex flex-col">
+                    <Field
+                      as={Input.Password}
+                      name="password"
+                      size="large"
+                      placeholder={t("placeholder.password")}
+                      prefix={<Lock className="size-[18px] text-bp-faint" />}
+                      iconRender={(visible: boolean) => (
+                        <span>
+                          {visible ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}
+                        </span>
+                      )}
+                      className={`${FIELD_CLS} ${PW_EYE}`}
+                    />
+                    <ErrorMessage name="password">
+                      {(msg) => (
+                        <div className={FIELD_ERR}>
+                          <AlertCircle className="mt-px size-4 shrink-0" />
+                          {msg}
+                        </div>
+                      )}
+                    </ErrorMessage>
+                  </div>
+
+                  <Button
+                    loading={signinUser.isPending || isSubmitting}
+                    type="primary"
+                    htmlType="submit"
                     size="large"
-                    placeholder={t("placeholder.password")}
-                    prefix={<Lock className="size-[18px] text-bp-faint" />}
-                    iconRender={(visible: boolean) => (
-                      <span>
-                        {visible ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}
-                      </span>
-                    )}
-                    className={`${FIELD_CLS} ${PW_EYE}`}
-                  />
-                  <ErrorMessage name="password">
-                    {(msg) => (
-                      <div className={FIELD_ERR}>
-                        <AlertCircle className="mt-px size-4 shrink-0" />
-                        {msg}
-                      </div>
-                    )}
-                  </ErrorMessage>
-                </div>
-
-                <Button
-                  loading={signinUser.isPending || isSubmitting}
-                  type="primary"
-                  htmlType="submit"
-                  size="large"
-                  className="mt-1 h-[50px]! w-full rounded-bp-ctl! text-base! font-semibold! shadow-bp-brand!">
-                  {t("button.submit")}
-                </Button>
-              </Form>
-            )}
-          </Formik>
+                    className="mt-1 h-[50px]! w-full rounded-bp-ctl! text-base! font-semibold! shadow-bp-brand!">
+                    {t("button.submit")}
+                  </Button>
+                </Form>
+              )}
+            </Formik>
+          </div>
         </div>
       </div>
     </>
