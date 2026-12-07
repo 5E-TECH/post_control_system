@@ -7,20 +7,17 @@ import CashboxFilters, {
   type CashboxFilterState,
 } from "./cashboxFilters";
 import HistoryPopup from "./historyPopup";
-import {
-  TrendingUp,
-  TrendingDown,
-  Clock,
-  ChevronRight,
-  Banknote,
-  CreditCard,
-  Calendar,
-  ArrowUpRight,
-  ArrowDownLeft,
-  ArrowLeftRight,
-  Sparkles,
-} from "../../../shared/ui/icons";
+import { TrendingDown, Clock, ChevronRight, Banknote, CreditCard, Calendar, ArrowUpRight, ArrowDownLeft, ArrowLeftRight, Sparkles, LineChart } from "../../../shared/ui/icons";
+// Dizayndagi «trend» belgisi (chiziqli grafik) — icons.tsx da yo'q.
+import { IconTile, TONE_SOFT } from "../../../shared/ui/bp";
 import { useTranslation } from "react-i18next";
+
+/** Kirim / Chiqim kartasi (dizayn «BrCashDetail»): oq karta, rang faqat summa va belgida. */
+const TOTAL_CARD =
+  "flex min-w-0 flex-col gap-2.5 rounded-bp-card border border-bp-border bg-bp-card px-3.5 py-3.5 text-bp-text shadow-bp-card md:gap-3 md:px-5 md:py-[18px]";
+/** Kichik kulrang yorliq (manba turi, «Ichki harakat»). */
+const SUB_PILL =
+  "inline-flex h-5 items-center whitespace-nowrap rounded-bp-pill bg-bp-sub px-2 text-xs font-semibold text-bp-muted";
 
 type Props = {
   form: { from: string; to: string };
@@ -142,93 +139,87 @@ const CashboxHistoryComponent: React.FC<Props> = ({
   };
 
   const getPaymentMethodIcon = (method: string) => {
-    if (method === "cash") return <Banknote size={12} className="text-green-500" />;
-    return <CreditCard size={12} className="text-blue-500" />;
+    if (method === "cash") return <Banknote size={12} className="text-green-600 dark:text-green-400" />;
+    return <CreditCard size={12} className="text-blue-600 dark:text-blue-400" />;
   };
 
   const getRoleBadge = (role: string) => {
     const styles: Record<string, { bg: string; text: string; label: string }> = {
-      superadmin: { bg: "bg-red-100 dark:bg-red-900/30", text: "text-red-600 dark:text-red-400", label: "SA" },
-      admin: { bg: "bg-purple-100 dark:bg-purple-900/30", text: "text-purple-600 dark:text-purple-400", label: "AD" },
-      registrator: { bg: "bg-blue-100 dark:bg-blue-900/30", text: "text-blue-600 dark:text-blue-400", label: "RG" },
-      courier: { bg: "bg-amber-100 dark:bg-amber-900/30", text: "text-amber-600 dark:text-amber-400", label: "KR" },
-      market: { bg: "bg-emerald-100 dark:bg-emerald-900/30", text: "text-emerald-600 dark:text-emerald-400", label: "MK" },
+      superadmin: { bg: TONE_SOFT.red, text: "", label: "SA" },
+      admin: { bg: TONE_SOFT.violet, text: "", label: "AD" },
+      registrator: { bg: TONE_SOFT.blue, text: "", label: "RG" },
+      courier: { bg: TONE_SOFT.amber, text: "", label: "KR" },
+      market: { bg: TONE_SOFT.emerald, text: "", label: "MK" },
     };
-    return styles[role] || { bg: "bg-gray-100 dark:bg-gray-800", text: "text-gray-600 dark:text-gray-400", label: role?.slice(0, 2).toUpperCase() };
+    return styles[role] || { bg: TONE_SOFT.neutral, text: "", label: role?.slice(0, 2).toUpperCase() };
   };
 
 
   return (
-    <div className="w-full">
+    <div className="flex w-full flex-col gap-4">
       {/* Income va Outcome Summary Cards - Modern Glass Design */}
-      <div className="grid grid-cols-2 gap-2 sm:gap-4 mt-6">
+      <div className="grid grid-cols-2 gap-2.5 md:gap-4">
         {/* Income Card */}
-        <div className="relative overflow-hidden rounded-xl sm:rounded-2xl bg-gradient-to-br from-emerald-500 via-green-500 to-teal-600 p-3 sm:p-5 shadow-2xl shadow-emerald-500/25">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-2xl" />
-          <div className="absolute bottom-0 left-0 w-20 h-20 bg-white/10 rounded-full translate-y-1/2 -translate-x-1/2 blur-xl" />
-          <div className="relative">
-            <div className="flex items-center justify-between mb-2 sm:mb-3">
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                  <ArrowDownLeft className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+        <div className={TOTAL_CARD}>
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2 md:gap-2.5">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-bp-seg bg-bp-ok-soft text-bp-ok md:size-[38px] md:rounded-[10px]">
+                  <ArrowDownLeft className="size-4 md:size-[18px]" />
                 </div>
-                <span className="text-xs sm:text-sm text-white/80 font-medium">
+                <span className="truncate text-[13px] font-semibold text-bp-muted capitalize">
                   {t("income") || "kirim"}
                 </span>
               </div>
-              <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-white/60" />
+              <LineChart aria-hidden="true" className="size-4 shrink-0 text-bp-ok md:size-[18px]" />
             </div>
-            <p className="text-lg sm:text-2xl md:text-3xl font-bold text-white tracking-tight break-all">
+            <p className="m-0 mt-2.5 text-xl font-bold tracking-[-0.02em] text-bp-ok tabular-nums break-all md:mt-3 md:text-[26px] md:leading-tight">
               +{totals.income.toLocaleString("uz-UZ")}
             </p>
-            <p className="text-xs sm:text-sm text-white/60 mt-0.5 sm:mt-1">UZS</p>
+            <p className="m-0 mt-0.5 text-xs font-medium text-bp-muted md:text-[13px]">UZS</p>
           </div>
         </div>
 
         {/* Outcome Card */}
-        <div className="relative overflow-hidden rounded-xl sm:rounded-2xl bg-gradient-to-br from-red-500 via-rose-500 to-pink-600 p-3 sm:p-5 shadow-2xl shadow-red-500/25">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-2xl" />
-          <div className="absolute bottom-0 left-0 w-20 h-20 bg-white/10 rounded-full translate-y-1/2 -translate-x-1/2 blur-xl" />
-          <div className="relative">
-            <div className="flex items-center justify-between mb-2 sm:mb-3">
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                  <ArrowUpRight className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+        <div className={TOTAL_CARD}>
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2 md:gap-2.5">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-bp-seg bg-bp-bad-soft text-bp-bad md:size-[38px] md:rounded-[10px]">
+                  <ArrowUpRight className="size-4 md:size-[18px]" />
                 </div>
-                <span className="text-xs sm:text-sm text-white/80 font-medium">
+                <span className="truncate text-[13px] font-semibold text-bp-muted capitalize">
                   {t("expense") || "chiqim"}
                   {filtering && " (filtr)"}
                 </span>
               </div>
-              <TrendingDown className="w-4 h-4 sm:w-5 sm:h-5 text-white/60" />
+              <TrendingDown className="size-4 shrink-0 text-bp-bad md:size-[18px]" />
             </div>
-            <p className="text-lg sm:text-2xl md:text-3xl font-bold text-white tracking-tight break-all">
+            <p className="m-0 mt-2.5 text-xl font-bold tracking-[-0.02em] text-bp-bad tabular-nums break-all md:mt-3 md:text-[26px] md:leading-tight">
               -{totals.outcome.toLocaleString("uz-UZ")}
             </p>
-            <p className="text-xs sm:text-sm text-white/60 mt-0.5 sm:mt-1">UZS</p>
+            <p className="m-0 mt-0.5 text-xs font-medium text-bp-muted md:text-[13px]">UZS</p>
           </div>
         </div>
       </div>
 
       {/* History List - Modern Card Design */}
-      <div className="mt-6 bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 overflow-hidden">
+      <div className="overflow-hidden rounded-bp-card border border-bp-border bg-bp-card text-bp-text shadow-bp-card">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800 bg-gradient-to-r from-gray-50 to-white dark:from-[#113049] dark:to-[#0E2A3E]">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-purple-500/30">
-                <Clock size={18} className="text-white" />
-              </div>
-              <div>
-                <h3 className="font-bold text-gray-800 dark:text-white">
+        <div className="relative z-[2] border-b border-bp-border px-4 py-3.5 md:px-5 md:py-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <IconTile icon={<Clock />} />
+              <div className="min-w-0">
+                <h3 className="m-0 text-base font-bold tracking-[-0.01em] text-bp-text">
                   {t("to'lovTarixi") || "To'lov tarixi"}
                 </h3>
-                <p className="text-xs text-gray-400">So'nggi operatsiyalar</p>
+                <p className="m-0 text-xs text-bp-muted">So'nggi operatsiyalar</p>
               </div>
             </div>
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-purple-100 dark:bg-purple-900/30">
-              <Sparkles size={14} className="text-purple-500" />
-              <span className="text-xs font-semibold text-purple-600 dark:text-purple-400">
+            <div className="flex h-7 items-center gap-1.5 rounded-full bg-bp-brand-soft px-2.5 text-bp-brand-ink">
+              <Sparkles size={14} />
+              <span className="text-xs font-semibold">
                 {/*
                   ⚠️ Filtr faol bo'lsa «N tadan M tasi» ko'rsatiladi —
                   admin nechta yozuv YASHIRINGANINI bilishi shart, aks
@@ -242,7 +233,7 @@ const CashboxHistoryComponent: React.FC<Props> = ({
           </div>
 
           {/* Filtrlar */}
-          <div className="mt-3">
+          <div className="mt-3.5">
             <CashboxFilters
               rows={cashboxHistory || []}
               cards={cards}
@@ -250,7 +241,7 @@ const CashboxHistoryComponent: React.FC<Props> = ({
               onChange={setFilters}
             />
             {filtering && (movements?.length || 0) > 0 && (
-              <p className="mt-2 text-xs text-gray-400">
+              <p className="m-0 mt-2 text-xs text-bp-muted">
                 {movements?.length} ta ichki ko'chirma yashirildi — ularda
                 amal turi va to'lov usuli bo'lmaydi.
               </p>
@@ -261,9 +252,9 @@ const CashboxHistoryComponent: React.FC<Props> = ({
         {/* History Items */}
         <div className="max-h-[520px] overflow-y-auto">
           {rows.length + (shownMovements?.length || 0) === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 text-gray-400">
-              <div className="w-20 h-20 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4">
-                <Clock size={32} className="opacity-50" />
+            <div className="flex flex-col items-center justify-center gap-2 px-6 py-14 text-center md:py-16">
+              <div className="mb-1 flex size-[72px] items-center justify-center rounded-full bg-bp-sub text-bp-faint">
+                <Clock size={30} />
               </div>
               {/*
                 ⚠️ IKKI XIL BO'SH HOLAT.
@@ -273,21 +264,21 @@ const CashboxHistoryComponent: React.FC<Props> = ({
               */}
               {filtering ? (
                 <>
-                  <p className="text-sm font-medium">Filtrga mos yozuv yo'q</p>
-                  <p className="text-xs text-gray-300 dark:text-gray-600 mt-1 text-center max-w-[280px]">
+                  <p className="m-0 text-sm font-semibold text-bp-text">Filtrga mos yozuv yo'q</p>
+                  <p className="m-0 max-w-[280px] text-center text-xs text-bp-muted">
                     Tanlangan sana oralig'ida bu turdagi amal bo'lmagan.
                     Sana oralig'ini kengaytiring yoki filtrni tozalang.
                   </p>
                 </>
               ) : (
                 <>
-                  <p className="text-sm font-medium">{t("noHistory")}</p>
-                  <p className="text-xs text-gray-300 dark:text-gray-600 mt-1">Hozircha operatsiyalar yo'q</p>
+                  <p className="m-0 text-sm font-semibold text-bp-text">{t("noHistory")}</p>
+                  <p className="m-0 text-xs text-bp-muted">Hozircha operatsiyalar yo'q</p>
                 </>
               )}
             </div>
           ) : (
-            <div className="divide-y divide-gray-100 dark:divide-gray-800">
+            <div className="divide-y divide-bp-border">
               {[
                 ...(rows || []).map((h: any) => ({
                   ...h,
@@ -310,46 +301,46 @@ const CashboxHistoryComponent: React.FC<Props> = ({
                   return (
                     <div
                       key={`mv-${item.id}`}
-                      className="px-5 py-4 flex items-center justify-between gap-4 bg-slate-50/40 dark:bg-slate-900/10"
+                      className="flex items-center justify-between gap-3 bg-bp-strip px-4 py-3 md:gap-3.5 md:px-5"
                     >
-                      <div className="flex items-center gap-4 min-w-0 flex-1">
-                        <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-gradient-to-br from-slate-100 to-gray-100 dark:from-slate-800/60 dark:to-gray-800/60">
+                      <div className="flex items-center gap-3 min-w-0 flex-1 md:gap-3.5">
+                        <div className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-bp-sub md:size-[42px]">
                           <ArrowLeftRight
                             size={20}
-                            className="text-slate-500 dark:text-slate-300"
+                            className="text-bp-muted"
                           />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="font-semibold text-gray-700 dark:text-gray-200 truncate text-sm">
+                          <p className="m-0 mb-1 truncate text-[13px] font-semibold text-bp-text">
                             {movementLabel(item)}
                           </p>
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-medium">
+                            <span className={SUB_PILL}>
                               Ichki harakat
                             </span>
-                            <span className="text-[10px] text-gray-400 truncate">
+                            <span className="truncate text-xs text-bp-faint">
                               {item?.createdByUser?.name || ""}
                               {item?.comment ? ` · ${item.comment}` : ""}
                             </span>
                           </div>
                         </div>
                       </div>
-                      <div className="text-right flex-shrink-0">
-                        <p className="font-semibold text-sm text-slate-500 dark:text-slate-400">
+                      <div className="flex shrink-0 flex-col items-end gap-1 text-right md:mr-[30px]">
+                        <p className="m-0 whitespace-nowrap text-sm font-semibold text-bp-muted tabular-nums">
                           {(item?.amount ?? 0).toLocaleString("uz-UZ")}
-                          <span className="text-xs font-normal ml-0.5">
+                          <span className="ml-0.5 text-xs font-medium">
                             so'm
                           </span>
                         </p>
-                        <div className="flex items-center gap-1.5 justify-end mt-0.5">
+                        <div className="flex items-center justify-end gap-1.5 whitespace-nowrap text-xs tabular-nums">
                           <Calendar
-                            size={10}
-                            className="text-gray-300 dark:text-gray-600"
+                            size={12}
+                            className="text-bp-faint"
                           />
-                          <span className="text-[10px] text-gray-400 dark:text-gray-500">
+                          <span className="text-bp-muted">
                             {dateInfo.primary}
                           </span>
-                          <span className="text-[10px] text-gray-300 dark:text-gray-600">
+                          <span className="text-bp-faint">
                             {dateInfo.secondary}
                           </span>
                         </div>
@@ -365,34 +356,35 @@ const CashboxHistoryComponent: React.FC<Props> = ({
                   <div
                     onClick={() => handleHistoryPopup(item.id)}
                     key={inx}
-                    className="px-5 py-4 flex items-center justify-between gap-4 hover:bg-gradient-to-r hover:from-purple-50/50 hover:to-transparent dark:hover:from-purple-900/10 dark:hover:to-transparent cursor-pointer transition-all duration-300 group"
+                    className="group flex cursor-pointer items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-bp-row-hover md:gap-3.5 md:px-5"
                   >
                     {/* Left Side - Icon & Info */}
-                    <div className="flex items-center gap-4 min-w-0 flex-1">
+                    <div className="flex items-center gap-3 min-w-0 flex-1 md:gap-3.5">
                       {/* Operation Icon */}
                       <div className="relative">
                         <div
-                          className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-110 ${
+                          className={`flex size-10 items-center justify-center rounded-[10px] md:size-[42px] ${
                             isIncome
-                              ? "bg-gradient-to-br from-emerald-100 to-green-100 dark:from-emerald-900/40 dark:to-green-900/40"
-                              : "bg-gradient-to-br from-red-100 to-rose-100 dark:from-red-900/40 dark:to-rose-900/40"
+                              ? "bg-bp-ok-soft"
+                              : "bg-bp-bad-soft"
                           }`}
                         >
                           {isIncome ? (
-                            <TrendingUp
-                              size={22}
-                              className="text-emerald-600 dark:text-emerald-400"
+                            <LineChart
+                              aria-hidden="true"
+                              size={20}
+                              className="text-bp-ok"
                             />
                           ) : (
                             <TrendingDown
-                              size={22}
-                              className="text-red-600 dark:text-red-400"
+                              size={20}
+                              className="text-bp-bad"
                             />
                           )}
                         </div>
                         {/* Role badge */}
-                        <div className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-md ${roleBadge.bg} flex items-center justify-center shadow-sm`}>
-                          <span className={`text-[8px] font-bold ${roleBadge.text}`}>
+                        <div className={`absolute -bottom-1.5 -right-1.5 flex h-5 min-w-6 items-center justify-center rounded-md border-2 border-bp-card px-0.5 ${roleBadge.bg}`}>
+                          <span className={`text-xs font-extrabold leading-none ${roleBadge.text}`}>
                             {roleBadge.label}
                           </span>
                         </div>
@@ -401,18 +393,18 @@ const CashboxHistoryComponent: React.FC<Props> = ({
                       {/* Info */}
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 mb-1">
-                          <p className="font-semibold text-gray-800 dark:text-white truncate text-sm">
+                          <p className="m-0 truncate text-sm font-semibold text-bp-text">
                             {item?.createdByUser?.name || "Noma'lum"}
                           </p>
                         </div>
                         <div className="flex items-center gap-2 flex-wrap">
                           {/* Source Type */}
-                          <span className="text-[10px] px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 font-medium">
+                          <span className={SUB_PILL}>
                             {sourceTypeLabel(item?.source_type)}
                           </span>
                           {/* Payment Method */}
                           {item?.payment_method && (
-                            <span className="flex items-center gap-1 text-[10px] text-gray-400">
+                            <span className="flex items-center gap-1 text-xs text-bp-muted">
                               {getPaymentMethodIcon(item?.payment_method)}
                               {item?.payment_method === "cash"
                                 ? "Naqd"
@@ -427,31 +419,31 @@ const CashboxHistoryComponent: React.FC<Props> = ({
 
                     {/* Right Side - Amount & Time */}
                     <div className="flex items-center gap-3 flex-shrink-0">
-                      <div className="text-right">
+                      <div className="flex flex-col items-end gap-1 text-right">
                         <p
-                          className={`font-bold text-base ${
+                          className={`m-0 whitespace-nowrap text-[15px] font-bold tabular-nums ${
                             isIncome
-                              ? "text-emerald-600 dark:text-emerald-400"
-                              : "text-red-600 dark:text-red-400"
+                              ? "text-bp-ok"
+                              : "text-bp-bad"
                           }`}
                         >
                           {isIncome ? "+" : "-"}
                           {(item?.amount ?? 0).toLocaleString("uz-UZ")}
-                          <span className="text-xs font-normal ml-0.5">so'm</span>
+                          <span className="ml-0.5 text-xs font-medium">so'm</span>
                         </p>
-                        <div className="flex items-center gap-1.5 justify-end mt-0.5">
-                          <Calendar size={10} className="text-gray-300 dark:text-gray-600" />
-                          <span className="text-[10px] text-gray-400 dark:text-gray-500">
+                        <div className="flex items-center justify-end gap-1.5 whitespace-nowrap text-xs tabular-nums">
+                          <Calendar size={12} className="text-bp-faint" />
+                          <span className="text-bp-muted">
                             {dateInfo.primary}
                           </span>
-                          <span className="text-[10px] text-gray-300 dark:text-gray-600">
+                          <span className="text-bp-faint">
                             {dateInfo.secondary}
                           </span>
                         </div>
                       </div>
                       <ChevronRight
-                        size={18}
-                        className="text-gray-200 dark:text-gray-700 group-hover:text-purple-400 group-hover:translate-x-1 transition-all"
+                        size={16}
+                        className="text-bp-faint transition-transform group-hover:translate-x-0.5 group-hover:text-bp-brand-ink max-md:hidden"
                       />
                     </div>
                   </div>

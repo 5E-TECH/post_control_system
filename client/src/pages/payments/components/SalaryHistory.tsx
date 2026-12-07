@@ -53,27 +53,27 @@ const SalaryHistoryComponent: React.FC<Props> = ({ userId, mine = false, enabled
   const totalPaid: number = data?.totalPaid || 0;
 
   return (
-    <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden">
+    <div className="overflow-hidden rounded-bp-in border border-bp-border bg-bp-card-2 text-bp-text">
       {/* Header */}
-      <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800 bg-gradient-to-r from-gray-50 to-white dark:from-[#113049] dark:to-[#0E2A3E]">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/30">
-              <Clock size={18} className="text-white" />
+      <div className="border-b border-bp-border px-3.5 py-3">
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-bp-seg bg-bp-brand-soft text-bp-brand-ink">
+              <Clock size={18} className="size-4" />
             </div>
-            <div>
-              <h3 className="font-bold text-gray-800 dark:text-white">Maosh to'lovlari tarixi</h3>
-              <p className="text-xs text-gray-400">
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <h3 className="m-0 text-sm font-bold text-bp-text">Maosh to'lovlari tarixi</h3>
+              <p className="m-0 text-xs text-bp-muted">
                 Jami to'langan:{" "}
-                <span className="font-semibold text-amber-600 dark:text-amber-400">
+                <span className="bp-num font-bold text-bp-text">
                   {totalPaid.toLocaleString("uz-UZ")} so'm
                 </span>
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-100 dark:bg-amber-900/30">
-            <Wallet size={14} className="text-amber-500" />
-            <span className="text-xs font-semibold text-amber-600 dark:text-amber-400">
+          <div className="flex h-[26px] shrink-0 items-center gap-1.5 rounded-bp-pill bg-bp-sub px-2.5">
+            <Wallet size={14} className="size-3.5 text-bp-muted" />
+            <span className="bp-num text-xs font-semibold text-bp-muted">
               {history.length} ta
             </span>
           </div>
@@ -83,60 +83,60 @@ const SalaryHistoryComponent: React.FC<Props> = ({ userId, mine = false, enabled
       {/* List */}
       <div className="max-h-[360px] overflow-y-auto">
         {query?.isLoading ? (
-          <div className="flex items-center justify-center py-12 text-amber-500">
-            <Loader2 className="w-6 h-6 animate-spin" />
+          <div className="flex items-center justify-center py-12 text-bp-brand-ink">
+            <Loader2 className="size-6 animate-spin" />
           </div>
         ) : history.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-12 text-gray-400">
-            <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-3">
-              <Clock size={28} className="opacity-50" />
+          <div className="flex flex-col items-center justify-center py-10 text-bp-faint">
+            <div className="mb-3 flex size-14 items-center justify-center rounded-full bg-bp-sub">
+              <Clock size={28} className="size-6" />
             </div>
-            <p className="text-sm font-medium">Hali maosh to'lovlari yo'q</p>
+            <p className="m-0 text-sm font-medium text-bp-muted">Hali maosh to'lovlari yo'q</p>
           </div>
         ) : (
-          <div className="divide-y divide-gray-100 dark:divide-gray-800">
+          <div className="divide-y divide-bp-border">
             {history.map((item: any) => {
               const dateInfo = formatDate(item?.created_at);
               const isCash = item?.payment_method === "cash";
               return (
                 <div
                   key={item?.id}
-                  className="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-amber-50/40 dark:hover:bg-amber-900/10 transition-colors"
+                  className="flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors hover:bg-bp-row-hover"
                 >
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-100 to-orange-100 dark:from-amber-900/40 dark:to-orange-900/40 flex items-center justify-center flex-shrink-0">
-                      <Wallet size={18} className="text-amber-600 dark:text-amber-400" />
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <div className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-bp-warn-soft text-bp-warn">
+                      <Wallet size={18} className="size-4" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm text-gray-700 dark:text-gray-200 truncate">
+                      <p className="m-0 truncate text-sm font-semibold text-bp-text">
                         {item?.comment || "Oylik maosh"}
                       </p>
-                      <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                        <span className="flex items-center gap-1 text-[10px] text-gray-400">
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                        <span className={`inline-flex h-[22px] items-center gap-1 rounded-bp-pill px-2 text-xs font-semibold ${isCash ? "bg-bp-ok-soft text-bp-ok" : "bg-bp-info-soft text-bp-info"}`}>
                           {isCash ? (
-                            <Banknote size={11} className="text-green-500" />
+                            <Banknote size={11} className="size-3" />
                           ) : (
-                            <CreditCard size={11} className="text-blue-500" />
+                            <CreditCard size={11} className="size-3" />
                           )}
                           {isCash ? "Naqd" : "Karta"}
                         </span>
                         {item?.paid_by?.name && (
-                          <span className="text-[10px] text-gray-400">
+                          <span className="text-xs text-bp-muted">
                             To'lovchi: {item.paid_by.name}
                           </span>
                         )}
                       </div>
                     </div>
                   </div>
-                  <div className="text-right flex-shrink-0">
-                    <p className="font-bold text-base text-red-600 dark:text-red-400">
+                  <div className="shrink-0 text-right">
+                    <p className="bp-num m-0 whitespace-nowrap text-sm font-bold text-bp-bad">
                       -{(item?.amount ?? 0).toLocaleString("uz-UZ")}
-                      <span className="text-xs font-normal ml-0.5">so'm</span>
+                      <span className="ml-0.5 text-xs font-medium">so'm</span>
                     </p>
-                    <div className="flex items-center gap-1.5 justify-end mt-0.5">
-                      <Calendar size={10} className="text-gray-300 dark:text-gray-600" />
-                      <span className="text-[10px] text-gray-400">{dateInfo.primary}</span>
-                      <span className="text-[10px] text-gray-300 dark:text-gray-600">
+                    <div className="mt-0.5 flex items-center justify-end gap-1">
+                      <Calendar size={10} className="size-3 text-bp-faint" />
+                      <span className="bp-num text-xs text-bp-faint">{dateInfo.primary}</span>
+                      <span className="bp-num text-xs text-bp-faint">
                         {dateInfo.secondary}
                       </span>
                     </div>

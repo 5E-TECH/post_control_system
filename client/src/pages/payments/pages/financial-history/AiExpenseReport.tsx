@@ -29,6 +29,7 @@ import {
   ShoppingCart,
   BarChart3,
 } from "../../../../shared/ui/icons";
+import { TONE_SOFT, cx } from "../../../../shared/ui/bp";
 
 type Period = "daily" | "weekly" | "monthly" | "yearly";
 
@@ -54,21 +55,35 @@ const PERIODS: { key: Period; label: string }[] = [
   { key: "yearly", label: "Yillik" },
 ];
 
+// Okean toifa palitrasi (dizayn tizimi → «Grafik ranglari»): qat'iy tartib,
+// 7-o'rindan keyingisi «Boshqa» (kulrang).
 const CAT_COLORS = [
-  "#0E7490",
-  "#EF4444",
-  "#F59E0B",
-  "#10B981",
-  "#3B82F6",
-  "#EC4899",
-  "#14B8A6",
-  "#F97316",
   "#0891B2",
-  "#84CC16",
+  "#D97706",
+  "#4F46E5",
+  "#16A34A",
+  "#2563EB",
+  "#DB2777",
+  "#94A3B8",
+  "#94A3B8",
+  "#94A3B8",
+  "#94A3B8",
 ];
 
 const cardCls =
-  "rounded-2xl bg-white dark:bg-[#0E2A3E] border border-gray-200 dark:border-gray-700/50 shadow-sm";
+  "rounded-bp-card bg-bp-card text-bp-text border border-bp-border shadow-bp-card";
+/** Karta ichki chekkasi: telefonda 14, kattaroqda 18 × 20 (dizayn). */
+const PAD = "p-3.5 md:px-5 md:py-[18px]";
+/**
+ * «Eng katta xarajatlar» jadvali. `index.css` dagi `@media (max-width: 900px)`
+ * qoidasi jadvalni kartaga aylantiradi: telefonda (< 768) shu kartalar
+ * Okean ko'rinishida (izoh + sana chapda, summa o'ngda), 768–900 da esa
+ * `!` bilan oddiy jadval qaytariladi.
+ */
+const XP_ROW =
+  "border-b-0! max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-3 max-md:gap-y-1 max-md:px-3.5 max-md:py-3";
+const XP_TD =
+  "md:table-cell! md:border-b-0! md:px-5! md:py-3! max-md:block! max-md:border-b-0! max-md:p-0! before:hidden!";
 
 const AiExpenseReport: React.FC = () => {
   const [period, setPeriod] = useState<Period>("monthly");
@@ -84,60 +99,60 @@ const AiExpenseReport: React.FC = () => {
           label: "Jami xarajat",
           value: total,
           icon: Wallet,
-          box: "bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-300",
+          box: TONE_SOFT.violet,
           pct: null as number | null,
         },
         {
           label: "Oyliklar",
           value: r.totals?.bySource?.salary || 0,
           icon: Users,
-          box: "bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-300",
+          box: TONE_SOFT.blue,
           pct: total ? Math.round(((r.totals?.bySource?.salary || 0) / total) * 100) : 0,
         },
         {
           label: "Kommunal / hisob",
           value: r.totals?.bySource?.bills || 0,
           icon: Receipt,
-          box: "bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-300",
+          box: TONE_SOFT.amber,
           pct: total ? Math.round(((r.totals?.bySource?.bills || 0) / total) * 100) : 0,
         },
         {
           label: "Qo'lda chiqim",
           value: r.totals?.bySource?.manual_expense || 0,
           icon: ShoppingCart,
-          box: "bg-rose-100 text-rose-600 dark:bg-rose-900/30 dark:text-rose-300",
+          box: TONE_SOFT.rose,
           pct: total ? Math.round(((r.totals?.bySource?.manual_expense || 0) / total) * 100) : 0,
         },
       ]
     : [];
 
   return (
-    <div className="space-y-5">
+    <div className="flex flex-col gap-4">
       {/* Sarlavha + davr tanlagich */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-purple-500/30">
-            <Sparkles className="w-6 h-6 text-white" />
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="bp-primary flex size-11 shrink-0 items-center justify-center rounded-[10px] shadow-bp-brand">
+            <Sparkles className="size-[22px] text-white" />
           </div>
-          <div>
-            <h3 className="text-lg font-bold text-gray-800 dark:text-white">
+          <div className="flex min-w-0 flex-col">
+            <h3 className="m-0 text-lg font-bold tracking-[-0.02em] text-bp-text">
               AI xarajat hisoboti
             </h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
+            <p className="m-0 text-[13px] text-bp-muted">
               Kategoriya, trend va statistika — sun'iy intellekt tahlili
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <div className="flex gap-1 bg-gray-100 dark:bg-gray-800 rounded-xl p-1">
+        <div className="flex items-center gap-2 max-md:w-full">
+          <div className="flex flex-wrap gap-1 rounded-bp-ctl border border-bp-border bg-bp-seg-bg p-1 max-md:flex-1">
             {PERIODS.map((p) => (
               <button
                 key={p.key}
                 onClick={() => setPeriod(p.key)}
-                className={`px-3.5 py-2 text-sm font-medium rounded-lg transition-all ${
+                className={`bp-focus h-8 cursor-pointer rounded-bp-seg px-3.5 text-sm font-semibold transition max-md:h-9 max-md:flex-auto max-md:px-2.5 ${
                   period === p.key
-                    ? "bg-purple-600 text-white shadow"
-                    : "text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
+                    ? "bp-primary shadow-bp-brand"
+                    : "text-bp-muted hover:text-bp-text"
                 }`}
               >
                 {p.label}
@@ -148,18 +163,18 @@ const AiExpenseReport: React.FC = () => {
             onClick={() => refreshExpenseReport.mutate()}
             disabled={refreshExpenseReport.isPending}
             title="Barcha davrlarni AI bilan qayta hisoblash"
-            className="p-2.5 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 disabled:opacity-50"
+            className="bp-focus flex size-[42px] shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl border border-bp-line bg-bp-card text-bp-muted transition-colors hover:border-bp-line-hover hover:text-bp-text disabled:cursor-not-allowed disabled:bg-bp-dis-bg disabled:text-bp-dis-fg max-md:size-11"
           >
             <RefreshCw
-              className={`w-5 h-5 ${refreshExpenseReport.isPending ? "animate-spin" : ""}`}
+              className={`size-[18px] ${refreshExpenseReport.isPending ? "animate-spin" : ""}`}
             />
           </button>
         </div>
       </div>
 
       {r?.computedAt && (
-        <div className="flex items-center gap-1.5 text-xs text-gray-400 dark:text-gray-500">
-          <Clock className="w-3.5 h-3.5" />
+        <div className="flex items-center gap-1.5 text-xs text-bp-faint">
+          <Clock className="size-3.5" />
           Hisoblangan: {fmtDate(r.computedAt)}
           {r.cached === false ? " · jonli" : ""}
           {refreshExpenseReport.isPending ? " · yangilanmoqda..." : ""}
@@ -167,15 +182,15 @@ const AiExpenseReport: React.FC = () => {
       )}
 
       {isLoading && (
-        <div className="flex items-center justify-center py-20 text-gray-500 dark:text-gray-400 text-base">
-          <Loader2 className="w-7 h-7 animate-spin mr-3" />
+        <div className="flex items-center justify-center py-20 text-base text-bp-muted">
+          <Loader2 className="mr-3 size-7 animate-spin text-bp-brand-ink" />
           AI xarajatlarni tahlil qilyapti...
         </div>
       )}
 
       {isError && (
-        <div className="flex items-center gap-2 p-5 rounded-2xl bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-base">
-          <AlertCircle className="w-6 h-6" />
+        <div className="flex items-center gap-2.5 rounded-bp-card border border-bp-danger-line bg-bp-bad-soft p-4 text-[15px] text-bp-bad md:p-5">
+          <AlertCircle className="size-6 shrink-0" />
           Hisobotni yuklashda xatolik. Qayta urinib ko'ring.
         </div>
       )}
@@ -183,25 +198,25 @@ const AiExpenseReport: React.FC = () => {
       {!isLoading && !isError && r && (
         <>
           {/* ===== KPI kartalar ===== */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
             {kpis.map((k, i) => {
               const Icon = k.icon;
               return (
-                <div key={i} className={`${cardCls} p-5`}>
-                  <div className="flex items-center justify-between mb-3">
-                    <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${k.box}`}>
-                      <Icon className="w-6 h-6" />
+                <div key={i} className={cx(cardCls, PAD, "flex flex-col gap-2")}>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className={`flex size-11 shrink-0 items-center justify-center rounded-[10px] ${k.box}`}>
+                      <Icon className="size-[22px]" />
                     </div>
                     {k.pct !== null && (
-                      <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400">
+                      <span className="inline-flex h-[22px] items-center rounded-bp-pill bg-bp-sub px-2 text-xs font-semibold tabular-nums text-bp-muted">
                         {k.pct}%
                       </span>
                     )}
                   </div>
-                  <div className="text-sm text-gray-500 dark:text-gray-400">
+                  <div className="text-[13px] text-bp-muted">
                     {k.label}
                   </div>
-                  <div className="text-lg sm:text-xl font-bold text-gray-800 dark:text-white mt-1 tracking-tight">
+                  <div className="text-[15px] font-bold tracking-[-0.02em] tabular-nums text-bp-text md:text-[19px]">
                     {som(k.value)}
                   </div>
                 </div>
@@ -210,10 +225,10 @@ const AiExpenseReport: React.FC = () => {
           </div>
 
           {/* ===== AI xulosa ===== */}
-          <div className={`${cardCls} p-5`}>
-            <div className="flex items-center gap-2 text-gray-800 dark:text-gray-100 text-base font-semibold mb-3">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center">
-                <Sparkles className="w-4 h-4 text-white" />
+          <div className={cx(cardCls, PAD, "flex flex-col gap-3")}>
+            <div className="flex items-center gap-2.5 text-[15px] font-bold tracking-[-0.02em] text-bp-text">
+              <div className="bp-primary flex size-8 shrink-0 items-center justify-center rounded-bp-seg">
+                <Sparkles className="size-4 text-white" />
               </div>
               AI xulosa · {r.from} — {r.to}
             </div>
@@ -222,7 +237,7 @@ const AiExpenseReport: React.FC = () => {
                 <AiResponseRenderer text={r.narrative} />
               </div>
             ) : (
-              <p className="text-sm text-gray-400 dark:text-gray-500">
+              <p className="m-0 text-sm text-bp-faint">
                 {r.aiEnabled === false
                   ? "AI o'chiq (ANTHROPIC_API_KEY yo'q) — faqat raqamlar ko'rsatilmoqda."
                   : "Ushbu davr uchun xarajat topilmadi."}
@@ -232,38 +247,38 @@ const AiExpenseReport: React.FC = () => {
 
           {/* ===== Peaklar ===== */}
           {(r.peaks?.highest || r.peaks?.lowest) && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 md:gap-4">
               {r.peaks?.highest && (
-                <div className={`${cardCls} p-5 flex items-center gap-4`}>
-                  <div className="w-12 h-12 rounded-2xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center shrink-0">
-                    <TrendingUp className="w-6 h-6 text-red-500" />
+                <div className={cx(cardCls, PAD, "flex items-center gap-4")}>
+                  <div className={cx("flex size-12 shrink-0 items-center justify-center rounded-[10px]", TONE_SOFT.red)}>
+                    <TrendingUp className="size-6" />
                   </div>
-                  <div className="min-w-0">
-                    <div className="text-sm text-gray-500 dark:text-gray-400">
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <div className="text-[13px] text-bp-muted">
                       Eng yuqori xarajat davri
                     </div>
-                    <div className="text-base font-bold text-gray-800 dark:text-white">
+                    <div className="text-base font-bold text-bp-text">
                       {r.peaks.highest.label}
                     </div>
-                    <div className="text-sm text-red-500 font-semibold">
+                    <div className="text-[13px] font-bold tabular-nums text-bp-bad">
                       {som(r.peaks.highest.total)}
                     </div>
                   </div>
                 </div>
               )}
               {r.peaks?.lowest && (
-                <div className={`${cardCls} p-5 flex items-center gap-4`}>
-                  <div className="w-12 h-12 rounded-2xl bg-green-100 dark:bg-green-900/30 flex items-center justify-center shrink-0">
-                    <TrendingDown className="w-6 h-6 text-green-500" />
+                <div className={cx(cardCls, PAD, "flex items-center gap-4")}>
+                  <div className={cx("flex size-12 shrink-0 items-center justify-center rounded-[10px]", TONE_SOFT.green)}>
+                    <TrendingDown className="size-6" />
                   </div>
-                  <div className="min-w-0">
-                    <div className="text-sm text-gray-500 dark:text-gray-400">
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <div className="text-[13px] text-bp-muted">
                       Eng past xarajat davri
                     </div>
-                    <div className="text-base font-bold text-gray-800 dark:text-white">
+                    <div className="text-base font-bold text-bp-text">
                       {r.peaks.lowest.label}
                     </div>
-                    <div className="text-sm text-green-500 font-semibold">
+                    <div className="text-[13px] font-bold tabular-nums text-bp-ok">
                       {som(r.peaks.lowest.total)}
                     </div>
                   </div>
@@ -274,9 +289,9 @@ const AiExpenseReport: React.FC = () => {
 
           {/* ===== Trend grafigi ===== */}
           {Array.isArray(r.series) && r.series.length > 0 && (
-            <div className={`${cardCls} p-5`}>
-              <div className="flex items-center gap-2 text-base font-semibold text-gray-800 dark:text-gray-100 mb-4">
-                <BarChart3 className="w-5 h-5 text-purple-500" />
+            <div className={cx(cardCls, PAD, "flex flex-col gap-3.5")}>
+              <div className="flex items-center gap-2 text-[15px] font-bold tracking-[-0.02em] text-bp-text">
+                <BarChart3 className="size-[18px] text-bp-brand-ink" />
                 Xarajat dinamikasi
               </div>
               <ResponsiveContainer width="100%" height={300}>
@@ -294,17 +309,17 @@ const AiExpenseReport: React.FC = () => {
                   <CartesianGrid
                     strokeDasharray="3 3"
                     vertical={false}
-                    stroke="#9CA3AF"
-                    strokeOpacity={0.2}
+                    stroke="var(--bp-border)"
+                    strokeOpacity={1}
                   />
                   <XAxis
                     dataKey="label"
-                    tick={{ fontSize: 12, fill: "#9CA3AF" }}
+                    tick={{ fontSize: 12, fill: "var(--bp-faint)" }}
                     tickLine={false}
-                    axisLine={{ stroke: "#9CA3AF", strokeOpacity: 0.3 }}
+                    axisLine={{ stroke: "var(--bp-border)", strokeOpacity: 1 }}
                   />
                   <YAxis
-                    tick={{ fontSize: 12, fill: "#9CA3AF" }}
+                    tick={{ fontSize: 12, fill: "var(--bp-faint)" }}
                     tickLine={false}
                     axisLine={false}
                     width={48}
@@ -320,10 +335,12 @@ const AiExpenseReport: React.FC = () => {
                     cursor={{ fill: "#0E7490", fillOpacity: 0.06 }}
                     formatter={(v: number) => [som(v), "Xarajat"]}
                     contentStyle={{
-                      borderRadius: 12,
-                      border: "none",
+                      backgroundColor: "var(--bp-card)",
+                      color: "var(--bp-text)",
+                      borderRadius: 10,
+                      border: "1px solid var(--bp-border)",
                       fontSize: 13,
-                      boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
+                      boxShadow: "var(--bp-shadow-pop)",
                     }}
                   />
                   <Bar dataKey="total" radius={[8, 8, 0, 0]} maxBarSize={56}>
@@ -345,11 +362,11 @@ const AiExpenseReport: React.FC = () => {
 
           {/* ===== Kategoriya taqsimoti ===== */}
           {Array.isArray(r.byCategory) && r.byCategory.length > 0 && (
-            <div className={`${cardCls} p-5`}>
-              <div className="flex items-center gap-2 text-base font-semibold text-gray-800 dark:text-gray-100 mb-4">
-                <Tag className="w-5 h-5 text-purple-500" />
+            <div className={cx(cardCls, PAD, "flex flex-col gap-4")}>
+              <div className="flex flex-wrap items-center gap-2 text-[15px] font-bold tracking-[-0.02em] text-bp-text">
+                <Tag className="size-[18px] text-bp-brand-ink" />
                 Kategoriya bo'yicha
-                <span className="text-xs font-normal text-gray-400">
+                <span className="text-xs font-normal tracking-normal text-bp-faint">
                   · ustiga bosib ichini ko'ring
                 </span>
               </div>
@@ -368,35 +385,35 @@ const AiExpenseReport: React.FC = () => {
                     <div key={i}>
                       <div
                         onClick={() => detail && setOpenCat(isOpen ? null : i)}
-                        className={`rounded-xl -mx-1 px-1 ${detail ? "cursor-pointer" : ""}`}
+                        className={`-mx-1 rounded-bp-seg px-1 ${detail ? "cursor-pointer" : ""}`}
                       >
-                        <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-[15px] text-gray-800 dark:text-gray-100 font-medium flex items-center gap-2 min-w-0">
+                        <div className="mb-1.5 flex items-center justify-between gap-2.5">
+                          <span className="flex min-w-0 items-center gap-2 text-[15px] font-medium text-bp-text max-md:text-sm">
                             {detail &&
                               (isOpen ? (
-                                <ChevronDown className="w-4 h-4 text-gray-400 shrink-0" />
+                                <ChevronDown className="size-4 shrink-0 text-bp-faint" />
                               ) : (
-                                <ChevronRight className="w-4 h-4 text-gray-400 shrink-0" />
+                                <ChevronRight className="size-4 shrink-0 text-bp-faint" />
                               ))}
                             <span
-                              className="w-3 h-3 rounded-full shrink-0"
+                              className="size-3 shrink-0 rounded-full"
                               style={{ backgroundColor: color }}
                             />
                             <span className="truncate">{c.name}</span>
                             {c.count ? (
-                              <span className="text-gray-400 text-xs shrink-0">
+                              <span className="shrink-0 text-xs text-bp-faint">
                                 {c.count} ta
                               </span>
                             ) : null}
                           </span>
-                          <span className="text-[15px] text-gray-700 dark:text-gray-200 font-semibold whitespace-nowrap ml-2">
+                          <span className="ml-2 whitespace-nowrap text-[15px] font-semibold tabular-nums text-bp-text max-md:text-sm">
                             {som(c.total)}
-                            <span className="text-gray-400 text-sm font-normal ml-1.5">
+                            <span className="ml-1.5 text-[13px] font-normal text-bp-faint">
                               {pct}%
                             </span>
                           </span>
                         </div>
-                        <div className="h-2.5 rounded-full bg-gray-100 dark:bg-gray-700 overflow-hidden">
+                        <div className="h-2.5 overflow-hidden rounded-full bg-bp-sub">
                           <div
                             className="h-full rounded-full transition-all"
                             style={{ width: `${pct}%`, backgroundColor: color }}
@@ -404,26 +421,26 @@ const AiExpenseReport: React.FC = () => {
                         </div>
                       </div>
                       {isOpen && detail && (
-                        <div className="mt-3 ml-6 pl-3 space-y-2 border-l-2 border-gray-100 dark:border-gray-700">
+                        <div className="mt-2.5 ml-6 flex flex-col gap-2 border-l-2 border-bp-border pl-3">
                           {detail.map((d: any, j: number) => (
                             <div
                               key={j}
-                              className="flex items-center justify-between text-sm gap-3"
+                              className="flex items-center justify-between gap-3 text-[13px]"
                             >
-                              <span className="text-gray-600 dark:text-gray-300 truncate flex items-center gap-1.5 min-w-0">
+                              <span className="flex min-w-0 items-center gap-1.5 truncate text-bp-muted">
                                 {isMembers && (
-                                  <User className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                                  <User className="size-3.5 shrink-0 text-bp-faint" />
                                 )}
                                 <span className="truncate">
                                   {isMembers ? d.name : d.comment}
                                 </span>
                                 {d.count ? (
-                                  <span className="text-gray-400 text-xs shrink-0">
+                                  <span className="shrink-0 text-xs text-bp-faint">
                                     · {d.count}x
                                   </span>
                                 ) : null}
                               </span>
-                              <span className="text-gray-700 dark:text-gray-200 font-medium whitespace-nowrap">
+                              <span className="whitespace-nowrap font-medium tabular-nums text-bp-text">
                                 {som(d.total)}
                               </span>
                             </div>
@@ -439,39 +456,39 @@ const AiExpenseReport: React.FC = () => {
 
           {/* ===== Eng katta xarajatlar (jadval) ===== */}
           {Array.isArray(r.topExpenses) && r.topExpenses.length > 0 && (
-            <div className={`${cardCls} p-5`}>
-              <div className="text-base font-semibold text-gray-800 dark:text-gray-100 mb-4">
+            <div className={cx(cardCls, "overflow-hidden")}>
+              <div className="border-b border-bp-border px-3.5 py-4 text-[15px] font-bold tracking-[-0.02em] text-bp-text md:px-5">
                 Eng katta xarajatlar
               </div>
-              <div className="overflow-x-auto -mx-1">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="text-left text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
-                      <th className="py-2.5 px-3 font-medium">Sana</th>
-                      <th className="py-2.5 px-3 font-medium">Xarajat</th>
-                      <th className="py-2.5 px-3 font-medium text-right">Summa</th>
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-sm max-md:block">
+                  <thead className="max-md:hidden">
+                    <tr className="border-b-0! bg-bp-head text-left text-xs uppercase tracking-[.02em] text-bp-head-ink">
+                      <th className="h-10 px-5 font-semibold whitespace-nowrap md:table-cell!">Sana</th>
+                      <th className="h-10 px-5 font-semibold whitespace-nowrap md:table-cell!">Xarajat</th>
+                      <th className="h-10 px-5 font-semibold whitespace-nowrap text-right md:table-cell!">Summa</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="max-md:block">
                     {r.topExpenses.map((t: any, i: number) => (
                       <tr
                         key={i}
-                        className="border-b border-gray-100 dark:border-gray-700/40 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-800/40"
+                        className={cx("border-t border-bp-border transition-colors hover:bg-bp-row-hover max-md:first:border-t-0", XP_ROW)}
                       >
-                        <td className="py-3 px-3 text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                        <td className={cx("px-5 py-3 whitespace-nowrap tabular-nums text-bp-muted! max-md:col-start-1 max-md:row-start-2 max-md:text-xs!", XP_TD)}>
                           {t.date}
                         </td>
-                        <td className="py-3 px-3">
-                          <div className="flex items-center gap-2 min-w-0">
-                            <span className="text-gray-700 dark:text-gray-200 truncate">
+                        <td className={cx("px-5 py-3 max-md:col-start-1 max-md:row-start-1", XP_TD)}>
+                          <div className="flex min-w-0 items-center gap-2 max-md:flex-wrap">
+                            <span className="truncate text-bp-text max-md:whitespace-normal max-md:[overflow-wrap:anywhere]">
                               {t.comment || t.source_label}
                             </span>
-                            <span className="text-[11px] px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 whitespace-nowrap shrink-0">
+                            <span className="inline-flex h-5 shrink-0 items-center whitespace-nowrap rounded-bp-pill bg-bp-sub px-2 text-xs text-bp-muted">
                               {t.source_label}
                             </span>
                           </div>
                         </td>
-                        <td className="py-3 px-3 text-right text-red-500 font-semibold whitespace-nowrap">
+                        <td className={cx("px-5 py-3 text-right font-semibold whitespace-nowrap tabular-nums text-bp-bad! max-md:col-start-2 max-md:row-span-2 max-md:row-start-1 max-md:self-center", XP_TD)}>
                           {som(t.amount)}
                         </td>
                       </tr>

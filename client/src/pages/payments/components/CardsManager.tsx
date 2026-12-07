@@ -16,9 +16,22 @@ import {
   ChevronRight,
 } from "../../../shared/ui/icons";
 import { useCashBox } from "../../../shared/api/hooks/useCashbox";
-import { SELECT_CLS, SELECT_POPUP_CLS } from "../../../shared/ui/select-styles";
+import { SELECT_POPUP_CLS } from "../../../shared/ui/select-styles";
+import { Button, cx } from "../../../shared/ui/bp";
 import type { AxiosError } from "axios";
 import type { ChangeEvent } from "react";
+
+/* «Okean» maydonlari (faqat klasslar): 44 px, telefonda 48 px / 16 px shrift. */
+const FIELD_SELECT =
+  "w-full [&_.ant-select-selector]:flex! [&_.ant-select-selector]:h-11! [&_.ant-select-selector]:items-center! [&_.ant-select-selector]:rounded-bp-ctl! max-md:[&_.ant-select-selector]:h-12! max-md:[&_.ant-select-selection-item]:text-base! max-md:[&_.ant-select-selection-placeholder]:text-base!";
+const LABEL = "mb-1.5 block text-[13px] font-semibold text-bp-text";
+const INPUT =
+  "h-12 w-full rounded-bp-ctl border border-bp-line bg-bp-card px-3.5 text-base text-bp-text outline-none transition placeholder:text-bp-faint hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring md:h-11 md:text-sm";
+const MONEY =
+  "bp-num h-12 w-full rounded-bp-ctl border border-bp-line bg-bp-card px-3.5 text-right text-lg font-semibold text-bp-text outline-none transition placeholder:text-bp-faint hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring md:h-11 md:text-base";
+const TILE = "flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-bp-brand-soft text-bp-brand-ink";
+const TITLE = "flex items-center gap-3 text-lg font-bold text-bp-text";
+const BTN = "md:h-11 md:px-4 md:text-sm md:[&_svg]:size-4";
 
 type CardItem = {
   id: string;
@@ -185,58 +198,60 @@ export const CardsManager = ({ open, onClose, onChanged }: Props) => {
         footer={null}
         width={560}
         title={
-          <div className="flex items-center gap-2">
-            <CreditCard className="w-5 h-5 text-purple-600" />
+          <div className={TITLE}>
+            <span className={TILE}>
+              <CreditCard className="size-[18px]" />
+            </span>
             <span>Virtual kartalar</span>
           </div>
         }
       >
         {/* Summary — kartalar umumiy balansi */}
-        <div className="mb-4 rounded-xl p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-100 dark:border-yellow-800">
-          <p className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
-            <CreditCard className="w-3.5 h-3.5" /> Kartalar (jami)
+        <div className="bp-hero mb-4 flex flex-col gap-1 rounded-bp-card px-4 py-3.5 md:px-[18px] md:py-4">
+          <p className="m-0 flex items-center gap-2 text-[13px] text-white/80">
+            <CreditCard className="size-4" /> Kartalar (jami)
           </p>
-          <p className="text-xl font-bold text-gray-800 dark:text-white">
-            {fmt(balanceCard)} <span className="text-xs font-normal">UZS</span>
+          <p className="bp-num m-0 text-2xl font-extrabold tracking-[-0.02em] text-white md:text-[26px]">
+            {fmt(balanceCard)} <span className="text-[13px] font-semibold tracking-normal">UZS</span>
           </p>
         </div>
 
         {!inSync && (
-          <div className="mb-3 flex items-center gap-2 text-xs text-red-600 bg-red-50 dark:bg-red-900/20 rounded-lg px-3 py-2">
-            <AlertTriangle className="w-4 h-4" />
+          <div className="mb-3 flex items-center gap-2 rounded-bp-in bg-bp-bad-soft px-3.5 py-2.5 text-[13px] text-bp-bad">
+            <AlertTriangle className="size-4 shrink-0" />
             Diqqat: kartalar yig'indisi umumiy karta summasiga teng emas!
           </div>
         )}
 
         {/* Action buttons */}
-        <div className="flex gap-2 mb-4">
-          <button
+        <div className="mb-4 grid grid-cols-2 gap-2">
+          <Button
             onClick={() => setTransferOpen(true)}
-            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-300 text-sm font-medium hover:bg-purple-100 transition-colors"
+            variant="secondary" size="lg" className={BTN}
           >
-            <ArrowLeftRight className="w-4 h-4" /> Kartalararo
-          </button>
-          <button
+            <ArrowLeftRight className="text-bp-brand-ink" /> Kartalararo
+          </Button>
+          <Button
             onClick={() => setConvertOpen(true)}
-            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-300 text-sm font-medium hover:bg-blue-100 transition-colors"
+            variant="secondary" size="lg" className={BTN}
           >
-            <Banknote className="w-4 h-4" /> Karta↔Naqd
-          </button>
+            <Banknote className="text-bp-ok" /> Karta↔Naqd
+          </Button>
         </div>
 
         {/* Cards list */}
-        <div className="space-y-2 max-h-[320px] overflow-y-auto pr-1">
+        <div className="flex max-h-[320px] flex-col gap-2 overflow-y-auto pr-1">
           {cards.map((card) => (
             <div
               key={card.id}
               onClick={() => editingId !== card.id && openCard(card.id)}
-              className={`flex items-center gap-3 rounded-2xl border p-4 transition-all ${
+              className={`flex min-h-16 items-center gap-3 rounded-bp-in border py-3 pl-3.5 pr-2.5 text-bp-text transition-[border-color,box-shadow] ${
                 card.is_active
-                  ? "border-gray-200 dark:border-gray-700"
-                  : "border-dashed border-gray-300 dark:border-gray-600 opacity-60"
+                  ? "border-bp-border"
+                  : "border-dashed border-bp-border opacity-60"
               } ${
                 editingId !== card.id
-                  ? "cursor-pointer hover:border-purple-300 dark:hover:border-purple-600 hover:bg-purple-50/50 dark:hover:bg-purple-900/10 hover:shadow-sm"
+                  ? "cursor-pointer hover:border-bp-focus hover:shadow-bp-hover"
                   : ""
               }`}
             >
@@ -251,49 +266,49 @@ export const CardsManager = ({ open, onClose, onChanged }: Props) => {
                     onKeyDown={(e: React.KeyboardEvent) =>
                       e.key === "Enter" && handleRename(card.id)
                     }
-                    className="flex-1 px-3 py-2 rounded-lg border border-purple-300 bg-white dark:bg-[#113049] text-sm outline-none"
+                    className="h-11 min-w-0 flex-1 rounded-bp-ctl border border-bp-focus bg-bp-card px-3.5 text-base text-bp-text shadow-bp-ring outline-none md:h-10 md:text-sm"
                   />
                   <button
                     onClick={() => handleRename(card.id)}
-                    className="w-9 h-9 rounded-lg bg-green-500 text-white flex items-center justify-center"
+                    className="bp-focus bp-primary flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl transition-colors hover:bg-bp-primary-hover md:size-10"
                   >
-                    <Check className="w-4 h-4" />
+                    <Check className="size-[18px]" />
                   </button>
                   <button
                     onClick={() => {
                       setEditingId(null);
                       setEditName("");
                     }}
-                    className="w-9 h-9 rounded-lg bg-gray-300 dark:bg-gray-600 flex items-center justify-center"
+                    className="bp-focus flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl border border-bp-line bg-bp-card text-bp-muted transition-colors hover:border-bp-line-hover hover:text-bp-text md:size-10"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="size-[18px]" />
                   </button>
                 </>
               ) : (
                 <>
                   {/* Karta ikonkasi */}
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-violet-100 to-purple-100 dark:from-violet-900/30 dark:to-purple-900/30 flex items-center justify-center flex-shrink-0">
-                    <CreditCard className="w-6 h-6 text-purple-600 dark:text-purple-300" />
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-bp-brand-soft text-bp-brand-ink">
+                    <CreditCard className="size-[18px]" />
                   </div>
 
                   {/* Nom + balans */}
                   <div className="flex-1 min-w-0">
-                    <p className="text-base font-semibold text-gray-800 dark:text-white truncate flex items-center gap-1.5">
+                    <p className="m-0 flex min-w-0 flex-wrap items-center gap-1.5 text-sm font-semibold text-bp-text">
                       {card.is_default && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-300">
+                        <span className="inline-flex h-[22px] items-center rounded-bp-pill bg-bp-warn-soft px-2 text-xs font-bold text-bp-warn">
                           ★ Asosiy
                         </span>
                       )}
                       {card.name}
                       {!card.is_active && (
-                        <span className="text-[10px] text-gray-400">
+                        <span className="text-xs font-medium text-bp-faint">
                           (arxiv)
                         </span>
                       )}
                     </p>
-                    <p className="text-sm font-bold text-gray-700 dark:text-gray-200 mt-0.5">
+                    <p className="bp-num m-0 mt-1 text-[15px] font-bold text-bp-text">
                       {fmt(card.balance)}{" "}
-                      <span className="text-[11px] font-normal text-gray-400">
+                      <span className="text-xs font-medium text-bp-faint">
                         UZS
                       </span>
                     </p>
@@ -308,13 +323,13 @@ export const CardsManager = ({ open, onClose, onChanged }: Props) => {
                         setEditingId(card.id);
                         setEditName(card.name);
                       }}
-                      className="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 flex items-center justify-center text-gray-600 dark:text-gray-300 flex-shrink-0"
+                      className="bp-focus flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl text-bp-faint transition-colors hover:bg-bp-sub hover:text-bp-text md:size-10"
                     >
-                      <Pencil className="w-4 h-4" />
+                      <Pencil className="size-4" />
                     </button>
                   )}
 
-                  <ChevronRight className="w-5 h-5 text-gray-300 dark:text-gray-600 flex-shrink-0" />
+                  <ChevronRight className="size-4 shrink-0 text-bp-faint" />
                 </>
               )}
             </div>
@@ -322,7 +337,7 @@ export const CardsManager = ({ open, onClose, onChanged }: Props) => {
         </div>
 
         {/* Add card */}
-        <div className="flex gap-2 mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">
+        <div className="mt-4 flex gap-2 border-t border-bp-border pt-3.5">
           <input
             value={newName}
             onChange={(e: ChangeEvent<HTMLInputElement>) =>
@@ -332,20 +347,20 @@ export const CardsManager = ({ open, onClose, onChanged }: Props) => {
               e.key === "Enter" && handleAdd()
             }
             placeholder="Yangi karta nomi (masalan: Humo 8600)"
-            className="flex-1 px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#113049] text-sm outline-none focus:border-purple-400"
+            className={cx(INPUT, "min-w-0 flex-1")}
           />
-          <button
+          <Button
             onClick={handleAdd}
             disabled={!newName.trim() || createCard.isPending}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-500 to-indigo-600 text-white text-sm font-medium flex items-center gap-1.5 disabled:opacity-50"
+            variant="primary" size="lg" className={BTN}
           >
             {createCard.isPending ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="animate-spin" />
             ) : (
-              <Plus className="w-4 h-4" />
+              <Plus />
             )}
             Qo'shish
-          </button>
+          </Button>
         </div>
       </Modal>
 
@@ -361,24 +376,31 @@ export const CardsManager = ({ open, onClose, onChanged }: Props) => {
           disabled:
             !tFrom || !tTo || parseAmount(tAmount) <= 0 || !tComment.trim(),
         }}
-        title="Kartalararo o'tkazma"
+        title={
+          <div className={TITLE}>
+            <span className={TILE}>
+              <ArrowLeftRight className="size-[18px]" />
+            </span>
+            <span>Kartalararo o'tkazma</span>
+          </div>
+        }
       >
-        <div className="space-y-4 py-2">
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+        <div className="flex flex-col gap-4 py-2">
+          <p className="m-0 text-[13px] leading-normal text-bp-muted">
             Bir kartadan boshqasiga pul ko'chirish. Umumiy kassa balansi
             o'zgarmaydi.
           </p>
           <div>
-            <label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 block">
+            <label className={LABEL}>
               Qaysi kartadan{" "}
-              <span className="text-red-500 font-normal">(pul ayiriladi)</span>
+              <span className="font-normal text-bp-faint">(pul ayiriladi)</span>
             </label>
             <Select
               size="large"
               value={tFrom}
               onChange={setTFrom}
               placeholder="Manba kartani tanlang"
-              className={SELECT_CLS}
+              className={FIELD_SELECT}
               popupClassName={SELECT_POPUP_CLS}
               options={activeCards.map((c) => ({
                 value: c.id,
@@ -387,14 +409,14 @@ export const CardsManager = ({ open, onClose, onChanged }: Props) => {
             />
           </div>
           <div className="flex justify-center">
-            <div className="w-9 h-9 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
-              <ArrowRight className="w-5 h-5 text-purple-600 dark:text-purple-300 rotate-90" />
+            <div className="flex size-9 items-center justify-center rounded-full bg-bp-brand-soft text-bp-brand-ink">
+              <ArrowRight className="size-[18px] rotate-90" />
             </div>
           </div>
           <div>
-            <label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 block">
+            <label className={LABEL}>
               Qaysi kartaga{" "}
-              <span className="text-emerald-600 font-normal">
+              <span className="font-normal text-bp-faint">
                 (pul qo'shiladi)
               </span>
             </label>
@@ -403,7 +425,7 @@ export const CardsManager = ({ open, onClose, onChanged }: Props) => {
               value={tTo}
               onChange={setTTo}
               placeholder="Maqsad kartani tanlang"
-              className={SELECT_CLS}
+              className={FIELD_SELECT}
               popupClassName={SELECT_POPUP_CLS}
               options={activeCards
                 .filter((c) => c.id !== tFrom)
@@ -414,7 +436,7 @@ export const CardsManager = ({ open, onClose, onChanged }: Props) => {
             />
           </div>
           <div>
-            <label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 block">
+            <label className={LABEL}>
               Summa
             </label>
             <input
@@ -423,12 +445,12 @@ export const CardsManager = ({ open, onClose, onChanged }: Props) => {
                 setTAmount(fmt(parseAmount(e.target.value)))
               }
               placeholder="0"
-              className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#113049] outline-none text-lg font-semibold"
+              className={MONEY}
             />
           </div>
           <div>
-            <label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 block">
-              Sabab <span className="text-red-500">*</span>
+            <label className={LABEL}>
+              Sabab <span className="text-bp-danger">*</span>
             </label>
             <TextArea
               value={tComment}
@@ -438,10 +460,10 @@ export const CardsManager = ({ open, onClose, onChanged }: Props) => {
             />
           </div>
           {tFrom && tTo && parseAmount(tAmount) > 0 && (
-            <div className="rounded-xl bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800 p-3 text-sm text-gray-700 dark:text-gray-200">
+            <div className="rounded-bp-in bg-bp-brand-soft px-3.5 py-3 text-[13px] leading-normal text-bp-brand-ink">
               <b>{cardName(tFrom)}</b> kartasidan{" "}
               <b>{cardName(tTo)}</b> kartasiga{" "}
-              <b className="text-purple-700 dark:text-purple-300">
+              <b className="bp-num whitespace-nowrap">
                 {fmt(parseAmount(tAmount))} so'm
               </b>{" "}
               o'tkaziladi
@@ -461,10 +483,17 @@ export const CardsManager = ({ open, onClose, onChanged }: Props) => {
           loading: convertCard.isPending,
           disabled: !cCard || parseAmount(cAmount) <= 0 || !cComment.trim(),
         }}
-        title="Karta ↔ Naqd"
+        title={
+          <div className={TITLE}>
+            <span className={TILE}>
+              <Banknote className="size-[18px]" />
+            </span>
+            <span>Karta ↔ Naqd</span>
+          </div>
+        }
       >
-        <div className="space-y-4 py-2">
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+        <div className="flex flex-col gap-4 py-2">
+          <p className="m-0 text-[13px] leading-normal text-bp-muted">
             Yo'nalishni tanlang. Adashmaslik uchun pastдa natija ko'rsatiladi.
           </p>
 
@@ -472,44 +501,44 @@ export const CardsManager = ({ open, onClose, onChanged }: Props) => {
           <div className="grid grid-cols-1 gap-2.5">
             <button
               onClick={() => setCDir("card_to_cash")}
-              className={`flex items-center gap-3 px-4 py-3 rounded-xl border-2 text-left transition-all ${
+              className={`bp-focus flex min-h-16 cursor-pointer items-center gap-3 rounded-bp-in border-2 px-4 py-3 text-left transition-colors ${
                 cDir === "card_to_cash"
-                  ? "border-red-400 bg-red-50 dark:bg-red-900/20"
-                  : "border-gray-200 dark:border-gray-700 hover:border-gray-300"
+                  ? "border-bp-danger bg-bp-bad-soft"
+                  : "border-bp-line bg-bp-card hover:border-bp-line-hover"
               }`}
             >
-              <div className="flex items-center gap-1.5 flex-shrink-0">
-                <CreditCard className="w-5 h-5 text-purple-500" />
-                <ArrowRight className="w-4 h-4 text-gray-400" />
-                <Banknote className="w-5 h-5 text-green-500" />
+              <div className="flex shrink-0 items-center gap-1.5">
+                <CreditCard className="size-5 text-bp-brand-ink" />
+                <ArrowRight className="size-4 text-bp-faint" />
+                <Banknote className="size-5 text-bp-ok" />
               </div>
               <div>
-                <p className="text-base font-semibold text-gray-800 dark:text-white">
+                <p className="m-0 text-[15px] font-semibold text-bp-text">
                   Kartadan → Naqdga
                 </p>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <p className="m-0 text-xs text-bp-muted">
                   Kartadagi pulni naqd qilasiz (bankomatdan yechildi)
                 </p>
               </div>
             </button>
             <button
               onClick={() => setCDir("cash_to_card")}
-              className={`flex items-center gap-3 px-4 py-3 rounded-xl border-2 text-left transition-all ${
+              className={`bp-focus flex min-h-16 cursor-pointer items-center gap-3 rounded-bp-in border-2 px-4 py-3 text-left transition-colors ${
                 cDir === "cash_to_card"
-                  ? "border-emerald-400 bg-emerald-50 dark:bg-emerald-900/20"
-                  : "border-gray-200 dark:border-gray-700 hover:border-gray-300"
+                  ? "border-bp-ok bg-bp-ok-soft"
+                  : "border-bp-line bg-bp-card hover:border-bp-line-hover"
               }`}
             >
-              <div className="flex items-center gap-1.5 flex-shrink-0">
-                <Banknote className="w-5 h-5 text-green-500" />
-                <ArrowRight className="w-4 h-4 text-gray-400" />
-                <CreditCard className="w-5 h-5 text-purple-500" />
+              <div className="flex shrink-0 items-center gap-1.5">
+                <Banknote className="size-5 text-bp-ok" />
+                <ArrowRight className="size-4 text-bp-faint" />
+                <CreditCard className="size-5 text-bp-brand-ink" />
               </div>
               <div>
-                <p className="text-base font-semibold text-gray-800 dark:text-white">
+                <p className="m-0 text-[15px] font-semibold text-bp-text">
                   Naqddan → Kartaga
                 </p>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <p className="m-0 text-xs text-bp-muted">
                   Naqd pulni kartaga solasiz
                 </p>
               </div>
@@ -517,7 +546,7 @@ export const CardsManager = ({ open, onClose, onChanged }: Props) => {
           </div>
 
           <div>
-            <label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 block">
+            <label className={LABEL}>
               {cDir === "card_to_cash"
                 ? "Qaysi kartadan pul yechiladi"
                 : "Qaysi kartaga pul solinadi"}
@@ -527,7 +556,7 @@ export const CardsManager = ({ open, onClose, onChanged }: Props) => {
               value={cCard}
               onChange={setCCard}
               placeholder="Kartani tanlang"
-              className={SELECT_CLS}
+              className={FIELD_SELECT}
               popupClassName={SELECT_POPUP_CLS}
               options={activeCards.map((c) => ({
                 value: c.id,
@@ -536,7 +565,7 @@ export const CardsManager = ({ open, onClose, onChanged }: Props) => {
             />
           </div>
           <div>
-            <label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 block">
+            <label className={LABEL}>
               Summa
             </label>
             <input
@@ -545,15 +574,15 @@ export const CardsManager = ({ open, onClose, onChanged }: Props) => {
                 setCAmount(fmt(parseAmount(e.target.value)))
               }
               placeholder="0"
-              className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#113049] outline-none text-lg font-semibold"
+              className={MONEY}
             />
-            <p className="text-xs text-gray-400 mt-1">
+            <p className="bp-num m-0 mt-1.5 text-xs text-bp-faint">
               Joriy naqd kassa: {fmt(balanceCash)} UZS
             </p>
           </div>
           <div>
-            <label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 block">
-              Sabab <span className="text-red-500">*</span>
+            <label className={LABEL}>
+              Sabab <span className="text-bp-danger">*</span>
             </label>
             <TextArea
               value={cComment}
@@ -566,10 +595,10 @@ export const CardsManager = ({ open, onClose, onChanged }: Props) => {
           {/* Natija — adashmaslik uchun aniq tasdiq */}
           {cCard && parseAmount(cAmount) > 0 && (
             <div
-              className={`rounded-xl p-3 text-sm border ${
+              className={`rounded-bp-in px-3.5 py-3 text-[13px] leading-normal ${
                 cDir === "card_to_cash"
-                  ? "bg-red-50 dark:bg-red-900/20 border-red-100 dark:border-red-800 text-red-700 dark:text-red-300"
-                  : "bg-emerald-50 dark:bg-emerald-900/20 border-emerald-100 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300"
+                  ? "bg-bp-bad-soft text-bp-bad"
+                  : "bg-bp-ok-soft text-bp-ok"
               }`}
             >
               {cDir === "card_to_cash" ? (
