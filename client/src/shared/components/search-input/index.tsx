@@ -20,9 +20,9 @@ interface Props {
  * ⚠️ NEGA antd `Input` EMAS. Kod bazasida qidiruv inputi hamma joyda xom
  * `<input>` + absolyut ikonka naqshida yozilgan (`today-orders`,
  * `logs-page`, `marketplace-intake`, `users/*`, `market-operators`) va
- * antd `Input` dan vizual jihatdan sezilarli farq qiladi: balandlik 10
- * (40px) emas, radius `rounded-xl` emas, fokus halqasi binafsha emas.
- * antd variantini ishlatgan sahifa qolganlardan ajralib turardi.
+ * antd `Input` dan vizual jihatdan farq qiladi. Ko'rinish «Okean» maydoni
+ * bilan bir xil: 40 px (telefonda 48 px / 16 px shrift), `rounded-bp-ctl`,
+ * fokusda okean rangidagi halqa.
  *
  * ⚠️ NEGA KOMPONENT, NUSXA EMAS. Ayni input ikki sahifada kerak (market
  * ro'yxati va admin navbati) va uchinchisi ham qo'shilishi mumkin. Sinf
@@ -49,9 +49,9 @@ function SearchInput({
       {/* `pointer-events-none` — ikonka ustiga bosilganda ham input fokuslanadi. */}
       <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2">
         {loading ? (
-          <Loader2 className="h-4 w-4 animate-spin text-purple-500" />
+          <Loader2 className="h-4 w-4 animate-spin text-bp-brand-ink" />
         ) : (
-          <Search className="h-4 w-4 text-gray-400" />
+          <Search className="h-4 w-4 text-bp-faint" />
         )}
       </span>
 
@@ -71,7 +71,7 @@ function SearchInput({
         }}
         placeholder={placeholder}
         aria-label={ariaLabel ?? placeholder}
-        className="h-10 w-full rounded-xl border border-gray-200 bg-white pl-10 pr-10 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-700 dark:bg-[#0E2A3E] dark:text-white [&::-webkit-search-cancel-button]:appearance-none"
+        className="h-10 w-full rounded-bp-ctl border border-bp-line bg-bp-card pl-10 pr-10 text-sm text-bp-text transition placeholder:text-bp-faint hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring focus:outline-none max-md:h-12 max-md:text-base [&::-webkit-search-cancel-button]:appearance-none"
       />
 
       {value && (
@@ -83,7 +83,7 @@ function SearchInput({
             inputRef.current?.focus();
           }}
           aria-label="clear"
-          className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-200"
+          className="bp-focus absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-bp-seg text-bp-faint transition-colors hover:bg-bp-sub hover:text-bp-text max-md:h-10 max-md:w-10"
         >
           <X className="h-4 w-4" />
         </button>

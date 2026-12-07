@@ -66,6 +66,30 @@ import {
   canHandOverManual,
   missingReasonIds,
 } from "./handover.logic";
+import {
+  Card,
+  IconTile,
+  TABLE,
+  TONE_SOFT,
+  cx,
+} from "../../../../../shared/ui/bp";
+
+/**
+ * «Okean» ko'rinish bo'laklari (dizayn «HandoverSession»): holat yorlig'i
+ * 22 px pill; jadval katagi 12–14 px; asosiy tugma (`bp-primary`) qatordagi
+ * «Topshirish» va PIN «Tasdiqlash» uchun; offline akt maydonlari telefonda
+ * 48 px / 16 px shrift.
+ */
+const CHIP =
+  "inline-flex h-[22px] items-center gap-1 whitespace-nowrap rounded-bp-pill px-2 text-xs font-semibold";
+const CELL = "px-4 py-3.5";
+const PRIMARY =
+  "bp-primary bp-focus inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 font-semibold shadow-bp-brand transition-colors hover:bg-bp-primary-hover active:bg-bp-primary-press disabled:cursor-not-allowed disabled:bg-bp-dis-bg disabled:text-bp-dis-fg disabled:shadow-none";
+const OFF_INPUT =
+  "h-10 w-full rounded-bp-ctl border border-bp-line bg-bp-card pl-10 pr-3.5 text-sm text-bp-text outline-none transition placeholder:text-bp-faint hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring max-md:h-12 max-md:text-base";
+const OFF_LABEL = "mb-1.5 block text-xs font-semibold text-bp-muted";
+const OFF_ICON =
+  "pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-bp-faint";
 
 /**
  * Bir sahifada ko'rsatiladigan maksimal posilka.
@@ -85,10 +109,10 @@ const money = (n?: number | null) =>
 /** Yosh bo'yicha rang. Sinflar LITERAL (Tailwind shablondan sinf yasamaydi). */
 /** Desktop skeleton — `order-view` dagi naqsh. */
 const TableRowSkeleton = () => (
-  <tr className="animate-pulse">
+  <tr className="animate-pulse border-t border-bp-border">
     {[...Array(9)].map((_, i) => (
-      <td key={i} className="px-4 py-4">
-        <div className="h-4 w-full rounded bg-gray-200 dark:bg-gray-700" />
+      <td key={i} className={CELL}>
+        <div className="h-3.5 w-full rounded-md bg-bp-skel" />
       </td>
     ))}
   </tr>
@@ -96,15 +120,15 @@ const TableRowSkeleton = () => (
 
 /** Mobil skeleton. */
 const MobileCardSkeleton = () => (
-  <div className="animate-pulse rounded-xl bg-white p-3 dark:bg-[#0E2A3E]">
-    <div className="mb-2 flex items-center gap-2">
-      <div className="h-5 w-5 rounded bg-gray-200 dark:bg-gray-700" />
-      <div className="h-4 w-20 rounded bg-gray-200 dark:bg-gray-700" />
-      <div className="h-4 flex-1 rounded bg-gray-200 dark:bg-gray-700" />
+  <div className="flex animate-pulse flex-col gap-2.5 rounded-bp-in border border-bp-border bg-bp-card-2 p-3">
+    <div className="flex items-center gap-2.5">
+      <div className="size-5 rounded-md bg-bp-skel" />
+      <div className="h-4 w-20 rounded-md bg-bp-skel" />
+      <div className="h-4 flex-1 rounded-md bg-bp-skel" />
     </div>
     <div className="grid grid-cols-2 gap-2">
       {[...Array(4)].map((_, i) => (
-        <div key={i} className="h-3 rounded bg-gray-200 dark:bg-gray-700" />
+        <div key={i} className="h-3 rounded-md bg-bp-skel" />
       ))}
     </div>
   </div>
@@ -560,18 +584,21 @@ function HandoverSession() {
 
 
   return (
-    <div className="mx-auto w-full max-w-screen-2xl px-4 py-4 pb-28 sm:px-6 lg:px-8">
+    <div className="flex flex-col gap-4 px-4 pb-6 pt-[18px] md:p-5 lg:gap-5 lg:px-7 lg:pb-8 lg:pt-6">
       {/* ─────── Sarlavha ─────── */}
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Button
-          icon={<ArrowLeft className="h-4 w-4" />}
+          size="large"
+          className="shrink-0"
+          icon={<ArrowLeft className="size-[18px]" />}
           onClick={() => navigate("/awaiting-market")}
         />
-        <div className="min-w-0">
-          <h1 className="truncate text-xl font-bold text-gray-800 dark:text-white">
+        <IconTile icon={<PackageCheck />} tone="gradient" size="lg" />
+        <div className="min-w-0 flex-[1_1_180px]">
+          <h1 className="m-0 truncate text-[22px] font-bold leading-tight tracking-[-0.02em] text-bp-text">
             {t("handoverTitle")}
           </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          <p className="m-0 text-[13px] text-bp-muted">
             {t("atCenterParcels", { count: total })}
             {total > MANIFEST_LIMIT
               ? ` · ${t("onScreenLimit", { count: MANIFEST_LIMIT })}`
@@ -583,8 +610,9 @@ function HandoverSession() {
         </div>
 
         <Button
+          size="large"
           className="ml-auto"
-          icon={<FileSignature className="h-4 w-4" />}
+          icon={<FileSignature className="size-4" />}
           disabled={selectedIds.length === 0 || Boolean(auth)}
           onClick={() => setOfflineOpen(true)}
           title={
@@ -603,27 +631,29 @@ function HandoverSession() {
         naqsh: bitta ingichka qator.
       */}
       {!auth ? (
-        <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 dark:border-amber-900/40 dark:bg-amber-900/10">
+        <div className="flex flex-wrap items-center gap-x-[18px] gap-y-2.5 rounded-bp-card border border-bp-warn/40 bg-bp-warn-soft px-4 py-2.5 text-bp-warn">
           <span className="inline-flex items-center gap-2">
-            <span className="relative flex h-4 w-4 shrink-0 items-center justify-center">
-              <span className="absolute inline-flex h-4 w-4 animate-ping rounded-full bg-amber-400 opacity-50" />
-              <QrCode className="relative h-4 w-4 text-amber-700 dark:text-amber-400" />
+            <span className="relative flex size-[18px] shrink-0 items-center justify-center">
+              <span className="absolute inline-flex size-[18px] animate-ping rounded-full bg-bp-warn opacity-30" />
+              <QrCode className="relative size-[18px]" />
             </span>
-            <span className="text-sm font-medium text-amber-800 dark:text-amber-300">
+            <span className="text-sm font-semibold">
               {t("scannerReadyMarketQr")}
             </span>
             {scan.isPending && (
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-700" />
+              <Loader2 className="size-3.5 animate-spin" />
             )}
           </span>
 
-          <span className="hidden h-4 w-px bg-amber-300/60 sm:block dark:bg-amber-800" />
+          {/* Ajratgich: telefonda gorizontal, kattaroq ekranda tik. */}
+          <span className="h-px basis-full bg-current opacity-40 md:h-5 md:w-px md:basis-auto" />
 
-          <span className="inline-flex items-center gap-2">
-            <span className="text-xs text-amber-700/80 dark:text-amber-300/70">
+          <span className="flex basis-full flex-wrap items-center gap-x-2.5 gap-y-2 md:inline-flex md:basis-auto">
+            <span className="basis-full text-xs md:basis-auto">
               {t("orPin")}
             </span>
             <PinInput
+              className="min-w-0 max-md:flex-1 max-md:[&_input]:h-12 max-md:[&_input]:w-full"
               value={pin}
               onChange={setPin}
               // Fokus PIN maydonida bo'lsa skaner belgilari shu yerga
@@ -648,54 +678,54 @@ function HandoverSession() {
               type="button"
               disabled={pin.length !== PIN_LENGTH || scan.isPending}
               onClick={() => authorize({ pin })}
-              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 px-4 text-sm font-semibold text-white transition-all hover:from-purple-700 hover:to-indigo-700 disabled:cursor-not-allowed disabled:from-gray-300 disabled:to-gray-300 dark:disabled:from-gray-700 dark:disabled:to-gray-700"
+              className={cx(PRIMARY, "h-11 rounded-bp-ctl px-4 text-sm max-md:h-12")}
             >
               {scan.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="size-4 animate-spin" />
               ) : (
-                <KeyRound className="h-4 w-4" />
+                <KeyRound className="size-4" />
               )}
               {t("confirm")}
             </button>
           </span>
 
-          <span className="ml-auto text-xs text-amber-700/70 dark:text-amber-300/60">
+          <span className="ml-auto text-xs">
             {t("marketShouldPressCta")}
           </span>
         </div>
       ) : (
-        <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 dark:border-emerald-900/40 dark:bg-emerald-900/10">
+        <div className="flex flex-wrap items-center gap-x-[18px] gap-y-2.5 rounded-bp-card border border-bp-ok/40 bg-bp-ok-soft px-4 py-2.5 text-bp-ok">
           <span className="inline-flex items-center gap-2">
-            <span className="relative flex h-4 w-4 shrink-0 items-center justify-center">
-              <span className="absolute inline-flex h-4 w-4 animate-ping rounded-full bg-emerald-400 opacity-50" />
-              <QrCode className="relative h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            <span className="relative flex size-[18px] shrink-0 items-center justify-center">
+              <span className="absolute inline-flex size-[18px] animate-ping rounded-full bg-bp-ok opacity-30" />
+              <QrCode className="relative size-[18px]" />
             </span>
-            <span className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
+            <span className="text-sm font-semibold">
               {t("scannerReadyParcels")}
             </span>
           </span>
 
           <span
-            className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-sm font-semibold tabular-nums ${
+            className={`inline-flex h-[26px] items-center gap-1.5 rounded-bp-pill px-2.5 text-sm font-bold tabular-nums ${
               left < 60
-                ? "animate-pulse bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
-                : "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
+                ? "animate-pulse bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300"
+                : "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"
             }`}
             title={t("expiresInHint")}
           >
-            <Timer className="h-3.5 w-3.5" />
+            <Timer className="size-3.5" />
             {formatMmSs(left)}
           </span>
 
           {handedInSession > 0 && (
-            <span className="text-xs text-emerald-700/80 dark:text-emerald-300/70">
+            <span className="text-xs">
               {t("handedThisSession", { count: handedInSession })}
             </span>
           )}
 
           <Button
-            size="small"
-            className="ml-auto"
+            size="middle"
+            className="ml-auto max-md:h-11!"
             onClick={finishSession}
             loading={finish.isPending}
           >
@@ -718,28 +748,28 @@ function HandoverSession() {
       <ScanFeedback state={marketFeedback.show ? marketFeedback : visualFeedback} />
 
       {/* ─────── Ro'yxat sarlavhasi ─────── */}
-      <div className="mb-2 flex flex-wrap items-center gap-3 text-sm text-gray-500 dark:text-gray-400">
+      <div className="flex flex-wrap items-center gap-x-[18px] gap-y-2 text-[13px] text-bp-muted">
         <span className="inline-flex items-center gap-1.5">
-          <Package className="h-4 w-4" />
+          <Package className="size-4" />
           {t("parcelsCount", { count: orders.length })}
         </span>
         {handedInSession > 0 && (
-          <span className="inline-flex items-center gap-1.5 text-emerald-600">
-            <PackageCheck className="h-4 w-4" />
+          <span className="inline-flex items-center gap-1.5 text-bp-ok">
+            <PackageCheck className="size-4" />
             {t("handedThisSession", { count: handedInSession })}
           </span>
         )}
         {selectedIds.length > 0 && (
           <>
             {manualIds.length > 0 && (
-              <span className="inline-flex items-center gap-1.5 text-orange-600">
-                <AlertTriangle className="h-4 w-4" />
+              <span className="inline-flex items-center gap-1.5 text-orange-700 dark:text-orange-300">
+                <AlertTriangle className="size-4" />
                 {t("manualCount", { count: manualIds.length })}
               </span>
             )}
             <button
               type="button"
-              className="ml-auto text-gray-400 underline hover:text-gray-600"
+              className="ml-auto cursor-pointer text-bp-faint underline transition-colors hover:text-bp-text max-md:min-h-11"
               onClick={clearSelection}
             >
               {t("clearSelection")}
@@ -756,35 +786,35 @@ function HandoverSession() {
         boshqa yo'l qolmasdi.
       */}
       {handed.length > 0 && (
-        <div className="mb-3 rounded-xl border border-emerald-200 bg-emerald-50/60 dark:border-emerald-900/40 dark:bg-emerald-900/10">
+        <div className="rounded-bp-card border border-bp-ok/40 bg-bp-ok-soft text-bp-ok">
           <button
             type="button"
             onClick={() => setShowHanded((v: boolean) => !v)}
-            className="flex w-full items-center gap-2 px-3 py-2 text-left"
+            className="bp-focus flex w-full cursor-pointer items-center gap-2 rounded-bp-card px-4 py-2.5 text-left max-md:min-h-11"
             title={t("handedBlockHint")}
           >
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-            <span className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">
+            <CheckCircle2 className="size-4 shrink-0" />
+            <span className="text-sm font-semibold">
               {t("handedBlock", { count: handed.length })}
             </span>
             <ChevronDown
-              className={`ml-auto h-4 w-4 text-emerald-700 transition-transform ${
+              className={`ml-auto size-4 transition-transform ${
                 showHanded ? "rotate-180" : ""
               }`}
             />
           </button>
 
           {showHanded && (
-            <ul className="m-0 max-h-56 list-none overflow-y-auto border-t border-emerald-200 px-3 py-2 dark:border-emerald-900/40">
+            <ul className="m-0 max-h-56 list-none overflow-y-auto border-t border-bp-ok/40 px-4 pb-3 pt-2">
               {handed.map((o) => (
                 <li
                   key={o.id}
-                  className="flex items-center gap-2 py-1 text-sm"
+                  className="flex items-center gap-2.5 py-0.5 text-[13px]"
                 >
-                  <span className="tabular-nums text-gray-500 dark:text-gray-400">
+                  <span className="tabular-nums text-bp-muted">
                     #{o.order_number}
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-gray-800 dark:text-gray-200">
+                  <span className="min-w-0 flex-1 truncate text-bp-text">
                     {o.customer_name || "—"}
                   </span>
                   {/* ⚠️ «Qaytarish» YO'Q: server qatorni allaqachon
@@ -800,26 +830,29 @@ function HandoverSession() {
       {/* ─────── Posilkalar ─────── */}
       {/*
         Ko'rinish loyihaning ro'yxat naqshini ko'chiradi: mobilda karta
-        (`block lg:hidden`), desktopda jadval (`hidden lg:block`, gradient
-        sarlavha, skeleton, antd `Empty`).
+        (`lg:hidden`), desktopda jadval (`hidden lg:block`, Okean jadval
+        sarlavhasi, skeleton, bo'sh holat).
 
         ⚠️ IKKI KO'RINISH BIR XIL TANLOV HOLATINI boshqaradi (`selectedIds`)
         — skaner qaysi ko'rinishda ishlayotganidan qat'i nazar.
       */}
 
-      {/* Mobil: karta */}
-      <div className="block space-y-2 lg:hidden">
+      {/* Mobil: karta (telefonda 1 ustun, planshetda 2 ustun — dizayn
+          «HandoverSessionTab»: 9 ustunli jadval 768 ga sig'maydi). */}
+      <div className="flex flex-col gap-2.5 rounded-bp-card border border-bp-border bg-bp-card p-3 shadow-bp-card md:grid md:grid-cols-2 md:items-start lg:hidden">
         {isLoading ? (
           [...Array(4)].map((_, i) => <MobileCardSkeleton key={i} />)
         ) : pending.length === 0 ? (
-          <div className="rounded-xl bg-white py-12 text-center dark:bg-[#0E2A3E]">
-            <ShieldCheck className="mx-auto mb-2 h-8 w-8 text-emerald-500" />
-            <p className="m-0 font-semibold text-gray-700 dark:text-gray-200">
+          <div className="flex flex-col items-center gap-2.5 px-6 py-12 text-center md:col-span-2">
+            <span className="flex size-14 items-center justify-center rounded-full bg-bp-ok-soft text-bp-ok">
+              <ShieldCheck className="size-[26px]" />
+            </span>
+            <p className="m-0 text-[15px] font-bold text-bp-text">
               {t("noneLeft")}
             </p>
           </div>
         ) : (
-          pending.map((o) => {
+          pending.map((o, index) => {
             const checked = selectedIds.includes(o.id);
             // Tanlangan HAR qator qo'lda belgilangan: skan tanlovga tushmaydi.
             const manual = checked;
@@ -833,19 +866,20 @@ function HandoverSession() {
                   almashtiradi, checkbox esa faqat vizual.
                 */
                 onClick={() => auth && toggle(o.id)}
-                className={`rounded-xl border p-3 transition-colors ${
+                className={`flex flex-col gap-2.5 rounded-bp-in border p-3 pb-3.5 transition-colors ${
                   auth ? "cursor-pointer" : ""
                 } ${
                   manual
-                    ? "border-orange-300 bg-orange-50/60 dark:border-orange-800 dark:bg-orange-900/10"
+                    ? "border-orange-200 bg-orange-100/70 dark:border-orange-500/30 dark:bg-orange-500/15"
                     : checked
-                      ? "border-emerald-300 bg-emerald-50/60 dark:border-emerald-800 dark:bg-emerald-900/10"
-                      : "border-gray-100 bg-white dark:border-gray-800 dark:bg-[#0E2A3E]"
+                      ? "border-green-200 bg-green-50 dark:border-green-500/30 dark:bg-green-500/10"
+                      : "border-bp-border bg-bp-card-2"
                 }`}
               >
-                <div className="flex flex-wrap items-center gap-2">
+                {/* Belgilash zonasi 44 px (dizayn), ism yonida. */}
+                <div className="-my-2.5 -ml-2.5 flex items-start gap-1">
                   <span
-                    className="-m-2 p-2"
+                    className="flex size-11 shrink-0 items-center justify-center"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <Checkbox
@@ -859,56 +893,69 @@ function HandoverSession() {
                     />
                   </span>
                   {/* ISM birinchi, yorliq raqami OSTIDA kichikroq. */}
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-base font-bold text-gray-800 dark:text-white">
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5 py-2.5">
+                    <span className="block truncate text-[15px] font-semibold text-bp-text">
+                      <span className="font-medium text-bp-faint">
+                        {index + 1}.
+                      </span>{" "}
                       {o.customer_name || "—"}
                     </span>
-                    <span className="block text-xs tabular-nums text-gray-500 dark:text-gray-400">
+                    <span className="flex items-center gap-2 text-xs tabular-nums text-bp-muted">
                       #{o.order_number}
+                      <ReplacementBadge order={o} />
                     </span>
-                  </span>
-                  <ReplacementBadge order={o} />
-                  <span
-                    className={`rounded-md px-2 py-0.5 text-[11px] font-semibold tabular-nums ${returnAgeTone(o.age_days)}`}
-                    title={t("ageHint")}
-                  >
-                    {t("days", { count: o.age_days })}
                   </span>
                 </div>
 
-                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-gray-100 pt-2 text-xs text-gray-600 dark:border-gray-700 dark:text-gray-300">
+                <div className="flex items-center justify-between gap-2.5">
                   {/* ⚠️ TELEFON KATTA — qatorni ko'z bilan solishtirishda
                       kichik shrift xato beradi. */}
                   {o.customer_phone && (
                     <a
                       href={`tel:${o.customer_phone}`}
                       onClick={(e) => e.stopPropagation()}
-                      className="inline-flex w-full items-center gap-1.5 py-1 text-base font-semibold tabular-nums text-purple-700 dark:text-purple-300"
+                      className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap text-[15px] font-semibold tabular-nums text-bp-brand-ink"
                     >
-                      <Phone className="h-4 w-4 shrink-0 text-emerald-500" />
+                      <Phone className="size-4 shrink-0 text-bp-ok" />
                       {formatPhone(o.customer_phone)}
                     </a>
                   )}
-                  {(o.region_name || o.district_name) && (
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="h-3 w-3 text-gray-400" />
-                      {[o.region_name, o.district_name]
-                        .filter(Boolean)
-                        .join(", ")}
+                  <span className="ml-auto flex flex-col items-end gap-0.5 tabular-nums">
+                    <span className="whitespace-nowrap font-semibold text-bp-text">
+                      {money(o.total_price)}
                     </span>
-                  )}
-                  <span className="inline-flex items-center gap-1 font-semibold tabular-nums text-gray-800 dark:text-gray-200">
-                    {money(o.total_price)}
+                    <span className="text-xs text-bp-faint">
+                      {t("pcs", {
+                        count: Number(o.product_quantity ?? 0),
+                      })}
+                    </span>
                   </span>
+                </div>
+
+                {(o.region_name || o.district_name) && (
+                  <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-bp-text">
+                    <MapPin className="size-3.5 shrink-0 text-bp-faint" />
+                    {[o.region_name, o.district_name]
+                      .filter(Boolean)
+                      .join(", ")}
+                    <span className="text-bp-faint">
+                      ·{" "}
+                      {o.where_deliver === "center"
+                        ? t("deliverCenter")
+                        : t("deliverAddress")}
+                    </span>
+                  </span>
+                )}
+
                   {/* MAHSULOT — «2 dona» o'rniga NIMA ekani. */}
                   {(() => {
                     const p = summarizeProducts(o.items, o.product_quantity);
                     return (
                       <span
-                        className="inline-flex min-w-0 items-center gap-1"
+                        className="flex min-w-0 items-center gap-1.5 text-[13px] text-bp-text"
                         title={p.nameless ? t("noProductName") : p.fullText}
                       >
-                        <Package className="h-3 w-3 shrink-0 text-gray-400" />
+                        <Package className="size-3.5 shrink-0 text-bp-faint" />
                         <span className="truncate">
                           {p.nameless
                             ? t("pcs", { count: p.totalQuantity })
@@ -921,36 +968,43 @@ function HandoverSession() {
                       </span>
                     );
                   })()}
-                </div>
 
-                <div className="mt-2 flex flex-wrap items-center gap-2">
+                {/* Yorliqlar qatori; qo'lda belgilanganda sabab va
+                    «Topshirish» `order` bilan qator ostiga, to'liq enida. */}
+                <div className="flex flex-wrap items-center gap-1.5 border-t border-bp-border pt-2.5">
+                  <span
+                    className={`${CHIP} tabular-nums ${returnAgeTone(o.age_days)}`}
+                    title={t("ageHint")}
+                  >
+                    {t("days", { count: o.age_days })}
+                  </span>
                   {o.escalated && (
-                    <span className="inline-flex items-center gap-1 rounded-md bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-700 dark:bg-red-900/30 dark:text-red-300">
-                      <AlertTriangle className="h-3 w-3" />
+                    <span className={cx(CHIP, TONE_SOFT.red)}>
+                      <AlertTriangle className="size-3" />
                       {t("overdue")}
                     </span>
                   )}
                   {checked && !manual && (
-                    <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
-                      <CheckCircle2 className="h-3 w-3" />
+                    <span className={cx(CHIP, TONE_SOFT.green)}>
+                      <CheckCircle2 className="size-3" />
                       {t("scanned")}
                     </span>
                   )}
                   {manual && (
                     <>
-                      <span className="inline-flex items-center gap-1 rounded-md bg-orange-100 px-2 py-0.5 text-[11px] font-semibold text-orange-700 dark:bg-orange-900/30 dark:text-orange-300">
-                        <AlertTriangle className="h-3 w-3" />
+                      <span className={cx(CHIP, TONE_SOFT.orange)}>
+                        <AlertTriangle className="size-3" />
                         {t("notScanned")}
                       </span>
                       <Select
                         onClick={(e) => e.stopPropagation()}
-                        size="small"
+                        size="large"
                         placeholder={t("chooseReason")}
                         value={reasons[o.id]}
                         onChange={(v) =>
                           setReasons((r) => ({ ...r, [o.id]: v as string }))
                         }
-                        className="min-w-[200px]"
+                        className="order-1 mt-1 w-full min-w-0 basis-full"
                         status={reasons[o.id] ? undefined : "error"}
                         options={MANUAL_OVERRIDE_REASONS.map((r) => ({
                           // ⚠️ `value` TARJIMA QILINMAYDI — server `@IsIn`.
@@ -975,12 +1029,16 @@ function HandoverSession() {
                         title={
                           reasons[o.id] ? undefined : t("manualNeedsReason")
                         }
-                        className="shrink-0 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 px-3 py-1 text-xs font-semibold text-white transition-all hover:from-purple-700 hover:to-indigo-700 disabled:cursor-not-allowed disabled:from-gray-300 disabled:to-gray-300 dark:disabled:from-gray-700 dark:disabled:to-gray-700"
+                        className={cx(PRIMARY, "order-2 h-11 basis-full rounded-bp-ctl px-4 text-sm")}
                       >
                         {t("handOverRow")}
                       </button>
                     </>
                   )}
+                  {/* Markazga qabul — jadvaldagi ustun, kartada o'ngda. */}
+                  <span className="ml-auto text-xs tabular-nums text-bp-muted">
+                    {formatMoment(o.center_received_at)}
+                  </span>
                 </div>
               </div>
             );
@@ -989,49 +1047,51 @@ function HandoverSession() {
       </div>
 
       {/* Desktop: jadval */}
-      <div className="hidden overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm lg:block dark:border-gray-800 dark:bg-[#0E2A3E]">
-        <div className="overflow-x-auto">
-          <table className="w-full">
+      <Card className="hidden overflow-hidden lg:block">
+        <div className={TABLE.wrap}>
+          <table className={TABLE.table}>
             <thead>
-              <tr className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white">
-                <th className="w-12 px-4 py-4" />
-                <th className="w-14 px-4 py-4 text-left text-sm font-semibold">
+              <tr className={TABLE.headRow}>
+                <th className={cx(TABLE.th, "w-12")} />
+                <th className="h-10 w-10 whitespace-nowrap px-2 font-semibold">
                   {t("colIndex")}
                 </th>
-                <th className="min-w-[200px] px-4 py-4 text-left text-sm font-semibold">
+                <th className={cx(TABLE.th, "min-w-[180px]")}>
                   {t("colCustomer")}
                 </th>
-                <th className="min-w-[160px] whitespace-nowrap px-4 py-4 text-left text-sm font-semibold">
+                <th className={TABLE.th}>
                   {t("colPhone")}
                 </th>
-                <th className="min-w-[150px] px-4 py-4 text-left text-sm font-semibold">
+                <th className={cx(TABLE.th, "min-w-[140px]")}>
                   {t("colAddress")}
                 </th>
                 <th
-                  className="min-w-[160px] px-4 py-4 text-left text-sm font-semibold"
+                  className={cx(TABLE.th, "min-w-[160px]")}
                   title={t("productsHint")}
                 >
                   {t("colProduct")}
                 </th>
-                <th className="whitespace-nowrap px-4 py-4 text-right text-sm font-semibold">
+                <th className={cx(TABLE.th, "text-right")}>
                   {t("colPrice")}
                 </th>
-                <th className="whitespace-nowrap px-4 py-4 text-left text-sm font-semibold">
+                <th className={TABLE.th}>
                   {t("colReceived")}
                 </th>
-                <th className="min-w-[260px] px-4 py-4 text-left text-sm font-semibold">
+                <th className={cx(TABLE.th, "min-w-[260px]")}>
                   {t("colScanStatus")}
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+            <tbody>
               {isLoading ? (
                 [...Array(8)].map((_, i) => <TableRowSkeleton key={i} />)
               ) : pending.length === 0 ? (
-                <tr>
-                  <td colSpan={9} className="py-12 text-center">
-                    <ShieldCheck className="mx-auto mb-2 h-8 w-8 text-emerald-500" />
-                    <p className="m-0 font-semibold text-gray-700 dark:text-gray-200">
+                <tr className="border-t border-bp-border">
+                  <td colSpan={9} className="px-6 py-12 text-center">
+                    <span className="mx-auto mb-2.5 flex size-14 items-center justify-center rounded-full bg-bp-ok-soft text-bp-ok">
+                      <ShieldCheck className="size-[26px]" />
+                    </span>
+                    <p className="m-0 text-[15px] font-bold text-bp-text">
                       {t("noneLeft")}
                     </p>
                   </td>
@@ -1045,16 +1105,16 @@ function HandoverSession() {
                     <tr
                       key={o.id}
                       onClick={() => auth && toggle(o.id)}
-                      className={`transition-colors ${auth ? "cursor-pointer" : ""} ${
+                      className={`border-t border-bp-border align-top transition-colors ${auth ? "cursor-pointer" : ""} ${
                         manual
-                          ? "bg-orange-50/60 dark:bg-orange-900/10"
+                          ? "bg-orange-100/70 dark:bg-orange-500/15"
                           : checked
-                            ? "bg-emerald-50/60 dark:bg-emerald-900/10"
-                            : "hover:bg-purple-50 dark:hover:bg-[#17384F]"
+                            ? "bg-green-50 dark:bg-green-500/10"
+                            : "hover:bg-bp-row-hover"
                       }`}
                     >
                       <td
-                        className="px-4 py-4"
+                        className={CELL}
                         onClick={(e) => e.stopPropagation()}
                       >
                         <Checkbox
@@ -1064,15 +1124,15 @@ function HandoverSession() {
                         />
                       </td>
                       {/* Tartib raqami — yorliq raqami ism OSTIDA turadi. */}
-                      <td className="px-4 py-4 text-sm tabular-nums text-gray-500 dark:text-gray-400">
+                      <td className="px-2 py-3.5 tabular-nums text-bp-faint">
                         {index + 1}
                       </td>
-                      <td className="px-4 py-4">
-                        <div className="min-w-0">
-                          <span className="block truncate font-semibold text-gray-800 dark:text-white">
+                      <td className={CELL}>
+                        <div className="flex min-w-0 flex-col items-start gap-0.5">
+                          <span className="block truncate font-semibold text-bp-text">
                             {o.customer_name || "—"}
                           </span>
-                          <span className="text-xs tabular-nums text-gray-500 dark:text-gray-400">
+                          <span className="text-xs tabular-nums text-bp-muted">
                             #{o.order_number}
                           </span>
                           <ReplacementBadge order={o} className="mt-0.5" />
@@ -1083,35 +1143,35 @@ function HandoverSession() {
                           ko'z bilan solishtirishda kichik shrift xato beradi.
                           `stopPropagation` — bosilganda qator TANLANMASIN. */}
                       <td
-                        className="whitespace-nowrap px-4 py-4"
+                        className={cx(CELL, "whitespace-nowrap")}
                         onClick={(e) => e.stopPropagation()}
                       >
                         {o.customer_phone ? (
                           <a
                             href={`tel:${o.customer_phone}`}
-                            className="text-base font-semibold tabular-nums text-purple-700 hover:underline dark:text-purple-300"
+                            className="text-[15px] font-semibold tabular-nums text-bp-brand-ink hover:underline"
                           >
                             {formatPhone(o.customer_phone)}
                           </a>
                         ) : (
-                          <span className="text-gray-400">—</span>
+                          <span className="text-bp-faint">—</span>
                         )}
                       </td>
-                      <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-300">
-                        <div className="font-medium text-gray-800 dark:text-gray-100">
+                      <td className={cx(CELL, "text-[13px] text-bp-muted")}>
+                        <div className="font-medium text-bp-text">
                           {o.region_name || "—"}
                         </div>
-                        <div className="text-xs text-gray-500 dark:text-gray-400">
+                        <div className="text-xs text-bp-muted">
                           {o.district_name || "—"}
                         </div>
-                        <div className="text-xs text-gray-400">
+                        <div className="text-xs text-bp-faint">
                           {o.where_deliver === "center"
                             ? t("deliverCenter")
                             : t("deliverAddress")}
                         </div>
                       </td>
                       {/* MAHSULOT — xodim ham qaysi molni berayotganini ko'radi. */}
-                      <td className="max-w-[200px] px-4 py-4 text-sm">
+                      <td className={cx(CELL, "max-w-[190px] text-[13px]")}>
                         {(() => {
                           const p = summarizeProducts(
                             o.items,
@@ -1120,7 +1180,7 @@ function HandoverSession() {
                           if (p.nameless) {
                             return (
                               <span
-                                className="text-gray-400"
+                                className="text-bp-faint"
                                 title={t("noProductName")}
                               >
                                 {t("pcs", { count: p.totalQuantity })}
@@ -1132,16 +1192,16 @@ function HandoverSession() {
                               {p.visible.map((it) => (
                                 <div
                                   key={it.name}
-                                  className="truncate text-gray-800 dark:text-gray-200"
+                                  className="truncate text-bp-text"
                                 >
                                   {it.name}
-                                  <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">
+                                  <span className="ml-1 text-xs text-bp-muted">
                                     x{it.quantity}
                                   </span>
                                 </div>
                               ))}
                               {p.hiddenCount > 0 && (
-                                <div className="text-xs text-gray-500 dark:text-gray-400">
+                                <div className="text-xs text-bp-muted">
                                   {t("moreProducts", { count: p.hiddenCount })}
                                 </div>
                               )}
@@ -1149,46 +1209,46 @@ function HandoverSession() {
                           );
                         })()}
                       </td>
-                      <td className="px-4 py-4 text-right text-sm font-semibold tabular-nums text-gray-800 dark:text-white">
+                      <td className={cx(CELL, TABLE.num, "font-semibold text-bp-text")}>
                         <div>{money(o.total_price)}</div>
-                        <div className="text-xs font-normal text-gray-400">
+                        <div className="text-xs font-normal text-bp-faint">
                           {t("pcs", {
                             count: Number(o.product_quantity ?? 0),
                           })}
                         </div>
                       </td>
-                      <td className="px-4 py-4 text-sm tabular-nums text-gray-600 dark:text-gray-300">
+                      <td className={cx(CELL, "min-w-[84px] text-[13px] tabular-nums text-bp-muted")}>
                         {formatMoment(o.center_received_at)}
                       </td>
-                      <td className="px-4 py-4">
+                      <td className={CELL}>
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span
-                            className={`rounded-md px-2 py-0.5 text-[11px] font-semibold tabular-nums ${returnAgeTone(o.age_days)}`}
+                            className={`${CHIP} tabular-nums ${returnAgeTone(o.age_days)}`}
                             title={t("ageHint")}
                           >
                             {t("days", { count: o.age_days })}
                           </span>
                           {o.escalated && (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-700 dark:bg-red-900/30 dark:text-red-300">
-                              <AlertTriangle className="h-3 w-3" />
+                            <span className={cx(CHIP, TONE_SOFT.red)}>
+                              <AlertTriangle className="size-3" />
                               {t("overdue")}
                             </span>
                           )}
                           {checked && !manual && (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
-                              <CheckCircle2 className="h-3 w-3" />
+                            <span className={cx(CHIP, TONE_SOFT.green)}>
+                              <CheckCircle2 className="size-3" />
                               {t("scanned")}
                             </span>
                           )}
                           {manual && (
                             <>
-                              <span className="inline-flex items-center gap-1 rounded-md bg-orange-100 px-2 py-0.5 text-[11px] font-semibold text-orange-700 dark:bg-orange-900/30 dark:text-orange-300">
-                                <AlertTriangle className="h-3 w-3" />
+                              <span className={cx(CHIP, TONE_SOFT.orange)}>
+                                <AlertTriangle className="size-3" />
                                 {t("notScanned")}
                               </span>
                               <Select
                                 onClick={(e) => e.stopPropagation()}
-                                size="small"
+                                size="middle"
                                 placeholder={t("chooseReason")}
                                 value={reasons[o.id]}
                                 onChange={(v) =>
@@ -1197,7 +1257,7 @@ function HandoverSession() {
                                     [o.id]: v as string,
                                   }))
                                 }
-                                className="min-w-[200px]"
+                                className="min-w-[176px]"
                                 status={reasons[o.id] ? undefined : "error"}
                                 options={MANUAL_OVERRIDE_REASONS.map((r) => ({
                                   // ⚠️ `value` TARJIMA QILINMAYDI.
@@ -1222,7 +1282,7 @@ function HandoverSession() {
                                 title={
                                   reasons[o.id] ? undefined : t("manualNeedsReason")
                                 }
-                                className="shrink-0 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 px-3 py-1 text-xs font-semibold text-white transition-all hover:from-purple-700 hover:to-indigo-700 disabled:cursor-not-allowed disabled:from-gray-300 disabled:to-gray-300 dark:disabled:from-gray-700 dark:disabled:to-gray-700"
+                                className={cx(PRIMARY, "h-8 rounded-bp-seg px-3 text-xs")}
                               >
                                 {t("handOverRow")}
                               </button>
@@ -1237,7 +1297,7 @@ function HandoverSession() {
             </tbody>
           </table>
         </div>
-      </div>
+      </Card>
       {/* ─────── Pastdagi yopishqoq panel ─────── */}
       {selectedIds.length > 0 && (
         /*
@@ -1246,20 +1306,25 @@ function HandoverSession() {
           `bottom-0` + past z-index bo'lsa tugma telefonda nav ostida qolib
           BOSILMAYDI. Loyihadagi to'g'ri naqsh: `max-[650px]:bottom-20`
           (courier-bulk, AiFinanceChat).
+
+          «Okean» qobig'ida panel `sticky bottom-3` — asosiy karta (`main`)
+          skroll oynasining pastida yopishadi; `main` telefonda pastki
+          menyudan yuqorida tugaydi, shuning uchun panel menyu ostida
+          qolmaydi (eski `fixed` + `max-[650px]` 650–767 px da qolardi).
         */
-        <div className="fixed bottom-0 left-0 right-0 z-[60] border-t border-gray-200 bg-white/95 py-3 backdrop-blur max-[650px]:bottom-20 max-[650px]:rounded-t-2xl max-[650px]:border dark:border-gray-800 dark:bg-[#0E2A3E]/95">
-          <div className="mx-auto flex max-w-screen-2xl flex-wrap items-center gap-3 px-4 sm:px-6 lg:px-8">
-            <span className="text-base font-bold tabular-nums text-gray-800 dark:text-white">
+        <div className="sticky bottom-3 z-[4] rounded-bp-card border border-bp-border bg-bp-card px-4 py-3 shadow-bp-pop md:px-5">
+          <div className="flex flex-wrap items-center gap-x-[18px] gap-y-2">
+            <span className="text-[15px] font-bold tabular-nums text-bp-text">
               {t("selectedCount", { count: selectedIds.length })}
             </span>
             {missingReasons.length > 0 && (
-              <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-red-600">
-                <AlertTriangle className="h-4 w-4" />
+              <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-bp-danger">
+                <AlertTriangle className="size-4" />
                 {t("reasonNeededCount", { count: missingReasons.length })}
               </span>
             )}
             {!auth && (
-              <span className="text-sm text-amber-700">
+              <span className="text-sm text-bp-warn">
                 {t("waitingConsent")}
               </span>
             )}
@@ -1271,7 +1336,7 @@ function HandoverSession() {
               belgilangan qatorlar esa O'Z qatoridagi tugma bilan,
               sababi bilan birga topshiriladi.
             */}
-            <span className="ml-auto text-sm text-gray-500 dark:text-gray-400">
+            <span className="ml-auto text-sm text-bp-muted">
               {t("scanToHandOver")}
             </span>
           </div>
@@ -1291,22 +1356,30 @@ function HandoverSession() {
             offlineForm.representative_phone.trim().length < 7 ||
             offlineForm.reason.trim().length < 5,
         }}
-        title={t("offlineModalTitle")}
+        title={
+          <span className="flex items-center gap-3 pr-6">
+            <IconTile icon={<FileSignature />} tone="amber" />
+            {t("offlineModalTitle")}
+          </span>
+        }
+        // Pastki tugmalar: kompyuterda 40 px, telefonda (pastki varaqa)
+        // to'liq enida 48 px, asosiy amal tepada.
+        className="[&_.ant-modal-footer_.ant-btn]:h-10! [&_.ant-modal-footer_.ant-btn]:px-4! [&_.ant-modal-footer_.ant-btn]:font-semibold! max-md:[&_.ant-modal-footer]:flex max-md:[&_.ant-modal-footer]:flex-col-reverse max-md:[&_.ant-modal-footer]:gap-2.5 max-md:[&_.ant-modal-footer_.ant-btn]:ms-0! max-md:[&_.ant-modal-footer_.ant-btn]:h-12! max-md:[&_.ant-modal-footer_.ant-btn]:w-full!"
       >
-        <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">
+        <p className="mb-4 mt-1 text-[13px] leading-normal text-bp-muted">
           {t("offlineModalHint")}
         </p>
         {/* ⚠️ YORLIQLAR SHART. Avval uch maydon faqat placeholder bilan
             turardi: xodim yozishni boshlagach nima so'ralganini ko'rmay
             qolardi, akt esa HISOBOTGA kiradi — vakil ismi noto'g'ri
             yozilsa topshirish dalili yo'qoladi. */}
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3.5">
           <div>
-            <label htmlFor="rep-name" className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
-              {t("repName")} <span className="text-red-500">*</span>
+            <label htmlFor="rep-name" className={OFF_LABEL}>
+              {t("repName")} <span className="text-bp-danger">*</span>
             </label>
             <div className="relative">
-              <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+              <User className={OFF_ICON} />
               <input
                 id="rep-name"
                 type="text"
@@ -1318,17 +1391,17 @@ function HandoverSession() {
                     representative_name: e.target.value,
                   }))
                 }
-                className="h-10 w-full rounded-xl border border-gray-200 bg-white pl-10 pr-4 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-700 dark:bg-[#113049] dark:text-white"
+                className={OFF_INPUT}
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="rep-phone" className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
-              {t("repPhone")} <span className="text-red-500">*</span>
+            <label htmlFor="rep-phone" className={OFF_LABEL}>
+              {t("repPhone")} <span className="text-bp-danger">*</span>
             </label>
             <div className="relative">
-              <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+              <Phone className={OFF_ICON} />
               <input
                 id="rep-phone"
                 // Telefonda raqamli klaviatura; `type=tel` harf ham qabul
@@ -1343,17 +1416,17 @@ function HandoverSession() {
                     representative_phone: e.target.value,
                   }))
                 }
-                className="h-10 w-full rounded-xl border border-gray-200 bg-white pl-10 pr-4 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-700 dark:bg-[#113049] dark:text-white"
+                className={OFF_INPUT}
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="offline-reason" className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
-              {t("offlineReason")} <span className="text-red-500">*</span>
+            <label htmlFor="offline-reason" className={OFF_LABEL}>
+              {t("offlineReason")} <span className="text-bp-danger">*</span>
             </label>
             <div className="relative">
-              <FileText className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-gray-400" />
+              <FileText className="pointer-events-none absolute left-3 top-3 size-4 text-bp-faint max-md:top-3.5" />
               <textarea
                 id="offline-reason"
                 rows={2}
@@ -1362,12 +1435,12 @@ function HandoverSession() {
                 onChange={(e) =>
                   setOfflineForm((f) => ({ ...f, reason: e.target.value }))
                 }
-                className="min-h-[64px] py-2 w-full rounded-xl border border-gray-200 bg-white pl-10 pr-4 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-700 dark:bg-[#113049] dark:text-white resize-y"
+                className="min-h-[64px] w-full resize-y rounded-bp-ctl border border-bp-line bg-bp-card py-2 pl-10 pr-3.5 text-sm text-bp-text outline-none transition placeholder:text-bp-faint hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring max-md:min-h-[72px] max-md:py-3 max-md:text-base"
               />
             </div>
           </div>
 
-          <div className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
+          <div className="rounded-bp-in bg-bp-warn-soft px-3 py-2.5 text-xs font-medium text-bp-warn">
             {t("offlineWillHand", { count: selectedIds.length })}
           </div>
         </div>

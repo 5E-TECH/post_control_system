@@ -99,7 +99,7 @@ function PinInput({
       {label && (
         <label
           htmlFor={id}
-          className="text-[11px] font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400"
+          className="text-xs font-semibold uppercase tracking-[0.02em] text-bp-muted"
         >
           {label}
         </label>
@@ -125,12 +125,12 @@ function PinInput({
         placeholder={"•".repeat(length)}
         aria-label={label}
         aria-invalid={invalid}
-        className={`h-11 w-[9.5rem] rounded-xl border-2 bg-white text-center font-mono text-lg font-bold tabular-nums tracking-[0.35em] text-gray-800 transition-all placeholder:font-normal placeholder:tracking-[0.3em] placeholder:text-gray-300 focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#0E2A3E] dark:text-white dark:placeholder:text-gray-600 ${
+        className={`h-11 w-[9.5rem] rounded-bp-ctl border-2 bg-bp-card text-center font-mono text-lg font-bold tabular-nums tracking-[0.35em] text-bp-text transition-all placeholder:font-normal placeholder:tracking-[0.3em] placeholder:text-bp-faint focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:border-bp-border disabled:bg-bp-dis-bg disabled:text-bp-dis-fg ${
           invalid
             ? "border-red-400 focus:border-red-500 focus:ring-red-500/20 dark:border-red-700"
             : filled
               ? "border-emerald-400 focus:border-emerald-500 focus:ring-emerald-500/20 dark:border-emerald-600"
-              : "border-gray-200 focus:border-purple-500 focus:ring-purple-500/20 dark:border-gray-700"
+              : "border-bp-line hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring focus:ring-0"
         }`}
       />
     </div>

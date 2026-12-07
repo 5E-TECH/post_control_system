@@ -2,11 +2,16 @@ import { memo, useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { usePost, post } from "../../../../../shared/api/hooks/usePost";
 import { useTranslation } from "react-i18next";
-import { ChevronRight, Loader2, AlertTriangle, User } from "../../../../../shared/ui/icons";
+import { ChevronRight, AlertTriangle, User } from "../../../../../shared/ui/icons";
+import { IconTile, TONE_SOFT, cx } from "../../../../../shared/ui/bp";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "../../../../../shared/api";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../../../../app/store";
+
+/** Viloyat kartalari: kompyuter/planshetda 230px dan, telefonda bitta ustun. */
+const GRID =
+  "grid grid-cols-1 gap-2.5 md:grid-cols-[repeat(auto-fill,minmax(230px,1fr))] md:gap-4";
 
 const RefusedMails = () => {
   useTranslation("mails");
@@ -45,22 +50,41 @@ const RefusedMails = () => {
   }, [refetch]);
 
   if (loading || isLoading) {
+    // Skelet kartalar — haqiqiy karta o'lchamida (dizayn «MailsRefusedLoad»).
     return (
-      <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-10 h-10 animate-spin text-red-500" />
+      <div className={GRID}>
+        {Array.from({ length: 8 }).map((_, i) => (
+          <div
+            key={i}
+            className="flex animate-pulse flex-col gap-3.5 rounded-bp-card border border-bp-border bg-bp-card p-4 shadow-bp-card max-md:[&:nth-child(n+4)]:hidden"
+          >
+            <div className="flex items-center gap-2">
+              <div className="size-[38px] shrink-0 rounded-[10px] bg-bp-skel" />
+              <div className="h-[22px] w-[92px] rounded-bp-pill bg-bp-skel" />
+            </div>
+            <div className="h-4 w-3/5 rounded-md bg-bp-skel" />
+            <div className="h-[30px] w-full rounded-bp-in bg-bp-skel" />
+            <div className="flex flex-col gap-2 rounded-bp-in border border-bp-border bg-bp-card-2 px-3 py-2.5">
+              <div className="h-2.5 w-full rounded-md bg-bp-skel" />
+              <div className="h-2.5 w-full rounded-md bg-bp-skel" />
+            </div>
+          </div>
+        ))}
       </div>
     );
   }
 
   if (!posts?.length) {
     return (
-      <div className="flex justify-center items-center py-20">
-        <div className="text-center">
-          <AlertTriangle className="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
-          <h3 className="text-lg font-semibold text-gray-800 dark:text-white mb-2">
+      <div className="px-6 py-14">
+        <div className="flex flex-col items-center gap-2.5 text-center">
+          <span className="flex size-16 items-center justify-center rounded-full bg-bp-sub text-bp-faint">
+            <AlertTriangle className="size-7" />
+          </span>
+          <h3 className="m-0 text-base font-bold text-bp-text">
             Rad etilgan pochtalar yo'q
           </h3>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          <p className="m-0 max-w-md leading-normal text-bp-muted">
             Hozircha rad etilgan pochtalar mavjud emas
           </p>
         </div>
@@ -69,9 +93,9 @@ const RefusedMails = () => {
   }
 
   return (
-    <div className="h-full overflow-y-auto">
+    <div>
       {/* Posts Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      <div className={GRID}>
         {posts.map((post: any) => (
           <div
             key={post?.id}
@@ -81,41 +105,39 @@ const RefusedMails = () => {
                 state: { regionName: post?.region?.name },
               })
             }
-            className="bg-gradient-to-br from-red-500 to-rose-600 rounded-2xl p-5 cursor-pointer hover:shadow-xl hover:shadow-red-500/20 transition-all group"
+            className="group flex cursor-pointer flex-col gap-3.5 rounded-bp-card border border-bp-border bg-bp-card p-4 text-bp-text shadow-bp-card transition hover:border-bp-focus hover:shadow-bp-hover"
           >
-            <div className="flex items-start justify-between mb-4">
-              <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center">
-                <AlertTriangle className="w-6 h-6 text-white" />
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-white/20 text-white">
-                  <AlertTriangle className="w-3 h-3" />
+            <div className="flex items-center gap-2">
+              <IconTile icon={<AlertTriangle />} tone="red" />
+              <div className="contents">
+                <span className={cx("inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-bp-pill px-2 text-xs font-semibold md:h-[22px]", TONE_SOFT.red)}>
+                  <AlertTriangle className="size-3" />
                   Rad etilgan
                 </span>
-                <ChevronRight className="w-5 h-5 text-white/70 group-hover:translate-x-1 transition-transform" />
+                <ChevronRight className="ml-auto size-[18px] shrink-0 text-bp-faint transition-transform group-hover:translate-x-0.5 md:size-4" />
               </div>
             </div>
 
-            <h3 className="text-xl font-bold text-white mb-3 line-clamp-1">
+            <h3 className="m-0 truncate text-base font-bold tracking-[-0.01em] text-bp-text">
               {post?.region?.name}
             </h3>
 
             {post?.courier?.name && (
-              <div className="flex items-center gap-2 mb-3 px-2 py-1.5 rounded-lg bg-white/10">
-                <User className="w-4 h-4 text-white/80" />
-                <span className="text-white/90 text-sm font-medium">{post.courier.name}</span>
+              <div className="flex items-center gap-2 rounded-bp-in bg-bp-sub px-2.5 py-1.5 text-[13px] font-medium text-bp-text">
+                <User className="size-3.5 shrink-0 text-bp-muted" />
+                <span className="truncate">{post.courier.name}</span>
               </div>
             )}
 
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-white/80 text-sm">Buyurtmalar:</span>
-                <span className="text-white font-semibold text-base">{post?.order_quantity} ta</span>
+            <div className="mt-auto flex flex-col gap-1.5 rounded-bp-in border border-bp-border bg-bp-card-2 px-3 py-2.5 text-[13px]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-bp-muted">Buyurtmalar:</span>
+                <span className="font-bold text-bp-text tabular-nums">{post?.order_quantity} ta</span>
               </div>
               {canSeePrice && (
-                <div className="flex items-center justify-between">
-                  <span className="text-white/80 text-sm">Summa:</span>
-                  <span className="text-white font-bold text-base">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-bp-muted">Summa:</span>
+                  <span className="whitespace-nowrap font-bold text-bp-text tabular-nums">
                     {new Intl.NumberFormat("uz-UZ").format(Number(post?.post_total_price) || 0)} so'm
                   </span>
                 </div>
