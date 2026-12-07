@@ -15,6 +15,7 @@ import {
   Bot,
   Check,
 } from "../../ui/icons";
+import { Button, IconTile } from "../../ui/bp";
 
 // Avatar variantlari - har biri unikal ID va icon bilan
 export const avatarVariants = [
@@ -140,15 +141,13 @@ const AvatarSelectorModal = ({
       open={open}
       onCancel={onClose}
       title={
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-[#0E7490] to-[#0891B2] flex items-center justify-center">
-            <UserCircle className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <h3 className="text-lg font-semibold text-gray-800 dark:text-white m-0">
+        <div className="-mx-6 flex items-start gap-3 border-b border-bp-border px-6 pb-4 pr-14 max-md:-mx-4 max-md:px-4 max-md:pr-14">
+          <IconTile icon={<User />} tone="brand" />
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <h3 className="m-0 text-lg font-bold leading-snug tracking-[-0.01em] text-bp-text max-md:text-[17px]">
               Avatar tanlash
             </h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400 m-0">
+            <p className="m-0 text-[13px] font-normal text-bp-muted">
               O'zingizga yoqqan avatarni tanlang
             </p>
           </div>
@@ -158,8 +157,9 @@ const AvatarSelectorModal = ({
       centered
       width={480}
     >
-      <div className="mt-6">
-        <div className="grid grid-cols-4 gap-4">
+      <div className="pt-4">
+        {/* Okean: avatar doira, ichida oq ikonka; tanlangani halqa + ✓ belgisi */}
+        <div className="grid grid-cols-4 gap-3 md:gap-4">
           {avatarVariants.map((avatar) => {
             const Icon = avatar.icon;
             const isSelected = selectedId === avatar.id;
@@ -171,18 +171,18 @@ const AvatarSelectorModal = ({
                 className={`
                   relative
                   aspect-square
-                  rounded-2xl
+                  rounded-full
                   bg-gradient-to-br ${avatar.bg}
                   flex items-center justify-center
                   cursor-pointer
-                  transition-all duration-200
-                  ${isSelected ? "ring-4 ring-[#0E7490] ring-offset-2 scale-105" : "hover:scale-105"}
+                  transition-shadow duration-200
+                  ${isSelected ? "ring-[3px] ring-bp-focus ring-offset-[3px] ring-offset-bp-card" : "hover:ring-2 hover:ring-bp-line-hover hover:ring-offset-2 hover:ring-offset-bp-card"}
                 `}
               >
-                <Icon className="w-10 h-10 text-white" />
+                <Icon className="size-7 text-white md:size-9" />
                 {isSelected && (
-                  <div className="absolute -top-2 -right-2 w-6 h-6 bg-[#0E7490] rounded-full flex items-center justify-center">
-                    <Check className="w-4 h-4 text-white" />
+                  <div className="bp-primary absolute right-0 top-0 flex size-6 items-center justify-center rounded-full border-2 border-bp-card">
+                    <Check className="size-3.5 text-white" />
                   </div>
                 )}
               </div>
@@ -190,20 +190,23 @@ const AvatarSelectorModal = ({
           })}
         </div>
 
-        <div className="flex gap-3 mt-6 pt-4 border-t border-gray-100 dark:border-gray-700">
-          <button
+        {/* Pastki qator: kompyuterda o'ngda, och fonda; telefonda 2 ta teng tugma (48) */}
+        <div className="-mx-6 mt-5 flex justify-end gap-2.5 border-t border-bp-border px-6 max-md:-mx-4 max-md:grid max-md:grid-cols-2 max-md:px-4 max-md:pt-3 md:-mb-5 md:rounded-b-xl md:bg-bp-strip md:py-4">
+          <Button
+            variant="secondary"
             onClick={onClose}
-            className="flex-1 h-11 rounded-lg border border-gray-200 dark:border-gray-700 font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+            className="max-md:h-12 max-md:w-full max-md:text-[15px]"
           >
             Bekor qilish
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="primary"
             onClick={handleSelect}
             disabled={!selectedId || loading}
-            className="flex-1 h-11 rounded-lg bg-[#0E7490] hover:bg-[#0E7490] text-white font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="max-md:h-12 max-md:w-full max-md:text-[15px]"
           >
             {loading ? "Saqlanmoqda..." : "Saqlash"}
-          </button>
+          </Button>
         </div>
       </div>
     </Modal>

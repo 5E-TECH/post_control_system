@@ -10,6 +10,35 @@ import { useNavigate } from "react-router-dom";
 import { useUser } from "../../../../shared/api/hooks/useRegister";
 import { useApiNotification } from "../../../../shared/hooks/useApiNotification";
 import ConfirmPopup from "../../../../shared/components/confirmPopup";
+import { EmptyState, TABLE, TONE_SOFT, cx } from "../../../../shared/ui/bp";
+
+/**
+ * Planshet va tor kompyuter (< 1280): «TELEFON» ustuni yashirin, raqam ism
+ * ostida (dizayn «UsersAllTab» — 6 ustun sig'maydi). `index.css` dagi
+ * `@media (max-width: 900px)` qoidasi jadvalni kartaga aylantiradi (th
+ * yashiriladi, td grid bo'ladi) — shu yerda `!` bilan oddiy jadval
+ * ko'rinishi qaytariladi (Buyurtmalar ro'yxatidagidek).
+ */
+const MD_ROW = "max-xl:border-b-0!";
+const MD_TH = "max-xl:table-cell! max-xl:px-3";
+const MD_TD = "max-xl:table-cell! max-xl:border-b-0! max-xl:px-3! max-xl:py-2.5!";
+const XL_ONLY = "max-xl:hidden!";
+
+/** Okean sahifalash: «Jami: N ta» sahifalar bilan birga markazda. */
+const PAGINATION_CLS =
+  "cursor-pointer tabular-nums max-md:flex-wrap max-md:justify-center max-md:gap-y-2.5 [&_.ant-pagination-item]:rounded-bp-seg! [&_.ant-pagination-item]:border-bp-line! [&_.ant-pagination-item]:font-semibold [&_.ant-pagination-item-link]:rounded-bp-seg! [&_.ant-pagination-item-link]:border-bp-line! [&_.ant-pagination-item.ant-pagination-item-active]:border-transparent! [&_.ant-pagination-item-active]:bp-primary! [&_.ant-pagination-item-active_a]:text-white! max-sm:[&_.ant-pagination-options]:block! max-md:[&_.ant-pagination-options]:ms-0! max-md:[&_.ant-pagination-options]:basis-full max-md:[&_.ant-pagination-options]:text-center";
+
+/** Rol va holat yorliqlari: jadvalda 24 px, telefon kartasida 22 px. */
+const PILL =
+  "inline-flex h-6 items-center whitespace-nowrap rounded-bp-pill px-2.5 text-xs font-semibold";
+const PILL_SM =
+  "inline-flex h-[22px] shrink-0 items-center whitespace-nowrap rounded-bp-pill px-[9px] text-xs font-semibold";
+const OK_SOFT = "bg-bp-ok-soft text-bp-ok";
+const BAD_SOFT = "bg-bp-bad-soft text-bp-bad";
+
+/** «O'chirish» (faqat ikonka): jadvalda 32, telefonda 40 px. */
+const TRASH_BTN =
+  "bp-focus flex cursor-pointer items-center justify-center text-bp-faint transition-colors hover:bg-bp-bad-soft hover:text-bp-danger disabled:cursor-not-allowed disabled:bg-transparent disabled:text-bp-dis-fg";
 
 interface Props {
   data: any[];
@@ -90,120 +119,129 @@ const UsersTableComp: FC<Props> = ({ data, isLoading, total = 1 }) => {
   const getRoleBadgeColor = (role: string) => {
     const colors: Record<string, string> = {
       superadmin:
-        "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",
+        TONE_SOFT.red,
       admin:
-        "bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300",
+        TONE_SOFT.violet,
       registrator:
-        "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300",
+        TONE_SOFT.blue,
       market:
-        "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300",
+        TONE_SOFT.emerald,
       courier:
-        "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300",
+        TONE_SOFT.amber,
     };
     return (
       colors[role] ||
-      "bg-gray-100 dark:bg-gray-900/30 text-gray-700 dark:text-gray-300"
+      TONE_SOFT.zinc
     );
   };
 
   if (isLoading) {
+    // Skelet `<tbody>` qaytaradi — jadval ichida. 900 px qoidasi kataklarni
+    // kartaga aylantirmasin; telefonda faqat ikki ustun.
     return (
-      <div className="p-4">
-        <TableSkeleton rows={10} columns={5} />
+      <div className="max-xl:[&_td]:table-cell! max-xl:[&_tr]:border-b! max-xl:[&_tr]:border-bp-border! max-md:[&_td:nth-child(n+3)]:hidden!">
+        <table className="w-full border-collapse">
+          <TableSkeleton rows={10} columns={5} />
+        </table>
       </div>
     );
   }
 
   if (!data || data.length === 0) {
     return (
-      <div className="py-10 sm:py-16 text-center px-4">
-        <User className="w-12 h-12 sm:w-16 sm:h-16 mx-auto text-gray-300 dark:text-gray-600 mb-3 sm:mb-4" />
-        <h3 className="text-base sm:text-lg font-semibold text-gray-800 dark:text-white mb-1.5 sm:mb-2">
-          Foydalanuvchilar topilmadi
-        </h3>
-        <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-          Hozircha hech qanday foydalanuvchi yo'q
-        </p>
-      </div>
+      <EmptyState
+        icon={<User />}
+        title="Foydalanuvchilar topilmadi"
+        description="Hozircha hech qanday foydalanuvchi yo'q"
+        className="max-md:px-5 max-md:py-12 md:py-16"
+      />
     );
   }
 
   return (
     <div>
-      {/* Desktop Table */}
-      <div className="hidden lg:block overflow-x-auto">
-        <table className="w-full table-auto">
+      {/* Desktop Table (planshet / tor kompyuterda telefon ism ostida) */}
+      <div className={cx("hidden md:block", TABLE.wrap)}>
+        <table className={TABLE.table}>
           <thead>
-            <tr className="bg-gradient-to-r from-purple-500 to-indigo-600">
-              <th className="px-4 py-3 text-left text-sm font-medium text-white w-14 whitespace-nowrap">
+            <tr className={cx(TABLE.headRow, MD_ROW)}>
+              <th className={cx(TABLE.th, "w-14 max-xl:table-cell! max-xl:w-6 max-xl:pl-4 max-xl:pr-1")}>
                 #
               </th>
-              <th className="px-4 py-3 text-left text-sm font-medium text-white whitespace-nowrap">
+              <th className={cx(TABLE.th, MD_TH)}>
                 {t("NAME")}
+                <span className="xl:hidden"> / {t("PHONE")}</span>
               </th>
-              <th className="px-4 py-3 text-left text-sm font-medium text-white whitespace-nowrap">
+              <th className={cx(TABLE.th, XL_ONLY)}>
                 {t("PHONE")}
               </th>
-              <th className="px-4 py-3 text-left text-sm font-medium text-white whitespace-nowrap">
+              <th className={cx(TABLE.th, MD_TH)}>
                 {t("ROLE")}
               </th>
-              <th className="px-4 py-3 text-left text-sm font-medium text-white whitespace-nowrap">
+              <th className={cx(TABLE.th, MD_TH)}>
                 {t("STATUS")}
               </th>
-              <th className="px-4 py-3 text-center text-sm font-medium text-white w-32 whitespace-nowrap">
+              <th className={cx(TABLE.th, "w-32 text-center", MD_TH, "max-xl:w-auto max-xl:pr-4")}>
                 {t("ACTION")}
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100 dark:divide-gray-700/50">
+          <tbody className="text-bp-text">
             {data?.map((user: any, inx: number) => (
               <tr
                 key={user?.id}
                 onClick={() => navigate(`/user-profile/${user?.id}`)}
-                className="hover:bg-purple-50 dark:hover:bg-purple-900/10 transition-colors cursor-pointer"
+                className={cx(TABLE.row, "cursor-pointer", MD_ROW)}
               >
-                <td className="px-4 py-3 whitespace-nowrap">
-                  <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                <td className={cx(TABLE.td, "whitespace-nowrap max-xl:table-cell! max-xl:border-b-0! max-xl:py-2.5! max-xl:pl-4! max-xl:pr-1!")}>
+                  <span className="text-sm text-bp-faint tabular-nums">
                     {(page - 1) * limit + inx + 1}
                   </span>
                 </td>
-                <td className="px-4 py-3">
+                <td className={cx(TABLE.td, MD_TD)}>
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center flex-shrink-0">
-                      <User className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                    <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-bp-brand-soft text-bp-brand-ink">
+                      <User className="size-4" />
                     </div>
-                    <span className="text-sm font-semibold text-gray-800 dark:text-white truncate max-w-[180px]">
-                      {user?.name}
-                    </span>
+                    <div className="flex min-w-0 flex-col gap-0.5">
+                      <span className="max-w-[220px] truncate text-sm font-semibold text-bp-text max-xl:max-w-none">
+                        {user?.name}
+                      </span>
+                      {/* Planshet: telefon ism ostida (ustuni yashirin) */}
+                      <span className="flex items-center gap-1.5 whitespace-nowrap text-[13px] text-bp-muted tabular-nums xl:hidden">
+                        <Phone className="size-[13px] shrink-0 text-bp-faint" />
+                        {formatPhoneNumber(user?.phone_number)}
+                      </span>
+                    </div>
                   </div>
                 </td>
-                <td className="px-4 py-3">
-                  <div className="flex items-center gap-2">
-                    <Phone className="w-4 h-4 text-gray-400 flex-shrink-0" />
-                    <span className="text-sm text-gray-600 dark:text-gray-300">
+                <td className={cx(TABLE.td, XL_ONLY)}>
+                  <div className="flex items-center gap-2 whitespace-nowrap">
+                    <Phone className="size-[15px] shrink-0 text-bp-faint" />
+                    <span className="text-sm text-bp-muted tabular-nums">
                       {formatPhoneNumber(user?.phone_number)}
                     </span>
                   </div>
                 </td>
-                <td className="px-4 py-3">
+                <td className={cx(TABLE.td, MD_TD)}>
                   <span
-                    className={`px-2.5 py-1 rounded-full text-xs font-medium ${getRoleBadgeColor(user?.role)}`}
+                    className={`${PILL} ${getRoleBadgeColor(user?.role)}`}
                   >
                     {t(user?.role)}
                   </span>
                 </td>
-                <td className="px-4 py-3">
+                <td className={cx(TABLE.td, MD_TD)}>
                   <span
-                    className={`px-2.5 py-1 rounded-full text-xs font-medium ${
+                    className={`${PILL} ${
                       user?.status === "active"
-                        ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300"
-                        : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300"
+                        ? OK_SOFT
+                        : BAD_SOFT
                     }`}
                   >
                     {t(user?.status)}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-center whitespace-nowrap">
+                <td className={cx(TABLE.td, "text-center whitespace-nowrap", MD_TD, "max-xl:pr-4!")}>
                   <div
                     className="inline-flex items-center gap-3"
                     onClick={(e) => e.stopPropagation()}
@@ -224,12 +262,12 @@ const UsersTableComp: FC<Props> = ({ data, isLoading, total = 1 }) => {
                         setPopup(true);
                       }}
                       disabled={removeUser.isPending}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors cursor-pointer disabled:opacity-50"
+                      className={cx(TRASH_BTN, "size-8 rounded-bp-seg")}
                     >
                       {removeUser.isPending && deleteItem?.id === user.id ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <Loader2 className="size-4 animate-spin" />
                       ) : (
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="size-4" />
                       )}
                     </button>
                   </div>
@@ -241,36 +279,36 @@ const UsersTableComp: FC<Props> = ({ data, isLoading, total = 1 }) => {
       </div>
 
       {/* Mobile Cards */}
-      <div className="lg:hidden divide-y divide-gray-100 dark:divide-gray-700/50">
+      <div className="divide-y divide-bp-border md:hidden">
         {data?.map((user: any) => (
           <div
             key={user?.id}
             onClick={() => navigate(`/user-profile/${user?.id}`)}
-            className="p-3 sm:p-4 hover:bg-purple-50 dark:hover:bg-purple-900/10 transition-colors cursor-pointer"
+            className="cursor-pointer p-3.5 transition-colors hover:bg-bp-row-hover active:bg-bp-row-sel"
           >
             <div className="flex items-start gap-3">
               {/* Avatar */}
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center flex-shrink-0">
-                <User className="w-5 h-5 sm:w-6 sm:h-6 text-purple-600 dark:text-purple-400" />
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-bp-brand-soft text-bp-brand-ink">
+                <User className="size-[18px]" />
               </div>
 
               {/* Content */}
-              <div className="flex-1 min-w-0">
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="text-sm sm:text-base font-semibold text-gray-800 dark:text-white truncate">
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <p className="m-0 truncate text-[15px] font-bold text-bp-text">
                       {user?.name}
                     </p>
-                    <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1 mt-0.5">
-                      <Phone className="w-3 h-3 flex-shrink-0" />
+                    <p className="m-0 flex items-center gap-1.5 text-[13px] text-bp-muted tabular-nums">
+                      <Phone className="size-3.5 shrink-0 text-bp-faint" />
                       {formatPhoneNumber(user?.phone_number)}
                     </p>
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-medium flex-shrink-0 ${
+                    className={`${PILL_SM} ${
                       user?.status === "active"
-                        ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300"
-                        : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300"
+                        ? OK_SOFT
+                        : BAD_SOFT
                     }`}
                   >
                     {t(user?.status)}
@@ -278,9 +316,9 @@ const UsersTableComp: FC<Props> = ({ data, isLoading, total = 1 }) => {
                 </div>
 
                 {/* Bottom Row */}
-                <div className="flex items-center justify-between mt-2 sm:mt-3">
+                <div className="flex items-center justify-between gap-2">
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-medium ${getRoleBadgeColor(user?.role)}`}
+                    className={`${PILL} ${getRoleBadgeColor(user?.role)}`}
                   >
                     {t(user?.role)}
                   </span>
@@ -290,7 +328,6 @@ const UsersTableComp: FC<Props> = ({ data, isLoading, total = 1 }) => {
                     onClick={(e) => e.stopPropagation()}
                   >
                     <Switch
-                      size="small"
                       className={`${
                         user?.status === "active"
                           ? "bg-green-500!"
@@ -305,12 +342,12 @@ const UsersTableComp: FC<Props> = ({ data, isLoading, total = 1 }) => {
                         setPopup(true);
                       }}
                       disabled={removeUser.isPending}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors cursor-pointer disabled:opacity-50"
+                      className={cx(TRASH_BTN, "size-10 rounded-bp-ctl")}
                     >
                       {removeUser.isPending && deleteItem?.id === user.id ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <Loader2 className="size-[18px] animate-spin" />
                       ) : (
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="size-[18px]" />
                       )}
                     </button>
                   </div>
@@ -323,9 +360,9 @@ const UsersTableComp: FC<Props> = ({ data, isLoading, total = 1 }) => {
 
       {/* Pagination */}
       {total && total > 0 && (
-        <div className="px-3 sm:px-4 py-3 sm:py-4 border-t border-gray-100 dark:border-gray-700/50 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-0">
-          <span className="text-xs text-gray-500 dark:text-gray-400 sm:hidden">
-            Jami: {total} ta
+        <div className="flex flex-col items-center gap-2.5 border-t border-bp-border px-3 py-3.5 sm:flex-row sm:justify-center md:px-5">
+          <span className="text-sm text-bp-muted tabular-nums sm:hidden">
+            Jami: <b className="text-bp-text">{total}</b> ta
           </span>
           <Pagination
             showSizeChanger
@@ -335,9 +372,10 @@ const UsersTableComp: FC<Props> = ({ data, isLoading, total = 1 }) => {
             onChange={onChange}
             size="small"
             responsive
+            className={PAGINATION_CLS}
             showTotal={(total) => (
-              <span className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 hidden sm:inline">
-                Jami: {total} ta
+              <span className="hidden text-sm text-bp-muted tabular-nums sm:inline">
+                Jami: <b className="text-bp-text">{total}</b> ta
               </span>
             )}
           />

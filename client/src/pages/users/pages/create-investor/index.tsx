@@ -17,8 +17,28 @@ import {
   Eye,
   EyeOff,
 } from "../../../../shared/ui/icons";
+import { Button, TONE_SOFT, cx } from "../../../../shared/ui/bp";
 import { DatePicker } from "antd";
 import type { Dayjs } from "dayjs";
+
+/**
+ * «Okean» forma ko'rinishi (dizayn «CreateInvestor», «…Tab», «…Mob»): yorliq maydon
+ * ustida 13/600, majburiy «*» qizil; maydon 40 px (telefonda 48 px / 16 px
+ * shrift); xato maydon ostida, chegara qizil. Pul qiymati o'ngga tekis.
+ */
+const LABEL = "mb-1.5 block text-[13px] font-semibold text-bp-text";
+const ICON =
+  "pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-bp-faint";
+const INPUT =
+  "h-10 w-full rounded-bp-ctl border bg-bp-card pl-10 text-sm text-bp-text outline-none transition placeholder:text-bp-faint max-md:h-12 max-md:text-base";
+const OK =
+  "border-bp-line hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring";
+const BAD = "border-bp-danger shadow-bp-ring-bad";
+const MONEY = "bp-num text-right";
+const EYE =
+  "bp-focus absolute right-1 top-1/2 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-bp-seg text-bp-faint transition-colors hover:text-bp-text max-md:size-10";
+const ERR = "mb-0 mt-1.5 text-xs font-medium text-bp-danger";
+const HINT = "mb-0 mt-1.5 text-xs text-bp-faint";
 
 const CreateInvestor = () => {
   const { t } = useTranslation("users");
@@ -123,37 +143,33 @@ const CreateInvestor = () => {
   };
 
   const inputCls = (bad?: string) =>
-    `w-full h-10 sm:h-11 pl-10 pr-4 text-sm sm:text-base rounded-lg sm:rounded-xl border ${
-      bad
-        ? "border-red-300 dark:border-red-700 focus:ring-red-500/20 focus:border-red-500"
-        : "border-gray-200 dark:border-gray-700 focus:ring-purple-500/20 focus:border-purple-500"
-    } bg-white dark:bg-[#113049] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`;
+    cx(INPUT, "pr-3.5", bad ? BAD : OK);
 
   return (
     <div>
       {/* Header */}
-      <div className="flex items-center gap-3 mb-4 sm:mb-6">
-        <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/30 flex items-center justify-center">
-          <TrendingUp className="w-5 h-5 text-rose-600 dark:text-rose-400" />
+      <div className="mb-4 flex items-center gap-3">
+        <div className={cx("flex size-11 shrink-0 items-center justify-center rounded-[10px]", TONE_SOFT.rose)}>
+          <TrendingUp className="size-5" />
         </div>
-        <div>
-          <h2 className="text-base sm:text-lg font-bold text-gray-800 dark:text-white">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <h2 className="m-0 text-base font-bold tracking-[-0.01em] text-bp-text">
             {t("investorTitle", "Investor yaratish")}
           </h2>
-          <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+          <p className="m-0 text-[13px] text-bp-muted">
             {t("investorDescription", "Investor va uning boshlang'ich investitsiyasini kiriting")}
           </p>
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         {/* Name */}
         <div>
-          <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-            Ism <span className="text-red-500">*</span>
+          <label className={LABEL}>
+            Ism <span className="text-bp-danger">*</span>
           </label>
           <div className="relative">
-            <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <User className={ICON} />
             <input
               type="text"
               value={formData.name}
@@ -162,16 +178,16 @@ const CreateInvestor = () => {
               placeholder={t("enterName")}
             />
           </div>
-          {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name}</p>}
+          {errors.name && <p className={ERR}>{errors.name}</p>}
         </div>
 
         {/* Phone */}
         <div>
-          <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-            Telefon raqam <span className="text-red-500">*</span>
+          <label className={LABEL}>
+            Telefon raqam <span className="text-bp-danger">*</span>
           </label>
           <div className="relative">
-            <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Phone className={ICON} />
             <input
               type="text"
               value={formData.phone_number}
@@ -181,49 +197,49 @@ const CreateInvestor = () => {
             />
           </div>
           {errors.phone_number && (
-            <p className="text-red-500 text-xs mt-1">{errors.phone_number}</p>
+            <p className={ERR}>{errors.phone_number}</p>
           )}
         </div>
 
         {/* Password */}
         <div>
-          <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-            Parol <span className="text-red-500">*</span>
+          <label className={LABEL}>
+            Parol <span className="text-bp-danger">*</span>
           </label>
           <div className="relative">
-            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Lock className={ICON} />
             <input
               type={showPassword ? "text" : "password"}
               value={formData.password}
               onChange={(e) => setFormData((p) => ({ ...p, password: e.target.value }))}
-              className={`${inputCls(errors.password)} pr-10!`}
+              className={cx(inputCls(errors.password), "pr-10! max-md:pr-12!")}
               placeholder={t("enterPassword")}
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+              className={EYE}
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
           {errors.password && (
-            <p className="text-red-500 text-xs mt-1">{errors.password}</p>
+            <p className={ERR}>{errors.password}</p>
           )}
         </div>
 
         {/* Boshlang'ich kapital */}
         <div>
-          <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+          <label className={LABEL}>
             {t("initialCapital", "Boshlang'ich kapital (so'm)")}
           </label>
           <div className="relative">
-            <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <DollarSign className={ICON} />
             <input
               type="text"
               value={formData.capital}
               onChange={(e) => handleCapitalChange(e.target.value)}
-              className={inputCls()}
+              className={cx(inputCls(), MONEY)}
               placeholder="100,000,000"
             />
           </div>
@@ -231,11 +247,11 @@ const CreateInvestor = () => {
 
         {/* Ulush % */}
         <div>
-          <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+          <label className={LABEL}>
             {t("ownershipPct", "Ulush (%)")}
           </label>
           <div className="relative">
-            <Percent className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Percent className={ICON} />
             <input
               type="number"
               step="0.01"
@@ -248,35 +264,36 @@ const CreateInvestor = () => {
             />
           </div>
           {errors.ownership && (
-            <p className="text-red-500 text-xs mt-1">{errors.ownership}</p>
+            <p className={ERR}>{errors.ownership}</p>
           )}
         </div>
 
         {/* Boshlanish sanasi (backdating) */}
         <div>
-          <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+          <label className={LABEL}>
             {t("startDate", "Boshlanish sanasi")}
           </label>
           <div className="relative">
-            <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 z-10 pointer-events-none" />
+            <Calendar className={cx(ICON, "z-10")} />
             <DatePicker
               value={startDate}
               onChange={(d) => setStartDate(d)}
               format="DD-MM-YYYY"
               placeholder={t("selectDate", "Sanani tanlang")}
-              className="w-full h-10 sm:h-11 pl-10! text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200! dark:border-gray-700! bg-white! dark:bg-[#113049]! dark:[&_.ant-picker-input>input]:text-white! dark:[&_.ant-picker-input>input]:placeholder-gray-400!"
+              className="h-12 w-full rounded-bp-ctl! pl-10! md:h-10 max-md:[&_.ant-picker-input>input]:text-base!"
             />
           </div>
-          <p className="text-xs text-gray-400 mt-1">
+          <p className={HINT}>
             {t("startDateHint", "O'tmish sanani kiriting — tizim o'sha kundan foydani avtomatik hisoblaydi")}
           </p>
         </div>
 
         {/* Submit */}
-        <button
+        <Button
           type="submit"
+          variant="primary"
           disabled={isLoading || createInvestor.isPending}
-          className="w-full h-10 sm:h-11 rounded-lg sm:rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 text-white text-sm sm:text-base font-medium flex items-center justify-center gap-2 shadow-lg shadow-rose-500/25 hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer mt-4 sm:mt-6"
+          className="mt-1 w-full max-md:h-12 max-md:text-[15px]"
         >
           {isLoading || createInvestor.isPending ? (
             <>
@@ -289,7 +306,7 @@ const CreateInvestor = () => {
               <ArrowRight className="w-4 h-4" />
             </>
           )}
-        </button>
+        </Button>
       </form>
     </div>
   );

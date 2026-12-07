@@ -8,9 +8,11 @@ import {
   Unlink,
   MessageSquare,
   XCircle,
+  RefreshCw,
 } from "../../../../shared/ui/icons";
 import { useUser } from "../../../../shared/api/hooks/useRegister";
 import { useApiNotification } from "../../../../shared/hooks/useApiNotification";
+import { Button, TONE_SOFT, cx } from "../../../../shared/ui/bp";
 
 /**
  * MARKET TELEGRAM PANELI (admin ko'radi).
@@ -29,6 +31,15 @@ import { useApiNotification } from "../../../../shared/hooks/useApiNotification"
  * ko'rinadi. Amalda muhimi aynan shu — u bot orqali buyurtma
  * yarata oladimi yoki yo'q.
  */
+
+/* «Okean» bo'laklari (faqat klasslar). */
+const CARD = "rounded-bp-card border border-bp-border bg-bp-card text-bp-text shadow-bp-card";
+const SECTION_LABEL = "m-0 text-xs font-semibold uppercase tracking-[0.04em] text-bp-muted";
+const PILL = "inline-flex h-[26px] shrink-0 items-center gap-1.5 rounded-bp-pill px-2.5 text-xs font-semibold";
+const DATE = "w-[84px] shrink-0 text-right text-xs tabular-nums text-bp-faint max-md:order-[-1]";
+/* antd oynasi: sarlavha va tugmalar chiziq bilan ajraladi; telefonda tugmalar 2 ustun, 48 px. */
+const DLG =
+  "[&_.ant-modal-header]:mb-0! [&_.ant-modal-header]:border-b! [&_.ant-modal-header]:border-bp-border! [&_.ant-modal-header]:pb-4! [&_.ant-modal-body]:pt-4! [&_.ant-modal-footer]:mt-5! [&_.ant-modal-footer]:border-t! [&_.ant-modal-footer]:border-bp-border! [&_.ant-modal-footer]:pt-4! [&_.ant-modal-footer_.ant-btn]:h-10! [&_.ant-modal-footer_.ant-btn]:px-4! [&_.ant-modal-footer_.ant-btn]:font-semibold! max-md:[&_.ant-modal-footer]:grid! max-md:[&_.ant-modal-footer]:grid-cols-2 max-md:[&_.ant-modal-footer]:gap-2.5 max-md:[&_.ant-modal-footer_.ant-btn]:ms-0! max-md:[&_.ant-modal-footer_.ant-btn]:h-12! max-md:[&_.ant-modal-footer_.ant-btn]:w-full!";
 
 const TYPE_LABELS: Record<string, string> = {
   create: "Yangi buyurtma",
@@ -82,17 +93,17 @@ const StatCard = ({
   value: number;
   tone: string;
 }) => (
-  <div className="flex items-center gap-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/40 px-4 py-3">
+  <div className="flex items-center gap-3 rounded-bp-in border border-bp-border bg-bp-strip px-3.5 py-2.5 md:py-3">
     <div
-      className={`w-10 h-10 rounded-lg flex items-center justify-center ${tone}`}
+      className={`flex size-[38px] shrink-0 items-center justify-center rounded-[10px] ${tone}`}
     >
       {icon}
     </div>
-    <div>
-      <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide font-medium">
+    <div className="flex min-w-0 flex-1 items-center justify-between gap-3 md:flex-col md:items-start md:justify-start md:gap-0.5">
+      <p className="m-0 text-xs font-semibold uppercase tracking-[0.02em] text-bp-muted md:tracking-[0.04em]">
         {label}
       </p>
-      <p className="text-xl font-bold text-gray-800 dark:text-white leading-tight">
+      <p className="m-0 text-xl font-bold leading-tight tabular-nums text-bp-text">
         {value}
       </p>
     </div>
@@ -110,7 +121,7 @@ const MarketTelegramPanel = ({ marketId }: { marketId: string }) => {
 
   if (isLoading) {
     return (
-      <div className="bg-white dark:bg-[#0B2233] rounded-2xl shadow-xl p-8 flex justify-center">
+      <div className={cx(CARD, "flex justify-center p-8")}>
         <Spin />
       </div>
     );
@@ -130,118 +141,122 @@ const MarketTelegramPanel = ({ marketId }: { marketId: string }) => {
    */
   if (isError || !ops) {
     return (
-      <div className="bg-white dark:bg-[#0B2233] rounded-2xl shadow-xl p-5 sm:p-6 mb-6">
-        <div className="flex flex-wrap items-center gap-3">
-          <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0" />
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-gray-800 dark:text-white">
+      <div className={cx(CARD, "p-4 md:px-5 md:py-[18px]")}>
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-3">
+          <span className="flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-bp-warn-soft text-bp-warn">
+            <AlertTriangle className="size-[18px]" />
+          </span>
+          <div className="flex min-w-0 flex-[1_1_220px] flex-col gap-[3px]">
+            <p className="m-0 text-sm font-bold text-bp-text">
               Telegram va operatorlar ma'lumoti yuklanmadi
             </p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="m-0 text-[13px] text-bp-muted">
               Bu operator yo'q degani EMAS — so'rov bajarilmadi.
             </p>
           </div>
-          <button
+          <Button
             type="button"
             onClick={() => refetch()}
-            className="px-3 py-1.5 rounded-lg text-sm bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+            variant="secondary"
+            className="max-md:h-11 max-md:w-full"
           >
+            <RefreshCw />
             Qayta urinish
-          </button>
+          </Button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-white dark:bg-[#0B2233] rounded-2xl shadow-xl overflow-hidden mb-6">
-      <div className="px-5 sm:px-6 py-4 border-b border-gray-100 dark:border-gray-800 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500/10 to-blue-500/10 flex items-center justify-center">
-          <Send className="w-5 h-5 text-sky-500" />
+    <div className={cx(CARD, "overflow-hidden")}>
+      <div className="flex items-center gap-3 border-b border-bp-border px-4 py-3.5 md:px-5 md:py-4">
+        <div className={cx("flex size-[38px] shrink-0 items-center justify-center rounded-[10px]", TONE_SOFT.sky)}>
+          <Send className="size-[18px]" />
         </div>
-        <div>
-          <h3 className="text-base font-semibold text-gray-800 dark:text-white">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <h3 className="m-0 text-base font-bold tracking-[-0.02em] text-bp-text">
             Telegram va operatorlar
           </h3>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
+          <p className="m-0 text-[13px] text-bp-muted">
             Operatorlar qanday ulangani va biriktirilgan guruhlar
           </p>
         </div>
       </div>
 
-      <div className="p-5 sm:p-6 space-y-6">
+      <div className="flex flex-col gap-[18px] p-4 md:gap-[22px] md:p-5">
         {/* ── Sonlar ───────────────────────────────────────────── */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 gap-2 md:grid-cols-2 md:gap-2.5 lg:grid-cols-4 lg:gap-3">
           <StatCard
-            icon={<Users className="w-5 h-5 text-indigo-500" />}
+            icon={<Users className="size-[18px]" />}
             label="Jami operator"
             value={ops.total}
-            tone="bg-indigo-500/10"
+            tone={TONE_SOFT.violet}
           />
           <StatCard
-            icon={<Send className="w-5 h-5 text-sky-500" />}
+            icon={<Send className="size-[18px]" />}
             label="Telegram orqali"
             value={ops.telegram}
-            tone="bg-sky-500/10"
+            tone={TONE_SOFT.sky}
           />
           <StatCard
-            icon={<Monitor className="w-5 h-5 text-violet-500" />}
+            icon={<Monitor className="size-[18px]" />}
             label="Faqat platforma"
             value={ops.platform}
-            tone="bg-violet-500/10"
+            tone={TONE_SOFT.violet}
           />
           <StatCard
-            icon={<XCircle className="w-5 h-5 text-amber-500" />}
+            icon={<XCircle className="size-[18px]" />}
             label="Nofaol"
             value={ops.inactive}
-            tone="bg-amber-500/10"
+            tone={TONE_SOFT.amber}
           />
         </div>
 
         {/* ── Operatorlar ro'yxati ─────────────────────────────── */}
-        <div>
-          <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide font-medium mb-2">
+        <div className="flex flex-col gap-2">
+          <p className={SECTION_LABEL}>
             Operatorlar
           </p>
           {ops.items.length === 0 ? (
-            <p className="text-sm text-gray-500 dark:text-gray-400 py-3">
+            <p className="m-0 py-3 text-sm text-bp-muted">
               Bu marketda hali operator yo'q.
             </p>
           ) : (
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
               {ops.items.map((o: Op) => (
                 <div
                   key={o.id}
-                  className="flex flex-wrap items-center gap-3 rounded-lg border border-gray-100 dark:border-gray-800 px-3 py-2.5"
+                  className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-bp-in border border-bp-border px-3.5 py-2.5"
                 >
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-800 dark:text-white truncate">
+                  <div className="flex min-w-0 flex-[1_1_200px] flex-col gap-0.5 max-md:order-[-2] max-md:basis-[calc(100%-96px)]">
+                    <p className="m-0 truncate text-sm font-semibold text-bp-text">
                       {o.name}
                     </p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 font-mono">
+                    <p className="m-0 font-mono text-xs text-bp-muted">
                       {o.phone_number}
                     </p>
                   </div>
                   {o.status !== "active" && (
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 font-medium">
+                    <span className="inline-flex h-[22px] shrink-0 items-center rounded-bp-pill bg-bp-warn-soft px-2 text-xs font-semibold text-bp-warn">
                       Nofaol
                     </span>
                   )}
                   <span
-                    className={`text-xs px-2.5 py-1 rounded-full font-medium flex items-center gap-1.5 ${
+                    className={`${PILL} ${
                       o.has_telegram
-                        ? "bg-sky-500/10 text-sky-600"
-                        : "bg-violet-500/10 text-violet-600"
+                        ? TONE_SOFT.sky
+                        : TONE_SOFT.violet
                     }`}
                   >
                     {o.has_telegram ? (
-                      <Send className="w-3.5 h-3.5" />
+                      <Send className="size-3.5" />
                     ) : (
-                      <Monitor className="w-3.5 h-3.5" />
+                      <Monitor className="size-3.5" />
                     )}
                     {o.has_telegram ? "Telegram" : "Platforma"}
                   </span>
-                  <span className="text-xs text-gray-400 dark:text-gray-500 w-20 text-right">
+                  <span className={DATE}>
                     {fmtDate(o.created_at)}
                   </span>
                 </div>
@@ -251,27 +266,27 @@ const MarketTelegramPanel = ({ marketId }: { marketId: string }) => {
         </div>
 
         {/* ── Ulangan guruhlar ─────────────────────────────────── */}
-        <div>
-          <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide font-medium mb-2">
+        <div className="flex flex-col gap-2">
+          <p className={SECTION_LABEL}>
             Ulangan Telegram guruhlari
           </p>
           {groups.length === 0 ? (
-            <p className="text-sm text-gray-500 dark:text-gray-400 py-3">
+            <p className="m-0 py-3 text-sm text-bp-muted">
               Hech qanday guruh ulanmagan.
             </p>
           ) : (
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
               {groups.map((g) => (
                 <div
                   key={g.id}
-                  className={`flex flex-wrap items-center gap-3 rounded-lg border px-3 py-2.5 ${
+                  className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-bp-in border px-3.5 py-2.5 ${
                     g.is_private_chat
-                      ? "border-red-300 dark:border-red-800 bg-red-500/5"
-                      : "border-gray-100 dark:border-gray-800"
+                      ? "border-bp-danger-line bg-bp-bad-soft"
+                      : "border-bp-border"
                   }`}
                 >
-                  <MessageSquare className="w-4 h-4 text-gray-400 flex-shrink-0" />
-                  <div className="flex-1 min-w-0">
+                  <MessageSquare className="size-4 shrink-0 text-bp-faint max-md:order-[-3]" />
+                  <div className="flex min-w-0 flex-[1_1_220px] flex-col gap-0.5 max-lg:basis-[140px] max-md:order-[-2] max-md:basis-[calc(100%-124px)]">
                     {/*
                       ⚠️ Turi bo'sh qator «eski, ishlatilmaydi» bo'lib
                       KO'RINMASLIGI kerak — u marketning YAGONA bekor
@@ -279,14 +294,14 @@ const MarketTelegramPanel = ({ marketId }: { marketId: string }) => {
                       2 tasi aynan shunday). Shu bois amaldagi holat
                       yoziladi, taxmin emas.
                     */}
-                    <p className="text-sm font-medium text-gray-800 dark:text-white">
+                    <p className="m-0 text-sm font-semibold text-bp-text">
                       {g.group_type
                         ? TYPE_LABELS[g.group_type] || g.group_type
                         : g.receives_cancel
                           ? "Turi belgilanmagan — FAOL bekor qilish kanali"
                           : "Turi belgilanmagan (ishlatilmaydi)"}
                     </p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 font-mono truncate">
+                    <p className="m-0 truncate font-mono text-xs text-bp-muted">
                       {g.group_id}
                     </p>
                   </div>
@@ -299,8 +314,8 @@ const MarketTelegramPanel = ({ marketId }: { marketId: string }) => {
                   */}
                   {g.is_private_chat && (
                     <Tooltip title="Bu guruh emas, shaxsiy chat. Market xabarlari bir odamning shaxsiy chatiga ketyapti — uzib, guruhga qayta ulang.">
-                      <span className="text-xs px-2.5 py-1 rounded-full bg-red-500/10 text-red-600 font-medium flex items-center gap-1.5 cursor-help">
-                        <AlertTriangle className="w-3.5 h-3.5" />
+                      <span className={cx(PILL, "cursor-help bg-bp-bad-soft text-bp-bad")}>
+                        <AlertTriangle className="size-3.5" />
                         Shaxsiy chat
                       </span>
                     </Tooltip>
@@ -314,26 +329,28 @@ const MarketTelegramPanel = ({ marketId }: { marketId: string }) => {
                   */}
                   {g.is_dormant_fallback && (
                     <Tooltip title="Bu qator hozir uxlab turibdi. «Bekor qilish» guruhi uzilsa, xabarlar AVTOMATIK shu yerga oqa boshlaydi.">
-                      <span className="text-xs px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1.5 cursor-help">
-                        <AlertTriangle className="w-3.5 h-3.5" />
+                      <span className={cx(PILL, "cursor-help bg-bp-warn-soft text-bp-warn")}>
+                        <AlertTriangle className="size-3.5" />
                         Zaxira (uyg'onadi)
                       </span>
                     </Tooltip>
                   )}
 
-                  <span className="text-xs text-gray-400 dark:text-gray-500 w-20 text-right">
+                  <span className={DATE}>
                     {fmtDate(g.created_at)}
                   </span>
 
-                  <button
+                  <Button
                     type="button"
                     onClick={() => setToDisconnect(g)}
                     disabled={disconnectMarketTelegram.isPending}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-red-600 bg-red-500/10 hover:bg-red-500/20 transition-colors disabled:opacity-50"
+                    variant="danger"
+                    size="sm"
+                    className="max-md:ml-auto max-md:h-10 max-md:px-3.5"
                   >
-                    <Unlink className="w-4 h-4" />
+                    <Unlink />
                     Uzish
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>
@@ -352,9 +369,20 @@ const MarketTelegramPanel = ({ marketId }: { marketId: string }) => {
         onCancel={() => setToDisconnect(null)}
         okText="Ha, uzilsin"
         cancelText="Bekor qilish"
-        okButtonProps={{ danger: true }}
+        okButtonProps={{ danger: true, icon: <Unlink className="size-4" /> }}
         confirmLoading={disconnectMarketTelegram.isPending}
-        title="Telegram guruh ulanishini uzish"
+        className={DLG}
+        width={560}
+        title={
+          <div className="flex items-center gap-3 pr-8">
+            <span className="flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-bp-bad-soft text-bp-bad">
+              <Unlink className="size-[18px]" />
+            </span>
+            <span className="text-lg font-bold leading-snug text-bp-text">
+              Telegram guruh ulanishini uzish
+            </span>
+          </div>
+        }
         onOk={async () => {
           if (!toDisconnect) return;
           try {
@@ -370,13 +398,13 @@ const MarketTelegramPanel = ({ marketId }: { marketId: string }) => {
           }
         }}
       >
-        <p>
-          <b>{toDisconnect?.group_id}</b> guruhi marketdan uziladi va bu{" "}
+        <p className="m-0 text-sm leading-relaxed text-bp-text">
+          <b className="font-mono">{toDisconnect?.group_id}</b> guruhi marketdan uziladi va bu{" "}
           <b>qaytarib bo'lmaydi</b>.
         </p>
         {toDisconnect?.group_type === "create" && (
           <>
-            <p className="mt-2 text-amber-600 dark:text-amber-400">
+            <p className="m-0 mt-3 rounded-bp-in bg-bp-warn-soft px-3 py-2.5 text-[13px] leading-normal text-bp-warn">
               Bu «yangi buyurtma» guruhi. Uzilgandan keyin buyurtmalar
               Telegramda tasdiq kutmaydi — ular to'g'ridan-to'g'ri ro'yxatga
               tushadi.
@@ -389,7 +417,7 @@ const MarketTelegramPanel = ({ marketId }: { marketId: string }) => {
               Bunday buyurtma default ro'yxatda ham ko'rinmaydi
               (order.service.ts:249-254) — ya'ni jimgina qotib qoladi.
             */}
-            <p className="mt-2 text-red-600 dark:text-red-400">
+            <p className="m-0 mt-3 rounded-bp-in bg-bp-bad-soft px-3 py-2.5 text-[13px] leading-normal text-bp-bad">
               Diqqat: hozir «tasdiq kutilmoqda» holatidagi buyurtmalar bo'lsa,
               guruhdagi tugmalari ishlamay qoladi.
             </p>
@@ -407,7 +435,7 @@ const MarketTelegramPanel = ({ marketId }: { marketId: string }) => {
         */}
         {toDisconnect?.receives_cancel &&
           groups.some((g) => g.is_dormant_fallback) && (
-            <p className="mt-2 text-red-600 dark:text-red-400 font-medium">
+            <p className="m-0 mt-3 rounded-bp-in bg-bp-bad-soft px-3 py-2.5 text-[13px] font-semibold leading-normal text-bp-bad">
               DIQQAT: xabarlar TO'XTAMAYDI. Uzilgandan keyin bekor qilish
               xabarlari eski «turi belgilanmagan» guruhga ketadi:{" "}
               {groups
@@ -420,7 +448,7 @@ const MarketTelegramPanel = ({ marketId }: { marketId: string }) => {
 
         {toDisconnect?.receives_cancel &&
           !groups.some((g) => g.is_dormant_fallback) && (
-            <p className="mt-2 text-red-600 dark:text-red-400 font-medium">
+            <p className="m-0 mt-3 rounded-bp-in bg-bp-bad-soft px-3 py-2.5 text-[13px] font-semibold leading-normal text-bp-bad">
               Bu — marketning YAGONA bekor qilish kanali. Uzilsa, bekor
               qilingan buyurtmalar haqida Telegramda umuman xabar kelmaydi —
               xato ham chiqmaydi.
@@ -434,7 +462,7 @@ const MarketTelegramPanel = ({ marketId }: { marketId: string }) => {
           ishlatilmagan. Admin o'sha matnga ishonib «Yangilash» bosgan
           bo'lsa, marketdagi AMALDAGI tokenni bekor qilardi.
         */}
-        <p className="mt-2">
+        <p className="m-0 mt-3 text-[13px] leading-normal text-bp-muted">
           Qayta ulash uchun market kartasidagi joriy Telegram tokeni yetarli —
           uni qayta yaratish shart emas.
         </p>

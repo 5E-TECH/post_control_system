@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { setUserFilter } from "../../../../shared/lib/features/user-filters";
 import { debounce } from "../../../../shared/helpers/DebounceFunc";
 import type { RootState } from "../../../../app/store";
+import { FIELD } from "../../../../shared/ui/bp";
 
 interface Props {
   placeholder: string;
@@ -45,7 +46,7 @@ const SearchInput: FC<Props> = ({ placeholder, className }) => {
         value={localSearch}
         onChange={handleSearchChange}
         placeholder={placeholder}
-        className={`border border-[#0F223366] placeholder:text-[#0F223366] py-[8px] px-[16px] rounded-md outline-none cursor-pointer dark:border-[#E6F1F738] dark:placeholder:text-[#E6F1F738] ${className}`}
+        className={`${FIELD} ${className}`}
       />
     </div>
   );

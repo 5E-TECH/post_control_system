@@ -23,6 +23,28 @@ import {
 import { useInvestorAdmin } from "../../../../shared/api/hooks/useInvestorAdmin";
 import type { RootState } from "../../../../app/store";
 import { formatMoney, formatMoneyShort, formatNumber } from "../../../investor/components/format";
+import { TONE_SOFT, cx } from "../../../../shared/ui/bp";
+
+/* «Okean» bo'laklari (faqat klasslar). */
+const CARD = "rounded-bp-card border border-bp-border bg-bp-card text-bp-text shadow-bp-card";
+const ACT = "bp-focus flex min-h-11 cursor-pointer items-center gap-2 rounded-bp-ctl border px-3.5 py-1.5 text-left text-[13px] font-semibold transition-[filter] hover:brightness-95 md:min-h-10 [&_svg]:shrink-0";
+const ACT_TONE = (tone: keyof typeof TONE_SOFT) => cx(ACT, "border-transparent", TONE_SOFT[tone]);
+/*
+ * index.css (≤ 900 px) hamma table/th/td ni kartaga aylantiradi. Bu yerda
+ * jadval faqat planshet/kompyuterda (≥ 768) ko'rinadi, telefonda o'z
+ * kartalari bor — shu sabab 768–900 oralig'ida qoida bekor qilinadi.
+ */
+const MD_TR = "max-lg:border-b-0!";
+const MD_TH = "max-lg:table-cell!";
+const MD_TD = "max-lg:table-cell! max-lg:border-b-0! max-lg:text-sm!";
+const TH = cx("py-2.5 pr-2 font-semibold", MD_TH);
+const TH_END = cx("py-2.5 text-right font-semibold", MD_TH);
+const TD = cx("py-[9px]! pr-2! pl-0!", MD_TD);
+const TD_END = cx("py-[9px]! px-0! text-right", MD_TD);
+const LTH = cx("h-10 px-4 font-semibold md:px-5", MD_TH);
+const LTD = cx("px-4! py-[11px]! md:px-5!", MD_TD);
+const TABLE_HEAD = "bg-bp-head text-left text-xs uppercase tracking-[0.02em] text-bp-head-ink";
+const PAGE_BTN = "bp-focus flex size-11 cursor-pointer items-center justify-center rounded-bp-ctl border border-bp-line bg-bp-card text-lg text-bp-text transition-colors hover:border-bp-line-hover disabled:cursor-not-allowed disabled:text-bp-faint disabled:opacity-50 md:size-8 md:rounded-bp-seg md:text-sm";
 
 const fmtDate = (ms?: number) =>
   !ms
@@ -85,30 +107,30 @@ const InvestorEquityPanel = ({ investorUserId }: { investorUserId: string }) => 
   const chartData = days.map((d) => ({ label: d.label, investor: d.investorShare, post: d.postProfit }));
 
   return (
-    <div className="md:col-span-2 lg:col-span-3 flex flex-col gap-4">
+    <div className="flex flex-col gap-3 text-bp-text md:gap-4">
       {/* Header + basis */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center shadow">
-            <TrendingUp className="w-5 h-5 text-white" />
+      <div className="flex flex-col gap-2.5 md:flex-row md:flex-wrap md:items-center md:justify-between">
+        <div className="flex items-center gap-2.5">
+          <div className={cx("flex size-[38px] shrink-0 items-center justify-center rounded-[10px]", TONE_SOFT.rose)}>
+            <TrendingUp className="size-[18px]" />
           </div>
-          <h3 className="text-base font-bold text-gray-800 dark:text-white">
+          <h3 className="m-0 text-base font-bold tracking-[-0.02em] text-bp-text">
             {t("equityTitle", "Investor equity boshqaruvi")}
           </h3>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs text-gray-500 dark:text-gray-400">{t("profitBasis", "Foyda asosi")}:</span>
-          <span className="text-xs font-semibold px-2 py-1 rounded-lg bg-gray-100 dark:bg-[#17384F] text-gray-700 dark:text-gray-200">
+          <span className="text-[13px] text-bp-muted">{t("profitBasis", "Foyda asosi")}:</span>
+          <span className="inline-flex h-[26px] items-center rounded-bp-seg bg-bp-sub px-2.5 text-xs font-semibold text-bp-text">
             {(s.profitBasis ?? "net") === "net" ? t("basisNet", "Sof foyda") : t("basisGross", "Yalpi marja")}
           </span>
           {pending ? (
-            <span className="text-xs px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400">
+            <span className="rounded-bp-seg bg-bp-warn-soft px-2.5 py-1 text-xs font-semibold text-bp-warn">
               ⏳ {pending.requested_basis === "net" ? t("basisNet", "Sof foyda") : t("basisGross", "Yalpi marja")} — {t("awaitingInvestor", "investor tasdig'i kutilmoqda")}
             </span>
           ) : isSuper ? (
             <button
               onClick={() => proposeBasisChange((s.profitBasis ?? "net") === "net" ? "gross" : "net")}
-              className="text-xs px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#123349] transition-colors"
+              className={cx("bp-focus h-10 cursor-pointer rounded-bp-seg px-3 text-[13px] font-semibold transition-[filter] hover:brightness-95 md:h-8", TONE_SOFT.violet)}
             >
               {t("proposeBasisChange", "O'zgartirishni taklif qilish")}
             </button>
@@ -117,55 +139,55 @@ const InvestorEquityPanel = ({ investorUserId }: { investorUserId: string }) => 
       </div>
 
       {/* Hero summary */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <div className="bg-gradient-to-br from-[#0E7490] to-[#0B3B5C] text-white p-5 rounded-2xl shadow-lg">
-          <div className="flex items-center gap-2 opacity-90 text-sm"><PieChart className="w-4 h-4" />{t("ownership", "Ulush")}</div>
-          <p className="text-3xl font-bold mt-1">{s.ownershipPct ?? 0}%</p>
-          <p className="text-sm opacity-80 mt-1">{t("capitalInvested", "Sof kapital")}: {formatMoney(s.capitalInvested)}</p>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <div className="bp-hero flex flex-col gap-1 rounded-bp-card px-4 py-4 shadow-bp-brand md:col-span-2 md:px-5 md:py-[18px] lg:col-span-1">
+          <div className="flex items-center gap-2 text-[13px] text-white/85"><PieChart className="size-[15px]" />{t("ownership", "Ulush")}</div>
+          <p className="m-0 text-[30px] font-extrabold leading-tight tracking-[-0.02em] text-white tabular-nums">{s.ownershipPct ?? 0}%</p>
+          <p className="m-0 text-[13px] text-white/80">{t("capitalInvested", "Sof kapital")}: {formatMoney(s.capitalInvested)}</p>
         </div>
-        <div className="bg-white dark:bg-[#0E2A3E] p-5 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50">
-          <p className="text-xs text-gray-500 dark:text-gray-400">{t("accruedShare", "Hisoblangan foyda")}</p>
-          <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{formatMoney(s.accruedProfitShare)}</p>
-          <p className="text-xs text-gray-400 mt-1">{t("accruedRoi", "ROI")}: {s.accruedRoiPct != null ? `${s.accruedRoiPct}%` : "—"}</p>
+        <div className={cx(CARD, "flex flex-col gap-1 px-4 py-4 md:px-5 md:py-[18px]")}>
+          <p className="m-0 text-xs text-bp-muted">{t("accruedShare", "Hisoblangan foyda")}</p>
+          <p className="m-0 text-[22px] font-bold leading-tight text-bp-ok tabular-nums">{formatMoney(s.accruedProfitShare)}</p>
+          <p className="m-0 text-xs text-bp-faint">{t("accruedRoi", "ROI")}: {s.accruedRoiPct != null ? `${s.accruedRoiPct}%` : "—"}</p>
         </div>
-        <div className="bg-white dark:bg-[#0E2A3E] p-5 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50">
-          <p className="text-xs text-gray-500 dark:text-gray-400">{t("undistributed", "Taqsimlanmagan qoldiq")}</p>
-          <p className="text-2xl font-bold text-gray-800 dark:text-white mt-1">{formatMoney(s.undistributed)}</p>
-          <p className="text-xs text-gray-400 mt-1">{t("totalDistributions", "To'langan")}: {formatMoney(s.distributionsPaid)}</p>
+        <div className={cx(CARD, "flex flex-col gap-1 px-4 py-4 md:px-5 md:py-[18px]")}>
+          <p className="m-0 text-xs text-bp-muted">{t("undistributed", "Taqsimlanmagan qoldiq")}</p>
+          <p className="m-0 text-[22px] font-bold leading-tight text-bp-text tabular-nums">{formatMoney(s.undistributed)}</p>
+          <p className="m-0 text-xs text-bp-faint">{t("totalDistributions", "To'langan")}: {formatMoney(s.distributionsPaid)}</p>
         </div>
       </div>
 
       {/* Amal tugmalari — alohida sahifaga o'tadi */}
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-1 gap-2 md:flex md:flex-wrap">
         {isSuper && (
-          <button onClick={() => go("capital")} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium bg-blue-500 hover:bg-blue-600 text-white transition-colors">
-            <Plus className="w-4 h-4" /> {t("recordCapital", "Kapital kiritish")}
+          <button onClick={() => go("capital")} className={ACT_TONE("blue")}>
+            <Plus className="size-4" /> {t("recordCapital", "Kapital kiritish")}
           </button>
         )}
         {isSuper && (
-          <button onClick={() => go("ownership")} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium bg-emerald-500 hover:bg-emerald-600 text-white transition-colors">
-            <PieChart className="w-4 h-4" /> {t("setOwnership", "Ulush o'rnatish")}
+          <button onClick={() => go("ownership")} className={ACT_TONE("emerald")}>
+            <PieChart className="size-4" /> {t("setOwnership", "Ulush o'rnatish")}
           </button>
         )}
-        <button onClick={() => navigate(`/cashbox/pay-investor?investorId=${investorUserId}`)} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium bg-amber-500 hover:bg-amber-600 text-white transition-colors">
-          <HandCoins className="w-4 h-4" /> {t("payFromCashbox", "Taqsimot to'lash (kassadan)")}
+        <button onClick={() => navigate(`/cashbox/pay-investor?investorId=${investorUserId}`)} className={ACT_TONE("amber")}>
+          <HandCoins className="size-4" /> {t("payFromCashbox", "Taqsimot to'lash (kassadan)")}
         </button>
-        <button onClick={() => go("distribution")} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium bg-white dark:bg-[#0E2A3E] border border-amber-300 dark:border-amber-500/40 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/10 transition-colors" title={t("recordPastDistributionHint", "Avval/tashqi to'langan summani qayd etadi — kassaga tegmaydi")}>
-          <HandCoins className="w-4 h-4" /> {t("recordPastDistribution", "Avval to'langanni qayd etish")}
+        <button onClick={() => go("distribution")} className={cx(ACT, "border-amber-500 bg-bp-card text-amber-700 dark:border-amber-400 dark:text-amber-300")} title={t("recordPastDistributionHint", "Avval/tashqi to'langan summani qayd etadi — kassaga tegmaydi")}>
+          <HandCoins className="size-4" /> {t("recordPastDistribution", "Avval to'langanni qayd etish")}
         </button>
         {isSuper && (
-          <button onClick={() => go("withdrawal")} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium bg-rose-500 hover:bg-rose-600 text-white transition-colors">
-            <MinusCircle className="w-4 h-4" /> {t("recordWithdrawal", "Kapital qaytarish")}
+          <button onClick={() => go("withdrawal")} className={ACT_TONE("rose")}>
+            <MinusCircle className="size-4" /> {t("recordWithdrawal", "Kapital qaytarish")}
           </button>
         )}
       </div>
 
       {/* Kunlik foyda breakdown */}
-      <div className="bg-white dark:bg-[#0E2A3E] p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div className={cx(CARD, "flex flex-col gap-3 p-4 md:gap-3.5 md:px-5 md:py-[18px]")}>
+        <div className="flex flex-col gap-2.5 md:flex-row md:flex-wrap md:items-center md:justify-between">
           <div className="flex items-center gap-2">
-            <CalendarDays className="w-4 h-4 text-violet-500" />
-            <h4 className="font-semibold text-sm text-gray-800 dark:text-white">{t("dailyTitle", "Kunlik foyda")}</h4>
+            <CalendarDays className="size-4 text-bp-brand-ink" />
+            <h4 className="m-0 text-[15px] font-bold text-bp-text">{t("dailyTitle", "Kunlik foyda")}</h4>
           </div>
           <DatePicker.RangePicker
             size="small"
@@ -173,18 +195,18 @@ const InvestorEquityPanel = ({ investorUserId }: { investorUserId: string }) => 
               setFrom(dates?.[0] ? dates[0].format("YYYY-MM-DD") : undefined);
               setTo(dates?.[1] ? dates[1].format("YYYY-MM-DD") : undefined);
             }}
-            className="dark:bg-[#123349]! dark:border-[#1F4A64]!"
+            className="h-11 rounded-bp-ctl! px-3! max-md:w-full md:h-9 [&_.ant-picker-separator]:text-bp-faint! [&_.ant-picker-suffix]:text-bp-faint!"
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3 mb-3">
-          <div className="bg-gray-50 dark:bg-[#17384F] rounded-xl p-3">
-            <p className="text-xs text-gray-500 dark:text-gray-400">{t("postProfit", "Pochta foydasi")} ({t("total", "jami")})</p>
-            <p className="font-bold text-gray-800 dark:text-white">{formatMoney(dailyTotals.postProfit)}</p>
+        <div className="grid grid-cols-2 gap-2.5">
+          <div className="flex flex-col gap-1 rounded-bp-in border border-bp-border bg-bp-strip px-3.5 py-3">
+            <p className="m-0 text-xs text-bp-muted">{t("postProfit", "Pochta foydasi")} ({t("total", "jami")})</p>
+            <p className="m-0 text-[15px] font-bold text-bp-text tabular-nums">{formatMoney(dailyTotals.postProfit)}</p>
           </div>
-          <div className="bg-emerald-50 dark:bg-emerald-500/10 rounded-xl p-3">
-            <p className="text-xs text-gray-500 dark:text-gray-400">{t("investorShare", "Investor foydasi")} ({t("total", "jami")})</p>
-            <p className="font-bold text-emerald-600 dark:text-emerald-400">{formatMoney(dailyTotals.investorShare)}</p>
+          <div className="flex flex-col gap-1 rounded-bp-in bg-bp-ok-soft px-3.5 py-3">
+            <p className="m-0 text-xs text-bp-muted">{t("investorShare", "Investor foydasi")} ({t("total", "jami")})</p>
+            <p className="m-0 text-[15px] font-bold text-bp-ok tabular-nums">{formatMoney(dailyTotals.investorShare)}</p>
           </div>
         </div>
 
@@ -192,8 +214,8 @@ const InvestorEquityPanel = ({ investorUserId }: { investorUserId: string }) => 
           <ResponsiveContainer width="100%" height={160}>
             <BarChart data={chartData} margin={{ top: 5, right: 5, left: 0, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#8884aa22" />
-              <XAxis dataKey="label" tick={{ fontSize: 10 }} stroke="#9ca3af" />
-              <YAxis tickFormatter={(v) => formatMoneyShort(v)} tick={{ fontSize: 10 }} stroke="#9ca3af" width={44} />
+              <XAxis dataKey="label" tick={{ fontSize: 12 }} stroke="#9ca3af" />
+              <YAxis tickFormatter={(v) => formatMoneyShort(v)} tick={{ fontSize: 12 }} stroke="#9ca3af" width={48} />
               <Tooltip formatter={(v: any, n: string) => [formatMoney(v), n === "investor" ? t("investorShare", "Investor foydasi") : t("postProfit", "Pochta foydasi")]}
                 contentStyle={{ borderRadius: 10, border: "none", background: "#0E2A3E", color: "#fff", fontSize: 12 }} />
               <Bar dataKey="post" fill="#0E749055" radius={[3, 3, 0, 0]} />
@@ -203,68 +225,102 @@ const InvestorEquityPanel = ({ investorUserId }: { investorUserId: string }) => 
         )}
 
         {dailyLoading ? (
-          <p className="text-sm text-gray-400 py-4 text-center">…</p>
+          <p className="m-0 py-4 text-center text-sm text-bp-faint">…</p>
         ) : days.length === 0 ? (
-          <p className="text-sm text-gray-400 py-4 text-center">{t("noData", "Ma'lumot yo'q")}</p>
+          <p className="m-0 py-4 text-center text-sm text-bp-faint">{t("noData", "Ma'lumot yo'q")}</p>
         ) : (
-          <div className="overflow-x-auto mt-2 max-h-72 overflow-y-auto">
-            <table className="w-full text-sm">
-              <thead className="sticky top-0 bg-white dark:bg-[#0E2A3E]">
-                <tr className="text-left text-gray-400 border-b border-gray-100 dark:border-[#17384F]">
-                  <th className="py-2 pr-2">{t("date", "Sana")}</th>
-                  <th className="py-2 pr-2">{t("orders", "Buyurtma")}</th>
-                  <th className="py-2 pr-2">{t("postProfit", "Pochta foydasi")}</th>
-                  <th className="py-2 pr-2">{t("ownership", "Ulush")}</th>
-                  <th className="py-2 text-right">{t("investorShare", "Investor foydasi")}</th>
+          <div className="max-h-72 overflow-x-auto overflow-y-auto border-t border-bp-border">
+            <table className="w-full border-collapse text-sm tabular-nums max-md:hidden">
+              <thead className="sticky top-0 bg-bp-card">
+                <tr className={cx("text-left text-xs uppercase tracking-[0.02em] text-bp-head-ink", MD_TR)}>
+                  <th className={TH}>{t("date", "Sana")}</th>
+                  <th className={TH}>{t("orders", "Buyurtma")}</th>
+                  <th className={TH}>{t("postProfit", "Pochta foydasi")}</th>
+                  <th className={TH}>{t("ownership", "Ulush")}</th>
+                  <th className={TH_END}>{t("investorShare", "Investor foydasi")}</th>
                 </tr>
               </thead>
               <tbody>
                 {days.map((d) => (
-                  <tr key={d.date} className="border-b border-gray-50 dark:border-[#17384F] last:border-0">
-                    <td className="py-2 pr-2 text-gray-600 dark:text-gray-300">{d.date}</td>
-                    <td className="py-2 pr-2 text-gray-500">{formatNumber(d.ordersCount)}</td>
-                    <td className="py-2 pr-2 text-gray-700 dark:text-gray-200">{formatMoney(d.postProfit)}</td>
-                    <td className="py-2 pr-2 text-gray-500">{d.ownershipPct}%</td>
-                    <td className="py-2 text-right font-semibold text-emerald-600 dark:text-emerald-400">{formatMoney(d.investorShare)}</td>
+                  <tr key={d.date} className={cx("border-t border-bp-border", MD_TR)}>
+                    <td className={cx(TD, "text-bp-muted!")}>{d.date}</td>
+                    <td className={cx(TD, "text-bp-muted!")}>{formatNumber(d.ordersCount)}</td>
+                    <td className={cx(TD, "text-bp-text!")}>{formatMoney(d.postProfit)}</td>
+                    <td className={cx(TD, "text-bp-muted!")}>{d.ownershipPct}%</td>
+                    <td className={cx(TD_END, "font-semibold text-bp-ok!")}>{formatMoney(d.investorShare)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
+
+            {/* Telefon: o'sha kunlar qatorlarda (dizayn «UserProfileInvestorMob») */}
+            <div className="flex flex-col md:hidden">
+              {days.map((d) => (
+                <div key={d.date} className="flex items-center justify-between gap-2.5 border-t border-bp-border py-2.5 tabular-nums first:border-t-0">
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <p className="m-0 text-sm font-bold text-bp-text">{d.date}</p>
+                    <p className="m-0 text-xs text-bp-muted">
+                      {t("orders", "Buyurtma")}: {formatNumber(d.ordersCount)} · {t("ownership", "Ulush")}: {d.ownershipPct}%
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end gap-0.5">
+                    <p className="m-0 text-sm font-bold text-bp-ok">{formatMoney(d.investorShare)}</p>
+                    <p className="m-0 text-xs text-bp-muted">{formatMoney(d.postProfit)}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </div>
 
       {/* Ledger tarixi */}
       {items.length > 0 && (
-        <div className="bg-white dark:bg-[#0E2A3E] p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50">
-          <h4 className="font-semibold text-sm text-gray-800 dark:text-white mb-3">{t("ledgerHistory", "Ledger tarixi")}</h4>
+        <div className={cx(CARD, "overflow-hidden")}>
+          <h4 className="m-0 border-b border-bp-border px-4 py-3.5 text-[15px] font-bold text-bp-text md:px-5 md:py-4">{t("ledgerHistory", "Ledger tarixi")}</h4>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full border-collapse text-sm tabular-nums max-md:hidden">
               <thead>
-                <tr className="text-left text-gray-400 border-b border-gray-100 dark:border-[#17384F]">
-                  <th className="py-2 pr-2">{t("date", "Sana")}</th>
-                  <th className="py-2 pr-2">{t("type", "Tur")}</th>
-                  <th className="py-2 pr-2">{t("amount", "Miqdor")}</th>
-                  <th className="py-2">{t("note", "Izoh")}</th>
+                <tr className={cx(TABLE_HEAD, MD_TR)}>
+                  <th className={LTH}>{t("date", "Sana")}</th>
+                  <th className={LTH}>{t("type", "Tur")}</th>
+                  <th className={LTH}>{t("amount", "Miqdor")}</th>
+                  <th className={LTH}>{t("note", "Izoh")}</th>
                 </tr>
               </thead>
               <tbody>
                 {items.map((e: any, i: number) => (
-                  <tr key={`${i}-${e.type}-${e.occurred_at}`} className="border-b border-gray-50 dark:border-[#17384F] last:border-0">
-                    <td className="py-2 pr-2 text-gray-600 dark:text-gray-300">{fmtDate(e.occurred_at)}</td>
-                    <td className="py-2 pr-2"><span className="px-2 py-0.5 rounded-full text-xs bg-gray-100 dark:bg-[#17384F] text-gray-600 dark:text-gray-300">{typeLabel[e.type] ?? e.type}</span></td>
-                    <td className="py-2 pr-2 font-medium text-gray-700 dark:text-gray-200">{e.type === "stake" && e.ownershipBps != null ? `${(e.ownershipBps / 100).toFixed(2)}%` : formatMoney(e.amount)}</td>
-                    <td className="py-2 text-gray-500 dark:text-gray-400">{e.note || "—"}</td>
+                  <tr key={`${i}-${e.type}-${e.occurred_at}`} className={cx("border-t border-bp-border", MD_TR)}>
+                    <td className={cx(LTD, "text-bp-muted!")}>{fmtDate(e.occurred_at)}</td>
+                    <td className={LTD}><span className="inline-flex h-[22px] items-center whitespace-nowrap rounded-bp-pill bg-bp-sub px-2.5 text-xs font-semibold text-bp-muted">{typeLabel[e.type] ?? e.type}</span></td>
+                    <td className={cx(LTD, "font-semibold text-bp-text!")}>{e.type === "stake" && e.ownershipBps != null ? `${(e.ownershipBps / 100).toFixed(2)}%` : formatMoney(e.amount)}</td>
+                    <td className={cx(LTD, "text-bp-muted!")}>{e.note || "—"}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
+
+            {/* Telefon: o'sha yozuvlar kartalarda (dizayn «UserProfileInvestorMob») */}
+            <div className="flex flex-col md:hidden">
+              {items.map((e: (typeof items)[number], i: number) => (
+                <div key={`${i}-${e.type}-${e.occurred_at}`} className="flex flex-col gap-1.5 border-t border-bp-border px-4 py-3 tabular-nums first:border-t-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex h-[22px] items-center whitespace-nowrap rounded-bp-pill bg-bp-sub px-2.5 text-xs font-semibold text-bp-muted">{typeLabel[e.type] ?? e.type}</span>
+                    <b className="text-[15px] text-bp-text">{e.type === "stake" && e.ownershipBps != null ? `${(e.ownershipBps / 100).toFixed(2)}%` : formatMoney(e.amount)}</b>
+                  </div>
+                  <div className="flex justify-between gap-2 text-[13px] text-bp-muted">
+                    <span className="min-w-0">{e.note || "—"}</span>
+                    <span className="shrink-0">{fmtDate(e.occurred_at)}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
           {totalPages > 1 && (
-            <div className="flex items-center justify-end gap-2 mt-3 text-sm">
-              <button disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="px-3 py-1 rounded-lg bg-gray-100 dark:bg-[#17384F] disabled:opacity-40">‹</button>
-              <span className="text-gray-500 dark:text-gray-400">{page} / {totalPages}</span>
-              <button disabled={page >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="px-3 py-1 rounded-lg bg-gray-100 dark:bg-[#17384F] disabled:opacity-40">›</button>
+            <div className="flex items-center justify-center gap-3 border-t border-bp-border px-4 py-3 text-[13px] md:justify-end md:gap-2 md:px-5">
+              <button disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className={PAGE_BTN}>‹</button>
+              <span className="text-bp-muted tabular-nums">{page} / {totalPages}</span>
+              <button disabled={page >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className={PAGE_BTN}>›</button>
             </div>
           )}
         </div>
