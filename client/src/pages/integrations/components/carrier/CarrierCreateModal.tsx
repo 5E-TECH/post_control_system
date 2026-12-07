@@ -137,6 +137,7 @@ export const CarrierCreateModal = ({ open, accounts, onClose, onCreated }: Props
         layout="vertical"
         onFinish={onFinish}
         requiredMark={false}
+        size="large"
         // Oyna yopilganda (destroyOnHidden) qiymatlar ham tozalanadi.
         clearOnDestroy
       >
@@ -183,14 +184,14 @@ export const CarrierCreateModal = ({ open, accounts, onClose, onCreated }: Props
                     <span
                       className={
                         reason
-                          ? "block truncate text-black/25 dark:text-white/45"
+                          ? "block truncate text-bp-dis-fg"
                           : "block truncate"
                       }
                     >
                       {opt.data.label as string}
                     </span>
                     {reason && (
-                      <span className="block text-xs leading-5 text-orange-700 dark:text-orange-300">
+                      <span className="block text-xs leading-5 text-bp-warn">
                         {reason}
                       </span>
                     )}
@@ -201,7 +202,7 @@ export const CarrierCreateModal = ({ open, accounts, onClose, onCreated }: Props
             popupRender={(menu) => (
               <>
                 {menu}
-                <div className="mt-1 border-t border-gray-100 px-3 pb-1 pt-1.5 text-xs leading-5 text-gray-500 dark:border-gray-700 dark:text-gray-400">
+                <div className="mt-1 border-t border-bp-border px-3 pb-1 pt-2 text-xs leading-5 text-bp-muted">
                   {DROPDOWN_FOOTER}
                 </div>
               </>

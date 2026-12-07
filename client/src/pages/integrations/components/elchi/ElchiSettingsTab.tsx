@@ -11,7 +11,6 @@ import {
   Spin,
   Switch,
   Table,
-  Tag,
   Tooltip,
   message,
 } from "antd";
@@ -25,6 +24,8 @@ import {
   Truck,
   Webhook,
 } from "../../../../shared/ui/icons";
+import { Pill } from "../../../../shared/ui/bp";
+import { dataCell } from "../carrier/carrierLib";
 import {
   useElchiConfig,
   type ElchiDistrictMapRow,
@@ -333,8 +334,8 @@ export const ElchiSettingsTab = () => {
   }
 
   return (
-    <div className="space-y-4">
-      <Form form={form} layout="vertical" onFinish={onFinish}>
+    <div className="flex flex-col gap-3.5">
+      <Form form={form} layout="vertical" onFinish={onFinish} size="large">
         {/* ═══════ ULANISH ═══════ */}
         <Card
           title={
@@ -344,6 +345,7 @@ export const ElchiSettingsTab = () => {
           }
           extra={
             <Button
+              size="middle"
               icon={<PlugZap className="w-4 h-4" />}
               loading={testConnection.isPending}
               onClick={handleTest}
@@ -352,7 +354,7 @@ export const ElchiSettingsTab = () => {
             </Button>
           }
         >
-          <div className="grid md:grid-cols-2 gap-x-4">
+          <div className="grid gap-x-4 md:grid-cols-2">
             <Form.Item
               name="api_base_url"
               label="Elchi API manzili"
@@ -377,9 +379,9 @@ export const ElchiSettingsTab = () => {
               label={
                 <span className="flex items-center gap-2">
                   <KeyRound className="w-4 h-4" /> API kalit (X-Api-Key)
-                  <Tag color={config?.api_key_set ? "green" : "red"}>
+                  <Pill tone={config?.api_key_set ? "green" : "red"}>
                     {config?.api_key_set ? "kiritilgan" : "yo'q"}
-                  </Tag>
+                  </Pill>
                 </span>
               }
             >
@@ -398,9 +400,9 @@ export const ElchiSettingsTab = () => {
               label={
                 <span className="flex items-center gap-2">
                   <Webhook className="w-4 h-4" /> Webhook sekreti
-                  <Tag color={config?.webhook_secret_set ? "green" : "red"}>
+                  <Pill tone={config?.webhook_secret_set ? "green" : "red"}>
                     {config?.webhook_secret_set ? "kiritilgan" : "yo'q"}
-                  </Tag>
+                  </Pill>
                 </span>
               }
             >
@@ -420,15 +422,15 @@ export const ElchiSettingsTab = () => {
                 <Tooltip title="Kalit almashtirilganda eski sekret bilan imzolangan webhooklar ham qabul qilinsin — Elchi tomonidagi navbat bo'shaguncha.">
                   <span className="cursor-help flex items-center gap-2">
                     Oldingi sekret (rotatsiya oynasi)
-                    <Tag
-                      color={
-                        config?.webhook_secret_previous_set ? "blue" : "default"
+                    <Pill
+                      tone={
+                        config?.webhook_secret_previous_set ? "blue" : "neutral"
                       }
                     >
                       {config?.webhook_secret_previous_set
                         ? "faol"
                         : "ishlatilmayapti"}
-                    </Tag>
+                    </Pill>
                   </span>
                 </Tooltip>
               }
@@ -440,9 +442,9 @@ export const ElchiSettingsTab = () => {
             </Form.Item>
           </div>
 
-          <Divider className="!my-3" />
+          <Divider className="!mt-1 !mb-4 !border-bp-border" />
 
-          <div className="grid md:grid-cols-3 gap-4">
+          <div className="grid gap-x-4 md:grid-cols-3">
             <Form.Item
               name="is_active"
               label="MASTER kalit"
@@ -493,10 +495,10 @@ export const ElchiSettingsTab = () => {
         }
       >
         {linkedCourier ? (
-          <div className="flex items-center gap-3">
-            <Tag color="purple">ELCHI</Tag>
-            <span className="font-semibold">{linkedCourier.name}</span>
-            <span className="text-gray-500">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+            <Pill tone="violet">ELCHI</Pill>
+            <span className="font-semibold text-bp-text">{linkedCourier.name}</span>
+            <span className="tabular-nums text-bp-muted">
               {linkedCourier.phone_number ?? "telefon yo'q"}
             </span>
           </div>
@@ -508,7 +510,7 @@ export const ElchiSettingsTab = () => {
             description="Operator pochtani Elchi'ga jo'natish uchun kuryer ro'yxatidan aynan shu kuryerni tanlaydi. Biriktirilmasa Elchi'ga hech narsa jo'natib bo'lmaydi."
           />
         )}
-        <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
+        <p className="m-0 mt-3.5 text-xs leading-normal text-bp-muted">
           ⚠️ Kuryer tarifi Elchi tomonidagi BeePost market tarifi bilan{" "}
           <b>teng</b> bo'lishi shart. Aks holda PCS bir summani, Elchi
           boshqasini ushlab qoladi va ikki daftar ajraladi. Tenglikni "Umumiy
@@ -519,16 +521,16 @@ export const ElchiSettingsTab = () => {
       {/* ═══════ DARVOZA — VILOYATLAR ═══════ */}
       <Card
         title={
-          <span className="flex items-center gap-2">
+          <span className="flex flex-wrap items-center gap-2">
             <Globe2 className="w-4 h-4" /> Viloyatlar — darvoza
-            <Tag color={openRegionCount > 0 ? "green" : "red"}>
+            <Pill tone={openRegionCount > 0 ? "green" : "red"} className="tabular-nums">
               to'liq ochiq: {openRegionCount} / {regions.length}
-            </Tag>
+            </Pill>
           </span>
         }
       >
         <Alert
-          className="mb-3"
+          className="!mb-3.5"
           type="info"
           showIcon
           message="Elchi — BeePost uchun super kuryer"
@@ -540,105 +542,117 @@ export const ElchiSettingsTab = () => {
           }
         />
 
-        <Table<ElchiRegionGateRow>
-          rowKey="region_id"
-          size="small"
-          loading={regionsQuery.isLoading}
-          dataSource={regions}
-          pagination={false}
-          columns={[
-            {
-              title: "Viloyat",
-              dataIndex: "region_name",
-              render: (v: string) => <span className="font-medium">{v}</span>,
-            },
-            {
-              title: "Tumanlar",
-              width: 190,
-              render: (_: unknown, r) => (
-                <span className="text-xs">
-                  <b>{r.enabled}</b> ochiq / {r.mapped} moslangan / {r.total}{" "}
-                  jami
-                </span>
-              ),
-            },
-            {
-              title: "Holat",
-              width: 190,
-              render: (_: unknown, r) => {
-                if (r.fully_open) {
-                  return <Tag color="green">butun viloyat jo'natiladi</Tag>;
-                }
-                if (r.enabled === 0) {
-                  return <Tag>yopiq</Tag>;
-                }
-                // Qisman ochiq — eng xavfli holat, chunki operator "ochiq"
-                // deb o'ylaydi-yu, pochta blokka uriladi.
-                return (
-                  <Tag color="orange">
-                    qisman — {r.total - r.enabled} ta tuman to'sadi
-                  </Tag>
-                );
+        <div className="md:overflow-x-auto">
+          <Table<ElchiRegionGateRow>
+            rowKey="region_id"
+            size="small"
+            loading={regionsQuery.isLoading}
+            dataSource={regions}
+            pagination={false}
+            columns={[
+              {
+                title: "Viloyat",
+                dataIndex: "region_name",
+                onCell: dataCell("Viloyat"),
+                render: (v: string) => <span className="font-semibold text-bp-text">{v}</span>,
               },
-            },
-            {
-              title: "Moslanmagan",
-              dataIndex: "unmapped_names",
-              render: (names: string[]) =>
-                names.length ? (
-                  <Tooltip title={names.join(", ")}>
-                    <Tag color="orange">{names.length} ta</Tag>
-                  </Tooltip>
-                ) : (
-                  <span className="text-xs text-gray-400">—</span>
+              {
+                title: "Tumanlar",
+                width: 190,
+                onCell: dataCell("Tumanlar"),
+                render: (_: unknown, r) => (
+                  <span className="text-xs tabular-nums">
+                    <b>{r.enabled}</b> ochiq / {r.mapped} moslangan / {r.total}{" "}
+                    jami
+                  </span>
                 ),
-            },
-            {
-              title: "Darvoza",
-              width: 130,
-              render: (_: unknown, r) => (
-                <Tooltip
-                  title={
-                    r.mapped === 0
-                      ? "Viloyatda moslangan tuman yo'q — avval SOATO bo'yicha moslang"
-                      : undefined
+              },
+              {
+                title: "Holat",
+                width: 190,
+                onCell: dataCell("Holat"),
+                render: (_: unknown, r) => {
+                  if (r.fully_open) {
+                    return <Pill tone="green">butun viloyat jo'natiladi</Pill>;
                   }
-                >
-                  <Switch
-                    checked={r.enabled > 0}
-                    disabled={r.mapped === 0 || setRegionGate.isPending}
-                    onChange={(next) => handleRegionGate(r, next)}
-                    checkedChildren="ruxsat"
-                    unCheckedChildren="yopiq"
-                  />
-                </Tooltip>
-              ),
-            },
-          ]}
-        />
+                  if (r.enabled === 0) {
+                    return <Pill tone="neutral">yopiq</Pill>;
+                  }
+                  // Qisman ochiq — eng xavfli holat, chunki operator "ochiq"
+                  // deb o'ylaydi-yu, pochta blokka uriladi.
+                  return (
+                    <Pill tone="orange">
+                      qisman — {r.total - r.enabled} ta tuman to'sadi
+                    </Pill>
+                  );
+                },
+              },
+              {
+                title: "Moslanmagan",
+                dataIndex: "unmapped_names",
+                onCell: dataCell("Moslanmagan"),
+                render: (names: string[]) =>
+                  names.length ? (
+                    <Tooltip title={names.join(", ")}>
+                      <span className="inline-flex">
+                        <Pill tone="orange">{names.length} ta</Pill>
+                      </span>
+                    </Tooltip>
+                  ) : (
+                    <span className="text-xs text-bp-faint">—</span>
+                  ),
+              },
+              {
+                title: "Darvoza",
+                width: 130,
+                onCell: dataCell("Darvoza"),
+                render: (_: unknown, r) => (
+                  <Tooltip
+                    title={
+                      r.mapped === 0
+                        ? "Viloyatda moslangan tuman yo'q — avval SOATO bo'yicha moslang"
+                        : undefined
+                    }
+                  >
+                    <Switch
+                      checked={r.enabled > 0}
+                      disabled={r.mapped === 0 || setRegionGate.isPending}
+                      onChange={(next) => handleRegionGate(r, next)}
+                      checkedChildren="ruxsat"
+                      unCheckedChildren="yopiq"
+                    />
+                  </Tooltip>
+                ),
+              },
+            ]}
+          />
+        </div>
       </Card>
 
       {/* ═══════ DARVOZA ═══════ */}
       <Card
         title={
-          <span className="flex items-center gap-2">
+          <span className="flex flex-wrap items-center gap-2">
             <MapPin className="w-4 h-4" /> Tumanlar — nozik sozlash
-            <Tag color={enabledCount > 0 ? "green" : "red"}>
+            <Pill tone={enabledCount > 0 ? "green" : "red"} className="tabular-nums">
               ruxsat berilgan: {enabledCount}
-            </Tag>
+            </Pill>
             {unmappedCount > 0 && (
-              <Tag color="orange">moslanmagan: {unmappedCount}</Tag>
+              <Pill tone="orange" className="tabular-nums">
+                moslanmagan: {unmappedCount}
+              </Pill>
             )}
           </span>
         }
+        classNames={{ extra: "max-md:!w-full" }}
         extra={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Input.Search
               allowClear
               placeholder="Tuman yoki SOATO"
               value={districtSearch}
               onChange={(e) => setDistrictSearch(e.target.value)}
-              style={{ width: 220 }}
+              className="min-w-0 basis-full md:!w-[220px] md:basis-auto"
             />
             <Button
               icon={<RefreshCcwDot className="w-4 h-4" />}
@@ -665,79 +679,86 @@ export const ElchiSettingsTab = () => {
         }
       >
         <Alert
-          className="mb-3"
+          className="!mb-3.5"
           type="info"
           showIcon
           message="Bu jadval faqat MOSLANGAN tumanlarni ko'rsatadi"
           description="Viloyatni butunligicha ochish uchun yuqoridagi jadvaldan foydalaning — bu yer alohida tumanni yoqish/o'chirish uchun. Moslanmagan tumanlar bu ro'yxatda YO'Q; ular yuqorida \u201cMoslanmagan\u201d ustunida ko'rinadi. \u201cSOATO bo'yicha moslash\u201d tugmasi darvozani OCHMAYDI."
         />
 
-        <Table<ElchiDistrictMapRow>
-          rowKey="id"
-          size="small"
-          loading={districtsQuery.isLoading}
-          dataSource={filteredDistricts}
-          pagination={{ pageSize: 20, showSizeChanger: false }}
-          columns={[
-            {
-              title: "Tuman",
-              dataIndex: ["district", "name"],
-              render: (_: unknown, r) => r.district?.name ?? r.district_id,
-            },
-            {
-              title: "SOATO",
-              dataIndex: "sato_code",
-              width: 120,
-              render: (v: string | null) => (
-                <span className="font-mono text-xs">{v ?? "—"}</span>
-              ),
-            },
-            {
-              title: "Elchi tumani",
-              dataIndex: "elchi_district_id",
-              width: 160,
-              render: (v: string | null, r) =>
-                v ? (
-                  <Tag color={r.matched_automatically ? "blue" : "purple"}>
-                    {r.matched_automatically ? "avto" : "qo'lda"}
-                  </Tag>
-                ) : (
-                  <Tag color="red">moslanmagan</Tag>
+        <div className="md:overflow-x-auto">
+          <Table<ElchiDistrictMapRow>
+            rowKey="id"
+            size="small"
+            loading={districtsQuery.isLoading}
+            dataSource={filteredDistricts}
+            pagination={{ pageSize: 20, showSizeChanger: false }}
+            columns={[
+              {
+                title: "Tuman",
+                dataIndex: ["district", "name"],
+                onCell: dataCell("Tuman"),
+                render: (_: unknown, r) => r.district?.name ?? r.district_id,
+              },
+              {
+                title: "SOATO",
+                dataIndex: "sato_code",
+                width: 120,
+                onCell: dataCell("SOATO"),
+                render: (v: string | null) => (
+                  <span className="font-mono text-xs text-bp-text">{v ?? "—"}</span>
                 ),
-            },
-            {
-              title: "Moslash",
-              width: 110,
-              render: (_: unknown, r) => (
-                <Button size="small" onClick={() => openMapping(r)}>
-                  {r.elchi_district_id ? "o'zgartirish" : "qo'lda"}
-                </Button>
-              ),
-            },
-            {
-              title: "Darvoza",
-              dataIndex: "is_enabled",
-              width: 120,
-              render: (v: boolean, r) => (
-                <Tooltip
-                  title={
-                    r.elchi_district_id
-                      ? undefined
-                      : "Avval SOATO bo'yicha moslanishi kerak"
-                  }
-                >
-                  <Switch
-                    checked={v}
-                    disabled={!r.elchi_district_id || setDistrictGate.isPending}
-                    onChange={(next) => handleGate(r, next)}
-                    checkedChildren="ruxsat"
-                    unCheckedChildren="yopiq"
-                  />
-                </Tooltip>
-              ),
-            },
-          ]}
-        />
+              },
+              {
+                title: "Elchi tumani",
+                dataIndex: "elchi_district_id",
+                width: 160,
+                onCell: dataCell("Elchi tumani"),
+                render: (v: string | null, r) =>
+                  v ? (
+                    <Pill tone={r.matched_automatically ? "blue" : "violet"}>
+                      {r.matched_automatically ? "avto" : "qo'lda"}
+                    </Pill>
+                  ) : (
+                    <Pill tone="red">moslanmagan</Pill>
+                  ),
+              },
+              {
+                title: "Moslash",
+                width: 110,
+                onCell: dataCell("Moslash"),
+                render: (_: unknown, r) => (
+                  <Button size="small" onClick={() => openMapping(r)}>
+                    {r.elchi_district_id ? "o'zgartirish" : "qo'lda"}
+                  </Button>
+                ),
+              },
+              {
+                title: "Darvoza",
+                dataIndex: "is_enabled",
+                width: 120,
+                onCell: dataCell("Darvoza"),
+                render: (v: boolean, r) => (
+                  <Tooltip
+                    title={
+                      r.elchi_district_id
+                        ? undefined
+                        : "Avval SOATO bo'yicha moslanishi kerak"
+                    }
+                  >
+                    <Switch
+                      checked={v}
+                      disabled={!r.elchi_district_id || setDistrictGate.isPending}
+                      onChange={(next) => handleGate(r, next)}
+                      checkedChildren="ruxsat"
+                      unCheckedChildren="yopiq"
+                    />
+                  </Tooltip>
+                ),
+              },
+            ]}
+          />
+        </div>
       </Card>
 
       {/* ═══════ QO'LDA MOSLASH OYNASI ═══════ */}
@@ -755,7 +776,7 @@ export const ElchiSettingsTab = () => {
         destroyOnClose
       >
         <Alert
-          className="mb-3"
+          className="!mb-3.5"
           type="info"
           showIcon
           message="Moslash DARVOZANI OCHMAYDI"
@@ -763,6 +784,7 @@ export const ElchiSettingsTab = () => {
         />
         <Select
           className="w-full"
+          size="large"
           showSearch
           placeholder="Elchi tumanini tanlang"
           loading={remoteDistricts.isFetching}
@@ -784,7 +806,7 @@ export const ElchiSettingsTab = () => {
         />
         {remoteDistricts.isError && (
           <Alert
-            className="mt-3"
+            className="!mt-3.5"
             type="error"
             showIcon
             message="Elchi tumanlarini olib bo'lmadi"
@@ -807,12 +829,13 @@ export const ElchiSettingsTab = () => {
           loading: bindCourier.isPending,
         }}
       >
-        <p className="text-sm text-gray-500 mb-3">
-          Bir vaqtda faqat <b>bitta</b> Elchi vakili bo'ladi — yangisini
+        <p className="m-0 mb-3.5 text-[13px] leading-normal text-bp-muted">
+          Bir vaqtda faqat <b className="text-bp-text">bitta</b> Elchi vakili bo'ladi — yangisini
           tanlasangiz eskisi bo'shaydi.
         </p>
         <Select
           className="w-full"
+          size="large"
           showSearch
           optionFilterProp="label"
           placeholder="Kuryerni tanlang"

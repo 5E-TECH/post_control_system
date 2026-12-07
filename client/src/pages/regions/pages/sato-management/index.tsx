@@ -5,9 +5,7 @@ import type { RootState } from "../../../../app/store";
 import { buildAdminPath } from "../../../../shared/const";
 import {
   Button,
-  Card,
   Table,
-  Tag,
   Modal,
   Input,
   Tabs,
@@ -33,7 +31,10 @@ import {
   ChevronRight,
   ChevronLeft,
   Clipboard,
+  Hash,
+  AlertCircle,
 } from "../../../../shared/ui/icons";
+import { Button as BpButton, Pill, cx } from "../../../../shared/ui/bp";
 import {
   DragDropContext,
   Droppable,
@@ -94,6 +95,78 @@ interface RegionType {
   name: string;
   assignedDistricts: DistrictType[];
 }
+
+/* ------------------------------------------------------------------ «Okean» klasslari */
+
+/** Jadval bo'limi (Mos kelganlar, Mos kelmadi, ...): ichki blok, telefonda oq karta. */
+const SECTION =
+  "overflow-hidden rounded-bp-in border border-bp-border bg-bp-card-2 max-md:rounded-bp-card max-md:bg-bp-card max-md:shadow-bp-card";
+const SECTION_TITLE =
+  "m-0 flex items-center gap-1.5 border-b border-bp-border px-3 py-2.5 text-[13px] font-bold max-md:px-3.5 max-md:py-3 max-md:text-sm";
+/** SATO kod / ID yorlig'i (monospace). */
+const MONO_PILL =
+  "inline-flex h-[22px] items-center whitespace-nowrap rounded-bp-pill px-[7px] font-mono text-xs font-semibold";
+/** Jadvaldagi kichik ikonka tugma (nomni tahrirlash, nusxalash). */
+const CELL_ICON_BTN =
+  "bp-focus flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-bp-seg border-0 bg-transparent p-0 text-bp-faint transition-colors hover:bg-bp-brand-soft hover:text-bp-brand-ink";
+/** Telefon kartasidagi ikonka tugma (bosish maydoni 40). */
+const ROW_ICON_BTN =
+  "bp-focus flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl border-0 bg-transparent p-0 text-bp-faint transition-colors hover:bg-bp-brand-soft hover:text-bp-brand-ink";
+
+/**
+ * antd jadvali (kompyuter/planshet). index.css dagi `max-width: 900px`
+ * qoidasi jadvalni kartaga aylantiradi — 768–900 px oralig'ida jadval
+ * ko'rinishini `!` bilan qaytaramiz. Sahifalash: o'ngda, 32 px tugmalar.
+ */
+const ANT_TABLE = cx(
+  "max-md:hidden! [&_.ant-table]:bg-transparent!",
+  "[&_th]:table-cell! [&_td]:table-cell! [&_tr]:border-b-0!",
+  "[&_.ant-table-thead>tr>th]:h-9 [&_.ant-table-thead>tr>th]:bg-bp-head! [&_.ant-table-thead>tr>th]:text-xs! [&_.ant-table-thead>tr>th]:font-semibold! [&_.ant-table-thead>tr>th]:uppercase [&_.ant-table-thead>tr>th]:tracking-[0.02em] [&_.ant-table-thead>tr>th]:whitespace-nowrap [&_.ant-table-thead>tr>th]:text-bp-head-ink! [&_.ant-table-thead>tr>th]:before:hidden!",
+  "[&_.ant-table-tbody>tr>td]:text-[13px]!",
+  "[&_.ant-table-pagination]:m-0! [&_.ant-table-pagination]:gap-1 [&_.ant-table-pagination]:px-3 [&_.ant-table-pagination]:py-2.5",
+  "[&_.ant-pagination-item]:m-0! [&_.ant-pagination-item]:h-8! [&_.ant-pagination-item]:min-w-8! [&_.ant-pagination-item]:rounded-bp-seg! [&_.ant-pagination-item]:border-bp-line! [&_.ant-pagination-item]:bg-bp-card! [&_.ant-pagination-item]:leading-[30px]! [&_.ant-pagination-item]:font-semibold! [&_.ant-pagination-item_a]:text-bp-text!",
+  "[&_.ant-pagination-item-active]:border-bp-primary! [&_.ant-pagination-item-active]:bg-bp-primary! [&_.ant-pagination-item-active_a]:text-white!",
+  "[&_.ant-pagination-prev]:m-0! [&_.ant-pagination-next]:m-0! [&_.ant-pagination-prev]:h-8! [&_.ant-pagination-next]:h-8! [&_.ant-pagination-prev]:min-w-8! [&_.ant-pagination-next]:min-w-8!",
+  "[&_.ant-pagination-item-link]:h-8! [&_.ant-pagination-item-link]:w-8! [&_.ant-pagination-item-link]:rounded-bp-seg! [&_.ant-pagination-item-link]:border! [&_.ant-pagination-item-link]:border-solid! [&_.ant-pagination-item-link]:border-bp-line! [&_.ant-pagination-item-link]:bg-bp-card! [&_.ant-pagination-item-link]:text-bp-muted!",
+);
+
+/**
+ * Telefon (< 768): o'sha ma'lumot kartalar ro'yxati bo'lib, sahifalash
+ * «‹ 1 / 21 ›» ko'rinishida (44 px tugmalar).
+ */
+const PHONE_TABLE = cx(
+  "md:hidden! [&_.ant-table]:bg-transparent!",
+  "[&_td]:block! [&_td]:p-0! [&_td]:before:hidden! [&_tr]:border-b-0!",
+  "[&_.ant-table-pagination]:m-0! [&_.ant-table-pagination]:flex! [&_.ant-table-pagination]:items-center! [&_.ant-table-pagination]:justify-between! [&_.ant-table-pagination]:p-3",
+  "[&_.ant-pagination-simple-pager]:m-0! [&_.ant-pagination-simple-pager]:h-auto! [&_.ant-pagination-simple-pager]:flex! [&_.ant-pagination-simple-pager]:items-center! [&_.ant-pagination-simple-pager]:gap-1 [&_.ant-pagination-simple-pager]:text-[15px]! [&_.ant-pagination-simple-pager]:font-bold! [&_.ant-pagination-simple-pager]:tabular-nums [&_.ant-pagination-simple-pager]:text-bp-text!",
+  "[&_.ant-pagination-prev]:m-0! [&_.ant-pagination-next]:m-0! [&_.ant-pagination-prev]:size-11! [&_.ant-pagination-next]:size-11!",
+  "[&_.ant-pagination-item-link]:size-11! [&_.ant-pagination-item-link]:rounded-bp-ctl! [&_.ant-pagination-item-link]:border! [&_.ant-pagination-item-link]:border-solid! [&_.ant-pagination-item-link]:border-bp-line! [&_.ant-pagination-item-link]:bg-bp-card! [&_.ant-pagination-item-link]:text-bp-text!",
+);
+
+/** «Tumanlar / Viloyatlar» tablari: 40 px (telefonda 44), oraliq 20. */
+const TABS = cx(
+  "[&_.ant-tabs-nav]:mb-3.5! [&_.ant-tabs-nav]:before:border-bp-border!",
+  "[&_.ant-tabs-tab]:h-10 [&_.ant-tabs-tab]:py-0! [&_.ant-tabs-tab]:text-bp-muted! max-md:[&_.ant-tabs-tab]:h-11",
+  "[&_.ant-tabs-tab+.ant-tabs-tab]:ms-5!",
+);
+
+/** Statistik kichik karta. */
+const STAT_BOX =
+  "min-w-0 rounded-bp-in border border-bp-border bg-bp-card-2 px-3 py-2.5 max-md:p-2.5 [&_.ant-statistic-title]:mb-1! [&_.ant-statistic-title]:truncate [&_.ant-statistic-content]:tabular-nums [&_.ant-statistic-content]:leading-tight";
+/** Asosiy amallar («Avtomatik SATO», «Yangilash»). */
+const ACT_BTN =
+  "h-[34px]! rounded-bp-ctl! px-3! text-[13px]! font-semibold! max-md:h-11! max-md:w-full max-md:text-[15px]!";
+/** Tumanlar paneli — viloyat sarlavhasidagi kvadrat tugmalar. */
+const PANEL_BTN =
+  "bp-focus flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md border border-bp-line bg-bp-card p-0 text-bp-text transition-colors hover:border-bp-line-hover hover:bg-bp-strip max-md:size-9";
+
+/* Oynalar: sarlavha belgisi va maydonlar (CardsManager'dagidek). */
+const DLG_TITLE = "flex items-center gap-3 text-lg font-bold text-bp-text";
+const DLG_TILE =
+  "flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-bp-brand-soft text-bp-brand-ink";
+const DLG_LABEL = "mb-1.5 block text-[13px] font-semibold text-bp-text";
+const DLG_INPUT =
+  "h-12 w-full rounded-bp-ctl border border-bp-line bg-bp-card px-3.5 text-base text-bp-text outline-none transition placeholder:text-bp-faint hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring md:h-11 md:text-sm";
 
 const SatoManagement = () => {
   // User role tekshirish
@@ -474,52 +547,52 @@ const SatoManagement = () => {
   const renderStats = (stats: MatchResult["stats"] | undefined) => {
     if (!stats) return null;
     return (
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2 mb-4">
-        <Card size="small" className="!p-2">
+      <div className="grid grid-cols-3 gap-2">
+        <div className={STAT_BOX}>
           <Statistic
-            title={<span className="text-xs">Jami (DB)</span>}
+            title={<span className="text-xs text-bp-muted">Jami (DB)</span>}
             value={stats.totalDb}
-            valueStyle={{ color: "#1890ff", fontSize: 18 }}
+            valueStyle={{ color: "var(--bp-info)", fontSize: 18, fontWeight: 700 }}
           />
-        </Card>
-        <Card size="small" className="!p-2">
+        </div>
+        <div className={STAT_BOX}>
           <Statistic
-            title={<span className="text-xs">Jami (SATO)</span>}
+            title={<span className="text-xs text-bp-muted">Jami (SATO)</span>}
             value={stats.totalSato}
-            valueStyle={{ color: "#1890ff", fontSize: 18 }}
+            valueStyle={{ color: "var(--bp-info)", fontSize: 18, fontWeight: 700 }}
           />
-        </Card>
-        <Card size="small" className="!p-2">
+        </div>
+        <div className={STAT_BOX}>
           <Statistic
-            title={<span className="text-xs">Mos keldi</span>}
+            title={<span className="text-xs text-bp-muted">Mos keldi</span>}
             value={stats.matchedCount}
-            valueStyle={{ color: "#52c41a", fontSize: 18 }}
+            valueStyle={{ color: "var(--bp-ok)", fontSize: 18, fontWeight: 700 }}
             prefix={<CheckCircle size={14} />}
           />
-        </Card>
-        <Card size="small" className="!p-2">
+        </div>
+        <div className={STAT_BOX}>
           <Statistic
-            title={<span className="text-xs">Mos kelmadi</span>}
+            title={<span className="text-xs text-bp-muted">Mos kelmadi</span>}
             value={stats.unmatchedCount}
-            valueStyle={{ color: "#faad14", fontSize: 18 }}
+            valueStyle={{ color: "var(--bp-warn)", fontSize: 18, fontWeight: 700 }}
             prefix={<AlertTriangle size={14} />}
           />
-        </Card>
-        <Card size="small" className="!p-2">
+        </div>
+        <div className={STAT_BOX}>
           <Statistic
-            title={<span className="text-xs">Dublikatlar</span>}
+            title={<span className="text-xs text-bp-muted">Dublikatlar</span>}
             value={stats.duplicatesCount}
-            valueStyle={{ color: "#ff4d4f", fontSize: 18 }}
+            valueStyle={{ color: "var(--bp-bad)", fontSize: 18, fontWeight: 700 }}
             prefix={<Copy size={14} />}
           />
-        </Card>
-        <Card size="small" className="!p-2">
+        </div>
+        <div className={STAT_BOX}>
           <Statistic
-            title={<span className="text-xs">DB da yo'q</span>}
+            title={<span className="text-xs text-bp-muted">DB da yo'q</span>}
             value={stats.missingCount}
-            valueStyle={{ color: "#722ed1", fontSize: 18 }}
+            valueStyle={{ color: "var(--bp-brand-ink)", fontSize: 18, fontWeight: 700 }}
           />
-        </Card>
+        </div>
       </div>
     );
   };
@@ -530,15 +603,15 @@ const SatoManagement = () => {
       dataIndex: "dbName",
       key: "dbName",
       render: (text: string, record: MatchedItem) => (
-        <div className="flex items-center gap-2">
-          <span className="font-medium text-sm">{text}</span>
-          <Button
-            type="link"
-            size="small"
-            icon={<Edit3 size={12} />}
+        <div className="flex items-center gap-1.5">
+          <span className="font-semibold text-bp-text">{text}</span>
+          <button
+            type="button"
             onClick={() => handleEditName(record.dbId, text.split(" (")[0], type)}
-            className="text-gray-400 hover:text-blue-500 !p-0"
-          />
+            className={CELL_ICON_BTN}
+          >
+            <Edit3 size={12} />
+          </button>
         </div>
       ),
     },
@@ -547,7 +620,7 @@ const SatoManagement = () => {
       dataIndex: "satoName",
       key: "satoName",
       render: (text: string) => (
-        <span className="text-gray-500 text-sm">{text}</span>
+        <span className="text-bp-muted">{text}</span>
       ),
     },
     {
@@ -555,9 +628,9 @@ const SatoManagement = () => {
       dataIndex: "satoCode",
       key: "satoCode",
       render: (text: string) => (
-        <Tag color="green" className="font-mono text-xs">
+        <span className={cx(MONO_PILL, "bg-bp-ok-soft text-bp-ok")}>
           {text}
-        </Tag>
+        </span>
       ),
     },
     {
@@ -567,9 +640,9 @@ const SatoManagement = () => {
       width: 100,
       render: (satoName: string) =>
         satoName === "(allaqachon mavjud)" ? (
-          <Tag color="blue">Mavjud</Tag>
+          <Pill tone="blue">Mavjud</Pill>
         ) : (
-          <Tag color="orange">Qo'shiladi</Tag>
+          <Pill tone="orange">Qo'shiladi</Pill>
         ),
     },
   ];
@@ -579,7 +652,7 @@ const SatoManagement = () => {
       title: "Nomi",
       dataIndex: "dbName",
       key: "dbName",
-      render: (text: string) => <span className="font-medium text-sm">{text}</span>,
+      render: (text: string) => <span className="font-semibold text-bp-text">{text}</span>,
     },
     ...(type === "district"
       ? [
@@ -587,6 +660,7 @@ const SatoManagement = () => {
             title: "Viloyat",
             dataIndex: "regionName",
             key: "regionName",
+            className: "text-bp-muted",
           },
         ]
       : []),
@@ -595,14 +669,14 @@ const SatoManagement = () => {
       key: "action",
       width: 130,
       render: (_: any, record: UnmatchedItem) => (
-        <Button
-          type="primary"
-          size="small"
-          icon={<Edit3 size={12} />}
+        <BpButton
+          variant="soft"
+          size="sm"
           onClick={() => handleEditSatoCode(record.dbId, record.dbName, type)}
         >
+          <Edit3 size={12} />
           SATO
-        </Button>
+        </BpButton>
       ),
     },
   ];
@@ -613,7 +687,7 @@ const SatoManagement = () => {
       dataIndex: "name",
       key: "name",
       render: (text: string) => (
-        <span className="font-medium text-red-600 text-sm">{text}</span>
+        <span className="font-semibold text-bp-bad">{text}</span>
       ),
     },
     {
@@ -622,7 +696,7 @@ const SatoManagement = () => {
       key: "count",
       width: 80,
       render: (entries: { id: string }[]) => (
-        <Tag color="red">{entries.length} ta</Tag>
+        <Pill tone="red">{entries.length} ta</Pill>
       ),
     },
     {
@@ -633,7 +707,7 @@ const SatoManagement = () => {
         <div className="flex flex-wrap gap-1">
           {entries.map((e, i) => (
             <Tooltip key={i} title={e.id}>
-              <Tag className="font-mono text-xs">{e.id.slice(0, 6)}...</Tag>
+              <span className={cx(MONO_PILL, "bg-bp-sub text-bp-muted")}>{e.id.slice(0, 6)}...</span>
             </Tooltip>
           ))}
         </div>
@@ -656,16 +730,16 @@ const SatoManagement = () => {
       dataIndex: "satoName",
       key: "satoName",
       render: (text: string) => (
-        <div className="flex items-center gap-2">
-          <span className="font-medium text-sm">{text}</span>
+        <div className="flex items-center gap-1.5">
+          <span className="font-semibold text-bp-text">{text}</span>
           <Tooltip title="Nusxalash">
-            <Button
-              type="text"
-              size="small"
-              icon={<Clipboard size={12} />}
+            <button
+              type="button"
               onClick={() => handleCopyName(text)}
-              className="!p-0 !w-5 !h-5 !min-w-0 text-gray-400 hover:text-blue-500"
-            />
+              className={CELL_ICON_BTN}
+            >
+              <Clipboard size={12} />
+            </button>
           </Tooltip>
         </div>
       ),
@@ -676,6 +750,7 @@ const SatoManagement = () => {
             title: "Viloyat",
             dataIndex: "regionName",
             key: "regionName",
+            className: "text-bp-muted",
           },
         ]
       : []),
@@ -685,9 +760,9 @@ const SatoManagement = () => {
       key: "satoCode",
       width: 100,
       render: (text: string) => (
-        <Tag color="purple" className="font-mono text-xs">
+        <span className={cx(MONO_PILL, "bg-bp-brand-soft text-bp-brand-ink")}>
           {text}
-        </Tag>
+        </span>
       ),
     },
   ];
@@ -701,8 +776,8 @@ const SatoManagement = () => {
   ) => {
     if (isLoading) {
       return (
-        <div className="flex items-center justify-center h-64">
-          <RefreshCw className="animate-spin mr-2" />
+        <div className="flex h-64 items-center justify-center gap-2 text-sm text-bp-muted">
+          <RefreshCw className="size-4 animate-spin" />
           Yuklanmoqda...
         </div>
       );
@@ -723,11 +798,11 @@ const SatoManagement = () => {
     );
 
     return (
-      <div className="space-y-4">
+      <div className="flex flex-col gap-3.5">
         {renderStats(match.stats)}
 
         {/* Action buttons */}
-        <div className="flex gap-2 flex-wrap">
+        <div className="flex flex-wrap gap-2 max-md:flex-col">
           <Button
             type="primary"
             size="small"
@@ -735,6 +810,7 @@ const SatoManagement = () => {
             onClick={onApply}
             loading={applyLoading}
             disabled={!hasNewMatches}
+            className={ACT_BTN}
           >
             Avtomatik SATO ({match.matched.filter((m) => m.satoName !== "(allaqachon mavjud)").length})
           </Button>
@@ -744,6 +820,7 @@ const SatoManagement = () => {
             onClick={() =>
               type === "region" ? refetchRegionMatch() : refetchDistrictMatch()
             }
+            className={ACT_BTN}
           >
             Yangilash
           </Button>
@@ -751,16 +828,11 @@ const SatoManagement = () => {
 
         {/* Matched table */}
         {match.matched.length > 0 && (
-          <Card
-            title={
-              <span className="text-green-600 text-sm">
-                <CheckCircle size={14} className="inline mr-1" />
-                Mos kelganlar ({match.matched.length})
-              </span>
-            }
-            size="small"
-            className="!mb-3"
-          >
+          <section className={SECTION}>
+            <h3 className={cx(SECTION_TITLE, "text-bp-ok")}>
+              <CheckCircle size={14} />
+              Mos kelganlar ({match.matched.length})
+            </h3>
             <Table
               dataSource={filterData(match.matched)}
               columns={getMatchedColumns(type)}
@@ -768,22 +840,58 @@ const SatoManagement = () => {
               size="small"
               pagination={{ pageSize: 8, size: "small" }}
               scroll={{ x: true }}
+              className={ANT_TABLE}
             />
-          </Card>
+            {/* Telefon: kartalar */}
+            <Table
+              dataSource={filterData(match.matched)}
+              rowKey="dbId"
+              showHeader={false}
+              pagination={{ pageSize: 8, simple: { readOnly: true } }}
+              className={PHONE_TABLE}
+              columns={[
+                {
+                  key: "card",
+                  render: (_: unknown, record: MatchedItem) => (
+                    <div className="flex items-center gap-2.5 py-2.5 pl-3.5 pr-1.5">
+                      <div className="flex min-w-0 flex-1 flex-col gap-1">
+                        <span className="text-sm font-semibold text-bp-text">
+                          {record.dbName}
+                        </span>
+                        <span className="flex flex-wrap items-center gap-1.5 text-xs text-bp-muted">
+                          {record.satoName}
+                          <span className={cx(MONO_PILL, "bg-bp-ok-soft text-bp-ok")}>
+                            {record.satoCode}
+                          </span>
+                        </span>
+                      </div>
+                      {record.satoName === "(allaqachon mavjud)" ? (
+                        <Pill tone="blue">Mavjud</Pill>
+                      ) : (
+                        <Pill tone="orange">Qo'shiladi</Pill>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleEditName(record.dbId, record.dbName.split(" (")[0], type)}
+                        className={ROW_ICON_BTN}
+                      >
+                        <Edit3 size={15} />
+                      </button>
+                    </div>
+                  ),
+                },
+              ]}
+            />
+          </section>
         )}
 
         {/* Unmatched table */}
         {match.unmatched.length > 0 && (
-          <Card
-            title={
-              <span className="text-yellow-600 text-sm">
-                <AlertTriangle size={14} className="inline mr-1" />
-                Mos kelmadi ({match.unmatched.length})
-              </span>
-            }
-            size="small"
-            className="!mb-3"
-          >
+          <section className={SECTION}>
+            <h3 className={cx(SECTION_TITLE, "text-bp-warn")}>
+              <AlertTriangle size={14} />
+              Mos kelmadi ({match.unmatched.length})
+            </h3>
             <Table
               dataSource={filterData(match.unmatched)}
               columns={unmatchedColumns(type)}
@@ -791,22 +899,52 @@ const SatoManagement = () => {
               size="small"
               pagination={{ pageSize: 8, size: "small" }}
               scroll={{ x: true }}
+              className={ANT_TABLE}
             />
-          </Card>
+            {/* Telefon: kartalar */}
+            <Table
+              dataSource={filterData(match.unmatched)}
+              rowKey="dbId"
+              showHeader={false}
+              pagination={{ pageSize: 8, simple: { readOnly: true } }}
+              className={PHONE_TABLE}
+              columns={[
+                {
+                  key: "card",
+                  render: (_: unknown, record: UnmatchedItem) => (
+                    <div className="flex items-center gap-2.5 px-3.5 py-2.5">
+                      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <span className="text-sm font-semibold text-bp-text">
+                          {record.dbName}
+                        </span>
+                        {type === "district" && (
+                          <span className="text-xs text-bp-muted">
+                            {record.regionName}
+                          </span>
+                        )}
+                      </div>
+                      <BpButton
+                        variant="soft"
+                        onClick={() => handleEditSatoCode(record.dbId, record.dbName, type)}
+                      >
+                        <Edit3 size={14} />
+                        SATO
+                      </BpButton>
+                    </div>
+                  ),
+                },
+              ]}
+            />
+          </section>
         )}
 
         {/* Duplicates table */}
         {match.duplicates.length > 0 && (
-          <Card
-            title={
-              <span className="text-red-600 text-sm">
-                <Copy size={14} className="inline mr-1" />
-                Dublikatlar ({match.duplicates.length})
-              </span>
-            }
-            size="small"
-            className="!mb-3"
-          >
+          <section className={SECTION}>
+            <h3 className={cx(SECTION_TITLE, "text-bp-bad")}>
+              <Copy size={14} />
+              Dublikatlar ({match.duplicates.length})
+            </h3>
             <Table
               dataSource={match.duplicates}
               columns={duplicateColumns}
@@ -814,21 +952,48 @@ const SatoManagement = () => {
               size="small"
               pagination={{ pageSize: 8, size: "small" }}
               scroll={{ x: true }}
+              className={ANT_TABLE}
             />
-          </Card>
+            {/* Telefon: kartalar */}
+            <Table
+              dataSource={match.duplicates}
+              rowKey="name"
+              showHeader={false}
+              pagination={{ pageSize: 8, simple: { readOnly: true } }}
+              className={PHONE_TABLE}
+              columns={[
+                {
+                  key: "card",
+                  render: (_: unknown, record: DuplicateItem) => (
+                    <div className="flex flex-wrap items-center gap-2.5 px-3.5 py-2.5">
+                      <span className="min-w-0 flex-1 text-sm font-semibold text-bp-bad">
+                        {record.name}
+                      </span>
+                      <Pill tone="red">{record.entries.length} ta</Pill>
+                      <div className="flex basis-full flex-wrap gap-1.5">
+                        {record.entries.map((e, i) => (
+                          <Tooltip key={i} title={e.id}>
+                            <span className={cx(MONO_PILL, "bg-bp-sub text-bp-muted")}>
+                              {e.id.slice(0, 6)}...
+                            </span>
+                          </Tooltip>
+                        ))}
+                      </div>
+                    </div>
+                  ),
+                },
+              ]}
+            />
+          </section>
         )}
 
         {/* Missing in DB */}
         {match.missingSatoEntries.length > 0 && (
-          <Card
-            title={
-              <span className="text-purple-600 text-sm">
-                <Download size={14} className="inline mr-1" />
-                SATO da bor, DB da yo'q ({match.missingSatoEntries.length})
-              </span>
-            }
-            size="small"
-          >
+          <section className={SECTION}>
+            <h3 className={cx(SECTION_TITLE, "text-bp-brand-ink")}>
+              <Download size={14} />
+              SATO da bor, DB da yo'q ({match.missingSatoEntries.length})
+            </h3>
             <Table
               dataSource={match.missingSatoEntries}
               columns={missingColumns(type)}
@@ -836,8 +1001,46 @@ const SatoManagement = () => {
               size="small"
               pagination={{ pageSize: 8, size: "small" }}
               scroll={{ x: true }}
+              className={ANT_TABLE}
             />
-          </Card>
+            {/* Telefon: kartalar */}
+            <Table
+              dataSource={match.missingSatoEntries}
+              rowKey="satoCode"
+              showHeader={false}
+              pagination={{ pageSize: 8, simple: { readOnly: true } }}
+              className={PHONE_TABLE}
+              columns={[
+                {
+                  key: "card",
+                  render: (_: unknown, record: MissingSatoItem) => (
+                    <div className="flex items-center gap-2.5 py-2.5 pl-3.5 pr-1.5">
+                      <div className="flex min-w-0 flex-1 flex-col gap-1">
+                        <span className="text-sm font-semibold text-bp-text">
+                          {record.satoName}
+                        </span>
+                        <span className="flex flex-wrap items-center gap-1.5 text-xs text-bp-muted">
+                          {type === "district" && record.regionName}
+                          <span className={cx(MONO_PILL, "bg-bp-brand-soft text-bp-brand-ink")}>
+                            {record.satoCode}
+                          </span>
+                        </span>
+                      </div>
+                      <Tooltip title="Nusxalash">
+                        <button
+                          type="button"
+                          onClick={() => handleCopyName(record.satoName)}
+                          className={ROW_ICON_BTN}
+                        >
+                          <Clipboard size={15} />
+                        </button>
+                      </Tooltip>
+                    </div>
+                  ),
+                },
+              ]}
+            />
+          </section>
         )}
       </div>
     );
@@ -847,12 +1050,12 @@ const SatoManagement = () => {
     {
       key: "districts",
       label: (
-        <span className="text-sm">
+        <span className="flex items-center gap-2 text-sm font-semibold">
           Tumanlar{" "}
           {districtMatch && (
-            <Tag className="text-xs" color={districtMatch.stats.unmatchedCount > 0 ? "orange" : "green"}>
+            <Pill className="h-5! px-1.5! font-bold!" tone={districtMatch.stats.unmatchedCount > 0 ? "orange" : "green"}>
               {districtMatch.stats.matchedCount}/{districtMatch.stats.totalDb}
-            </Tag>
+            </Pill>
           )}
         </span>
       ),
@@ -867,12 +1070,12 @@ const SatoManagement = () => {
     {
       key: "regions",
       label: (
-        <span className="text-sm">
+        <span className="flex items-center gap-2 text-sm font-semibold">
           Viloyatlar{" "}
           {regionMatch && (
-            <Tag className="text-xs" color={regionMatch.stats.unmatchedCount > 0 ? "orange" : "green"}>
+            <Pill className="h-5! px-1.5! font-bold!" tone={regionMatch.stats.unmatchedCount > 0 ? "orange" : "green"}>
               {regionMatch.stats.matchedCount}/{regionMatch.stats.totalDb}
-            </Tag>
+            </Pill>
           )}
         </span>
       ),
@@ -889,50 +1092,53 @@ const SatoManagement = () => {
   // Districts side panel
   const renderDistrictsPanel = () => (
     <DragDropContext onDragEnd={handleDragEnd}>
-      <div className="h-full overflow-auto">
+      <div>
         {/* Merge toolbar */}
-        <div className="mb-3 flex items-center gap-2 flex-wrap sticky top-0 bg-white z-10 pb-2">
+        <div className="sticky top-0 z-10 mb-1 flex flex-wrap items-center gap-2 bg-bp-strip pb-2">
           {!mergeMode ? (
-            <Button
-              size="small"
-              icon={<Merge size={14} />}
+            <BpButton
+              size="sm"
+              className="max-md:h-11! max-md:px-4!"
               onClick={() => setMergeMode(true)}
             >
+              <Merge size={14} />
               Birlashtirish
-            </Button>
+            </BpButton>
           ) : (
             <>
-              <span className="text-xs text-gray-600">
+              <span className="text-xs font-semibold text-bp-muted">
                 {selectedForMerge.length} ta tanlangan
               </span>
-              <Button
-                type="primary"
-                size="small"
-                icon={<Check size={14} />}
+              <BpButton
+                variant="primary"
+                size="sm"
+                className="max-md:h-11! max-md:px-4!"
                 onClick={handleMergeConfirm}
                 disabled={selectedForMerge.length < 2}
               >
+                <Check size={14} />
                 OK
-              </Button>
-              <Button size="small" icon={<X size={14} />} onClick={cancelMergeMode}>
+              </BpButton>
+              <BpButton size="sm" className="max-md:h-11! max-md:px-4!" onClick={cancelMergeMode}>
+                <X size={14} />
                 Bekor
-              </Button>
+              </BpButton>
             </>
           )}
         </div>
 
-        <div className="space-y-3">
+        <div className="flex flex-col gap-2.5 md:max-xl:grid md:max-xl:grid-cols-2 md:max-xl:items-start">
           {regionsLoading ? (
-            <div className="flex items-center justify-center h-32">
-              <RefreshCw className="animate-spin" />
+            <div className="flex h-32 items-center justify-center text-bp-muted md:max-xl:col-span-2">
+              <RefreshCw className="size-5 animate-spin" />
             </div>
           ) : (
             regions.map((region) => (
-              <Card
+              <section
                 key={region.id}
-                size="small"
-                title={
-                  <div className="flex justify-between items-center">
+                className="rounded-bp-in border border-bp-border bg-bp-card"
+              >
+                  <div className="flex items-center justify-between gap-1.5 border-b border-bp-border px-2.5 py-2">
                     {editingRegionNameId === region.id ? (
                       <form
                         onSubmit={(e) => {
@@ -944,32 +1150,30 @@ const SatoManagement = () => {
                         <input
                           value={editingRegionName}
                           onChange={(e) => setEditingRegionName(e.target.value)}
-                          className="border rounded px-1 py-0.5 text-xs w-24"
+                          className="h-7 w-28 rounded-bp-seg border border-bp-focus bg-bp-card px-2 text-xs text-bp-text shadow-bp-ring outline-none max-md:h-9 max-md:text-base"
                           autoFocus
                         />
-                        <Button
-                          size="small"
-                          type="primary"
-                          htmlType="submit"
-                          className="!w-5 !h-5 !p-0 !min-w-0"
+                        <button
+                          type="submit"
+                          className="bp-primary bp-focus flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md border-0 p-0 max-md:size-9"
                         >
-                          <Check size={10} />
-                        </Button>
-                        <Button
-                          size="small"
+                          <Check size={12} />
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => {
                             setEditingRegionNameId(null);
                             setEditingRegionName("");
                           }}
-                          className="!w-5 !h-5 !p-0 !min-w-0"
+                          className={PANEL_BTN}
                         >
-                          <X size={10} />
-                        </Button>
+                          <X size={12} />
+                        </button>
                       </form>
                     ) : (
                       <Tooltip title={region.name}>
                         <span
-                          className={`text-sm font-medium ${isSuperadmin ? 'cursor-pointer hover:text-blue-600' : ''}`}
+                          className={`text-[13px] font-semibold text-bp-text ${isSuperadmin ? 'cursor-pointer hover:text-bp-brand-ink' : ''}`}
                           onClick={() => {
                             // Faqat superadmin edit qila oladi
                             if (isSuperadmin) {
@@ -985,16 +1189,16 @@ const SatoManagement = () => {
                     {/* Faqat superadmin uchun boshqarish tugmalari */}
                     {isSuperadmin && (
                     <div className="flex gap-1">
-                      <Button
-                        size="small"
-                        className="!w-6 !h-6 !p-0 !min-w-0"
+                      <button
+                        type="button"
+                        className={PANEL_BTN}
                         onClick={() => setOpenRegionId(region.id)}
                       >
                         <Plus size={12} />
-                      </Button>
-                      <Button
-                        size="small"
-                        className="!w-6 !h-6 !p-0 !min-w-0"
+                      </button>
+                      <button
+                        type="button"
+                        className={PANEL_BTN}
                         onClick={() =>
                           setEditRegionId(
                             editRegionId === region.id ? null : region.id
@@ -1002,19 +1206,17 @@ const SatoManagement = () => {
                         }
                       >
                         <Pencil size={12} />
-                      </Button>
+                      </button>
                     </div>
                     )}
                   </div>
-                }
-                className="shadow-sm"
-              >
+                <div className="px-2.5 py-2">
                 <Droppable droppableId={region.id}>
                   {(provided) => (
                     <div
                       ref={provided.innerRef}
                       {...provided.droppableProps}
-                      className="flex flex-wrap gap-1 min-h-[30px]"
+                      className="flex min-h-[30px] flex-wrap gap-1 max-md:gap-1.5"
                     >
                       {region.assignedDistricts.map((district, index) => {
                         const isSelectedForMerge = selectedForMerge.some(
@@ -1047,15 +1249,15 @@ const SatoManagement = () => {
                                     setEditDistrictName(district.name);
                                   }
                                 }}
-                                className={`px-2 py-0.5 text-xs rounded cursor-pointer select-none transition-colors
+                                className={`flex min-h-[22px] items-center rounded-md px-[7px] text-xs cursor-pointer select-none transition-colors max-md:min-h-8 max-md:px-2.5 max-md:text-[13px]
                                   ${
                                     mergeMode && isSelectedForMerge
-                                      ? "bg-orange-500 text-white ring-1 ring-orange-600"
+                                      ? "bg-orange-700 text-white ring-2 ring-orange-200 dark:bg-orange-500/15 dark:text-orange-300 dark:ring-orange-300"
                                       : highlightedDistrict === district.id
-                                      ? "bg-[#0E7490] text-white"
+                                      ? "bp-primary"
                                       : mergeMode
-                                      ? "bg-gray-100 hover:bg-orange-100"
-                                      : "bg-blue-100 text-blue-800 hover:bg-blue-200"
+                                      ? "bg-bp-sub text-bp-text hover:bg-orange-100 dark:hover:bg-orange-500/15"
+                                      : "bg-bp-brand-soft text-bp-brand-ink hover:bg-bp-brand-press"
                                   }`}
                               >
                                 <div className="flex items-center gap-1">
@@ -1072,7 +1274,7 @@ const SatoManagement = () => {
                                           setEditDistrictName(e.target.value)
                                         }
                                         type="text"
-                                        className="outline-none bg-transparent w-16 text-xs"
+                                        className="w-20 bg-transparent text-xs outline-none max-md:text-base"
                                         onClick={(e) => e.stopPropagation()}
                                       />
                                     </form>
@@ -1100,7 +1302,7 @@ const SatoManagement = () => {
                                           setEditDistrictId(district.id);
                                           setEditDistrictName(district.name);
                                         }}
-                                        className="hover:text-blue-600"
+                                        className="flex cursor-pointer border-0 bg-transparent p-0 text-current opacity-70 hover:opacity-100"
                                       >
                                         <Pencil size={10} />
                                       </button>
@@ -1116,7 +1318,8 @@ const SatoManagement = () => {
                     </div>
                   )}
                 </Droppable>
-              </Card>
+                </div>
+              </section>
             ))
           )}
         </div>
@@ -1125,28 +1328,27 @@ const SatoManagement = () => {
   );
 
   return (
-    <div className="flex h-[calc(100vh-200px)]">
+    <div className="flex flex-col gap-3 xl:min-h-[calc(100vh-200px)] xl:flex-row xl:items-stretch xl:gap-0">
       {/* Left panel - SATO management */}
-      <div className={`flex-1 p-4 overflow-auto transition-all duration-300 ${sidePanelOpen ? 'mr-0' : ''}`}>
-        <div className="mb-4">
-          <h1 className="text-xl font-bold text-gray-800 dark:text-white mb-1">
+      <div className={`flex min-w-0 flex-1 flex-col gap-3.5 xl:pr-5 ${sidePanelOpen ? 'mr-0' : ''}`}>
+        <div className="flex flex-col gap-1">
+          <h1 className="m-0 text-lg font-bold leading-tight tracking-[-0.01em] text-bp-text">
             SATO kodlarini boshqarish
           </h1>
-          <p className="text-gray-500 dark:text-gray-400 text-sm">
+          <p className="m-0 text-[13px] leading-snug text-bp-muted">
             Viloyat va tumanlarning SATO kodlarini avtomatik yoki qo'lda qo'shish
           </p>
         </div>
 
         {/* Search */}
-        <div className="mb-3">
+        <div>
           <Input
-            prefix={<Search size={14} className="text-gray-400" />}
+            prefix={<Search size={14} className="text-bp-faint" />}
             placeholder="Qidirish..."
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
-            className="max-w-xs"
+            className="h-10 max-w-[260px] max-md:h-12 max-md:max-w-none max-md:text-base!"
             allowClear
-            size="small"
           />
         </div>
 
@@ -1155,32 +1357,42 @@ const SatoManagement = () => {
           onChange={setActiveTab}
           items={tabItems}
           size="small"
+          className={TABS}
         />
       </div>
 
-      {/* Toggle button */}
+      {/* Toggle button — kengda o'ng chetdagi tor tasma, undan kichikda to'liq enli qator */}
       <button
         onClick={() => setSidePanelOpen(!sidePanelOpen)}
-        className="w-6 bg-gray-100 hover:bg-gray-200 flex items-center justify-center border-l border-gray-200 transition-colors"
+        className="bp-focus flex h-11 w-full shrink-0 cursor-pointer items-center justify-center rounded-bp-in border border-bp-border bg-bp-sub text-bp-muted transition-colors hover:bg-bp-strip hover:text-bp-text xl:h-auto xl:w-6 xl:rounded-r-none"
       >
-        {sidePanelOpen ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+        {sidePanelOpen ? <ChevronRight size={16} className="max-xl:-rotate-90" /> : <ChevronLeft size={16} className="max-xl:-rotate-90" />}
       </button>
 
       {/* Right panel - Districts management */}
       {sidePanelOpen && (
-        <div className="w-[400px] border-l border-gray-200 p-4 bg-gray-50 overflow-hidden flex flex-col">
-          <h2 className="text-lg font-bold text-gray-800 mb-3">
+        <div className="rounded-bp-in border border-bp-border bg-bp-strip xl:relative xl:w-[300px] xl:shrink-0 xl:rounded-l-none xl:border-l-0">
+          <div className="flex flex-col gap-3 p-4 xl:absolute xl:inset-0 xl:px-4 xl:py-5">
+          <h2 className="m-0 text-base font-bold text-bp-text">
             Tumanlarni boshqarish
           </h2>
-          <div className="flex-1 overflow-auto">
+          <div className="xl:min-h-0 xl:flex-1 xl:overflow-auto xl:pr-1">
             {renderDistrictsPanel()}
+          </div>
           </div>
         </div>
       )}
 
       {/* Add district modal */}
       <Modal
-        title={`${regions.find((r) => r.id === openRegionId)?.name}`}
+        title={
+          <div className={DLG_TITLE}>
+            <span className={DLG_TILE}>
+              <Plus size={18} />
+            </span>
+            <span>{`${regions.find((r) => r.id === openRegionId)?.name}`}</span>
+          </div>
+        }
         open={!!openRegionId}
         onCancel={() => setOpenRegionId(null)}
         onOk={() => handleAddDistrict()}
@@ -1193,13 +1405,20 @@ const SatoManagement = () => {
           onChange={(e) => setNewDistict(e.target.value)}
           type="text"
           placeholder="Tuman nomini kiriting"
-          className="border rounded-md px-2 py-2 w-full"
+          className={cx(DLG_INPUT, "my-2")}
         />
       </Modal>
 
       {/* Merge modal */}
       <Modal
-        title="Tumanlarni birlashtirish"
+        title={
+          <div className={DLG_TITLE}>
+            <span className={DLG_TILE}>
+              <Merge size={18} />
+            </span>
+            <span>Tumanlarni birlashtirish</span>
+          </div>
+        }
         open={mergeModalOpen}
         onCancel={() => {
           setMergeModalOpen(false);
@@ -1211,12 +1430,12 @@ const SatoManagement = () => {
         confirmLoading={mergeDistricts.isPending}
         centered
       >
-        <div className="space-y-4">
-          <p className="text-gray-600">
+        <div className="flex flex-col gap-3 py-2">
+          <p className="m-0 text-sm leading-normal text-bp-muted">
             Tanlangan tumanlar:{" "}
-            <strong>{selectedForMerge.map((d) => d.name).join(", ")}</strong>
+            <strong className="text-bp-text">{selectedForMerge.map((d) => d.name).join(", ")}</strong>
           </p>
-          <p className="text-gray-600">
+          <p className="m-0 text-[13px] font-semibold text-bp-text">
             Qaysi tumanga birlashtirmoqchisiz?
           </p>
           <div className="flex flex-wrap gap-2">
@@ -1224,10 +1443,10 @@ const SatoManagement = () => {
               <button
                 key={district.id}
                 onClick={() => setMergeTargetId(district.id)}
-                className={`px-4 py-2 rounded-lg border transition-colors ${
+                className={`bp-focus min-h-10 cursor-pointer rounded-bp-ctl border px-4 text-sm font-semibold transition-colors max-md:min-h-11 ${
                   mergeTargetId === district.id
-                    ? "bg-green-500 text-white border-green-600"
-                    : "bg-gray-100 hover:bg-gray-200 border-gray-300"
+                    ? "border-bp-focus bg-bp-brand-soft text-bp-brand-ink shadow-bp-ring"
+                    : "border-bp-line bg-bp-card text-bp-text hover:border-bp-line-hover hover:bg-bp-strip"
                 }`}
               >
                 {district.name}
@@ -1235,7 +1454,7 @@ const SatoManagement = () => {
             ))}
           </div>
           {mergeTargetId && (
-            <p className="text-sm text-green-600">
+            <p className="m-0 flex flex-wrap items-center gap-1 rounded-bp-in bg-bp-ok-soft px-3.5 py-2.5 text-sm text-bp-ok">
               <strong>
                 {selectedForMerge.find((d) => d.id === mergeTargetId)?.name}
               </strong>{" "}
@@ -1247,7 +1466,15 @@ const SatoManagement = () => {
 
       {/* SATO Edit Modal */}
       <Modal
-        title={`SATO kod qo'shish: ${editingItem?.name || ""}`}
+        title={
+          <div className={DLG_TITLE}>
+            <span className={DLG_TILE}>
+              <Hash size={18} />
+            </span>
+            <span>{`SATO kod qo'shish: ${editingItem?.name || ""}`}</span>
+          </div>
+        }
+        width={480}
         open={editModalOpen}
         onCancel={() => {
           setEditModalOpen(false);
@@ -1263,19 +1490,20 @@ const SatoManagement = () => {
             updateRegionSatoCode.isPending || updateDistrictSatoCode.isPending,
         }}
       >
-        <div className="py-4">
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+        <div className="py-2">
+          <label className={DLG_LABEL}>
             SATO kod (faqat raqamlar)
           </label>
           <Input
             value={newSatoCode}
             onChange={(e) => setNewSatoCode(e.target.value)}
             placeholder="Masalan: 1726201"
-            className="font-mono"
+            className="h-11 font-mono! max-md:h-12"
             maxLength={10}
           />
           {newSatoCode && !/^\d+$/.test(newSatoCode) && (
-            <p className="text-red-500 text-sm mt-1">
+            <p className="m-0 mt-1.5 flex items-center gap-1.5 text-xs text-bp-bad">
+              <AlertCircle size={13} />
               Faqat raqamlar kiriting
             </p>
           )}
@@ -1284,7 +1512,15 @@ const SatoManagement = () => {
 
       {/* Name Edit Modal */}
       <Modal
-        title={`Nomni o'zgartirish: ${editingNameItem?.name || ""}`}
+        title={
+          <div className={DLG_TITLE}>
+            <span className={DLG_TILE}>
+              <Pencil size={18} />
+            </span>
+            <span>{`Nomni o'zgartirish: ${editingNameItem?.name || ""}`}</span>
+          </div>
+        }
+        width={480}
         open={nameModalOpen}
         onCancel={() => {
           setNameModalOpen(false);
@@ -1299,14 +1535,15 @@ const SatoManagement = () => {
           loading: updateRegionName.isPending || updateDistrictName.isPending,
         }}
       >
-        <div className="py-4">
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+        <div className="py-2">
+          <label className={DLG_LABEL}>
             {editingNameItem?.type === "region" ? "Viloyat" : "Tuman"} nomi
           </label>
           <Input
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             placeholder="Yangi nom kiriting"
+            className="h-11 max-md:h-12"
           />
         </div>
       </Modal>

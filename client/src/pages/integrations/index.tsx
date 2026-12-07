@@ -32,6 +32,19 @@ import {
 } from "../../shared/api/hooks/useExternalIntegration";
 import { useIntegrationSync, type SyncJob } from "../../shared/api/hooks/useIntegrationSync";
 import { useMarket } from "../../shared/api/hooks/useMarket/useMarket";
+import { Button, EmptyState, IconTile, TONE_SOFT, cx } from "../../shared/ui/bp";
+
+/** Sinxron oynalaridagi bir xil bo'laklar («Okean»). */
+const JOB_CHIP =
+  "inline-flex h-[22px] items-center rounded-bp-pill px-2 text-xs font-semibold";
+const RETRY_BTN = cx(
+  "bp-focus flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl transition-colors hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60",
+  TONE_SOFT.blue,
+);
+const SOFT_BTN =
+  "bp-focus flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-bp-ctl px-3.5 text-[13px] font-semibold transition-colors hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60 max-md:h-11 max-md:flex-1 max-md:basis-full";
+const JOB_META = "flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-bp-text";
+const MODAL_TITLE = "flex items-center gap-3 text-lg font-bold text-bp-text";
 
 const IntegrationsPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -372,40 +385,42 @@ const IntegrationsPage = () => {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <Loader2 className="size-8 animate-spin text-bp-brand" />
       </div>
     );
   }
 
   return (
-    <div>
+    <div className="flex flex-col gap-[18px] max-md:gap-3.5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg">
-            <Settings className="w-6 h-6 text-white" />
-          </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-white">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <IconTile
+            icon={<Settings />}
+            tone="gradient"
+            className="size-10! [&_svg]:size-5! max-md:size-9!"
+          />
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <h1 className="m-0 text-lg font-bold leading-tight tracking-[-0.02em] text-bp-text max-md:text-[17px]">
               Tashqi Integratsiyalar
             </h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
+            <p className="m-0 text-[13px] text-bp-muted">
               Tashqi saytlar bilan integratsiyalarni boshqarish
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 max-md:w-full max-md:flex-col max-md:items-stretch">
           {/* Search Input */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-bp-faint max-md:size-[18px]" />
             <input
               type="text"
               placeholder="Qidirish..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-48 sm:w-64 pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#0E2A3E] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all"
+              className="h-10 w-[200px] rounded-bp-ctl border border-bp-line bg-bp-card pl-10 pr-3.5 text-sm text-bp-text outline-none transition placeholder:text-bp-faint hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring max-md:h-11 max-md:w-full max-md:text-base"
             />
           </div>
 
@@ -413,14 +428,15 @@ const IntegrationsPage = () => {
           <Tooltip title="Sync monitoring - barcha sync jarayonlarini ko'rish">
             <button
               onClick={() => setIsSyncMonitorOpen(true)}
-              className={`relative flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium transition-all cursor-pointer ${
+              className={cx(
+                "bp-focus relative flex h-10 cursor-pointer items-center justify-center gap-2 rounded-bp-ctl px-3.5 font-semibold transition-colors hover:brightness-95 max-md:h-12",
                 failedCount > 0
-                  ? "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 hover:bg-amber-200 dark:hover:bg-amber-900/50"
-                  : "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50"
-              }`}
+                  ? "bg-bp-warn-soft text-bp-warn"
+                  : "bg-bp-ok-soft text-bp-ok",
+              )}
             >
-              <Activity className="w-5 h-5" />
-              <span className="hidden sm:inline">Sync Monitor</span>
+              <Activity className="size-[17px] max-md:size-[18px]" />
+              <span>Sync Monitor</span>
               {failedCount > 0 && (
                 <Badge
                   count={failedCount}
@@ -431,70 +447,72 @@ const IntegrationsPage = () => {
             </button>
           </Tooltip>
 
-          <button
+          <Button
+            variant="primary"
             onClick={() => openModal()}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-medium shadow-lg shadow-blue-500/25 hover:shadow-xl transition-all active:scale-[0.98] cursor-pointer"
+            className="max-md:h-12 max-md:text-[15px] max-md:[&_svg]:size-[18px]"
           >
-            <Plus className="w-5 h-5" />
+            <Plus />
             Yangi integratsiya
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Integrations List */}
       {filteredIntegrations.length === 0 ? (
-        <div className="py-12 flex flex-col items-center justify-center">
-          <Unlink className="w-16 h-16 text-gray-300 dark:text-gray-600 mb-4" />
-          <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2">
-            {searchQuery ? "Integratsiya topilmadi" : "Integratsiyalar yo'q"}
-          </h3>
-          <p className="text-center text-gray-500 dark:text-gray-400">
-            {searchQuery
+        <EmptyState
+          icon={<Unlink />}
+          title={searchQuery ? "Integratsiya topilmadi" : "Integratsiyalar yo'q"}
+          description={
+            searchQuery
               ? `"${searchQuery}" bo'yicha hech narsa topilmadi`
-              : "Hozircha integratsiyalar yo'q. Yangi qo'shish uchun tugmani bosing."}
-          </p>
-        </div>
+              : "Hozircha integratsiyalar yo'q. Yangi qo'shish uchun tugmani bosing."
+          }
+        />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-3.5 max-md:grid-cols-1 max-md:gap-3">
           {filteredIntegrations.map((integration) => (
             <div
               key={integration.id}
-              className={`bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm border overflow-hidden transition-all hover:shadow-md ${
+              className={cx(
+                "flex flex-col overflow-hidden rounded-bp-card border bg-bp-card shadow-bp-card transition-shadow hover:shadow-bp-hover",
                 integration.is_active
-                  ? "border-gray-100 dark:border-gray-800"
-                  : "border-red-200 dark:border-red-900/30 opacity-75"
-              }`}
+                  ? "border-bp-border"
+                  : "border-bp-danger-line opacity-80",
+              )}
             >
               {/* Card Header */}
               <div
-                className={`px-4 py-3 border-b ${
+                className={cx(
+                  "px-3.5 py-3 text-white",
                   integration.is_active
                     ? "bg-gradient-to-r from-green-500 to-emerald-500"
-                    : "bg-gradient-to-r from-gray-400 to-gray-500"
-                }`}
+                    : "bg-gradient-to-r from-gray-400 to-gray-500",
+                )}
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Globe className="w-5 h-5 text-white" />
-                    <h3 className="font-bold text-white text-lg">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <Globe className="size-[18px] shrink-0" />
+                    <h3 className="m-0 truncate text-base font-bold text-white">
                       {integration.name}
                     </h3>
                   </div>
                   <span
-                    className={`flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium ${
+                    className={cx(
+                      "flex h-6 shrink-0 items-center gap-1 rounded-bp-pill px-2 text-xs font-semibold [&_svg]:size-[13px]",
                       integration.is_active
                         ? "bg-white/20 text-white"
-                        : "bg-white/20 text-white"
-                    }`}
+                        : "bg-white/20 text-white",
+                    )}
                   >
                     {integration.is_active ? (
                       <>
-                        <CheckCircle className="w-3.5 h-3.5" />
+                        <CheckCircle />
                         Faol
                       </>
                     ) : (
                       <>
-                        <XCircle className="w-3.5 h-3.5" />
+                        <XCircle />
                         Nofaol
                       </>
                     )}
@@ -503,58 +521,61 @@ const IntegrationsPage = () => {
               </div>
 
               {/* Card Body */}
-              <div className="p-4 space-y-3">
+              <div className="flex flex-1 flex-col gap-2.5 p-3.5">
                 {/* Market */}
-                <div className="flex items-center gap-2 text-sm">
-                  <Store className="w-4 h-4 text-gray-400" />
-                  <span className="text-gray-600 dark:text-gray-300">
+                <div className="flex items-center gap-2 text-[13px]">
+                  <Store className="size-[15px] shrink-0 text-bp-faint" />
+                  <span className="text-bp-text">
                     {integration.market?.name || "Market tanlanmagan"}
                   </span>
                 </div>
 
                 {/* API URL */}
-                <div className="flex items-center gap-2 text-sm">
-                  <Link2 className="w-4 h-4 text-gray-400" />
-                  <span className="text-gray-500 dark:text-gray-400 truncate text-xs">
+                <div className="flex min-w-0 items-center gap-2 text-xs">
+                  <Link2 className="size-[15px] shrink-0 text-bp-faint" />
+                  <span className="truncate text-bp-muted">
                     {integration.api_url}
                   </span>
                 </div>
 
                 {/* Stats */}
-                <div className="flex items-center justify-between pt-2 border-t border-gray-100 dark:border-gray-700">
-                  <span className="text-xs text-gray-500 dark:text-gray-400">
+                <div className="flex items-center justify-between gap-2 border-t border-bp-border pt-2.5 text-xs text-bp-muted">
+                  <span className="whitespace-nowrap">
                     Jami sinxronlangan:{" "}
-                    <span className="font-semibold text-gray-700 dark:text-gray-200">
+                    <span className="bp-num font-bold text-bp-text">
                       {integration.total_synced_orders}
                     </span>{" "}
                     ta
                   </span>
-                  <span className="text-xs text-gray-400 dark:text-gray-500">
+                  <span className="min-w-0 truncate text-bp-faint">
                     /{integration.slug}
                   </span>
                 </div>
               </div>
 
               {/* Card Actions */}
-              <div className="px-4 py-3 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-100 dark:border-gray-700 flex items-center gap-2">
+              <div className="flex items-center gap-2 border-t border-bp-border bg-bp-strip px-3.5 py-2.5">
                 <button
                   onClick={() => handleTestConnection(integration.id)}
                   disabled={testConnection.isPending}
-                  className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-sm font-medium hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+                  className={cx(
+                    "bp-focus flex h-[34px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-bp-ctl text-[13px] font-semibold transition-colors hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60 max-md:h-11 [&_svg]:size-[15px]",
+                    TONE_SOFT.blue,
+                  )}
                 >
                   {testConnection.isPending ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="animate-spin" />
                   ) : (
-                    <RefreshCw className="w-4 h-4" />
+                    <RefreshCw />
                   )}
                   Test
                 </button>
 
                 <button
                   onClick={() => openModal(integration)}
-                  className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 text-sm font-medium hover:bg-amber-200 dark:hover:bg-amber-900/50 transition-colors cursor-pointer"
+                  className="bp-focus flex h-[34px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-bp-ctl bg-bp-warn-soft text-[13px] font-semibold text-bp-warn transition-colors hover:brightness-95 max-md:h-11 [&_svg]:size-[15px]"
                 >
-                  <Edit className="w-4 h-4" />
+                  <Edit />
                   Tahrirlash
                 </button>
 
@@ -566,8 +587,8 @@ const IntegrationsPage = () => {
                   cancelText="Yo'q"
                   okButtonProps={{ danger: true }}
                 >
-                  <button className="p-2 rounded-lg bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors cursor-pointer">
-                    <Trash2 className="w-4 h-4" />
+                  <button className="bp-focus flex size-[34px] shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl bg-bp-bad-soft text-bp-bad transition-colors hover:brightness-95 max-md:size-11">
+                    <Trash2 className="size-[15px]" />
                   </button>
                 </Popconfirm>
               </div>
@@ -579,11 +600,11 @@ const IntegrationsPage = () => {
       {/* Integration Modal */}
       <Modal
         title={
-          <div className="flex items-center gap-2">
+          <div className={MODAL_TITLE}>
             {editingIntegration ? (
-              <Edit className="w-5 h-5 text-amber-500" />
+              <IconTile icon={<Edit />} tone="amber" />
             ) : (
-              <Plus className="w-5 h-5 text-blue-500" />
+              <IconTile icon={<Plus />} tone="blue" />
             )}
             <span>
               {editingIntegration
@@ -763,8 +784,8 @@ const IntegrationsPage = () => {
                 ),
                 children: (
                   <>
-                    <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-                      <p className="text-sm text-blue-700 dark:text-blue-300">
+                    <div className="mb-4 rounded-bp-in bg-bp-info-soft px-3.5 py-3">
+                      <p className="m-0 text-[13px] leading-normal text-bp-info">
                         Status sinxronlash yoqilganda, buyurtma holati o'zgarganda (sotildi, bekor, qaytarildi)
                         tashqi tizimga avtomatik xabar yuboriladi.
                       </p>
@@ -836,11 +857,11 @@ const IntegrationsPage = () => {
                               }
                             </Form.Item>
 
-                            <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
-                              <h4 className="font-medium text-gray-800 dark:text-white mb-3">
+                            <div className="mt-4 border-t border-bp-border pt-4">
+                              <h4 className="m-0 mb-0.5 text-sm font-bold text-bp-text">
                                 Status Mapping
                               </h4>
-                              <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
+                              <p className="m-0 mb-3 text-xs text-bp-muted">
                                 Bizning tizim statuslarini tashqi tizim statuslariga moslashtiring
                               </p>
 
@@ -872,24 +893,27 @@ const IntegrationsPage = () => {
             ]}
           />
 
-          <div className="flex gap-3 pt-4 border-t mt-4">
-            <button
+          {/* Telefonda: asosiy amal tepada, to'liq kenglikda (pastki varaqa) */}
+          <div className="mt-4 flex justify-end gap-2.5 border-t border-bp-border pt-4 max-md:flex-col-reverse max-md:gap-2">
+            <Button
               type="button"
+              variant="secondary"
               onClick={closeModal}
-              className="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+              className="max-md:h-12 max-md:w-full max-md:text-[15px]"
             >
               Bekor qilish
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
+              variant="primary"
               disabled={createIntegration.isPending || updateIntegration.isPending}
-              className="flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-medium shadow-lg shadow-blue-500/25 hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
+              className="max-md:h-12 max-md:w-full max-md:text-[15px]"
             >
               {(createIntegration.isPending || updateIntegration.isPending) && (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="animate-spin" />
               )}
               {editingIntegration ? "Saqlash" : "Yaratish"}
-            </button>
+            </Button>
           </div>
         </Form>
       </Modal>
@@ -897,8 +921,8 @@ const IntegrationsPage = () => {
       {/* Sync Issues Modal */}
       <Modal
         title={
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="w-5 h-5 text-amber-500" />
+          <div className={MODAL_TITLE}>
+            <IconTile icon={<AlertTriangle />} tone="amber" />
             <span>Sinxronlash muammolari</span>
           </div>
         }
@@ -912,39 +936,41 @@ const IntegrationsPage = () => {
       >
         {isLoadingFailedSyncs ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+            <Loader2 className="size-8 animate-spin text-bp-brand" />
           </div>
         ) : failedSyncs.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-8">
-            <CheckCircle className="w-12 h-12 text-green-500 mb-3" />
-            <p className="text-gray-600 dark:text-gray-300">Hech qanday sync muammosi yo'q</p>
+          <div className="flex flex-col items-center justify-center gap-3 py-8">
+            <span className="flex size-16 items-center justify-center rounded-full bg-bp-ok-soft text-bp-ok">
+              <CheckCircle className="size-7" />
+            </span>
+            <p className="m-0 text-bp-muted">Hech qanday sync muammosi yo'q</p>
           </div>
         ) : (
           <>
-            <div className="flex items-center justify-between mb-4">
-              <label className="flex items-center gap-2 cursor-pointer">
+            <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2.5">
+              <label className="flex min-h-11 cursor-pointer items-center gap-2">
                 <input
                   type="checkbox"
                   checked={selectedSyncJobs.length === failedSyncs.length}
                   onChange={toggleAllSyncJobs}
-                  className="w-4 h-4 rounded border-gray-300"
+                  className="size-5 cursor-pointer rounded-md accent-bp-primary"
                 />
-                <span className="text-sm text-gray-600 dark:text-gray-300">
+                <span className="text-[13px] text-bp-muted">
                   Barchasini tanlash ({failedSyncs.length})
                 </span>
               </label>
 
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2 max-md:w-full">
                 {selectedSyncJobs.length > 0 && (
                   <button
                     onClick={handleBulkRetrySync}
                     disabled={bulkRetrySync.isPending}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-sm font-medium hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors disabled:opacity-50 cursor-pointer"
+                    className={cx(SOFT_BTN, TONE_SOFT.blue)}
                   >
                     {bulkRetrySync.isPending ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <Loader2 className="size-[15px] animate-spin" />
                     ) : (
-                      <RotateCcw className="w-4 h-4" />
+                      <RotateCcw className="size-[15px]" />
                     )}
                     Tanlanganlarni qayta sync ({selectedSyncJobs.length})
                   </button>
@@ -953,42 +979,43 @@ const IntegrationsPage = () => {
                 <button
                   onClick={handleRetryAllFailed}
                   disabled={retryAllFailed.isPending}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 text-sm font-medium hover:bg-green-200 dark:hover:bg-green-900/50 transition-colors disabled:opacity-50 cursor-pointer"
+                  className={cx(SOFT_BTN, "bg-bp-warn-soft text-bp-warn")}
                 >
                   {retryAllFailed.isPending ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="size-[15px] animate-spin" />
                   ) : (
-                    <RefreshCw className="w-4 h-4" />
+                    <RefreshCw className="size-[15px]" />
                   )}
                   Barchasini qayta sync
                 </button>
               </div>
             </div>
 
-            <div className="space-y-3 max-h-[400px] overflow-y-auto">
+            <div className="flex max-h-[400px] flex-col gap-2.5 overflow-y-auto">
               {failedSyncs.map((job) => (
                 <div
                   key={job.id}
-                  className={`p-3 rounded-lg border ${
+                  className={cx(
+                    "rounded-bp-in border p-3",
                     selectedSyncJobs.includes(job.id)
-                      ? "border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/20"
-                      : "border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50"
-                  }`}
+                      ? "border-bp-focus bg-bp-brand-soft"
+                      : "border-bp-border bg-bp-card-2",
+                  )}
                 >
-                  <div className="flex items-start gap-3">
+                  <div className="flex items-start gap-2.5">
                     <input
                       type="checkbox"
                       checked={selectedSyncJobs.includes(job.id)}
                       onChange={() => toggleSyncJobSelection(job.id)}
-                      className="w-4 h-4 mt-1 rounded border-gray-300"
+                      className="mt-0.5 size-5 shrink-0 cursor-pointer rounded-md accent-bp-primary"
                     />
 
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="font-medium text-gray-800 dark:text-white">
+                    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-sm font-bold text-bp-text">
                           #{job.external_order_id}
                         </span>
-                        <span className="text-xs px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
+                        <span className={cx(JOB_CHIP, TONE_SOFT.violet)}>
                           {job.action}
                         </span>
                       </div>
@@ -997,10 +1024,10 @@ const IntegrationsPage = () => {
                         job.order?.region ||
                         job.order?.district ||
                         job.order?.market) && (
-                        <div className="flex items-center gap-x-2 gap-y-0.5 mb-1 text-xs text-gray-600 dark:text-gray-300 flex-wrap">
+                        <div className={JOB_META}>
                           {job.order?.customer && (
                             <span className="inline-flex items-center gap-1">
-                              <User className="w-3 h-3" />
+                              <User className="size-3" />
                               {job.order.customer.name}
                               {job.order.customer.phone_number
                                 ? ` · ${job.order.customer.phone_number}`
@@ -1009,7 +1036,7 @@ const IntegrationsPage = () => {
                           )}
                           {(job.order?.region || job.order?.district) && (
                             <span className="inline-flex items-center gap-1">
-                              <MapPin className="w-3 h-3" />
+                              <MapPin className="size-3" />
                               {[job.order?.region?.name, job.order?.district?.name]
                                 .filter(Boolean)
                                 .join(", ")}
@@ -1017,14 +1044,14 @@ const IntegrationsPage = () => {
                           )}
                           {job.order?.market && (
                             <span className="inline-flex items-center gap-1">
-                              <Store className="w-3 h-3" />
+                              <Store className="size-3" />
                               {job.order.market.name}
                             </span>
                           )}
                         </div>
                       )}
 
-                      <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 mb-2 flex-wrap">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-bp-muted">
                         <span>{job.integration?.name}</span>
                         <span>•</span>
                         <span>
@@ -1035,7 +1062,7 @@ const IntegrationsPage = () => {
                       </div>
 
                       {job.last_error && (
-                        <p className="text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 p-2 rounded truncate">
+                        <p className="m-0 truncate rounded-bp-seg bg-bp-bad-soft px-2.5 py-2 font-mono text-xs text-bp-bad">
                           {job.last_error}
                         </p>
                       )}
@@ -1044,12 +1071,12 @@ const IntegrationsPage = () => {
                     <button
                       onClick={() => handleRetrySync(job.id)}
                       disabled={retrySync.isPending}
-                      className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors disabled:opacity-50 cursor-pointer"
+                      className={RETRY_BTN}
                     >
                       {retrySync.isPending ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <Loader2 className="size-4 animate-spin" />
                       ) : (
-                        <RotateCcw className="w-4 h-4" />
+                        <RotateCcw className="size-4" />
                       )}
                     </button>
                   </div>
@@ -1063,8 +1090,8 @@ const IntegrationsPage = () => {
       {/* Sync Monitor Modal */}
       <Modal
         title={
-          <div className="flex items-center gap-2">
-            <Activity className="w-5 h-5 text-blue-500" />
+          <div className={MODAL_TITLE}>
+            <IconTile icon={<Activity />} tone="blue" />
             <span>Sync Monitor</span>
           </div>
         }
@@ -1078,40 +1105,40 @@ const IntegrationsPage = () => {
         width={900}
       >
         {/* Statistics Cards */}
-        <div className="grid grid-cols-4 gap-3 mb-4">
-          <div className="p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
-            <div className="flex items-center gap-2 mb-1">
-              <Clock className="w-4 h-4 text-blue-500" />
-              <span className="text-xs text-blue-600 dark:text-blue-400">Kutilmoqda</span>
+        <div className="mb-4 grid grid-cols-4 gap-2.5 max-md:grid-cols-2">
+          <div className={cx("flex flex-col gap-1.5 rounded-bp-in p-3", TONE_SOFT.blue)}>
+            <div className="flex items-center gap-1.5">
+              <Clock className="size-3.5" />
+              <span className="text-xs">Kutilmoqda</span>
             </div>
-            <p className="text-xl font-bold text-blue-700 dark:text-blue-300">
+            <p className="bp-num m-0 text-xl font-bold">
               {syncStats?.pending || 0}
             </p>
           </div>
-          <div className="p-3 rounded-lg bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800">
-            <div className="flex items-center gap-2 mb-1">
-              <Loader2 className="w-4 h-4 text-yellow-500" />
-              <span className="text-xs text-yellow-600 dark:text-yellow-400">Jarayonda</span>
+          <div className={cx("flex flex-col gap-1.5 rounded-bp-in p-3", TONE_SOFT.amber)}>
+            <div className="flex items-center gap-1.5">
+              <Loader2 className="size-3.5" />
+              <span className="text-xs">Jarayonda</span>
             </div>
-            <p className="text-xl font-bold text-yellow-700 dark:text-yellow-300">
+            <p className="bp-num m-0 text-xl font-bold">
               {syncStats?.processing || 0}
             </p>
           </div>
-          <div className="p-3 rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800">
-            <div className="flex items-center gap-2 mb-1">
-              <CheckCheck className="w-4 h-4 text-green-500" />
-              <span className="text-xs text-green-600 dark:text-green-400">Muvaffaqiyatli</span>
+          <div className={cx("flex flex-col gap-1.5 rounded-bp-in p-3", TONE_SOFT.green)}>
+            <div className="flex items-center gap-1.5">
+              <CheckCheck className="size-3.5" />
+              <span className="text-xs">Muvaffaqiyatli</span>
             </div>
-            <p className="text-xl font-bold text-green-700 dark:text-green-300">
+            <p className="bp-num m-0 text-xl font-bold">
               {syncStats?.success || 0}
             </p>
           </div>
-          <div className="p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
-            <div className="flex items-center gap-2 mb-1">
-              <XCircle className="w-4 h-4 text-red-500" />
-              <span className="text-xs text-red-600 dark:text-red-400">Muvaffaqiyatsiz</span>
+          <div className={cx("flex flex-col gap-1.5 rounded-bp-in p-3", TONE_SOFT.red)}>
+            <div className="flex items-center gap-1.5">
+              <XCircle className="size-3.5" />
+              <span className="text-xs">Muvaffaqiyatsiz</span>
             </div>
-            <p className="text-xl font-bold text-red-700 dark:text-red-300">
+            <p className="bp-num m-0 text-xl font-bold">
               {syncStats?.permanently_failed || 0}
             </p>
           </div>
@@ -1129,18 +1156,18 @@ const IntegrationsPage = () => {
               key: "all",
               label: (
                 <span className="flex items-center gap-1.5">
-                  <Activity className="w-4 h-4" />
+                  <Activity className="size-[15px]" />
                   Barchasi
                 </span>
               ),
               children: (
-                <div className="space-y-2 max-h-[400px] overflow-y-auto">
+                <div className="flex max-h-[400px] flex-col gap-2 overflow-y-auto">
                   {isLoadingAllSyncs ? (
                     <div className="flex justify-center py-8">
-                      <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
+                      <Loader2 className="size-6 animate-spin text-bp-brand" />
                     </div>
                   ) : allSyncs.data?.length === 0 ? (
-                    <div className="text-center py-8 text-gray-500">
+                    <div className="py-8 text-center text-bp-muted">
                       Sync joblar topilmadi
                     </div>
                   ) : (
@@ -1155,18 +1182,18 @@ const IntegrationsPage = () => {
               key: "success",
               label: (
                 <span className="flex items-center gap-1.5">
-                  <CheckCircle className="w-4 h-4 text-green-500" />
+                  <CheckCircle className="size-[15px]" />
                   Muvaffaqiyatli
                 </span>
               ),
               children: (
-                <div className="space-y-2 max-h-[400px] overflow-y-auto">
+                <div className="flex max-h-[400px] flex-col gap-2 overflow-y-auto">
                   {isLoadingSuccessSyncs ? (
                     <div className="flex justify-center py-8">
-                      <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
+                      <Loader2 className="size-6 animate-spin text-bp-brand" />
                     </div>
                   ) : successSyncs.length === 0 ? (
-                    <div className="text-center py-8 text-gray-500">
+                    <div className="py-8 text-center text-bp-muted">
                       Muvaffaqiyatli sync joblar topilmadi
                     </div>
                   ) : (
@@ -1181,7 +1208,7 @@ const IntegrationsPage = () => {
               key: "failed",
               label: (
                 <span className="flex items-center gap-1.5">
-                  <XCircle className="w-4 h-4 text-red-500" />
+                  <XCircle className="size-[15px]" />
                   Muvaffaqiyatsiz
                   {failedCount > 0 && (
                     <Badge count={failedCount} size="small" />
@@ -1189,28 +1216,30 @@ const IntegrationsPage = () => {
                 </span>
               ),
               children: (
-                <div className="space-y-2 max-h-[400px] overflow-y-auto">
+                <div className="flex max-h-[400px] flex-col gap-2 overflow-y-auto">
                   {isLoadingFailedSyncs ? (
                     <div className="flex justify-center py-8">
-                      <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
+                      <Loader2 className="size-6 animate-spin text-bp-brand" />
                     </div>
                   ) : failedSyncs.length === 0 ? (
-                    <div className="flex flex-col items-center py-8">
-                      <CheckCircle className="w-10 h-10 text-green-500 mb-2" />
-                      <p className="text-gray-500">Muvaffaqiyatsiz sync joblar yo'q</p>
+                    <div className="flex flex-col items-center gap-2.5 py-8">
+                      <span className="flex size-14 items-center justify-center rounded-full bg-bp-ok-soft text-bp-ok">
+                        <CheckCircle className="size-6" />
+                      </span>
+                      <p className="m-0 text-bp-muted">Muvaffaqiyatsiz sync joblar yo'q</p>
                     </div>
                   ) : (
                     <>
-                      <div className="flex justify-end mb-2">
+                      <div className="mb-1 flex justify-end">
                         <button
                           onClick={handleRetryAllFailed}
                           disabled={retryAllFailed.isPending}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 text-sm font-medium hover:bg-green-200 transition-colors disabled:opacity-50 cursor-pointer"
+                          className={cx(SOFT_BTN, "bg-bp-warn-soft text-bp-warn")}
                         >
                           {retryAllFailed.isPending ? (
-                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <Loader2 className="size-[15px] animate-spin" />
                           ) : (
-                            <RefreshCw className="w-4 h-4" />
+                            <RefreshCw className="size-[15px]" />
                           )}
                           Barchasini qayta sync
                         </button>
@@ -1227,18 +1256,18 @@ const IntegrationsPage = () => {
               key: "pending",
               label: (
                 <span className="flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-blue-500" />
+                  <Clock className="size-[15px]" />
                   Kutilmoqda
                 </span>
               ),
               children: (
-                <div className="space-y-2 max-h-[400px] overflow-y-auto">
+                <div className="flex max-h-[400px] flex-col gap-2 overflow-y-auto">
                   {isLoadingPendingSyncs ? (
                     <div className="flex justify-center py-8">
-                      <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
+                      <Loader2 className="size-6 animate-spin text-bp-brand" />
                     </div>
                   ) : pendingSyncs.length === 0 ? (
-                    <div className="text-center py-8 text-gray-500">
+                    <div className="py-8 text-center text-bp-muted">
                       Kutilayotgan sync joblar yo'q
                     </div>
                   ) : (
@@ -1253,7 +1282,7 @@ const IntegrationsPage = () => {
               key: "old_orders",
               label: (
                 <span className="flex items-center gap-1.5">
-                  <Archive className="w-4 h-4 text-orange-500" />
+                  <Archive className="size-[15px]" />
                   Eski buyurtmalar
                   {unsyncedCount > 0 && (
                     <Badge count={unsyncedCount} size="small" />
@@ -1262,14 +1291,14 @@ const IntegrationsPage = () => {
               ),
               children: (
                 <div className="space-y-4">
-                  <div className="p-4 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-800">
+                  <div className="rounded-bp-in bg-bp-warn-soft px-4 py-3.5">
                     <div className="flex items-start gap-3">
-                      <Archive className="w-5 h-5 text-orange-500 mt-0.5" />
-                      <div>
-                        <h4 className="font-medium text-orange-800 dark:text-orange-300 mb-1">
+                      <Archive className="mt-0.5 size-[18px] shrink-0 text-bp-warn" />
+                      <div className="flex min-w-0 flex-col gap-1">
+                        <h4 className="m-0 text-sm font-bold text-bp-warn">
                           Eski buyurtmalarni sinxronlash
                         </h4>
-                        <p className="text-sm text-orange-600 dark:text-orange-400">
+                        <p className="m-0 text-[13px] leading-normal text-bp-text">
                           Allaqachon sotilgan yoki bekor qilingan, lekin tashqi saytga hali sync qilinmagan
                           buyurtmalarni topib, ularning holatini tashqi saytga yuborish.
                         </p>
@@ -1294,17 +1323,17 @@ const IntegrationsPage = () => {
                   </div>
 
                   {/* Count va action */}
-                  <div className="p-4 bg-white dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700">
-                    <div className="flex items-center justify-between">
+                  <div className="rounded-bp-in border border-bp-border bg-bp-card-2 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                        <p className="m-0 text-[13px] text-bp-muted">
                           Sync qilinmagan buyurtmalar
                         </p>
                         {isLoadingUnsyncedCount ? (
-                          <Loader2 className="w-5 h-5 animate-spin text-blue-500 mt-1" />
+                          <Loader2 className="mt-1 size-5 animate-spin text-bp-brand" />
                         ) : (
-                          <p className="text-2xl font-bold text-gray-800 dark:text-white">
-                            {unsyncedCount} <span className="text-sm font-normal text-gray-500">ta</span>
+                          <p className="bp-num m-0 text-2xl font-bold tracking-[-0.02em] text-bp-text">
+                            {unsyncedCount} <span className="text-[13px] font-medium tracking-normal text-bp-muted">ta</span>
                           </p>
                         )}
                       </div>
@@ -1319,23 +1348,24 @@ const IntegrationsPage = () => {
                           loading: syncOldOrders.isPending,
                         }}
                       >
-                        <button
+                        <Button
+                          variant="primary"
                           disabled={unsyncedCount === 0 || syncOldOrders.isPending}
-                          className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-medium shadow-lg shadow-orange-500/25 hover:shadow-xl transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                          className="max-md:h-12 max-md:w-full max-md:text-[15px]"
                         >
                           {syncOldOrders.isPending ? (
-                            <Loader2 className="w-5 h-5 animate-spin" />
+                            <Loader2 className="animate-spin" />
                           ) : (
-                            <RefreshCw className="w-5 h-5" />
+                            <RefreshCw />
                           )}
                           Sync boshlash
-                        </button>
+                        </Button>
                       </Popconfirm>
                     </div>
                   </div>
 
-                  <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-                    <p className="text-xs text-blue-600 dark:text-blue-400">
+                  <div className="rounded-bp-in bg-bp-info-soft px-3.5 py-3">
+                    <p className="m-0 text-xs leading-normal text-bp-info">
                       Sync boshlangandan so'ng, buyurtmalar "Kutilmoqda" tabiga qo'shiladi va
                       navbat bilan tashqi saytga yuboriladi. Jarayonni "Kutilmoqda" va "Barchasi" tablarida kuzatishingiz mumkin.
                     </p>
@@ -1361,11 +1391,11 @@ const SyncJobItem = ({
   showError?: boolean;
 }) => {
   const statusColors: Record<string, string> = {
-    pending: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
-    processing: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
-    success: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
-    failed: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
-    superseded: "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400",
+    pending: TONE_SOFT.blue,
+    processing: "bg-bp-warn-soft text-bp-warn",
+    success: "bg-bp-ok-soft text-bp-ok",
+    failed: "bg-bp-bad-soft text-bp-bad",
+    superseded: "bg-bp-sub text-bp-muted",
   };
 
   const actionLabels: Record<string, string> = {
@@ -1377,26 +1407,26 @@ const SyncJobItem = ({
   };
 
   return (
-    <div className="p-3 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
-      <div className="flex items-start justify-between">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <span className="font-medium text-gray-800 dark:text-white">
+    <div className="rounded-bp-in border border-bp-border bg-bp-card-2 p-3">
+      <div className="flex items-start justify-between gap-2.5">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-sm font-bold text-bp-text">
               #{job.external_order_id}
             </span>
             {job.order?.order_number ? (
-              <span className="text-xs text-gray-400 dark:text-gray-500">
+              <span className="text-xs text-bp-faint">
                 (№{job.order.order_number})
               </span>
             ) : null}
-            <span className={`text-xs px-2 py-0.5 rounded ${statusColors[job.status]}`}>
+            <span className={cx(JOB_CHIP, statusColors[job.status])}>
               {job.status === "success"
                 ? "✓"
                 : job.status === "superseded"
                   ? "eskirgan"
                   : job.status}
             </span>
-            <span className="text-xs px-2 py-0.5 rounded bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">
+            <span className={cx(JOB_CHIP, TONE_SOFT.violet)}>
               {actionLabels[job.action] || job.action}
             </span>
           </div>
@@ -1406,10 +1436,10 @@ const SyncJobItem = ({
             job.order?.region ||
             job.order?.district ||
             job.order?.market) && (
-            <div className="flex items-center gap-x-2 gap-y-0.5 mb-1 text-xs text-gray-600 dark:text-gray-300 flex-wrap">
+            <div className={JOB_META}>
               {job.order?.customer && (
                 <span className="inline-flex items-center gap-1">
-                  <User className="w-3 h-3" />
+                  <User className="size-3" />
                   {job.order.customer.name}
                   {job.order.customer.phone_number
                     ? ` · ${job.order.customer.phone_number}`
@@ -1418,7 +1448,7 @@ const SyncJobItem = ({
               )}
               {(job.order?.region || job.order?.district) && (
                 <span className="inline-flex items-center gap-1">
-                  <MapPin className="w-3 h-3" />
+                  <MapPin className="size-3" />
                   {[job.order?.region?.name, job.order?.district?.name]
                     .filter(Boolean)
                     .join(", ")}
@@ -1426,14 +1456,14 @@ const SyncJobItem = ({
               )}
               {job.order?.market && (
                 <span className="inline-flex items-center gap-1">
-                  <Store className="w-3 h-3" />
+                  <Store className="size-3" />
                   {job.order.market.name}
                 </span>
               )}
             </div>
           )}
 
-          <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 flex-wrap">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-bp-muted">
             <span>{job.integration?.name}</span>
             <span>•</span>
             <span>→ {job.external_status}</span>
@@ -1446,13 +1476,13 @@ const SyncJobItem = ({
             {job.status === "failed" && (
               <>
                 <span>•</span>
-                <span className="text-red-500">{job.attempts}/{job.max_attempts} urinish</span>
+                <span className="text-bp-bad">{job.attempts}/{job.max_attempts} urinish</span>
               </>
             )}
           </div>
 
           {showError && job.last_error && (
-            <p className="mt-2 text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 p-2 rounded line-clamp-2">
+            <p className="m-0 line-clamp-2 rounded-bp-seg bg-bp-bad-soft px-2.5 py-2 font-mono text-xs leading-normal text-bp-bad">
               {job.last_error}
             </p>
           )}
@@ -1461,9 +1491,9 @@ const SyncJobItem = ({
         {job.status === "failed" && (
           <button
             onClick={() => onRetry(job.id)}
-            className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-200 transition-colors cursor-pointer"
+            className={RETRY_BTN}
           >
-            <RotateCcw className="w-4 h-4" />
+            <RotateCcw className="size-4" />
           </button>
         )}
       </div>

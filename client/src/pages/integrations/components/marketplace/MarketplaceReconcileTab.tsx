@@ -3,17 +3,17 @@ import {
   Alert,
   Button,
   Card,
-  Empty,
   Modal,
   Popconfirm,
   Spin,
   Statistic,
   Table,
-  Tag,
   Tooltip,
   message,
 } from "antd";
-import { CheckCheck, RefreshCcwDot, ShieldAlert } from "../../../../shared/ui/icons";
+import { CheckCheck, RefreshCcwDot, ShieldAlert, Store } from "../../../../shared/ui/icons";
+import { EmptyState, Pill } from "../../../../shared/ui/bp";
+import { dataCell } from "../carrier/carrierLib";
 import {
   useMarketplacePanel,
   type MarketplaceMismatchRow,
@@ -35,6 +35,9 @@ interface Props {
   slug?: string;
 }
 
+/** Statistika katagi — «Okean» ichki blok (dizayn: STAT_TILE). */
+const STAT_TILE = "rounded-bp-in border border-bp-border bg-bp-card-2 !px-3.5 !py-3";
+
 /**
  * SOLISHTIRUV PANELI.
  *
@@ -54,10 +57,7 @@ export const MarketplaceReconcileTab = ({ slug }: Props) => {
   if (!slug) {
     return (
       <Card>
-        <Empty
-          image={Empty.PRESENTED_IMAGE_SIMPLE}
-          description="Ulanish tanlanmagan"
-        />
+        <EmptyState icon={<Store />} title="Ulanish tanlanmagan" className="!py-10" />
       </Card>
     );
   }
@@ -76,10 +76,11 @@ export const MarketplaceReconcileTab = ({ slug }: Props) => {
     {
       title: "Posilka",
       dataIndex: "external_parcel_id",
+      onCell: dataCell("Posilka"),
       render: (v: string, r: MarketplaceMismatchRow) => (
-        <div>
-          <div className="font-mono text-xs">{v}</div>
-          <div className="font-mono text-xs text-gray-400">
+        <div className="flex flex-col gap-0.5">
+          <div className="font-mono text-xs font-semibold text-bp-text">{v}</div>
+          <div className="font-mono text-xs text-bp-faint">
             {r.external_order_id}
           </div>
         </div>
@@ -90,27 +91,35 @@ export const MarketplaceReconcileTab = ({ slug }: Props) => {
     {
       title: "Bizda",
       dataIndex: "scan_state",
-      render: (v: string) => <Tag>{v}</Tag>,
+      onCell: dataCell("Bizda"),
+      render: (v: string) => <Pill tone="neutral">{v}</Pill>,
     },
     {
       title: "Ularda",
       dataIndex: "remote_status",
+      onCell: dataCell("Ularda"),
       render: (v: string | null) =>
-        v ? <Tag color="blue">{v}</Tag> : <Tag color="red">javob yo'q</Tag>,
+        v ? <Pill tone="blue">{v}</Pill> : <Pill tone="red">javob yo'q</Pill>,
     },
     {
       title: "Summa",
       dataIndex: "cod_amount",
       align: "right" as const,
-      render: (v: number) => `${money(Number(v))} so'm`,
+      onCell: dataCell("Summa"),
+      render: (v: number) => (
+        <span className="whitespace-nowrap font-semibold tabular-nums text-bp-text">
+          {`${money(Number(v))} so'm`}
+        </span>
+      ),
     },
     {
       title: "Sabab",
       dataIndex: "mismatch_reason",
+      onCell: dataCell("Sabab"),
       render: (v: string | null, r: MarketplaceMismatchRow) => (
-        <div>
-          <div className="text-sm whitespace-normal">{v ?? "—"}</div>
-          <div className="text-xs text-gray-400">{when(r.mismatch_at)}</div>
+        <div className="flex flex-col gap-0.5">
+          <div className="text-[13px] whitespace-normal text-bp-text">{v ?? "—"}</div>
+          <div className="text-xs tabular-nums text-bp-faint">{when(r.mismatch_at)}</div>
         </div>
       ),
     },
@@ -141,7 +150,7 @@ export const MarketplaceReconcileTab = ({ slug }: Props) => {
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-3.5">
       <Card
         title={
           <span className="flex items-center gap-2">
@@ -178,17 +187,19 @@ export const MarketplaceReconcileTab = ({ slug }: Props) => {
             <Alert
               type="warning"
               showIcon
-              className="mb-3"
+              className="!mb-3.5"
               message={`${rows.length} ta posilkada nomuvofiqlik`}
               description="Yo'qolgan hodisalar avtomatik qayta navbatga qo'yilgan. Agar belgi bir necha solishtiruvdan keyin ham qolsa — sabab boshqa, qo'lda tekshiring."
             />
-            <Table<MarketplaceMismatchRow>
-              size="small"
-              rowKey="id"
-              pagination={false}
-              dataSource={rows}
-              columns={columns}
-            />
+            <div className="md:overflow-x-auto">
+              <Table<MarketplaceMismatchRow>
+                size="small"
+                rowKey="id"
+                pagination={false}
+                dataSource={rows}
+                columns={columns}
+              />
+            </div>
           </>
         )}
       </Card>
@@ -203,16 +214,19 @@ export const MarketplaceReconcileTab = ({ slug }: Props) => {
         title="Solishtiruv natijasi"
         width={560}
       >
-        <div className="flex items-center gap-8 flex-wrap mb-4">
+        <div className="mb-3.5 grid grid-cols-3 gap-2.5">
           <Statistic
+            className={STAT_TILE}
             title="Tekshirilgan"
             value={result?.parcels.checked ?? 0}
           />
           <Statistic
+            className={STAT_TILE}
             title="Nomuvofiqlik"
             value={result?.parcels.mismatches ?? 0}
           />
           <Statistic
+            className={STAT_TILE}
             title="Qayta navbatga"
             value={result?.parcels.requeued ?? 0}
           />
@@ -231,12 +245,12 @@ export const MarketplaceReconcileTab = ({ slug }: Props) => {
             showIcon
             message="ICHKI INVARIANT BUZILGAN"
             description={
-              <div className="text-sm">
+              <div className="text-[13px] tabular-nums">
                 <div>
                   Kassa: {money(result?.ledger.invariant.cashbox_balance)} so'm
                 </div>
                 <div>Daftar: {money(result?.ledger.invariant.ledger_sum)} so'm</div>
-                <div className="font-semibold">
+                <div className="font-bold">
                   Farq: {money(result?.ledger.invariant.diff)} so'm
                 </div>
               </div>
@@ -249,14 +263,14 @@ export const MarketplaceReconcileTab = ({ slug }: Props) => {
             <Alert
               type={result.ledger.diff === 0 ? "success" : "warning"}
               showIcon
-              className="mt-3"
+              className="!mt-3"
               message={
                 result.ledger.diff === 0
                   ? "Marketplace balansi ham teng"
                   : "Marketplace balansi farq qiladi"
               }
               description={
-                <div className="text-sm">
+                <div className="text-[13px] tabular-nums">
                   <div>Ularda: {money(result.ledger.remote_balance)} so'm</div>
                   <div>Farq: {money(result.ledger.diff)} so'm</div>
                 </div>
@@ -268,7 +282,7 @@ export const MarketplaceReconcileTab = ({ slug }: Props) => {
           <Alert
             type="info"
             showIcon
-            className="mt-3"
+            className="!mt-3"
             message="Marketplace balansi olinmadi"
             description="Ularning tomoni javob bermadi — ichki invariant baribir tekshirildi."
           />

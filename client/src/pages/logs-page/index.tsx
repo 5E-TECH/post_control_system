@@ -49,8 +49,25 @@ import {
   Box,
   GitMerge,
 } from "../../shared/ui/icons";
+import { Button, TONE_SOFT } from "../../shared/ui/bp";
 
 const { RangePicker } = DatePicker;
+
+/** Okean sahifalash (Foydalanuvchilar / To'lovlar ro'yxatidagi bilan bir xil). */
+const PAGINATION_CLS =
+  "cursor-pointer tabular-nums max-md:flex-wrap max-md:justify-center max-md:gap-y-2.5 [&_.ant-pagination-item]:rounded-bp-seg! [&_.ant-pagination-item]:border-bp-line! [&_.ant-pagination-item]:font-semibold [&_.ant-pagination-item-link]:rounded-bp-seg! [&_.ant-pagination-item-link]:border-bp-line! [&_.ant-pagination-item.ant-pagination-item-active]:border-transparent! [&_.ant-pagination-item-active]:bp-primary! [&_.ant-pagination-item-active_a]:text-white! max-sm:[&_.ant-pagination-options]:block! max-md:[&_.ant-pagination-options]:ms-0! max-md:[&_.ant-pagination-options]:basis-full max-md:[&_.ant-pagination-options]:text-center";
+
+/**
+ * Tarix paneli (dizayn «BLogsDlgTimeline»): kompyuter/planshetda o'ngdan
+ * 520 px; telefonda pastki varaqa — to'liq kenglik, 92% balandlik, tepada
+ * 24 px burchak (dizayn «BLogsDlgTimelineMob»).
+ */
+const DRAWER_CLS =
+  "[&_.ant-drawer-header]:border-bp-border! [&_.ant-drawer-header]:px-5! [&_.ant-drawer-body]:p-5! max-md:[&_.ant-drawer-content-wrapper]:inset-x-0! max-md:[&_.ant-drawer-content-wrapper]:top-auto! max-md:[&_.ant-drawer-content-wrapper]:bottom-0! max-md:[&_.ant-drawer-content-wrapper]:h-[92dvh]! max-md:[&_.ant-drawer-content-wrapper]:w-full! max-md:[&_.ant-drawer-content]:rounded-t-3xl max-md:[&_.ant-drawer-header]:px-4! max-md:[&_.ant-drawer-body]:px-4!";
+
+/** Log kartasidagi kichik yorliq (qurilma, IP, summa, mijoz, market...). */
+const CHIP =
+  "inline-flex min-h-[22px] max-w-full items-center gap-1 rounded-md px-2 py-0.5 text-xs";
 
 // ============================================================================
 // CATEGORIES & TABS
@@ -58,9 +75,9 @@ const { RangePicker } = DatePicker;
 type TabKey = "all" | "logins" | "orders" | "cashbox" | "users";
 
 const TABS: { key: TabKey; label: string; icon: any; color: string }[] = [
-  { key: "all", label: "Hammasi", icon: Activity, color: "text-indigo-500" },
-  { key: "logins", label: "Kirishlar", icon: LogIn, color: "text-cyan-500" },
-  { key: "orders", label: "Buyurtmalar", icon: ShoppingCart, color: "text-purple-500" },
+  { key: "all", label: "Hammasi", icon: Activity, color: "text-bp-brand-ink" },
+  { key: "logins", label: "Kirishlar", icon: LogIn, color: "text-sky-600" },
+  { key: "orders", label: "Buyurtmalar", icon: ShoppingCart, color: "text-bp-brand-ink" },
   { key: "cashbox", label: "Kassa", icon: Wallet, color: "text-emerald-500" },
   { key: "users", label: "Foydalanuvchilar", icon: User, color: "text-amber-500" },
 ];
@@ -142,18 +159,20 @@ const ACTION_CONFIG: Record<string, ActionCfg> = {
 
 const DEFAULT_ACTION: ActionCfg = { icon: Clock, tone: "gray", label: "Harakat", category: "other" };
 
-const TONE_CLASSES: Record<ActionCfg["tone"], { soft: string; text: string; solid: string; border: string; dot: string }> = {
-  green: { soft: "bg-green-100 dark:bg-green-900/30", text: "text-green-600 dark:text-green-400", solid: "bg-green-500", border: "border-green-200 dark:border-green-900/40", dot: "bg-green-500" },
-  red: { soft: "bg-red-100 dark:bg-red-900/30", text: "text-red-600 dark:text-red-400", solid: "bg-red-500", border: "border-red-200 dark:border-red-900/40", dot: "bg-red-500" },
-  rose: { soft: "bg-rose-100 dark:bg-rose-900/30", text: "text-rose-600 dark:text-rose-400", solid: "bg-rose-500", border: "border-rose-200 dark:border-rose-900/40", dot: "bg-rose-500" },
-  blue: { soft: "bg-blue-100 dark:bg-blue-900/30", text: "text-blue-600 dark:text-blue-400", solid: "bg-blue-500", border: "border-blue-200 dark:border-blue-900/40", dot: "bg-blue-500" },
-  cyan: { soft: "bg-cyan-100 dark:bg-cyan-900/30", text: "text-cyan-600 dark:text-cyan-400", solid: "bg-cyan-500", border: "border-cyan-200 dark:border-cyan-900/40", dot: "bg-cyan-500" },
-  purple: { soft: "bg-purple-100 dark:bg-purple-900/30", text: "text-purple-600 dark:text-purple-400", solid: "bg-purple-500", border: "border-purple-200 dark:border-purple-900/40", dot: "bg-purple-500" },
-  amber: { soft: "bg-amber-100 dark:bg-amber-900/30", text: "text-amber-600 dark:text-amber-400", solid: "bg-amber-500", border: "border-amber-200 dark:border-amber-900/40", dot: "bg-amber-500" },
-  orange: { soft: "bg-orange-100 dark:bg-orange-900/30", text: "text-orange-600 dark:text-orange-400", solid: "bg-orange-500", border: "border-orange-200 dark:border-orange-900/40", dot: "bg-orange-500" },
-  emerald: { soft: "bg-emerald-100 dark:bg-emerald-900/30", text: "text-emerald-600 dark:text-emerald-400", solid: "bg-emerald-500", border: "border-emerald-200 dark:border-emerald-900/40", dot: "bg-emerald-500" },
-  indigo: { soft: "bg-indigo-100 dark:bg-indigo-900/30", text: "text-indigo-600 dark:text-indigo-400", solid: "bg-indigo-500", border: "border-indigo-200 dark:border-indigo-900/40", dot: "bg-indigo-500" },
-  gray: { soft: "bg-gray-100 dark:bg-gray-800", text: "text-gray-600 dark:text-gray-400", solid: "bg-gray-500", border: "border-gray-200 dark:border-gray-700", dot: "bg-gray-500" },
+// «Okean» ohanglari (`TONE_SOFT`: och fon + to'q yozuv). Okean'da binafsha
+// yo'q: purple/indigo → violet (indigo), cyan → sky, gray → zinc.
+const TONE_CLASSES: Record<ActionCfg["tone"], string> = {
+  green: TONE_SOFT.green,
+  red: TONE_SOFT.red,
+  rose: TONE_SOFT.rose,
+  blue: TONE_SOFT.blue,
+  cyan: TONE_SOFT.sky,
+  purple: TONE_SOFT.violet,
+  amber: TONE_SOFT.amber,
+  orange: TONE_SOFT.orange,
+  emerald: TONE_SOFT.emerald,
+  indigo: TONE_SOFT.violet,
+  gray: TONE_SOFT.zinc,
 };
 
 // ============================================================================
@@ -209,13 +228,13 @@ const ENTITY_LABEL: Record<string, string> = {
 };
 
 const ROLE_BADGE: Record<string, string> = {
-  superadmin: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
-  admin: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400",
-  registrator: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
-  courier: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
-  market: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
-  operator: "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400",
-  logist: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400",
+  superadmin: TONE_SOFT.red,
+  admin: TONE_SOFT.violet,
+  registrator: TONE_SOFT.blue,
+  courier: TONE_SOFT.amber,
+  market: TONE_SOFT.green,
+  operator: TONE_SOFT.sky,
+  logist: TONE_SOFT.teal,
 };
 
 // To'lov usullari — PaymentMethod (cash/click/click_to_market) + Manual_payment_methods (cash/card)
@@ -458,12 +477,12 @@ const isRedundantIdField = (key: string, data: Record<string, any>) => {
 
 // Field qiymatini insonga moslab chiqaradi
 const formatFieldValue = (key: string, value: any): React.ReactNode => {
-  if (value === null || value === undefined || value === "") return <span className="text-gray-400">—</span>;
+  if (value === null || value === undefined || value === "") return <span className="text-bp-faint">—</span>;
 
   // Status — pill ko'rinishida
   if (key === "status" || key === "old_status" || key === "new_status") {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400">
+      <span className="inline-flex min-h-[22px] items-center rounded-md bg-bp-brand-soft px-2 text-xs font-semibold text-bp-brand-ink">
         {STATUS_LABEL[String(value)] || String(value)}
       </span>
     );
@@ -475,15 +494,15 @@ const formatFieldValue = (key: string, value: any): React.ReactNode => {
     !isNaN(Number(value))
   ) {
     return (
-      <span className="font-semibold text-gray-800 dark:text-gray-200">
-        {formatPrice(value)} <span className="text-gray-500 text-xs">so'm</span>
+      <span className="font-semibold tabular-nums text-bp-text">
+        {formatPrice(value)} <span className="text-xs font-medium text-bp-muted">so'm</span>
       </span>
     );
   }
 
   // Telefon raqam
   if (/phone/i.test(key) && typeof value === "string") {
-    return <span className="font-mono text-gray-700 dark:text-gray-300">{value}</span>;
+    return <span className="font-mono text-bp-text">{value}</span>;
   }
 
   // Rol
@@ -515,7 +534,7 @@ const formatFieldValue = (key: string, value: any): React.ReactNode => {
   if (typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {
     return (
       <Tooltip title={value}>
-        <span className="font-mono text-xs text-gray-500">{value.slice(0, 8)}…</span>
+        <span className="font-mono text-xs text-bp-muted">{value.slice(0, 8)}…</span>
       </Tooltip>
     );
   }
@@ -523,13 +542,13 @@ const formatFieldValue = (key: string, value: any): React.ReactNode => {
   // Obyekt yoki massiv — kichik formatted JSON
   if (typeof value === "object") {
     return (
-      <pre className="text-[10px] text-gray-600 dark:text-gray-400 whitespace-pre-wrap break-all">
+      <pre className="m-0 whitespace-pre-wrap break-all text-xs text-bp-muted">
         {JSON.stringify(value, null, 2)}
       </pre>
     );
   }
 
-  return <span className="text-gray-700 dark:text-gray-300 break-words">{String(value)}</span>;
+  return <span className="break-words text-bp-text">{String(value)}</span>;
 };
 
 // Bitta obyektdagi field'larni jadval qator sifatida chiqaradi
@@ -538,15 +557,15 @@ const RenderFields: React.FC<{ data: Record<string, any> }> = ({ data }) => {
     ([k, v]) =>
       v !== null && v !== undefined && v !== "" && !isRedundantIdField(k, data),
   );
-  if (entries.length === 0) return <span className="text-xs text-gray-400">Bo'sh</span>;
+  if (entries.length === 0) return <span className="text-xs text-bp-faint">Bo'sh</span>;
   return (
     <div className="grid grid-cols-1 gap-1.5">
       {entries.map(([key, value]) => (
-        <div key={key} className="flex items-start gap-2 text-xs">
-          <span className="text-gray-500 dark:text-gray-400 min-w-[110px] flex-shrink-0">
+        <div key={key} className="grid grid-cols-[110px_minmax(0,1fr)] items-start gap-2 text-xs md:grid-cols-[140px_minmax(0,1fr)]">
+          <span className="text-bp-muted">
             {FIELD_LABEL[key] || key}:
           </span>
-          <div className="flex-1 min-w-0">{formatFieldValue(key, value)}</div>
+          <div className="min-w-0 font-medium">{formatFieldValue(key, value)}</div>
         </div>
       ))}
     </div>
@@ -567,24 +586,24 @@ const DiffFields: React.FC<{ oldData: Record<string, any>; newData: Record<strin
   );
   if (allKeys.length === 0) return null;
   return (
-    <div className="grid grid-cols-1 gap-2">
+    <div className="grid grid-cols-1 gap-1.5">
       {allKeys.map((key) => {
         const oldV = oldData[key];
         const newV = newData[key];
         const changed = JSON.stringify(oldV) !== JSON.stringify(newV);
         return (
-          <div key={key} className="flex items-start gap-2 text-xs">
-            <span className="text-gray-500 dark:text-gray-400 min-w-[110px] flex-shrink-0">
+          <div key={key} className="grid grid-cols-[110px_minmax(0,1fr)] items-start gap-2 text-xs md:grid-cols-[140px_minmax(0,1fr)]">
+            <span className="text-bp-muted">
               {FIELD_LABEL[key] || key}:
             </span>
-            <div className="flex-1 flex items-center gap-2 flex-wrap min-w-0">
+            <div className="flex min-w-0 flex-wrap items-center gap-2 font-medium">
               {oldV !== undefined && oldV !== null && (
                 <span className={changed ? "line-through decoration-rose-400/60 opacity-70" : ""}>
                   {formatFieldValue(key, oldV)}
                 </span>
               )}
               {changed && oldV !== undefined && newV !== undefined && (
-                <ArrowRight className="w-3 h-3 text-gray-400 flex-shrink-0" />
+                <ArrowRight className="w-3 h-3 flex-shrink-0 text-bp-faint" />
               )}
               {newV !== undefined && newV !== null && (
                 <span className={changed ? "font-medium" : ""}>{formatFieldValue(key, newV)}</span>
@@ -604,13 +623,13 @@ const EntitySummary: React.FC<{ log: LogRow }> = ({ log }) => {
 
   if (log.entity_type === "order") {
     return (
-      <div className="p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-900/40 space-y-1.5">
+      <div className="space-y-1.5 rounded-bp-in bg-bp-sub px-3 py-2.5">
         <div className="flex items-center justify-between gap-2">
-          <div className="text-[10px] uppercase tracking-wide text-blue-600 dark:text-blue-400 font-semibold">
+          <div className="text-xs font-bold uppercase tracking-[0.05em] text-bp-muted">
             Buyurtma ma'lumoti
           </div>
           {s.order_number != null && (
-            <span className="text-xs font-bold text-blue-700 dark:text-blue-300">
+            <span className="font-mono text-xs font-bold text-bp-brand-ink">
               #{s.order_number}
             </span>
           )}
@@ -618,49 +637,49 @@ const EntitySummary: React.FC<{ log: LogRow }> = ({ log }) => {
         <div className="grid grid-cols-1 gap-1 text-xs">
           {s.customer_name && (
             <div className="flex gap-2">
-              <span className="text-gray-500 min-w-[80px]">Mijoz:</span>
-              <span className="font-medium text-gray-800 dark:text-gray-200">
+              <span className="w-[110px] shrink-0 text-bp-muted md:w-[140px]">Mijoz:</span>
+              <span className="font-medium text-bp-text">
                 {s.customer_name}
-                {s.customer_phone && <span className="ml-2 text-gray-500 font-mono">{s.customer_phone}</span>}
+                {s.customer_phone && <span className="ml-2 font-mono text-bp-muted">{s.customer_phone}</span>}
               </span>
             </div>
           )}
           {s.market_name && (
             <div className="flex gap-2">
-              <span className="text-gray-500 min-w-[80px]">Market:</span>
-              <span className="font-medium text-gray-800 dark:text-gray-200">{s.market_name}</span>
+              <span className="w-[110px] shrink-0 text-bp-muted md:w-[140px]">Market:</span>
+              <span className="font-medium text-bp-text">{s.market_name}</span>
             </div>
           )}
           {s.total_price != null && (
             <div className="flex gap-2">
-              <span className="text-gray-500 min-w-[80px]">Jami narx:</span>
-              <span className="font-semibold text-gray-800 dark:text-gray-200">
-                {formatPrice(s.total_price)} <span className="text-gray-500">so'm</span>
+              <span className="w-[110px] shrink-0 text-bp-muted md:w-[140px]">Jami narx:</span>
+              <span className="font-semibold tabular-nums text-bp-text">
+                {formatPrice(s.total_price)} <span className="font-medium text-bp-muted">so'm</span>
               </span>
             </div>
           )}
           {(s.district_name || s.region_name) && (
             <div className="flex gap-2">
-              <span className="text-gray-500 min-w-[80px]">Manzil:</span>
-              <span className="font-medium text-gray-800 dark:text-gray-200">
+              <span className="w-[110px] shrink-0 text-bp-muted md:w-[140px]">Manzil:</span>
+              <span className="font-medium text-bp-text">
                 {[s.region_name, s.district_name].filter(Boolean).join(", ")}
               </span>
             </div>
           )}
           {s.ldg_tracking && (
             <div className="flex gap-2">
-              <span className="text-gray-500 min-w-[80px]">LDG kuzatuv:</span>
-              <span className="font-mono text-gray-700 dark:text-gray-300">
+              <span className="w-[110px] shrink-0 text-bp-muted md:w-[140px]">LDG kuzatuv:</span>
+              <span className="font-mono text-bp-text">
                 {s.ldg_tracking}
                 {s.ldg_status && (
-                  <span className="ml-2 text-gray-500">({s.ldg_status})</span>
+                  <span className="ml-2 text-bp-muted">({s.ldg_status})</span>
                 )}
               </span>
             </div>
           )}
           {s.status && (
             <div className="flex gap-2">
-              <span className="text-gray-500 min-w-[80px]">Hozirgi holat:</span>
+              <span className="w-[110px] shrink-0 text-bp-muted md:w-[140px]">Hozirgi holat:</span>
               <span>{formatFieldValue("status", s.status)}</span>
             </div>
           )}
@@ -671,13 +690,13 @@ const EntitySummary: React.FC<{ log: LogRow }> = ({ log }) => {
 
   if (log.entity_type === "post") {
     return (
-      <div className="p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-900/40 space-y-1.5">
+      <div className="space-y-1.5 rounded-bp-in bg-bp-sub px-3 py-2.5">
         <div className="flex items-center justify-between gap-2">
-          <div className="text-[10px] uppercase tracking-wide text-purple-600 dark:text-purple-400 font-semibold">
+          <div className="text-xs font-bold uppercase tracking-[0.05em] text-bp-muted">
             Pochta ma'lumoti
           </div>
           {postRef(s) && (
-            <span className="text-[11px] font-medium text-purple-700 dark:text-purple-300 truncate max-w-[60%]">
+            <span className="max-w-[60%] truncate text-xs font-semibold text-bp-brand-ink">
               {postRef(s)}
             </span>
           )}
@@ -685,40 +704,40 @@ const EntitySummary: React.FC<{ log: LogRow }> = ({ log }) => {
         <div className="grid grid-cols-1 gap-1 text-xs">
           {s.region_name && (
             <div className="flex gap-2">
-              <span className="text-gray-500 min-w-[80px]">Region:</span>
-              <span className="font-medium text-gray-800 dark:text-gray-200">{s.region_name}</span>
+              <span className="w-[110px] shrink-0 text-bp-muted md:w-[140px]">Region:</span>
+              <span className="font-medium text-bp-text">{s.region_name}</span>
             </div>
           )}
           {s.courier_name && (
             <div className="flex gap-2">
-              <span className="text-gray-500 min-w-[80px]">Kuryer:</span>
-              <span className="font-medium text-gray-800 dark:text-gray-200">{s.courier_name}</span>
+              <span className="w-[110px] shrink-0 text-bp-muted md:w-[140px]">Kuryer:</span>
+              <span className="font-medium text-bp-text">{s.courier_name}</span>
             </div>
           )}
           {s.order_quantity != null && (
             <div className="flex gap-2">
-              <span className="text-gray-500 min-w-[80px]">Buyurtmalar:</span>
+              <span className="w-[110px] shrink-0 text-bp-muted md:w-[140px]">Buyurtmalar:</span>
               <span className="font-semibold">{s.order_quantity} ta</span>
             </div>
           )}
           {s.post_total_price != null && (
             <div className="flex gap-2">
-              <span className="text-gray-500 min-w-[80px]">Jami narx:</span>
+              <span className="w-[110px] shrink-0 text-bp-muted md:w-[140px]">Jami narx:</span>
               <span className="font-semibold">{formatPrice(s.post_total_price)} so'm</span>
             </div>
           )}
           {s.status && (
             <div className="flex gap-2">
-              <span className="text-gray-500 min-w-[80px]">Holat:</span>
-              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400">
+              <span className="w-[110px] shrink-0 text-bp-muted md:w-[140px]">Holat:</span>
+              <span className="inline-flex min-h-[22px] items-center rounded-md bg-bp-brand-soft px-2 text-xs font-semibold text-bp-brand-ink">
                 {postStatusPill(s.status)}
               </span>
             </div>
           )}
           {s.qr_code_token && (
             <div className="flex gap-2">
-              <span className="text-gray-500 min-w-[80px]">QR kod:</span>
-              <span className="font-mono text-[11px] text-gray-600">{s.qr_code_token.slice(0, 16)}…</span>
+              <span className="w-[110px] shrink-0 text-bp-muted md:w-[140px]">QR kod:</span>
+              <span className="font-mono text-xs text-bp-muted">{s.qr_code_token.slice(0, 16)}…</span>
             </div>
           )}
         </div>
@@ -728,26 +747,26 @@ const EntitySummary: React.FC<{ log: LogRow }> = ({ log }) => {
 
   if (log.entity_type === "user") {
     return (
-      <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-900/40 space-y-1.5">
-        <div className="text-[10px] uppercase tracking-wide text-amber-600 dark:text-amber-400 font-semibold">
+      <div className="space-y-1.5 rounded-bp-in bg-bp-sub px-3 py-2.5">
+        <div className="text-xs font-bold uppercase tracking-[0.05em] text-bp-muted">
           Foydalanuvchi
         </div>
         <div className="grid grid-cols-1 gap-1 text-xs">
           {s.name && (
             <div className="flex gap-2">
-              <span className="text-gray-500 min-w-[80px]">Ism:</span>
+              <span className="w-[110px] shrink-0 text-bp-muted md:w-[140px]">Ism:</span>
               <span className="font-medium">{s.name}</span>
             </div>
           )}
           {s.phone_number && (
             <div className="flex gap-2">
-              <span className="text-gray-500 min-w-[80px]">Telefon:</span>
+              <span className="w-[110px] shrink-0 text-bp-muted md:w-[140px]">Telefon:</span>
               <span className="font-mono">{s.phone_number}</span>
             </div>
           )}
           {s.role && (
             <div className="flex gap-2">
-              <span className="text-gray-500 min-w-[80px]">Rol:</span>
+              <span className="w-[110px] shrink-0 text-bp-muted md:w-[140px]">Rol:</span>
               <RoleBadge role={s.role} />
             </div>
           )}
@@ -758,22 +777,22 @@ const EntitySummary: React.FC<{ log: LogRow }> = ({ log }) => {
 
   if (log.entity_type === "cashbox") {
     return (
-      <div className="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-900/40 space-y-1.5">
-        <div className="text-[10px] uppercase tracking-wide text-emerald-600 dark:text-emerald-400 font-semibold">
+      <div className="space-y-1.5 rounded-bp-in bg-bp-sub px-3 py-2.5">
+        <div className="text-xs font-bold uppercase tracking-[0.05em] text-bp-muted">
           Kassa
         </div>
         <div className="grid grid-cols-1 gap-1 text-xs">
           {s.owner_name && (
             <div className="flex gap-2">
-              <span className="text-gray-500 min-w-[80px]">Egasi:</span>
+              <span className="w-[110px] shrink-0 text-bp-muted md:w-[140px]">Egasi:</span>
               <span className="font-medium">{s.owner_name}</span>
               {s.owner_role && <RoleBadge role={s.owner_role} />}
             </div>
           )}
           {s.cashbox_type && (
             <div className="flex gap-2">
-              <span className="text-gray-500 min-w-[80px]">Turi:</span>
-              <span className="text-gray-700 dark:text-gray-300">
+              <span className="w-[110px] shrink-0 text-bp-muted md:w-[140px]">Turi:</span>
+              <span className="text-bp-text">
                 {CASHBOX_TYPE_LABEL[String(s.cashbox_type)] || s.cashbox_type}
               </span>
             </div>
@@ -796,13 +815,13 @@ const EntitySummary: React.FC<{ log: LogRow }> = ({ log }) => {
     };
     const Icon = iconMap[log.entity_type] || FileText;
     return (
-      <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/20 border border-slate-100 dark:border-slate-800 space-y-1.5">
-        <div className="text-[10px] uppercase tracking-wide text-slate-600 dark:text-slate-400 font-semibold">
+      <div className="space-y-1.5 rounded-bp-in bg-bp-sub px-3 py-2.5">
+        <div className="text-xs font-bold uppercase tracking-[0.05em] text-bp-muted">
           {ENTITY_LABEL[log.entity_type] || log.entity_type}
         </div>
         <div className="flex items-center gap-2 text-xs">
-          <Icon className="w-3.5 h-3.5 text-slate-400" />
-          <span className="font-medium text-gray-800 dark:text-gray-200">{s.name}</span>
+          <Icon className="w-3.5 h-3.5 text-bp-faint" />
+          <span className="font-medium text-bp-text">{s.name}</span>
         </div>
       </div>
     );
@@ -814,17 +833,17 @@ const EntitySummary: React.FC<{ log: LogRow }> = ({ log }) => {
 const RoleBadge: React.FC<{ role?: string }> = ({ role }) => {
   if (!role) return null;
   return (
-    <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${ROLE_BADGE[role] || "bg-gray-100 text-gray-600"}`}>
+    <span className={`inline-flex h-5 shrink-0 items-center whitespace-nowrap rounded-[5px] px-1.5 text-xs font-semibold ${ROLE_BADGE[role] || TONE_SOFT.neutral}`}>
       {ROLE_LABEL[role] || role}
     </span>
   );
 };
 
 const UserChip: React.FC<{ name?: string; role?: string; compact?: boolean }> = ({ name, role, compact }) => {
-  if (!name && !role) return <span className="text-xs text-gray-400">Tizim</span>;
+  if (!name && !role) return <span className="text-xs text-bp-faint">Tizim</span>;
   return (
-    <span className={`inline-flex items-center gap-1.5 ${compact ? "text-xs" : "text-sm"} text-gray-700 dark:text-gray-300`}>
-      <User className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
+    <span className={`inline-flex min-w-0 items-center gap-1.5 ${compact ? "text-xs" : "text-sm"} text-bp-text`}>
+      <User className="size-[13px] flex-shrink-0 text-bp-muted" />
       <span className="truncate">{name || "—"}</span>
       <RoleBadge role={role} />
     </span>
@@ -834,15 +853,15 @@ const UserChip: React.FC<{ name?: string; role?: string; compact?: boolean }> = 
 const StatusTransition: React.FC<{ from?: string; to?: string }> = ({ from, to }) => {
   if (!from && !to) return null;
   return (
-    <div className="inline-flex items-center gap-2 text-xs">
+    <div className="inline-flex flex-wrap items-center gap-1.5 text-xs">
       {from && (
-        <span className="px-2 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
+        <span className="inline-flex min-h-[22px] items-center rounded-md bg-bp-sub px-2 text-bp-muted">
           {statusPill(from)}
         </span>
       )}
-      {from && to && <ArrowRight className="w-3 h-3 text-gray-400" />}
+      {from && to && <ArrowRight className="w-3 h-3 text-bp-faint" />}
       {to && (
-        <span className="px-2 py-0.5 rounded bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 font-medium">
+        <span className="inline-flex min-h-[22px] items-center rounded-md bg-bp-brand-soft px-2 font-semibold text-bp-brand-ink">
           {statusPill(to)}
         </span>
       )}
@@ -853,12 +872,12 @@ const StatusTransition: React.FC<{ from?: string; to?: string }> = ({ from, to }
 const AmountPill: React.FC<{ amount?: number | string; positive?: boolean }> = ({ amount, positive }) => {
   if (amount == null) return null;
   const cls = positive === undefined
-    ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400"
+    ? TONE_SOFT.blue
     : positive
-      ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-      : "bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400";
+      ? TONE_SOFT.green
+      : TONE_SOFT.rose;
   return (
-    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold ${cls}`}>
+    <span className={`${CHIP} whitespace-nowrap font-semibold tabular-nums ${cls}`}>
       {positive === true ? "+" : positive === false ? "−" : ""}
       {formatPrice(amount)} so'm
     </span>
@@ -877,9 +896,9 @@ const DeviceIpChips: React.FC<{ meta?: any }> = ({ meta }) => {
   if (!hasUa && !hasIp && !hasDev) return null;
   const { device, os, browser, icon: DeviceIcon } = parseUserAgent(meta.user_agent);
   return (
-    <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs">
+    <div className="flex flex-wrap items-center gap-1.5 text-xs">
       {hasUa && (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-cyan-50 dark:bg-cyan-900/20 text-cyan-700 dark:text-cyan-400">
+        <span className={`${CHIP} ${TONE_SOFT.sky} font-semibold`}>
           <DeviceIcon className="w-3 h-3" />
           {device}
           {os && ` · ${os}`}
@@ -887,14 +906,14 @@ const DeviceIpChips: React.FC<{ meta?: any }> = ({ meta }) => {
         </span>
       )}
       {hasIp && (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 font-mono">
+        <span className={`${CHIP} ${TONE_SOFT.zinc} font-mono font-medium`}>
           <Globe className="w-3 h-3" />
           {meta.ip}
         </span>
       )}
       {hasDev && (
         <Tooltip title={`Qurilma ID: ${meta.device_id}`}>
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 font-mono cursor-help">
+          <span className={`${CHIP} ${TONE_SOFT.violet} cursor-help font-mono font-medium`}>
             #{String(meta.device_id).slice(0, 6)}
           </span>
         </Tooltip>
@@ -916,8 +935,8 @@ const describeLog = (log: LogRow): { title: string; extras: React.ReactNode } =>
       title: desc,
       extras:
         meta.source && meta.source !== "web" ? (
-          <div className="flex flex-wrap items-center gap-2 mt-2 text-xs">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            <span className={`${CHIP} bg-bp-brand-soft font-semibold text-bp-brand-ink`}>
               {meta.source}
             </span>
           </div>
@@ -933,37 +952,37 @@ const describeLog = (log: LogRow): { title: string; extras: React.ReactNode } =>
     return {
       title: desc,
       extras: (
-        <div className="flex flex-wrap items-center gap-2 mt-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <StatusTransition from={fromStatus} to={toStatus} />
           {amount != null && <AmountPill amount={amount} />}
           {log.metadata?.source && SOURCE_LABEL[log.metadata.source] && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
+            <span className={`${CHIP} ${TONE_SOFT.zinc} font-semibold`}>
               <Globe className="w-3 h-3" />
               {SOURCE_LABEL[log.metadata.source]}
             </span>
           )}
           {/* Bog'liq entity — mijoz va market nomi kartochkada ham ko'rinadi */}
           {s?.customer_name && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400">
+            <span className={`${CHIP} ${TONE_SOFT.blue} font-semibold`}>
               <User className="w-3 h-3" />
               {s.customer_name}
-              {s.customer_phone && <span className="text-[10px] text-blue-500 font-mono">· {s.customer_phone}</span>}
+              {s.customer_phone && <span className="font-mono font-medium">· {s.customer_phone}</span>}
             </span>
           )}
           {s?.market_name && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400">
+            <span className={`${CHIP} ${TONE_SOFT.emerald} font-semibold`}>
               <Briefcase className="w-3 h-3" />
               {s.market_name}
             </span>
           )}
           {nv.courier_name && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400">
+            <span className={`${CHIP} ${TONE_SOFT.amber} font-semibold`}>
               <Truck className="w-3 h-3" />
               {nv.courier_name}
             </span>
           )}
           {ov.courier_name && nv.courier_name && ov.courier_name !== nv.courier_name && (
-            <span className="text-[10px] text-gray-400">({ov.courier_name} → {nv.courier_name})</span>
+            <span className="text-xs text-bp-faint">({ov.courier_name} → {nv.courier_name})</span>
           )}
         </div>
       ),
@@ -975,20 +994,20 @@ const describeLog = (log: LogRow): { title: string; extras: React.ReactNode } =>
     return {
       title: desc,
       extras: s ? (
-        <div className="flex flex-wrap items-center gap-2 mt-2 text-xs">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
           {s.region_name && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-400">
+            <span className={`${CHIP} ${TONE_SOFT.violet} font-semibold`}>
               {s.region_name}
             </span>
           )}
           {s.courier_name && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400">
+            <span className={`${CHIP} ${TONE_SOFT.amber} font-semibold`}>
               <Truck className="w-3 h-3" />
               {s.courier_name}
             </span>
           )}
           {s.order_quantity != null && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
+            <span className={`${CHIP} ${TONE_SOFT.zinc} font-semibold`}>
               {s.order_quantity} ta buyurtma
             </span>
           )}
@@ -1003,22 +1022,22 @@ const describeLog = (log: LogRow): { title: string; extras: React.ReactNode } =>
     return {
       title: desc,
       extras: (
-        <div className="flex flex-wrap items-center gap-2 mt-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           {amount != null && <AmountPill amount={amount} positive={positive} />}
           {nv.payment_method && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-400">
+            <span className={`${CHIP} ${TONE_SOFT.violet} font-semibold`}>
               <Receipt className="w-3 h-3" />
               {PAYMENT_METHOD_LABEL[nv.payment_method] || nv.payment_method}
             </span>
           )}
           {(nv.counterparty_name || nv.staff_name) && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400">
+            <span className={`${CHIP} ${TONE_SOFT.amber} font-semibold`}>
               {log.action === "salary" ? <Briefcase className="w-3 h-3" /> : <User className="w-3 h-3" />}
               {nv.counterparty_name || nv.staff_name}
             </span>
           )}
           {nv.comment && (
-            <span className="text-xs text-gray-500 dark:text-gray-400 italic">
+            <span className="text-xs italic text-bp-muted">
               "{nv.comment}"
             </span>
           )}
@@ -1031,14 +1050,14 @@ const describeLog = (log: LogRow): { title: string; extras: React.ReactNode } =>
     return {
       title: desc,
       extras: (
-        <div className="flex flex-wrap items-center gap-2 mt-2 text-xs">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
           {(nv.opening_balance_cash != null || nv.closing_balance_cash != null) && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400">
+            <span className={`${CHIP} ${TONE_SOFT.green} font-semibold`}>
               Naqd: {formatPrice(nv.opening_balance_cash ?? nv.closing_balance_cash)}
             </span>
           )}
           {(nv.opening_balance_card != null || nv.closing_balance_card != null) && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400">
+            <span className={`${CHIP} ${TONE_SOFT.blue} font-semibold`}>
               Karta: {formatPrice(nv.opening_balance_card ?? nv.closing_balance_card)}
             </span>
           )}
@@ -1053,9 +1072,9 @@ const describeLog = (log: LogRow): { title: string; extras: React.ReactNode } =>
     return {
       title: desc,
       extras: (
-        <div className="flex flex-wrap items-center gap-2 mt-2 text-xs">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
           {target && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
+            <span className={`${CHIP} ${TONE_SOFT.zinc} font-semibold`}>
               <User className="w-3 h-3" />
               {target}
             </span>
@@ -1086,48 +1105,48 @@ const LogCard: React.FC<{
   const canOpenTimeline = showDetailsBtn && (log.entity_type === "order" || log.entity_type === "post") && !!onOpenTimeline;
 
   return (
-    <div className="px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
-      <div className="flex items-start gap-3">
-        <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${tone.soft}`}>
-          <Icon className={`w-5 h-5 ${tone.text}`} />
+    <div className="px-3 py-3.5 transition-colors hover:bg-bp-card md:px-4">
+      <div className="flex items-start gap-2.5 md:gap-3">
+        <div className={`flex size-9 shrink-0 items-center justify-center rounded-bp-in md:size-10 ${tone}`}>
+          <Icon className="size-[18px]" />
         </div>
 
         <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className={`inline-flex items-center text-[10px] px-1.5 py-0.5 rounded font-medium ${tone.soft} ${tone.text}`}>
+          <div className="flex flex-col-reverse gap-1.5 md:flex-row md:items-start md:justify-between md:gap-3">
+            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className={`inline-flex h-5 items-center rounded-md px-1.5 text-xs font-semibold ${tone}`}>
                   {cfg.label}
                 </span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 font-medium uppercase">
+                <span className="inline-flex h-5 items-center rounded-md bg-bp-sub px-1.5 text-xs font-bold uppercase tracking-[0.04em] text-bp-muted">
                   {ENTITY_LABEL[log.entity_type] || log.entity_type}
                 </span>
               </div>
-              <p className="text-sm font-medium text-gray-800 dark:text-white mt-1 break-words">
+              <p className="m-0 break-words text-sm font-semibold leading-snug text-bp-text">
                 {title}
               </p>
-              <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+              <div className="flex flex-wrap items-center gap-2">
                 <UserChip name={log.user_name} role={log.user_role} compact />
               </div>
               <DeviceIpChips meta={log.metadata} />
               {extras}
             </div>
 
-            <div className="flex flex-col items-end gap-1 flex-shrink-0">
+            <div className="flex shrink-0 items-center gap-2 md:flex-col md:items-end md:gap-0.5">
               <Tooltip title={formatDate(log.created_at)}>
-                <span className="text-xs text-gray-400 dark:text-gray-500 whitespace-nowrap">
+                <span className="whitespace-nowrap text-xs text-bp-faint">
                   {formatRelative(log.created_at)}
                 </span>
               </Tooltip>
-              <span className="text-[10px] text-gray-400 font-mono">
+              <span className="font-mono text-xs text-bp-faint">
                 {formatTime(log.created_at)}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 mt-2 flex-wrap">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
             {log.entity_id && (
-              <span className="inline-flex items-center gap-1 text-[10px] text-gray-400 font-mono">
+              <span className="inline-flex items-center gap-1 font-mono text-xs text-bp-faint">
                 <Hash className="w-3 h-3" />
                 {log.entity_type === "order"
                   ? orderRef(log)
@@ -1139,7 +1158,7 @@ const LogCard: React.FC<{
             {canOpenTimeline && (
               <button
                 onClick={() => onOpenTimeline!(log.entity_type, log.entity_id)}
-                className="inline-flex items-center gap-1 text-xs text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 font-medium"
+                className="bp-focus inline-flex cursor-pointer items-center gap-0.5 rounded-md text-xs font-semibold text-bp-brand-ink hover:text-bp-link-hover max-md:min-h-10 max-md:px-1.5"
               >
                 Tarix
                 <ChevronRight className="w-3 h-3" />
@@ -1147,7 +1166,7 @@ const LogCard: React.FC<{
             )}
             <button
               onClick={() => setShowDebug((p) => !p)}
-              className="inline-flex items-center gap-1 text-[11px] text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+              className="bp-focus inline-flex cursor-pointer items-center gap-1 rounded-md text-xs text-bp-faint hover:text-bp-text max-md:min-h-10 max-md:px-1.5"
               title="Raw JSON"
             >
               <Code2 className="w-3 h-3" />
@@ -1156,28 +1175,28 @@ const LogCard: React.FC<{
           </div>
 
           {showDebug && (
-            <div className="mt-3 space-y-3">
+            <div className="mt-2 flex flex-col gap-2">
               {/* Bog'liq entity xulosasi — customer, market, courier ismlari */}
               <EntitySummary log={log} />
 
               {/* Oldingi va Yangi qiymatlar — farq ko'rinishida */}
               {log.old_value && log.new_value ? (
-                <div className="p-3 bg-gray-50 dark:bg-gray-900/60 rounded-xl border border-gray-200 dark:border-gray-800">
-                  <div className="text-[10px] uppercase tracking-wide text-gray-500 dark:text-gray-400 font-semibold mb-2">
+                <div className="rounded-bp-in bg-bp-sub px-3 py-2.5">
+                  <div className="mb-1.5 text-xs font-bold uppercase tracking-[0.05em] text-bp-muted">
                     O'zgarishlar
                   </div>
                   <DiffFields oldData={log.old_value} newData={log.new_value} />
                 </div>
               ) : log.new_value ? (
-                <div className="p-3 bg-gray-50 dark:bg-gray-900/60 rounded-xl border border-gray-200 dark:border-gray-800">
-                  <div className="text-[10px] uppercase tracking-wide text-gray-500 dark:text-gray-400 font-semibold mb-2">
+                <div className="rounded-bp-in bg-bp-sub px-3 py-2.5">
+                  <div className="mb-1.5 text-xs font-bold uppercase tracking-[0.05em] text-bp-muted">
                     Yangi qiymatlar
                   </div>
                   <RenderFields data={log.new_value} />
                 </div>
               ) : log.old_value ? (
-                <div className="p-3 bg-gray-50 dark:bg-gray-900/60 rounded-xl border border-gray-200 dark:border-gray-800">
-                  <div className="text-[10px] uppercase tracking-wide text-gray-500 dark:text-gray-400 font-semibold mb-2">
+                <div className="rounded-bp-in bg-bp-sub px-3 py-2.5">
+                  <div className="mb-1.5 text-xs font-bold uppercase tracking-[0.05em] text-bp-muted">
                     Oldingi qiymatlar
                   </div>
                   <RenderFields data={log.old_value} />
@@ -1186,8 +1205,8 @@ const LogCard: React.FC<{
 
               {/* Metadata — qurilma, IP, manba */}
               {log.metadata && Object.keys(log.metadata).length > 0 && (
-                <div className="p-3 bg-gray-50 dark:bg-gray-900/60 rounded-xl border border-gray-200 dark:border-gray-800">
-                  <div className="text-[10px] uppercase tracking-wide text-gray-500 dark:text-gray-400 font-semibold mb-2">
+                <div className="rounded-bp-in bg-bp-sub px-3 py-2.5">
+                  <div className="mb-1.5 text-xs font-bold uppercase tracking-[0.05em] text-bp-muted">
                     Qo'shimcha ma'lumot
                   </div>
                   <RenderFields data={log.metadata} />
@@ -1195,7 +1214,7 @@ const LogCard: React.FC<{
               )}
 
               {/* Entity ID — har ehtimolga qarshi ko'rinadi */}
-              <div className="flex gap-2 text-[11px] text-gray-400">
+              <div className="flex gap-1.5 text-xs text-bp-faint">
                 <Hash className="w-3 h-3 flex-shrink-0 mt-0.5" />
                 <span className="font-mono break-all">{log.entity_id}</span>
               </div>
@@ -1241,14 +1260,17 @@ const TimelineDrawer: React.FC<{
       open={open}
       onClose={onClose}
       width={520}
+      rootClassName={DRAWER_CLS}
       title={
-        <div className="flex items-center gap-2">
-          <Activity className="w-5 h-5 text-purple-500" />
-          <div>
-            <div className="font-bold text-gray-800 dark:text-white">
+        <div className="flex items-center gap-3">
+          <span className="flex size-[38px] shrink-0 items-center justify-center rounded-bp-in bg-bp-brand-soft text-bp-brand-ink">
+            <Activity className="size-[18px]" />
+          </span>
+          <div className="min-w-0">
+            <div className="text-base font-bold text-bp-text">
               {ENTITY_LABEL[entityType || ""] || entityType} tarixi
             </div>
-            <div className="text-xs text-gray-400 font-mono">{headerRef}</div>
+            <div className="truncate font-mono text-xs font-normal text-bp-faint">{headerRef}</div>
           </div>
         </div>
       }
@@ -1256,16 +1278,16 @@ const TimelineDrawer: React.FC<{
     >
       {isLoading ? (
         <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-purple-500" />
+          <Loader2 className="w-8 h-8 animate-spin text-bp-brand-ink" />
         </div>
       ) : logs.length === 0 ? (
         <div className="text-center py-20">
-          <Clock className="w-12 h-12 mx-auto text-gray-300 mb-3" />
-          <p className="text-sm text-gray-500">Loglar topilmadi</p>
+          <Clock className="w-12 h-12 mx-auto text-bp-faint mb-3" />
+          <p className="text-sm text-bp-muted">Loglar topilmadi</p>
         </div>
       ) : (
         <div className="relative">
-          <div className="absolute left-[19px] top-2 bottom-2 w-0.5 bg-gray-200 dark:bg-gray-700" />
+          <div className="absolute bottom-6 left-5 top-2.5 w-0.5 bg-bp-border" />
           <div className="space-y-1">
             {logs.map((log) => {
               const cfg = ACTION_CONFIG[log.action] || DEFAULT_ACTION;
@@ -1274,30 +1296,26 @@ const TimelineDrawer: React.FC<{
               const { title, extras } = describeLog(log);
               return (
                 <div key={log.id} className="relative pl-12 pb-4">
-                  <div className={`absolute left-2 top-2 w-6 h-6 rounded-full flex items-center justify-center ${tone.soft} ring-4 ring-white dark:ring-[#0E2A3E]`}>
-                    <Icon className={`w-3.5 h-3.5 ${tone.text}`} />
+                  <div className={`absolute left-2 top-2 flex size-[26px] items-center justify-center rounded-full ring-4 ring-bp-card dark:ring-bp-card-2 ${tone}`}>
+                    <Icon className="size-3.5" />
                   </div>
-                  <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${tone.soft} ${tone.text}`}>
-                            {cfg.label}
-                          </span>
-                        </div>
-                        <p className="text-sm font-medium text-gray-800 dark:text-white mt-1">
-                          {title}
-                        </p>
-                        <div className="mt-1">
-                          <UserChip name={log.user_name} role={log.user_role} compact />
-                        </div>
-                        <DeviceIpChips meta={log.metadata} />
-                        {extras}
-                      </div>
-                      <span className="text-xs text-gray-400 whitespace-nowrap flex-shrink-0">
+                  <div className="flex flex-col gap-1.5 rounded-bp-in border border-bp-border bg-bp-card-2 p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={`inline-flex h-[22px] items-center rounded-md px-[7px] text-xs font-semibold ${tone}`}>
+                        {cfg.label}
+                      </span>
+                      <span className="shrink-0 whitespace-nowrap text-xs text-bp-faint">
                         {formatDate(log.created_at)}
                       </span>
                     </div>
+                    <p className="m-0 break-words text-sm font-semibold leading-snug text-bp-text">
+                      {title}
+                    </p>
+                    <div>
+                      <UserChip name={log.user_name} role={log.user_role} compact />
+                    </div>
+                    <DeviceIpChips meta={log.metadata} />
+                    {extras}
                   </div>
                 </div>
               );
@@ -1396,26 +1414,26 @@ const LogsPage: React.FC = () => {
   const closeTimeline = () => setDrawerState((p) => ({ ...p, open: false }));
 
   return (
-    <div className="h-[calc(100vh-200px)] flex flex-col overflow-hidden">
-      <div className="w-full flex flex-col flex-1 overflow-hidden min-h-0">
+    <div className="flex flex-col text-bp-text">
+      <div className="flex w-full flex-col gap-4 md:gap-[18px]">
         {/* Header */}
-        <div className="mb-4 flex-shrink-0">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
-              <FileText className="w-5 h-5 text-white" />
+        <div className="flex flex-col gap-4 md:gap-[18px]">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="bp-primary flex size-9 shrink-0 items-center justify-center rounded-bp-in md:size-10">
+              <FileText className="size-[18px] md:size-5" />
             </div>
-            <div>
-              <h1 className="text-2xl font-bold text-gray-800 dark:text-white">
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <h2 className="m-0 text-[17px] font-bold tracking-[-0.02em] text-bp-text md:text-lg">
                 Tizim loglari
-              </h1>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
+              </h2>
+              <p className="m-0 text-[13px] leading-snug text-bp-muted">
                 Barcha o'zgarishlar, kirishlar va kassa harakatlari
               </p>
             </div>
           </div>
 
           {/* Tabs */}
-          <div className="flex items-center gap-1 overflow-x-auto scrollbar-hide mb-3 bg-white dark:bg-[#0E2A3E] rounded-2xl p-1 shadow-sm">
+          <div className="flex flex-wrap gap-1 rounded-bp-ctl border border-bp-border bg-bp-seg-bg p-1">
             {TABS.map((t) => {
               const Icon = t.icon;
               const active = tab === t.key;
@@ -1426,10 +1444,10 @@ const LogsPage: React.FC = () => {
                     setTab(t.key);
                     setFilters((p) => ({ ...p, page: 1, action: "" }));
                   }}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all ${
+                  className={`bp-focus flex h-10 flex-auto cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-bp-seg px-2.5 text-[13px] font-semibold transition-colors md:h-9 md:flex-none md:gap-2 md:px-3.5 md:text-sm ${
                     active
-                      ? "bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md"
-                      : "text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
+                      ? "bp-primary shadow-bp-brand"
+                      : "text-bp-muted hover:text-bp-text"
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -1440,7 +1458,7 @@ const LogsPage: React.FC = () => {
           </div>
 
           {/* Stats strip */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
+          <div className="grid grid-cols-2 gap-2 md:gap-2.5 lg:grid-cols-4">
             <StatCard icon={Activity} color="indigo" label="Bu sahifada" value={String(logs.length)} />
             <StatCard icon={User} color="cyan" label="Faol foydalanuvchilar" value={String(stats.users.size)} />
             <StatCard icon={ShoppingCart} color="purple" label="Buyurtma harakati" value={String(stats.orderActions)} />
@@ -1453,17 +1471,17 @@ const LogsPage: React.FC = () => {
           </div>
 
           {/* Filters */}
-          <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-3 flex flex-wrap items-center gap-2">
+          <div className="flex flex-col gap-2 rounded-bp-in border border-bp-border bg-bp-card-2 p-2.5 md:flex-row md:flex-wrap md:items-center">
             {/* Search */}
-            <div className="relative min-w-[220px] flex-1 max-w-md">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <div className="relative md:min-w-[220px] md:max-w-[320px] md:flex-1">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-bp-faint" />
               <input
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && applySearch()}
                 onBlur={applySearch}
                 placeholder="Ism, tavsif, ID bo'yicha qidirish..."
-                className="w-full h-10 pl-9 pr-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/30 focus:border-purple-500 transition-all"
+                className="h-10 w-full rounded-bp-ctl border border-bp-line bg-bp-card pl-10 pr-3.5 text-sm text-bp-text outline-none transition placeholder:text-bp-faint hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring max-md:h-12 max-md:text-base"
               />
             </div>
 
@@ -1482,20 +1500,22 @@ const LogsPage: React.FC = () => {
               }
               placeholder={["Boshlanish", "Tugash"]}
               format="YYYY-MM-DD"
-              className="!rounded-xl"
+              size="large"
+              className="rounded-bp-ctl! max-md:h-12! max-md:w-full [&.ant-picker-focused]:border-bp-focus! [&.ant-picker-focused]:shadow-bp-ring! [&_.ant-picker-separator]:text-bp-faint! [&_.ant-picker-suffix]:text-bp-faint!"
             />
 
             {hasFilters && (
-              <button
+              <Button
+                variant="danger"
                 onClick={clearFilters}
-                className="h-10 px-3 rounded-xl bg-red-50 dark:bg-red-900/20 flex items-center gap-1.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 transition-all"
+                className="max-md:h-12 max-md:w-full"
               >
                 <X className="w-4 h-4" />
                 Tozalash
-              </button>
+              </Button>
             )}
 
-            <span className="ml-auto text-sm text-gray-500 dark:text-gray-400 font-medium">
+            <span className="self-end pr-1.5 text-[13px] font-semibold tabular-nums text-bp-muted md:ml-auto md:self-auto">
               {total} ta yozuv
             </span>
           </div>
@@ -1503,29 +1523,32 @@ const LogsPage: React.FC = () => {
 
         {/* Content */}
         {isLoading ? (
-          <div className="flex items-center justify-center py-20 flex-1">
-            <Loader2 className="w-10 h-10 animate-spin text-purple-500" />
+          <div className="flex items-center justify-center py-20">
+            <Loader2 className="w-10 h-10 animate-spin text-bp-brand-ink" />
           </div>
         ) : logs.length === 0 ? (
-          <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-12 text-center flex-1">
-            <Clock className="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
-            <h3 className="text-lg font-semibold text-gray-800 dark:text-white mb-2">
+          <div className="flex flex-col items-center gap-2.5 rounded-bp-in border border-bp-border bg-bp-card-2 px-6 py-12 text-center">
+            <span className="flex size-16 items-center justify-center rounded-full bg-bp-sub text-bp-faint">
+              <Clock className="size-7" />
+            </span>
+            <h3 className="m-0 text-base font-bold text-bp-text">
               Loglar topilmadi
             </h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
+            <p className="m-0 text-sm text-bp-muted">
               {hasFilters ? "Filtrlarni o'zgartiring" : "Hozircha loglar yo'q"}
             </p>
           </div>
         ) : (
-          <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm overflow-hidden flex flex-col flex-1">
-            <div className="flex-1 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-800">
+          <div className="overflow-hidden rounded-bp-in border border-bp-border bg-bp-card-2">
+            <div className="divide-y divide-bp-border">
               {logs.map((log) => (
                 <LogCard key={log.id} log={log} onOpenTimeline={openTimeline} />
               ))}
             </div>
 
-            <div className="p-4 border-t border-gray-100 dark:border-gray-700/50 flex justify-center flex-shrink-0">
+            <div className="flex justify-center border-t border-bp-border p-3 md:p-3.5">
               <Pagination
+                className={PAGINATION_CLS}
                 current={filters.page}
                 total={rawTotal}
                 pageSize={filters.limit}
@@ -1556,20 +1579,21 @@ const StatCard: React.FC<{ icon: any; color: string; label: string; value: strin
   label,
   value,
 }) => {
+  // Okean ohanglari (dizayn: violet / sky / violet / emerald).
   const map: Record<string, string> = {
-    indigo: "from-indigo-500 to-indigo-600",
-    cyan: "from-cyan-500 to-cyan-600",
-    purple: "from-purple-500 to-purple-600",
-    emerald: "from-emerald-500 to-emerald-600",
+    indigo: TONE_SOFT.violet,
+    cyan: TONE_SOFT.sky,
+    purple: TONE_SOFT.violet,
+    emerald: TONE_SOFT.emerald,
   };
   return (
-    <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-3 flex items-center gap-3">
-      <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${map[color]} flex items-center justify-center`}>
-        <Icon className="w-5 h-5 text-white" />
+    <div className="flex min-w-0 flex-col items-start gap-2 rounded-bp-in border border-bp-border bg-bp-card-2 p-3 md:flex-row md:items-center md:gap-2.5">
+      <div className={`flex size-8 shrink-0 items-center justify-center rounded-bp-in md:size-10 ${map[color]}`}>
+        <Icon className="size-4 md:size-[19px]" />
       </div>
       <div className="min-w-0">
-        <p className="text-[11px] text-gray-500 dark:text-gray-400 uppercase tracking-wide">{label}</p>
-        <p className="text-base font-bold text-gray-800 dark:text-white truncate">{value}</p>
+        <p className="m-0 text-xs uppercase leading-tight tracking-[0.05em] text-bp-muted">{label}</p>
+        <p className="m-0 truncate text-[15px] font-bold tabular-nums text-bp-text">{value}</p>
       </div>
     </div>
   );

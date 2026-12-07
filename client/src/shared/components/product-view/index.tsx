@@ -1,5 +1,6 @@
 import { Pagination, type PaginationProps } from "antd";
-import { Trash2, Package, Store, Loader2, Edit, X, Upload, ImageIcon } from "../../ui/icons";
+import { Trash2, Package, Store, Loader2, Edit, X, Upload, ImageIcon, Save } from "../../ui/icons";
+import { Button, TABLE, TONE_SOFT, cx } from "../../ui/bp";
 import { memo, type FC, useRef } from "react";
 import { useProduct } from "../../api/hooks/useProduct";
 import ConfirmPopup from "../confirmPopup";
@@ -16,6 +17,31 @@ interface IProps {
   data: any;
   total?: number;
 }
+
+/**
+ * index.css dagi `@media (max-width: 900px)` qoidasi jadvalni kartaga
+ * aylantiradi; planshetda (768–900) jadval o'z ko'rinishida qolsin.
+ */
+const MD_ROW = "max-xl:border-b-0!";
+const MD_TH = "max-xl:table-cell!";
+const MD_TD = "max-xl:table-cell! max-xl:border-b-0! max-xl:px-4! max-xl:py-2!";
+
+/** Jadvaldagi amal tugmasi (32 px, chegarali). */
+const ACT_BTN =
+  "bp-focus flex size-8 cursor-pointer items-center justify-center rounded-bp-ctl border border-bp-line bg-bp-card transition-colors disabled:cursor-not-allowed disabled:border-bp-border disabled:bg-bp-dis-bg disabled:text-bp-dis-fg [&_svg]:size-[15px]";
+/** Telefon kartasidagi amal tugmasi (44 px, fonsiz). */
+const ACT_BTN_M =
+  "bp-focus flex size-11 cursor-pointer items-center justify-center rounded-bp-ctl transition-colors disabled:cursor-not-allowed disabled:text-bp-dis-fg [&_svg]:size-[18px]";
+const EDIT_TONE = "text-bp-info hover:bg-bp-info-soft";
+const DEL_TONE = "text-bp-danger hover:bg-bp-bad-soft";
+
+/** Okean sahifalash: «Jami: N ta» sahifalar bilan birga markazda. */
+const PAGINATION_CLS =
+  "cursor-pointer tabular-nums max-md:flex-wrap max-md:justify-center max-md:gap-y-2.5 [&_.ant-pagination-item]:rounded-bp-seg! [&_.ant-pagination-item]:border-bp-line! [&_.ant-pagination-item]:font-semibold [&_.ant-pagination-item-link]:rounded-bp-seg! [&_.ant-pagination-item-link]:border-bp-line! [&_.ant-pagination-item.ant-pagination-item-active]:border-transparent! [&_.ant-pagination-item-active]:bp-primary! [&_.ant-pagination-item-active_a]:text-white! max-sm:[&_.ant-pagination-options]:block! max-md:[&_.ant-pagination-options]:ms-0! max-md:[&_.ant-pagination-options]:basis-full max-md:[&_.ant-pagination-options]:text-center";
+
+/** Oyna maydoni: 44 px, telefonda 48 px / 16 px. */
+const LABEL = "mb-1.5 block text-[13px] font-semibold text-bp-text";
+const BTN_PHONE = "max-md:h-12 max-md:w-full max-md:text-[15px] max-md:[&_svg]:size-[18px]";
 
 const ProductView: FC<IProps> = ({ data, total }) => {
   const { t } = useTranslation("product");
@@ -150,12 +176,14 @@ const ProductView: FC<IProps> = ({ data, total }) => {
 
   if (products.length === 0) {
     return (
-      <div className="py-10 sm:py-16 text-center px-4">
-        <Package className="w-12 h-12 sm:w-16 sm:h-16 mx-auto text-gray-300 dark:text-gray-600 mb-3 sm:mb-4" />
-        <h3 className="text-base sm:text-lg font-semibold text-gray-800 dark:text-white mb-1.5 sm:mb-2">
+      <div className="flex flex-col items-center gap-2.5 px-6 py-14 text-center">
+        <span className="flex size-16 items-center justify-center rounded-full bg-bp-sub text-bp-faint">
+          <Package className="size-7" />
+        </span>
+        <h3 className="m-0 text-base font-bold text-bp-text">
           Mahsulotlar topilmadi
         </h3>
-        <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+        <p className="m-0 max-w-md text-sm text-bp-muted">
           Hozircha hech qanday mahsulot yo'q
         </p>
       </div>
@@ -164,88 +192,88 @@ const ProductView: FC<IProps> = ({ data, total }) => {
 
   return (
     <div>
-      {/* Desktop Table */}
-      <div className="hidden lg:block overflow-x-auto">
-        <table className="w-full table-auto">
+      {/* Desktop Table (planshetda ham jadval) */}
+      <div className={cx("hidden md:block", TABLE.wrap)}>
+        <table className={TABLE.table}>
           <thead>
-            <tr className="bg-gradient-to-r from-purple-500 to-indigo-600">
-              <th className="px-4 py-3 text-left text-sm font-medium text-white w-14 whitespace-nowrap">
+            <tr className={cx(TABLE.headRow, MD_ROW)}>
+              <th className={cx(TABLE.th, "w-14", MD_TH)}>
                 #
               </th>
-              <th className="px-4 py-3 text-left text-sm font-medium text-white whitespace-nowrap">
+              <th className={cx(TABLE.th, MD_TH)}>
                 {t("productName")}
               </th>
               {user.role !== "market" && user.role !== "operator" && (
-                <th className="px-4 py-3 text-left text-sm font-medium text-white whitespace-nowrap">
+                <th className={cx(TABLE.th, MD_TH)}>
                   {t("popup.market")}
                 </th>
               )}
-              <th className="px-4 py-3 text-center text-sm font-medium text-white w-28 whitespace-nowrap">
+              <th className={cx(TABLE.th, "w-28 text-center", MD_TH)}>
                 {t("action")}
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100 dark:divide-gray-700/50">
+          <tbody className="text-bp-text">
             {products.map((item: any, inx: number) => (
               <tr
                 key={item?.id}
-                className="hover:bg-purple-50 dark:hover:bg-purple-900/10 transition-colors"
+                className={cx(TABLE.row, MD_ROW)}
               >
-                <td className="px-4 py-3 whitespace-nowrap">
-                  <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                <td className={cx(TABLE.td, "whitespace-nowrap", MD_TD)}>
+                  <span className="text-sm text-bp-faint tabular-nums">
                     {(page - 1) * limit + inx + 1}
                   </span>
                 </td>
-                <td className="px-4 py-3">
+                <td className={cx(TABLE.td, MD_TD)}>
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-800 flex items-center justify-center overflow-hidden flex-shrink-0">
+                    <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-bp-in bg-bp-sub">
                       <img
                         src={item?.image_url || DEFAULT_PRODUCT_IMAGE}
                         alt={item?.name}
-                        className="w-full h-full object-cover"
+                        className="h-full w-full object-cover"
                         onError={(e) => {
                           (e.target as HTMLImageElement).src =
                             DEFAULT_PRODUCT_IMAGE;
                         }}
                       />
                     </div>
-                    <span className="text-sm font-semibold text-gray-800 dark:text-white truncate max-w-[200px]">
+                    <span className="max-w-[340px] truncate text-sm font-semibold text-bp-text">
                       {item?.name}
                     </span>
                   </div>
                 </td>
                 {user.role !== "market" && user.role !== "operator" && (
-                  <td className="px-4 py-3">
+                  <td className={cx(TABLE.td, MD_TD)}>
                     <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-md bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center flex-shrink-0">
-                        <Store className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+                      <div className="flex size-7 shrink-0 items-center justify-center rounded-bp-seg bg-bp-brand-soft text-bp-brand-ink">
+                        <Store className="size-3.5" />
                       </div>
-                      <span className="text-sm text-gray-600 dark:text-gray-300 truncate max-w-[150px]">
+                      <span className="max-w-[180px] truncate text-sm text-bp-muted">
                         {item?.user?.name || "-"}
                       </span>
                     </div>
                   </td>
                 )}
-                <td className="px-4 py-3 text-center whitespace-nowrap">
-                  <div className="inline-flex items-center gap-1">
+                <td className={cx(TABLE.td, "text-center whitespace-nowrap", MD_TD)}>
+                  <div className="inline-flex items-center gap-1.5">
                     <button
                       onClick={() => handleEditPopup(item)}
                       disabled={updateProduct.isPending}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors cursor-pointer disabled:opacity-50"
+                      className={cx(ACT_BTN, EDIT_TONE)}
                     >
-                      <Edit className="w-4 h-4" />
+                      <Edit />
                     </button>
                     {canDelete && (
                     <button
                       onClick={() => handlePopup(item.id, item.name)}
                       disabled={deleteProduct.isPending}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors cursor-pointer disabled:opacity-50"
+                      className={cx(ACT_BTN, DEL_TONE, "hover:border-bp-danger-line")}
                     >
                       {deleteProduct.isPending &&
                       deleteItem?.id === item.id ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <Loader2 className="animate-spin" />
                       ) : (
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 />
                       )}
                     </button>
                     )}
@@ -258,52 +286,52 @@ const ProductView: FC<IProps> = ({ data, total }) => {
       </div>
 
       {/* Mobile Cards */}
-      <div className="lg:hidden divide-y divide-gray-100 dark:divide-gray-700/50">
+      <div className="divide-y divide-bp-border md:hidden">
         {products.map((item: any) => (
           <div
             key={item?.id}
-            className="p-3 sm:p-4 hover:bg-purple-50 dark:hover:bg-purple-900/10 transition-colors"
+            className="py-2.5 pl-3.5 pr-1.5 transition-colors hover:bg-bp-row-hover"
           >
-            <div className="flex items-center gap-2.5 sm:gap-3">
-              <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-lg sm:rounded-xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center overflow-hidden flex-shrink-0">
+            <div className="flex items-center gap-3">
+              <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-bp-in bg-bp-sub">
                 <img
                   src={item?.image_url || DEFAULT_PRODUCT_IMAGE}
                   alt={item?.name}
-                  className="w-full h-full object-cover"
+                  className="h-full w-full object-cover"
                   onError={(e) => {
                     (e.target as HTMLImageElement).src = DEFAULT_PRODUCT_IMAGE;
                   }}
                 />
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-xs sm:text-sm font-semibold text-gray-800 dark:text-white truncate">
+              <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
+                <p className="m-0 line-clamp-2 break-words text-sm font-semibold leading-snug text-bp-text">
                   {item?.name}
                 </p>
                 {user.role !== "market" && item?.user?.name && (
-                  <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1 mt-0.5 sm:mt-1">
-                    <Store className="w-2.5 h-2.5 sm:w-3 sm:h-3 flex-shrink-0" />
+                  <p className="m-0 flex items-center gap-1 text-xs text-bp-muted">
+                    <Store className="size-[13px] shrink-0" />
                     <span className="truncate">{item?.user?.name}</span>
                   </p>
                 )}
               </div>
-              <div className="flex items-center gap-0.5 sm:gap-1 flex-shrink-0">
+              <div className="flex shrink-0 items-center">
                 <button
                   onClick={() => handleEditPopup(item)}
                   disabled={updateProduct.isPending}
-                  className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center text-gray-400 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors cursor-pointer disabled:opacity-50"
+                  className={cx(ACT_BTN_M, EDIT_TONE)}
                 >
-                  <Edit className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <Edit />
                 </button>
                 {canDelete && (
                 <button
                   onClick={() => handlePopup(item.id, item.name)}
                   disabled={deleteProduct.isPending}
-                  className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors cursor-pointer disabled:opacity-50"
+                  className={cx(ACT_BTN_M, DEL_TONE)}
                 >
                   {deleteProduct.isPending && deleteItem?.id === item.id ? (
-                    <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
+                    <Loader2 className="animate-spin" />
                   ) : (
-                    <Trash2 className="w-4 h-4 sm:w-5 sm:h-5" />
+                    <Trash2 />
                   )}
                 </button>
                 )}
@@ -315,9 +343,9 @@ const ProductView: FC<IProps> = ({ data, total }) => {
 
       {/* Pagination */}
       {total && total > 0 && (
-        <div className="px-3 sm:px-4 py-3 sm:py-4 border-t border-gray-100 dark:border-gray-700/50 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-0">
-          <span className="text-xs text-gray-500 dark:text-gray-400 sm:hidden">
-            Jami: {total} ta
+        <div className="flex flex-col items-center gap-2.5 border-t border-bp-border px-3 py-3.5 sm:flex-row sm:justify-center md:px-5">
+          <span className="text-sm text-bp-muted tabular-nums sm:hidden">
+            Jami: <b className="text-bp-text">{total}</b> ta
           </span>
           <Pagination
             showSizeChanger
@@ -327,9 +355,10 @@ const ProductView: FC<IProps> = ({ data, total }) => {
             onChange={onChange}
             size="small"
             responsive
+            className={PAGINATION_CLS}
             showTotal={(total) => (
-              <span className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 hidden sm:inline">
-                Jami: {total} ta
+              <span className="hidden text-sm text-bp-muted tabular-nums sm:inline">
+                Jami: <b className="text-bp-text">{total}</b> ta
               </span>
             )}
           />
@@ -349,58 +378,64 @@ const ProductView: FC<IProps> = ({ data, total }) => {
 
       {/* Edit Modal */}
       {editModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
+        <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6">
           {/* Backdrop */}
           <div
-            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+            className="absolute inset-0 bg-bp-scrim"
             onClick={closeEditModal}
           />
 
-          {/* Modal */}
-          <div className="relative bg-white dark:bg-[#0E2A3E] rounded-xl sm:rounded-2xl shadow-2xl w-full max-w-md overflow-hidden max-h-[90vh] overflow-y-auto">
+          {/* Modal — telefonda pastki varaqa */}
+          <div className="relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-[24px] border border-bp-border bg-bp-card text-bp-text shadow-bp-pop md:max-h-[calc(100vh-48px)] md:w-[480px] md:max-w-full md:rounded-2xl">
+            <span
+              aria-hidden="true"
+              className="mx-auto mt-2 block h-1 w-10 shrink-0 rounded-full bg-bp-border md:hidden"
+            />
             {/* Header */}
-            <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 dark:border-gray-700/50 sticky top-0 bg-white dark:bg-[#0E2A3E] z-10">
-              <h3 className="text-base sm:text-lg font-bold text-gray-800 dark:text-white flex items-center gap-2">
-                <Edit className="w-4 h-4 sm:w-5 sm:h-5 text-purple-500" />
+            <div className="z-10 flex shrink-0 items-center justify-between gap-3 bg-bp-card px-4 pb-3 pt-2 md:border-b md:border-bp-border md:pb-4 md:pl-6 md:pr-5 md:pt-5">
+              <h3 className="m-0 flex min-w-0 items-center gap-3 text-[17px] font-bold tracking-[-0.01em] text-bp-text md:text-lg">
+                <span className={cx("flex size-9 shrink-0 items-center justify-center rounded-[10px] md:size-10", TONE_SOFT.blue)}>
+                  <Edit className="size-[18px] md:size-5" />
+                </span>
                 Mahsulotni tahrirlash
               </h3>
               <button
                 onClick={closeEditModal}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors cursor-pointer"
+                className="bp-focus flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl border border-bp-line bg-bp-card text-bp-text transition-colors hover:border-bp-line-hover hover:bg-bp-strip md:size-9 md:border-transparent md:bg-transparent md:text-bp-muted md:hover:border-transparent md:hover:bg-bp-sub md:hover:text-bp-text"
               >
-                <X className="w-5 h-5" />
+                <X className="size-[18px]" />
               </button>
             </div>
 
             {/* Body */}
-            <div className="p-4 sm:p-6 space-y-4 sm:space-y-5">
+            <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4 pt-1 md:px-6 md:py-5">
               {/* Image Upload */}
               <div>
-                <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5 sm:mb-2">
+                <label className={LABEL}>
                   Rasm
                 </label>
                 <div
                   onClick={() => editFileInputRef.current?.click()}
-                  className="relative w-full h-32 sm:h-40 rounded-lg sm:rounded-xl border-2 border-dashed border-gray-200 dark:border-gray-700 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer overflow-hidden group"
+                  className="group relative h-[168px] w-full cursor-pointer overflow-hidden rounded-bp-in border-2 border-dashed border-bp-border bg-bp-strip transition-colors hover:border-bp-line-hover"
                 >
                   {editImagePreview ? (
                     <>
                       <img
                         src={editImagePreview}
                         alt="Preview"
-                        className="w-full h-full object-cover"
+                        className="h-full w-full object-cover"
                       />
-                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <div className="text-white text-xs sm:text-sm font-medium flex items-center gap-2">
-                          <Upload className="w-4 h-4 sm:w-5 sm:h-5" />
+                      <div className="absolute inset-x-0 bottom-0 flex h-11 items-center justify-center bg-gradient-to-b from-black/0 to-black/70 transition-colors group-hover:to-black/80">
+                        <div className="flex items-center gap-2 text-[13px] font-semibold text-white">
+                          <Upload className="size-[18px]" />
                           Rasmni o'zgartirish
                         </div>
                       </div>
                     </>
                   ) : (
-                    <div className="h-full flex flex-col items-center justify-center text-gray-400">
-                      <ImageIcon className="w-8 h-8 sm:w-10 sm:h-10 mb-2" />
-                      <span className="text-xs sm:text-sm">Rasm yuklash</span>
+                    <div className="flex h-full flex-col items-center justify-center gap-2 text-bp-faint">
+                      <ImageIcon className="size-10" />
+                      <span className="text-[13px] font-medium">Rasm yuklash</span>
                     </div>
                   )}
                 </div>
@@ -415,7 +450,7 @@ const ProductView: FC<IProps> = ({ data, total }) => {
 
               {/* Name Input */}
               <div>
-                <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5 sm:mb-2">
+                <label className={LABEL}>
                   Mahsulot nomi
                 </label>
                 <input
@@ -423,34 +458,39 @@ const ProductView: FC<IProps> = ({ data, total }) => {
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
                   placeholder="Mahsulot nomini kiriting"
-                  className="w-full px-3 sm:px-4 py-2.5 sm:py-3 text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#0B2233] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition-all"
+                  className="h-11 w-full rounded-bp-ctl border border-bp-line bg-bp-card px-3.5 text-sm text-bp-text outline-none transition placeholder:text-bp-faint hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring max-md:h-12 max-md:text-base"
                 />
               </div>
             </div>
 
-            {/* Footer */}
-            <div className="flex items-center gap-2 sm:gap-3 px-4 sm:px-6 py-3 sm:py-4 border-t border-gray-100 dark:border-gray-700/50 bg-gray-50 dark:bg-[#0B2233] sticky bottom-0">
-              <button
+            {/* Footer — telefonda «Saqlash» tepada, to'liq kenglikda */}
+            <div className="flex shrink-0 flex-col-reverse gap-2.5 border-t border-bp-border px-4 pb-[calc(20px+env(safe-area-inset-bottom,0px))] pt-3 md:flex-row md:items-center md:justify-end md:bg-bp-strip md:px-6 md:py-4">
+              <Button
+                variant="secondary"
                 onClick={closeEditModal}
-                className="flex-1 px-3 sm:px-4 py-2 sm:py-2.5 text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+                className={BTN_PHONE}
               >
                 Bekor qilish
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="primary"
                 onClick={handleEditSubmit}
                 disabled={updateProduct.isPending || !editName.trim()}
-                className="flex-1 px-3 sm:px-4 py-2 sm:py-2.5 text-sm sm:text-base rounded-lg sm:rounded-xl bg-gradient-to-r from-purple-500 to-indigo-600 text-white font-medium shadow-lg shadow-purple-500/25 hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2"
+                className={BTN_PHONE}
               >
                 {updateProduct.isPending ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="animate-spin" />
                     <span className="hidden sm:inline">Saqlanmoqda...</span>
                     <span className="sm:hidden">...</span>
                   </>
                 ) : (
-                  "Saqlash"
+                  <>
+                    <Save />
+                    Saqlash
+                  </>
                 )}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

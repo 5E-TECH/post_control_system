@@ -1,12 +1,14 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
-import { Alert, App, Button, Empty, Segmented, Spin } from "antd";
+import { Alert, App, Button, Segmented, Spin } from "antd";
 import {
   Activity,
+  Cable,
   KeyRound,
   List,
   Plus,
   Settings as SettingsIcon,
 } from "../../../../shared/ui/icons";
+import { EmptyState } from "../../../../shared/ui/bp";
 import ProviderSubNav, { type SubNavItem } from "../providers/ProviderSubNav";
 import {
   useCarrierAccountList,
@@ -22,7 +24,7 @@ import { CarrierCreateModal } from "./CarrierCreateModal";
 import { CarrierEditModal } from "./CarrierEditModal";
 import { CarrierKeyOnceModal } from "./CarrierKeyOnceModal";
 import { useCarrierActions } from "./useCarrierActions";
-import { CarrierCard } from "./CarrierParts";
+import { CarrierCard, OkeanAntd } from "./CarrierParts";
 import { errText } from "./carrierLib";
 
 type Section = "accounts" | "settings" | "key" | "activity";
@@ -98,18 +100,21 @@ const CarrierPanel = () => {
 
   const noAccount = (
     <CarrierCard>
-      <Empty
-        image={Empty.PRESENTED_IMAGE_SIMPLE}
-        description="Carrier akkauntlari hali yo'q"
-      >
-        <Button
-          type="primary"
-          icon={<Plus className="h-4 w-4" />}
-          onClick={openCreate}
-        >
-          Akkaunt yaratish
-        </Button>
-      </Empty>
+      <EmptyState
+        icon={<Cable />}
+        title="Carrier akkauntlari hali yo'q"
+        className="!py-10"
+        action={
+          <Button
+            type="primary"
+            size="large"
+            icon={<Plus className="size-4" />}
+            onClick={openCreate}
+          >
+            Akkaunt yaratish
+          </Button>
+        }
+      />
     </CarrierCard>
   );
 
@@ -214,7 +219,7 @@ const CarrierPanel = () => {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3.5">
       {list.isError && list.data !== undefined && (
         <Alert
           type="warning"
@@ -287,7 +292,9 @@ const CarrierPanel = () => {
  */
 export const CarrierCargoTab = () => (
   <App component={false} message={MESSAGE_CONFIG}>
-    <CarrierPanel />
+    <OkeanAntd>
+      <CarrierPanel />
+    </OkeanAntd>
   </App>
 );
 

@@ -15,6 +15,8 @@ import {
 } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
 import { Banknote, Plus, Trash2, Wallet } from "../../../../shared/ui/icons";
+import { cx } from "../../../../shared/ui/bp";
+import { dataCell } from "../carrier/carrierLib";
 import {
   useElchiAdmin,
   type ElchiSettlement,
@@ -23,6 +25,15 @@ import {
 const { RangePicker } = DatePicker;
 
 const money = (v: number) => `${Math.round(v).toLocaleString("uz-UZ")} so'm`;
+
+/** Statistika katagi — «Okean» ichki blok (cardIn); pul qiymati 18 px (uzun summa). */
+const STAT_TILE =
+  "rounded-bp-in border border-bp-border bg-bp-card-2 !px-3.5 !py-3 [&_.ant-statistic-content]:!text-lg";
+/** Statistika qiymati rangi (antd `valueStyle` o'rniga — tokenlar). */
+const VALUE = {
+  ok: "[&_.ant-statistic-content]:!text-bp-ok",
+  warn: "[&_.ant-statistic-content]:!text-bp-warn",
+} as const;
 
 /**
  * Hisob-kitob — "Elchi bizga qancha qarz" savoliga javob.
@@ -100,7 +111,7 @@ export const ElchiSettlementTab = () => {
   const overall = settlement?.overall;
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-3.5">
       <Alert
         type="info"
         showIcon
@@ -129,29 +140,31 @@ export const ElchiSettlementTab = () => {
         }
         loading={isLoading}
       >
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
           <Statistic
+            className={STAT_TILE}
             title="Jo'natilgan COD"
             value={money(overall?.cod_sent ?? 0)}
           />
           <Statistic
+            className={STAT_TILE}
             title="Elchi yig'gan (naqd)"
             value={money(overall?.cod_collected ?? 0)}
           />
           <Statistic
+            className={STAT_TILE}
             title="Elchi ushlagan (tarif)"
             value={money(overall?.elchi_fee ?? 0)}
           />
           <Statistic
+            className={STAT_TILE}
             title="Elchi to'lagan"
             value={money(overall?.paid_by_elchi ?? 0)}
           />
           <Statistic
+            className={cx(STAT_TILE, (overall?.debt ?? 0) > 0 ? VALUE.warn : VALUE.ok)}
             title="Elchi bizga qarz"
             value={money(overall?.debt ?? 0)}
-            valueStyle={{
-              color: (overall?.debt ?? 0) > 0 ? "#ea580c" : "#16a34a",
-            }}
           />
         </div>
         {/*
@@ -164,14 +177,14 @@ export const ElchiSettlementTab = () => {
         */}
         {(overall?.unreported_count ?? 0) > 0 && (
           <Alert
-            className="mt-3"
+            className="!mt-3.5"
             type="warning"
             showIcon
             message={`${overall?.unreported_count} posilka bo'yicha Elchi hali pul ma'lumotini yubormagan`}
             description="Yuqoridagi summalar faqat ma'lumoti KELGAN posilkalar bo'yicha. Eski posilkalar hisobga kirmaydi — ular uchun Elchi tomonidagi hisob-kitob ekrani bilan qo'lda solishtirish kerak."
           />
         )}
-        <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
+        <p className="m-0 mt-3.5 text-xs leading-normal text-bp-muted">
           Qarz <b>davr bo'yicha kesilmaydi</b> — u to'planib boradigan qoldiq.
           Oldingi oyda yig'ilib bu oyda to'langan pul aks holda "ortiqcha
           to'lov" bo'lib ko'rinardi.
@@ -196,29 +209,33 @@ export const ElchiSettlementTab = () => {
         }
         loading={isLoading}
       >
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
           <Statistic
+            className={STAT_TILE}
             title={`Jo'natildi (${period?.dispatched_count ?? 0} ta)`}
             value={money(period?.cod_sent ?? 0)}
           />
           <Statistic
+            className={STAT_TILE}
             title={`Yig'ildi (${period?.collected_count ?? 0} ta)`}
             value={money(period?.cod_collected ?? 0)}
           />
           <Statistic
+            className={STAT_TILE}
             title="Elchi to'ladi"
             value={money(period?.paid_by_elchi ?? 0)}
           />
           <Statistic
+            className={STAT_TILE}
             title={
               <Tooltip title="Elchi ushlab qolgan summa — AYNI yig'ilgan posilkalar bo'yicha (jo'natilgan − qaytarilgan). Kutilgan qiymat = Elchi tarifi × yetkazilgan soni.">
-                <span className="cursor-help">Elchi ushlagan</span>
+                <span className="cursor-help underline decoration-dotted underline-offset-2">Elchi ushlagan</span>
               </Tooltip>
             }
             value={money(period?.elchi_fee ?? 0)}
           />
         </div>
-        <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
+        <p className="m-0 mt-3.5 text-xs leading-normal text-bp-muted">
           ⚠️ "Jo'natildi" posilka yaratilgan sana bo'yicha, "yig'ildi" esa holat
           o'zgargan sana bo'yicha sanaladi — pul buyurtma yaratilganda emas,
           yetkazilganda yig'iladi. Shu bois ikki raqam bir davrda teng
@@ -229,55 +246,63 @@ export const ElchiSettlementTab = () => {
 
       {/* ═══════ TO'LOVLAR ═══════ */}
       <Card title="Elchi'dan olingan to'lovlar" loading={isLoading}>
-        <Table
-          rowKey="id"
-          size="small"
-          dataSource={settlement?.payments ?? []}
-          pagination={{ pageSize: 10, showSizeChanger: false }}
-          columns={[
-            {
-              title: "To'lov sanasi",
-              dataIndex: "paid_at",
-              width: 170,
-              render: (v: number) => new Date(v).toLocaleString("uz-UZ"),
-            },
-            {
-              title: "Summa",
-              dataIndex: "amount",
-              width: 160,
-              render: (v: number) => (
-                <b className="text-green-600">{money(v)}</b>
-              ),
-            },
-            {
-              title: "Izoh",
-              dataIndex: "note",
-              render: (v: string | null) => v ?? "—",
-            },
-            {
-              title: "Kiritilgan",
-              dataIndex: "created_at",
-              width: 170,
-              render: (v: number) => (
-                <span className="text-xs text-gray-400">
-                  {new Date(v).toLocaleString("uz-UZ")}
-                </span>
-              ),
-            },
-            {
-              title: "",
-              width: 60,
-              render: (_: unknown, r: { id: string; amount: number }) => (
-                <Button
-                  size="small"
-                  danger
-                  icon={<Trash2 className="w-3.5 h-3.5" />}
-                  onClick={() => handleDelete(r.id, r.amount)}
-                />
-              ),
-            },
-          ]}
-        />
+        <div className="md:overflow-x-auto">
+          <Table
+            rowKey="id"
+            size="small"
+            dataSource={settlement?.payments ?? []}
+            pagination={{ pageSize: 10, showSizeChanger: false }}
+            columns={[
+              {
+                title: "To'lov sanasi",
+                dataIndex: "paid_at",
+                width: 170,
+                onCell: dataCell("To'lov sanasi"),
+                render: (v: number) => (
+                  <span className="tabular-nums">{new Date(v).toLocaleString("uz-UZ")}</span>
+                ),
+              },
+              {
+                title: "Summa",
+                dataIndex: "amount",
+                width: 160,
+                onCell: dataCell("Summa"),
+                render: (v: number) => (
+                  <b className="whitespace-nowrap tabular-nums text-bp-ok">{money(v)}</b>
+                ),
+              },
+              {
+                title: "Izoh",
+                dataIndex: "note",
+                onCell: dataCell("Izoh"),
+                render: (v: string | null) => v ?? "—",
+              },
+              {
+                title: "Kiritilgan",
+                dataIndex: "created_at",
+                width: 170,
+                onCell: dataCell("Kiritilgan"),
+                render: (v: number) => (
+                  <span className="text-xs tabular-nums text-bp-faint">
+                    {new Date(v).toLocaleString("uz-UZ")}
+                  </span>
+                ),
+              },
+              {
+                title: "",
+                width: 60,
+                render: (_: unknown, r: { id: string; amount: number }) => (
+                  <Button
+                    size="small"
+                    danger
+                    icon={<Trash2 className="w-3.5 h-3.5" />}
+                    onClick={() => handleDelete(r.id, r.amount)}
+                  />
+                ),
+              },
+            ]}
+          />
+        </div>
       </Card>
 
       <Modal
@@ -292,7 +317,7 @@ export const ElchiSettlementTab = () => {
         onOk={handleAdd}
         okButtonProps={{ loading: addPayment.isPending }}
       >
-        <Form form={form} layout="vertical">
+        <Form form={form} layout="vertical" size="large">
           <Form.Item
             name="amount"
             label="Summa (so'm)"

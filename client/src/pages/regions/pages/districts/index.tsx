@@ -1,5 +1,5 @@
 import { memo, useEffect, useState } from "react";
-import { Button, Card, Modal, message, Popconfirm, Tooltip } from "antd";
+import { Modal, message, Popconfirm, Tooltip } from "antd";
 import {
   DragDropContext,
   Droppable,
@@ -14,6 +14,14 @@ import type { RootState } from "../../../../app/store";
 import { Navigate } from "react-router-dom";
 import { buildAdminPath } from "../../../../shared/const";
 import { shortRegionName } from "../../lib/regionNames";
+import { Button, FIELD, cx } from "../../../../shared/ui/bp";
+
+/*
+ * «Okean» (dizayn «BDistricts»): viloyat — ichki blok (`%IN%`), tumanlar —
+ * och fonli chiplar; birlashtirishda tanlangan chip — to'q sariq.
+ */
+const ICON_BTN =
+  "h-[30px]! w-[30px]! rounded-bp-seg! px-0! max-md:h-10! max-md:w-10!";
 
 interface DistrictType {
   id: string;
@@ -255,36 +263,44 @@ const Districts = () => {
     setMergeTargetId(null);
   };
 
-  if (isLoading) return <div className="p-5">Loading...</div>;
+  if (isLoading) return <div className="p-5 text-bp-muted">Loading...</div>;
 
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
-      <div>
+      <div className="flex flex-col gap-[18px]">
         {/* Merge toolbar - faqat superadmin uchun */}
         {isSuperAdmin && (
-          <div className="mb-4 flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             {!mergeMode ? (
               <Button
-                icon={<Merge size={16} />}
+                variant="secondary"
                 onClick={() => setMergeMode(true)}
+                className="max-md:h-12 max-md:w-full max-md:text-[15px]"
               >
+                <Merge size={16} />
                 Tumanlarni birlashtirish
               </Button>
             ) : (
               <>
-                <span className="text-gray-600 dark:text-gray-300">
+                <span className="text-bp-muted max-md:basis-full">
                   Birlashtirish uchun tumanlarni tanlang ({selectedForMerge.length}{" "}
                   ta tanlangan)
                 </span>
                 <Button
-                  type="primary"
-                  icon={<Check size={16} />}
+                  variant="primary"
                   onClick={handleMergeConfirm}
                   disabled={selectedForMerge.length < 2}
+                  className="max-md:h-11 max-md:flex-1"
                 >
+                  <Check size={16} />
                   Birlashtirish
                 </Button>
-                <Button icon={<X size={16} />} onClick={cancelMergeMode}>
+                <Button
+                  variant="secondary"
+                  onClick={cancelMergeMode}
+                  className="max-md:h-11 max-md:flex-1"
+                >
+                  <X size={16} />
                   Bekor qilish
                 </Button>
               </>
@@ -292,41 +308,41 @@ const Districts = () => {
           </div>
         )}
 
-        <div className="flex flex-wrap items-start gap-5">
+        <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2 md:gap-3.5 xl:grid-cols-3">
           {regions.map((region) => (
-            <Card
+            <section
               key={region.id}
-              title={
-                <div className="flex justify-between items-center">
+              className="min-w-0 overflow-hidden rounded-bp-in border border-bp-border bg-bp-card-2"
+            >
+                <div className="flex items-center justify-between gap-2 border-b border-bp-border py-2.5 pl-3.5 pr-3">
                   {editingRegionNameId === region.id ? (
                     <form
                       onSubmit={(e) => {
                         e.preventDefault();
                         handleRegionNameSubmit(region.id);
                       }}
-                      className="flex items-center gap-2"
+                      className="flex min-w-0 items-center gap-1.5"
                     >
                       <input
                         value={editingRegionName}
                         onChange={(e) => setEditingRegionName(e.target.value)}
-                        className="border rounded px-2 py-1 text-sm w-32"
+                        className={cx(FIELD, "h-8! w-32 min-w-0 rounded-bp-seg! px-2.5! max-md:h-10! max-md:text-base")}
                         autoFocus
                       />
                       <Button
-                        size="small"
-                        type="primary"
-                        htmlType="submit"
-                        className="flex items-center justify-center w-6 h-6 p-0"
+                        variant="primary"
+                        type="submit"
+                        className={ICON_BTN}
                       >
                         <Check size={12} />
                       </Button>
                       <Button
-                        size="small"
+                        variant="secondary"
                         onClick={() => {
                           setEditingRegionNameId(null);
                           setEditingRegionName("");
                         }}
-                        className="flex items-center justify-center w-6 h-6 p-0"
+                        className={ICON_BTN}
                       >
                         <X size={12} />
                       </Button>
@@ -334,7 +350,7 @@ const Districts = () => {
                   ) : (
                     <Tooltip title={region.name}>
                       <span
-                        className="cursor-pointer hover:text-blue-600"
+                        className="min-w-0 cursor-pointer truncate text-sm font-bold text-bp-text transition-colors hover:text-bp-brand-ink"
                         onClick={() => {
                           setEditingRegionNameId(region.id);
                           setEditingRegionName(region.name);
@@ -344,17 +360,21 @@ const Districts = () => {
                       </span>
                     </Tooltip>
                   )}
-                  <div className="flex gap-2">
+                  <div className="flex shrink-0 gap-1.5">
                     <Button
-                      size="small"
-                      className="flex items-center justify-center w-8 h-8 p-0"
+                      variant="secondary"
+                      className={ICON_BTN}
                       onClick={() => setOpenRegionId(region.id)}
                     >
                       <Plus size={15} />
                     </Button>
                     <Button
-                      size="small"
-                      className="flex items-center justify-center w-8 h-8 p-0"
+                      variant="secondary"
+                      className={cx(
+                        ICON_BTN,
+                        editRegionId === region.id &&
+                          "border-bp-focus! bg-bp-brand-soft! text-bp-brand-ink!",
+                      )}
                       onClick={() =>
                         setEditRegionId(
                           editRegionId === region.id ? null : region.id
@@ -365,16 +385,12 @@ const Districts = () => {
                     </Button>
                   </div>
                 </div>
-              }
-              className="w-[300px] flex-shrink-0 shadow-md"
-              style={{ height: "auto" }}
-            >
               <Droppable droppableId={region.id}>
                 {(provided) => (
                   <div
                     ref={provided.innerRef}
                     {...provided.droppableProps}
-                    className="flex flex-wrap gap-2 p-2 min-h-[40px]"
+                    className="flex min-h-[40px] flex-wrap gap-1.5 px-3 pb-3 pt-2.5"
                   >
                     {region.assignedDistricts.map((district, index) => {
                       const isSelectedForMerge = selectedForMerge.some(
@@ -403,15 +419,15 @@ const Districts = () => {
                                   });
                                 }
                               }}
-                              className={`px-3 py-1 text-sm rounded-lg cursor-pointer select-none transition-colors duration-300
+                              className={`inline-flex h-7 cursor-pointer select-none items-center rounded-bp-seg px-2.5 text-[13px] font-medium transition-colors duration-300 max-md:h-9 max-md:px-3
                                 ${
                                   mergeMode && isSelectedForMerge
-                                    ? "bg-orange-500 text-white ring-2 ring-orange-600"
+                                    ? "bg-orange-700 text-white ring-2 ring-orange-100 dark:bg-orange-500/15 dark:text-orange-300 dark:ring-orange-300"
                                     : highlightedDistrict === district.id
-                                    ? "bg-[#0E7490] text-white"
+                                    ? "bp-primary"
                                     : mergeMode
-                                    ? "bg-gray-100 hover:bg-orange-100"
-                                    : "bg-blue-100 text-blue-800 hover:bg-blue-200"
+                                    ? "bg-bp-sub text-bp-text hover:bg-orange-100 dark:hover:bg-orange-500/15"
+                                    : "bg-bp-brand-soft text-bp-brand-ink hover:bg-bp-brand-press"
                                 }`}
                             >
                               <div className="relative flex items-center gap-1">
@@ -429,7 +445,7 @@ const Districts = () => {
                                         setEditDistrictName(e.target.value)
                                       }
                                       type="text"
-                                      className="outline-none bg-transparent w-24"
+                                      className="w-24 bg-transparent text-inherit outline-none"
                                       onClick={(e) => e.stopPropagation()}
                                     />
                                   </form>
@@ -455,7 +471,7 @@ const Districts = () => {
                                         setEditDistrictId(district.id);
                                         setEditDistrictName(district.name);
                                       }}
-                                      className="hover:text-blue-600"
+                                      className="cursor-pointer opacity-80 transition hover:text-bp-link-hover hover:opacity-100"
                                     >
                                       <Pencil size={12} />
                                     </button>
@@ -469,10 +485,11 @@ const Districts = () => {
                                       onCancel={(e) => e?.stopPropagation()}
                                       okText="Ha"
                                       cancelText="Yo'q"
+                                      okButtonProps={{ danger: true }}
                                     >
                                       <button
                                         onClick={(e) => e.stopPropagation()}
-                                        className="hover:text-red-600"
+                                        className="cursor-pointer opacity-80 transition hover:text-bp-danger hover:opacity-100"
                                       >
                                         <Trash2 size={12} />
                                       </button>
@@ -489,7 +506,7 @@ const Districts = () => {
                   </div>
                 )}
               </Droppable>
-            </Card>
+            </section>
           ))}
         </div>
 
@@ -508,7 +525,7 @@ const Districts = () => {
             onChange={(e) => setNewDistict(e.target.value)}
             type="text"
             placeholder="Tuman nomini kiriting"
-            className="border rounded-md px-2 py-2 w-full"
+            className={cx(FIELD, "h-11! w-full max-md:h-12! max-md:text-base")}
           />
         </Modal>
 
@@ -528,11 +545,11 @@ const Districts = () => {
             centered
           >
           <div className="space-y-4">
-            <p className="text-gray-600">
+            <p className="text-sm text-bp-muted">
               Tanlangan tumanlar:{" "}
-              <strong>{selectedForMerge.map((d) => d.name).join(", ")}</strong>
+              <strong className="text-bp-text">{selectedForMerge.map((d) => d.name).join(", ")}</strong>
             </p>
-            <p className="text-gray-600">
+            <p className="text-sm leading-relaxed text-bp-muted">
               Qaysi tumanga birlashtirmoqchisiz? (Boshqa tumanlar o'chiriladi,
               barcha buyurtmalar shu tumanga ko'chiriladi)
             </p>
@@ -541,10 +558,10 @@ const Districts = () => {
                 <button
                   key={district.id}
                   onClick={() => setMergeTargetId(district.id)}
-                  className={`px-4 py-2 rounded-lg border transition-colors ${
+                  className={`bp-focus inline-flex min-h-11 cursor-pointer items-center rounded-bp-ctl border px-4 font-semibold transition-colors ${
                     mergeTargetId === district.id
-                      ? "bg-green-500 text-white border-green-600"
-                      : "bg-gray-100 hover:bg-gray-200 border-gray-300"
+                      ? "border-bp-ok bg-bp-ok text-white dark:bg-bp-ok-soft dark:text-bp-ok"
+                      : "border-bp-line bg-bp-sub text-bp-text hover:border-bp-line-hover"
                   }`}
                 >
                   {district.name}
@@ -552,7 +569,7 @@ const Districts = () => {
               ))}
             </div>
             {mergeTargetId && (
-              <p className="text-sm text-green-600">
+              <p className="rounded-bp-in bg-bp-ok-soft px-3 py-2.5 text-[13px] text-bp-ok">
                 <strong>
                   {selectedForMerge.find((d) => d.id === mergeTargetId)?.name}
                 </strong>{" "}
