@@ -1,14 +1,13 @@
-import { Pagination, type PaginationProps, Empty } from "antd";
+import { Pagination, type PaginationProps } from "antd";
+import { Store, Search, ArrowRight, Phone, CheckCircle2, Loader2, User, ShoppingCart, ListChecks, Inbox } from "../../../../../shared/ui/icons";
 import {
-  Store,
-  Search,
-  ArrowRight,
-  Phone,
-  CheckCircle2,
-  Loader2,
-  User,
-  ShoppingCart,
-} from "../../../../../shared/ui/icons";
+  Button,
+  Card,
+  FIELD,
+  IconTile,
+  PageHeader,
+  cx,
+} from "../../../../../shared/ui/bp";
 import { memo, useState, useMemo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMarket } from "../../../../../shared/api/hooks/useMarket/useMarket";
@@ -150,76 +149,73 @@ const ChooseMarket = () => {
       (role === "market" && !user.id)
     ) {
       return (
-        <div className="min-h-[calc(100vh-64px)] flex items-center justify-center text-gray-500 px-4 text-center">
+        <div className="min-h-[calc(100vh-64px)] flex items-center justify-center px-4 text-center text-bp-muted">
           Sizga market biriktirilmagan. Administrator bilan bog'laning.
         </div>
       );
     }
     return (
       <div className="min-h-[calc(100vh-64px)] flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-purple-500" />
+        <Loader2 className="size-8 animate-spin text-bp-brand" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233]">
+    <div className="px-4 pb-6 pt-[18px] sm:px-7 sm:pb-8 sm:pt-6">
       {mode && <OrderModeModal {...mode} />}
-      <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div className="mx-auto flex max-w-screen-2xl flex-col gap-4 md:gap-5">
         {/* Page Header */}
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold text-gray-800 dark:text-white">
-            {t("process")}
-          </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Buyurtma yaratish uchun qadamlarni bajaring
-          </p>
-        </div>
+        <PageHeader
+          icon={<ListChecks />}
+          title={t("process")}
+          subtitle="Buyurtma yaratish uchun qadamlarni bajaring"
+        />
 
-        <div className="flex gap-6 max-[1100px]:flex-col">
+        <div className="flex flex-col gap-4 md:gap-5 lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start">
           {/* Steps Sidebar */}
-          <div className="w-full max-w-xs max-[1100px]:max-w-full flex-shrink-0">
-            <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-5 sticky top-6">
+          <div className="min-w-0 lg:sticky lg:top-6">
+            <Card className="px-5 pt-5">
               {/* Step 1 - Current */}
-              <div className="flex items-start gap-4">
-                <div className="flex flex-col items-center">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg ring-4 ring-purple-100 dark:ring-purple-900/30">
-                    <Store className="w-5 h-5 text-white" />
+              <div className="flex gap-3.5">
+                <div className="flex w-10 shrink-0 flex-col items-center">
+                  <div className="bp-primary flex size-10 items-center justify-center rounded-[10px] ring-4 ring-bp-brand-soft">
+                    <Store className="size-5" />
                   </div>
-                  <div className="w-0.5 h-12 bg-gray-200 dark:bg-gray-700 mt-2"></div>
+                  <div className="my-2 w-0.5 flex-[1_0_28px] rounded-sm bg-bp-border"></div>
                 </div>
-                <div className="flex-1 pt-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-xs font-medium text-purple-600 dark:text-purple-400 bg-purple-100 dark:bg-purple-900/30 px-2 py-0.5 rounded-full">
+                <div className="flex min-w-0 flex-1 flex-col gap-1 pb-5 pt-0.5">
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex h-[22px] items-center rounded-full bg-bp-brand-soft px-2 text-xs font-semibold text-bp-brand-ink">
                       1-qadam
                     </span>
-                    <span className="text-xs text-purple-500 dark:text-purple-400">
+                    <span className="text-xs font-semibold text-bp-brand-ink">
                       Hozirgi
                     </span>
                   </div>
-                  <h3 className="font-semibold text-gray-800 dark:text-white text-sm">
+                  <h3 className="m-0 text-sm font-semibold text-bp-text">
                     {t("step.one.title")}
                   </h3>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                  <p className="m-0 text-xs text-bp-muted">
                     {t("step.one.description")}
                   </p>
 
                   {/* Selected Market Preview */}
                   {selectedMarket && (
-                    <div className="mt-3 p-3 bg-purple-50 dark:bg-purple-900/20 rounded-xl border border-purple-200 dark:border-purple-800">
-                      <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-lg bg-purple-500 flex items-center justify-center">
-                          <Store className="w-4 h-4 text-white" />
+                    <div className="mt-2 rounded-bp-in border border-bp-focus bg-bp-brand-soft px-3 py-2.5">
+                      <div className="flex items-center gap-2.5">
+                        <div className="bp-primary flex size-8 shrink-0 items-center justify-center rounded-[10px]">
+                          <Store className="size-4" />
                         </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium text-gray-800 dark:text-white text-sm truncate capitalize">
+                        <div className="min-w-0 flex-1">
+                          <p className="m-0 truncate text-[13px] font-semibold capitalize text-bp-text">
                             {selectedMarket.name}
                           </p>
-                          <p className="text-xs text-gray-500 dark:text-gray-400">
+                          <p className="m-0 text-xs text-bp-muted bp-num">
                             {selectedMarket.phone_number}
                           </p>
                         </div>
-                        <CheckCircle2 className="w-5 h-5 text-purple-500 flex-shrink-0" />
+                        <CheckCircle2 className="size-[18px] shrink-0 text-bp-brand-ink" />
                       </div>
                     </div>
                   )}
@@ -227,102 +223,114 @@ const ChooseMarket = () => {
               </div>
 
               {/* Step 2 - Pending */}
-              <div className="flex items-start gap-4">
-                <div className="flex flex-col items-center">
-                  <div className="w-10 h-10 rounded-xl bg-gray-100 dark:bg-gray-700 flex items-center justify-center border-2 border-gray-200 dark:border-gray-600">
-                    <User className="w-5 h-5 text-gray-400 dark:text-gray-500" />
+              <div className="flex gap-3.5">
+                <div className="flex w-10 shrink-0 flex-col items-center">
+                  <div className="flex size-10 items-center justify-center rounded-[10px] border border-bp-border bg-bp-sub text-bp-faint">
+                    <User className="size-5" />
                   </div>
-                  <div className="w-0.5 h-12 bg-gray-200 dark:bg-gray-700 mt-2"></div>
+                  <div className="my-2 w-0.5 flex-[1_0_28px] rounded-sm bg-bp-border"></div>
                 </div>
-                <div className="flex-1 pt-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-xs font-medium text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-gray-800 px-2 py-0.5 rounded-full">
+                <div className="flex min-w-0 flex-1 flex-col gap-1 pb-5 pt-0.5">
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex h-[22px] items-center rounded-full bg-bp-sub px-2 text-xs font-semibold text-bp-faint">
                       2-qadam
                     </span>
                   </div>
-                  <h3 className="font-medium text-gray-400 dark:text-gray-500 text-sm">
+                  <h3 className="m-0 text-sm font-medium text-bp-faint">
                     {t("step.two.title")}
                   </h3>
-                  <p className="text-xs text-gray-400 dark:text-gray-600 mt-0.5">
+                  <p className="m-0 text-xs text-bp-muted">
                     {t("step.two.description")}
                   </p>
                 </div>
               </div>
 
               {/* Step 3 - Pending */}
-              <div className="flex items-start gap-4">
-                <div className="flex flex-col items-center">
-                  <div className="w-10 h-10 rounded-xl bg-gray-100 dark:bg-gray-700 flex items-center justify-center border-2 border-gray-200 dark:border-gray-600">
-                    <ShoppingCart className="w-5 h-5 text-gray-400 dark:text-gray-500" />
+              <div className="flex gap-3.5">
+                <div className="flex w-10 shrink-0 flex-col items-center">
+                  <div className="flex size-10 items-center justify-center rounded-[10px] border border-bp-border bg-bp-sub text-bp-faint">
+                    <ShoppingCart className="size-5" />
                   </div>
                 </div>
-                <div className="flex-1 pt-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-xs font-medium text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-gray-800 px-2 py-0.5 rounded-full">
+                <div className="flex min-w-0 flex-1 flex-col gap-1 pb-5 pt-0.5">
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex h-[22px] items-center rounded-full bg-bp-sub px-2 text-xs font-semibold text-bp-faint">
                       3-qadam
                     </span>
                   </div>
-                  <h3 className="font-medium text-gray-400 dark:text-gray-500 text-sm">
+                  <h3 className="m-0 text-sm font-medium text-bp-faint">
                     {t("step.three.title")}
                   </h3>
-                  <p className="text-xs text-gray-400 dark:text-gray-600 mt-0.5">
+                  <p className="m-0 text-xs text-bp-muted">
                     {t("step.three.description")}
                   </p>
                 </div>
               </div>
-            </div>
+            </Card>
           </div>
 
           {/* Main Content */}
-          <div className="flex-1 space-y-5">
+          <div className="flex min-w-0 flex-col gap-4">
             {/* Market Selection Card */}
-            <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm overflow-hidden">
+            <Card>
               {/* Header */}
-              <div className="p-5 border-b border-gray-100 dark:border-gray-700/50">
-                <div className="flex items-center justify-between flex-wrap gap-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg">
-                      <Store className="w-5 h-5 text-white" />
-                    </div>
-                    <div>
-                      <h2 className="text-lg font-semibold text-gray-800 dark:text-white">
+              <div className="border-b border-bp-border px-4 py-4 md:px-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <IconTile icon={<Store />} />
+                    <div className="min-w-0">
+                      <h2 className="m-0 text-base font-bold tracking-[-0.02em] text-bp-text">
                         {t("chooseMarket")}
                       </h2>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                      <p className="m-0 text-xs text-bp-muted">
                         Jami: {total} ta market
                       </p>
                     </div>
                   </div>
 
                   {/* Search */}
-                  <div className="relative w-full sm:w-72">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <div className="relative w-full md:w-[280px]">
+                    <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-bp-faint" />
                     <input
                       type="text"
                       onChange={(e) => debouncedSearch(e.target.value)}
                       placeholder="Market qidirish..."
-                      className="w-full h-10 pl-10 pr-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
+                      className={cx(FIELD, "w-full pl-10 max-md:h-12 max-md:text-base")}
                     />
                   </div>
                 </div>
               </div>
 
               {/* Markets Grid */}
-              <div className="p-5">
+              <div className="p-4 md:p-5">
                 {isLoading ? (
-                  <div className="flex items-center justify-center py-12">
-                    <Loader2 className="w-8 h-8 animate-spin text-purple-500" />
+                  <div
+                    aria-busy="true"
+                    aria-label="Yuklanmoqda"
+                    className="grid grid-cols-1 gap-2.5 md:grid-cols-2 md:gap-3 lg:grid-cols-3"
+                  >
+                    {Array.from({ length: 6 }).map((_, i) => (
+                      <div
+                        key={i}
+                        className="flex items-center gap-3 rounded-bp-in border border-bp-border bg-bp-card-2 p-3.5"
+                      >
+                        <span className="size-[38px] shrink-0 animate-pulse rounded-[10px] bg-bp-skel" />
+                        <span className="flex flex-1 flex-col gap-2">
+                          <span className="h-3 w-[70%] animate-pulse rounded-md bg-bp-skel" />
+                          <span className="h-2.5 w-1/2 animate-pulse rounded-md bg-bp-skel" />
+                        </span>
+                      </div>
+                    ))}
                   </div>
                 ) : markets.length === 0 ? (
-                  <Empty
-                    description={
-                      <span className="text-gray-500 dark:text-gray-400">
-                        Market topilmadi
-                      </span>
-                    }
-                  />
+                  <div className="flex flex-col items-center gap-2.5 py-10 text-bp-muted">
+                    <span className="flex size-14 items-center justify-center rounded-full bg-bp-sub text-bp-faint">
+                      <Inbox className="size-6" />
+                    </span>
+                    <span>Market topilmadi</span>
+                  </div>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 md:gap-3 lg:grid-cols-3">
                     {markets.map((market: any) => {
                       const isSelected = selectedMarket?.id === market.id;
                       return (
@@ -333,51 +341,41 @@ const ChooseMarket = () => {
                               ? setSelectedMarket(null)
                               : setSelectedMarket(market)
                           }
-                          className={`relative p-4 rounded-xl border-2 transition-all text-left cursor-pointer group ${
+                          className={`bp-focus relative flex cursor-pointer items-center gap-3 rounded-bp-in p-3.5 text-left text-bp-text transition-colors ${
                             isSelected
-                              ? "border-purple-500 bg-purple-50 dark:bg-purple-900/20"
-                              : "border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 hover:border-purple-300 dark:hover:border-purple-700 hover:bg-purple-50/50 dark:hover:bg-purple-900/10"
+                              ? "border-[1.5px] border-bp-focus bg-bp-brand-soft shadow-bp-ring"
+                              : "border border-bp-border bg-bp-card-2 hover:border-bp-line-hover"
                           }`}
                         >
-                          {isSelected && (
-                            <div className="absolute top-3 right-3">
-                              <CheckCircle2 className="w-5 h-5 text-purple-500" />
-                            </div>
-                          )}
-                          <div className="flex items-start gap-3">
-                            <div
-                              className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${
+                          <div
+                            className={`flex size-[38px] shrink-0 items-center justify-center rounded-[10px] ${
+                              isSelected
+                                ? "bp-primary"
+                                : "bg-bp-sub text-bp-muted"
+                            } transition-colors`}
+                          >
+                            <Store className="size-[18px]" />
+                          </div>
+                          <div className="flex min-w-0 flex-1 flex-col gap-1">
+                            <h3
+                              className={`m-0 truncate text-sm font-semibold capitalize ${
                                 isSelected
-                                  ? "bg-purple-500"
-                                  : "bg-gray-200 dark:bg-gray-700 group-hover:bg-purple-400"
-                              } transition-colors`}
+                                  ? "text-bp-brand-ink"
+                                  : "text-bp-text"
+                              }`}
                             >
-                              <Store
-                                className={`w-5 h-5 ${
-                                  isSelected
-                                    ? "text-white"
-                                    : "text-gray-500 dark:text-gray-400 group-hover:text-white"
-                                } transition-colors`}
-                              />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <h3
-                                className={`font-semibold text-sm truncate capitalize ${
-                                  isSelected
-                                    ? "text-purple-700 dark:text-purple-300"
-                                    : "text-gray-800 dark:text-white"
-                                }`}
-                              >
-                                {market.name}
-                              </h3>
-                              <div className="flex items-center gap-1.5 mt-1">
-                                <Phone className="w-3.5 h-3.5 text-gray-400" />
-                                <span className="text-xs text-gray-500 dark:text-gray-400">
-                                  {market.phone_number}
-                                </span>
-                              </div>
+                              {market.name}
+                            </h3>
+                            <div className="flex items-center gap-1.5">
+                              <Phone className="size-[13px] text-bp-faint" />
+                              <span className="text-xs text-bp-muted bp-num">
+                                {market.phone_number}
+                              </span>
                             </div>
                           </div>
+                          {isSelected && (
+                            <CheckCircle2 className="size-5 shrink-0 text-bp-brand-ink" />
+                          )}
                         </button>
                       );
                     })}
@@ -386,34 +384,31 @@ const ChooseMarket = () => {
 
                 {/* Pagination */}
                 {total > limit && (
-                  <div className="flex justify-center mt-5 pt-5 border-t border-gray-100 dark:border-gray-700/50">
+                  <div className="mt-4 flex justify-center border-t border-bp-border pt-4">
                     <Pagination
                       showSizeChanger
                       current={page}
                       total={total}
                       pageSize={limit}
                       onChange={onChange}
-                      className="[&_.ant-pagination-item-active]:bg-purple-500! [&_.ant-pagination-item-active]:border-purple-500! [&_.ant-pagination-item-active_a]:text-white!"
+                      className="bp-num [&_.ant-pagination-item-active]:bg-bp-primary! [&_.ant-pagination-item-active]:border-bp-primary! [&_.ant-pagination-item-active_a]:text-white!"
                     />
                   </div>
                 )}
               </div>
-            </div>
+            </Card>
 
             {/* Next Button */}
             <div className="flex justify-end">
-              <button
+              <Button
+                variant="primary"
                 onClick={onClick}
                 disabled={!selectedMarket}
-                className={`h-11 px-6 rounded-xl flex items-center gap-2 text-sm font-medium transition-all ${
-                  selectedMarket
-                    ? "bg-gradient-to-r from-purple-600 to-indigo-600 text-white hover:shadow-lg hover:shadow-purple-500/25 cursor-pointer"
-                    : "bg-gray-200 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed"
-                }`}
+                className="max-md:h-12 max-md:w-full md:h-11 md:px-[22px]"
               >
                 {t("next")}
-                <ArrowRight className="w-4 h-4" />
-              </button>
+                <ArrowRight className="size-4" />
+              </Button>
             </div>
           </div>
         </div>

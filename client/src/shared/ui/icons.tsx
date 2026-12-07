@@ -111,6 +111,7 @@ import {
   RiHome5Fill,
   RiImageAddFill,
   RiImageFill,
+  RiInboxFill,
   RiInboxArchiveFill,
   RiInboxUnarchiveFill,
   RiIndeterminateCircleFill,
@@ -321,6 +322,7 @@ export const House = make(RiHome5Fill, "House");
 export const Image = make(RiImageFill, "Image");
 export const ImageIcon = make(RiImageFill, "ImageIcon");
 export const ImagePlus = make(RiImageAddFill, "ImagePlus");
+export const Inbox = make(RiInboxFill, "Inbox");
 export const Info = make(RiInformationFill, "Info");
 export const Key = make(RiKey2Fill, "Key");
 export const KeyRound = make(RiKey2Fill, "KeyRound");

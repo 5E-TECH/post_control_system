@@ -14,7 +14,6 @@ import {
   Edit3,
   Trash2,
   Plus,
-  Save,
   X,
   ShoppingBag,
   Wallet,
@@ -24,7 +23,9 @@ import {
   Truck,
   Home,
   MinusCircle,
+  Check,
 } from "../../../../shared/ui/icons";
+import { Button } from "../../../../shared/ui/bp";
 
 interface IProps {
   items: any[];
@@ -142,19 +143,19 @@ const Details: FC<IProps> = ({
   ));
 
   return (
-    <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm overflow-hidden">
+    <div className="overflow-hidden rounded-bp-card border border-bp-border bg-bp-card text-bp-text shadow-bp-card">
       {/* Header */}
-      <div className="p-5 border-b border-gray-100 dark:border-gray-700/50">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center">
-              <ShoppingBag className="w-5 h-5 text-white" />
+      <div className="border-b border-bp-border px-5 py-4 max-md:px-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="bp-primary flex size-[38px] shrink-0 items-center justify-center rounded-[10px]">
+              <ShoppingBag className="size-[18px]" />
             </div>
-            <div>
-              <h3 className="font-semibold text-gray-800 dark:text-white">
+            <div className="flex min-w-0 flex-col">
+              <h3 className="m-0 text-base font-bold tracking-[-0.02em] text-bp-text">
                 {t("detail.orderDetails")}
               </h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
+              <p className="m-0 text-xs text-bp-muted">
                 {items.length} ta mahsulot
               </p>
             </div>
@@ -162,9 +163,9 @@ const Details: FC<IProps> = ({
           {status === "new" && role !== "courier" && (
             <button
               onClick={() => setIsModalOpen(true)}
-              className="flex items-center gap-2 px-3 py-2 bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 rounded-xl text-sm font-medium hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors cursor-pointer"
+              className="bp-focus flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-bp-ctl bg-bp-brand-soft px-3.5 text-sm font-semibold text-bp-brand-ink transition-colors hover:bg-bp-brand-press max-md:h-10"
             >
-              <Edit3 className="w-4 h-4" />
+              <Edit3 className="size-4" />
               {t("detail.edit")}
             </button>
           )}
@@ -172,20 +173,20 @@ const Details: FC<IProps> = ({
       </div>
 
       {/* Items Table Header */}
-      <div className="grid grid-cols-12 gap-4 px-5 py-3 bg-gray-50 dark:bg-gray-800/50 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-        <div className="col-span-8">{t("detail.product")}</div>
-        <div className="col-span-4 text-right">{t("detail.qty")}</div>
+      <div className="grid grid-cols-[minmax(0,1fr)_64px] gap-4 bg-bp-head px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.04em] text-bp-head-ink md:grid-cols-[minmax(0,1fr)_120px] md:px-5">
+        <div>{t("detail.product")}</div>
+        <div className="text-right">{t("detail.qty")}</div>
       </div>
 
       {/* Items List */}
-      <div className="divide-y divide-gray-100 dark:divide-gray-700/50">
+      <div className="divide-y divide-bp-border border-t border-bp-border">
         {items.map((item) => (
           <div
             key={item.id}
-            className="grid grid-cols-12 gap-4 px-5 py-4 items-center hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors"
+            className="grid grid-cols-[minmax(0,1fr)_64px] items-center gap-4 px-4 py-3 transition-colors hover:bg-bp-row-hover md:grid-cols-[minmax(0,1fr)_120px] md:px-5 md:py-3.5"
           >
-            <div className="col-span-8 flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center overflow-hidden flex-shrink-0">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-bp-in bg-bp-sub">
                 <img
                   src={item.product.image_url ? `/uploads/${item.product.image_url}` : DEFAULT_PRODUCT_IMAGE}
                   alt={item.product.name}
@@ -196,13 +197,13 @@ const Details: FC<IProps> = ({
                 />
               </div>
               <div className="min-w-0">
-                <h4 className="font-medium text-gray-800 dark:text-white text-sm truncate">
+                <h4 className="m-0 truncate text-sm font-semibold text-bp-text">
                   {item.product.name}
                 </h4>
               </div>
             </div>
-            <div className="col-span-4 text-right">
-              <span className="inline-flex items-center justify-center min-w-[40px] px-3 py-1.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 rounded-lg text-sm font-medium">
+            <div className="text-right">
+              <span className="bp-num inline-flex h-[30px] min-w-10 items-center justify-center rounded-bp-pill bg-bp-brand-soft px-2.5 text-sm font-semibold text-bp-brand-ink">
                 {item.quantity}
               </span>
             </div>
@@ -212,14 +213,14 @@ const Details: FC<IProps> = ({
 
       {/* Comment Section */}
       {comment && (
-        <div className="px-5 py-4 border-t border-gray-100 dark:border-gray-700/50 bg-amber-50 dark:bg-amber-900/10">
-          <div className="flex items-start gap-3">
-            <MessageSquare className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
-            <div>
-              <p className="text-xs font-medium text-amber-700 dark:text-amber-400 mb-1">
+        <div className="border-t border-bp-border bg-bp-warn-soft px-4 py-3.5 md:px-5">
+          <div className="flex items-start gap-2.5">
+            <MessageSquare className="mt-0.5 size-4 shrink-0 text-bp-warn" />
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <p className="m-0 text-xs font-semibold text-bp-warn">
                 Izoh
               </p>
-              <p className="text-sm text-amber-800 dark:text-amber-300">
+              <p className="m-0 break-words text-[13px] text-bp-text">
                 {comment}
               </p>
             </div>
@@ -228,21 +229,21 @@ const Details: FC<IProps> = ({
       )}
 
       {/* Delivery Status */}
-      <div className="px-5 py-4 border-t border-gray-100 dark:border-gray-700/50">
+      <div className="border-t border-bp-border px-4 py-3.5 md:px-5">
         <div className="flex items-center gap-2">
           {deleveryStatus === "center" ? (
-            <Truck className="w-4 h-4 text-blue-500" />
+            <Truck className="size-4 shrink-0 text-blue-600 dark:text-blue-300" />
           ) : (
-            <Home className="w-4 h-4 text-green-500" />
+            <Home className="size-4 shrink-0 text-orange-600 dark:text-orange-300" />
           )}
-          <span className="text-sm text-gray-600 dark:text-gray-400">
+          <span className="text-sm text-bp-muted">
             Yetkazish:
           </span>
           <span
-            className={`text-sm font-medium px-2 py-0.5 rounded-lg ${
+            className={`inline-flex h-6 items-center whitespace-nowrap rounded-bp-pill px-2.5 text-xs font-semibold ${
               deleveryStatus === "center"
-                ? "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
-                : "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                ? "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300"
+                : "bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300"
             }`}
           >
             {deleveryStatus === "center" ? "Markazga" : "Manzilga"}
@@ -251,17 +252,17 @@ const Details: FC<IProps> = ({
       </div>
 
       {/* Totals */}
-      <div className="px-5 py-4 border-t border-gray-100 dark:border-gray-700/50 bg-gray-50 dark:bg-gray-800/30">
-        <div className="space-y-3">
+      <div className="bp-num border-t border-bp-border bg-bp-strip px-4 py-4 md:px-5">
+        <div className="flex flex-col gap-3">
           {/* Total Price */}
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <Wallet className="w-4 h-4 text-gray-400" />
-              <span className="text-sm text-gray-600 dark:text-gray-400">
+              <Wallet className="size-4 shrink-0 text-bp-muted" />
+              <span className="text-sm text-bp-muted">
                 {t("detail.total")}
               </span>
             </div>
-            <span className="text-lg font-bold text-gray-800 dark:text-white">
+            <span className="text-right text-lg font-bold text-bp-text">
               {Number(total_price).toLocaleString("uz-UZ")} so'm
             </span>
           </div>
@@ -269,14 +270,14 @@ const Details: FC<IProps> = ({
           {role !== "courier" && (
             <>
               {/* To Be Paid */}
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <CreditCard className="w-4 h-4 text-orange-500" />
-                  <span className="text-sm text-gray-600 dark:text-gray-400">
+                  <CreditCard className="size-4 shrink-0 text-orange-600 dark:text-orange-300" />
+                  <span className="text-sm text-bp-muted">
                     {t("detail.to_be_paid")}
                   </span>
                 </div>
-                <span className="text-base font-semibold text-orange-600 dark:text-orange-400">
+                <span className="text-right text-sm font-bold text-orange-700 dark:text-orange-300">
                   {Number(to_be_paid).toLocaleString("uz-UZ")} so'm
                 </span>
               </div>
@@ -288,28 +289,28 @@ const Details: FC<IProps> = ({
                     150 000 − 10 000 = 140 000
               */}
               {Number(extra_cost_net) > 0 && (
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <MinusCircle className="w-4 h-4 text-rose-500" />
-                    <span className="text-sm text-gray-600 dark:text-gray-400">
+                    <MinusCircle className="size-4 shrink-0 text-rose-600 dark:text-rose-300" />
+                    <span className="text-sm text-bp-muted">
                       {t("detail.extra_cost")}
                     </span>
                   </div>
-                  <span className="text-base font-semibold text-rose-600 dark:text-rose-400">
+                  <span className="text-right text-sm font-bold text-rose-700 dark:text-rose-300">
                     − {Number(extra_cost_net).toLocaleString("uz-UZ")} so'm
                   </span>
                 </div>
               )}
 
               {/* Paid Amount */}
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <Banknote className="w-4 h-4 text-green-500" />
-                  <span className="text-sm text-gray-600 dark:text-gray-400">
+                  <Banknote className="size-4 shrink-0 text-green-600 dark:text-green-300" />
+                  <span className="text-sm text-bp-muted">
                     {t("detail.paid_amount")}
                   </span>
                 </div>
-                <span className="text-base font-semibold text-green-600 dark:text-green-400">
+                <span className="text-right text-sm font-bold text-bp-ok">
                   {Number(paid_amount).toLocaleString("uz-UZ")} so'm
                 </span>
               </div>
@@ -319,36 +320,37 @@ const Details: FC<IProps> = ({
       </div>
 
       {/* Edit Modal */}
-      <Popup isShow={isModalOpen} onClose={() => setIsModalOpen(false)}>
-        <div className="w-[720px] max-w-[95vw] bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-xl overflow-hidden">
+      <Popup isShow={isModalOpen} onClose={() => setIsModalOpen(false)} sheetOnPhone>
+        <div className="flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-bp-main text-bp-text shadow-bp-pop md:max-h-[calc(100dvh-48px)] md:w-[600px] md:max-w-[calc(100vw-48px)] md:rounded-2xl md:border md:border-bp-border md:bg-bp-card">
+          <span aria-hidden="true" className="mx-auto mt-2 block h-1 w-10 shrink-0 rounded-full bg-bp-border md:hidden" />
           {/* Modal Header */}
-          <div className="p-5 border-b border-gray-100 dark:border-gray-700/50 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center">
-                <Edit3 className="w-5 h-5 text-white" />
+          <div className="flex items-center justify-between gap-3 border-b border-bp-border pb-4 pl-6 pr-5 pt-5 max-md:border-0 max-md:px-4 max-md:pb-3 max-md:pt-2.5">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="bp-primary flex size-[38px] shrink-0 items-center justify-center rounded-[10px]">
+                <Edit3 className="size-[18px]" />
               </div>
-              <h2 className="text-lg font-semibold text-gray-800 dark:text-white">
+              <h2 className="m-0 text-lg font-bold leading-snug tracking-[-0.02em] text-bp-text max-md:text-[17px]">
                 {t("detail.editOrder")}
               </h2>
             </div>
             <button
               onClick={() => setIsModalOpen(false)}
-              className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-xl transition-colors cursor-pointer"
+              className="bp-focus flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl text-bp-muted transition-colors hover:bg-bp-sub hover:text-bp-text max-md:size-10 max-md:border max-md:border-bp-line max-md:text-bp-text"
             >
-              <X className="w-5 h-5 text-gray-500" />
+              <X className="size-[18px]" />
             </button>
           </div>
 
           {/* Modal Content */}
-          <div className="p-5 max-h-[60vh] overflow-y-auto">
+          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-5 max-md:gap-3.5 max-md:px-4 max-md:py-4">
             {/* Order Items */}
-            <div className="space-y-3">
+            <div className="flex flex-col gap-2">
               {orderItems.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center gap-4 p-3 bg-gray-50 dark:bg-gray-800/50 rounded-xl"
+                  className={`flex items-center gap-3 rounded-bp-in border bg-bp-card-2 px-3 py-2.5 max-md:gap-2.5 ${editItem === item.id ? "border-bp-focus" : "border-bp-border"}`}
                 >
-                  <div className="w-12 h-12 rounded-xl bg-gray-200 dark:bg-gray-700 flex items-center justify-center overflow-hidden flex-shrink-0">
+                  <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-bp-in bg-bp-sub max-md:size-10">
                     <img
                       src={item.image_url ? `/uploads/${item.image_url}` : DEFAULT_PRODUCT_IMAGE}
                       alt={item.name}
@@ -358,12 +360,12 @@ const Details: FC<IProps> = ({
                       }}
                     />
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <h4 className="font-medium text-gray-800 dark:text-white text-sm truncate">
+                  <div className="min-w-0 flex-1">
+                    <h4 className="m-0 truncate text-sm font-semibold text-bp-text">
                       {item.name}
                     </h4>
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex shrink-0 items-center gap-2">
                     {editItem === item.id ? (
                       <div className="flex items-center gap-2">
                         <InputNumber
@@ -378,35 +380,35 @@ const Details: FC<IProps> = ({
                               )
                             );
                           }}
-                          className="w-20"
+                          className="w-16 [&_input]:text-center [&_input]:font-bold [&_input]:tabular-nums max-md:w-14"
                         />
                         <button
-                          className="p-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors cursor-pointer"
+                          className="bp-focus flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl bg-bp-ok-soft text-bp-ok transition-[filter] hover:brightness-95 max-md:size-11"
                           onClick={() => setEditItem("")}
                         >
-                          <Save className="w-4 h-4" />
+                          <Check className="size-4" />
                         </button>
                       </div>
                     ) : (
-                      <span className="inline-flex items-center justify-center min-w-[40px] px-3 py-1.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 rounded-lg text-sm font-medium">
+                      <span className="bp-num inline-flex h-8 min-w-10 items-center justify-center rounded-bp-pill bg-bp-brand-soft px-2.5 text-sm font-bold text-bp-brand-ink max-md:h-11">
                         {item.quantity}
                       </span>
                     )}
                     <button
-                      className="p-2 hover:bg-purple-100 dark:hover:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-lg transition-colors cursor-pointer"
+                      className="bp-focus flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl bg-bp-sub text-bp-muted transition-colors hover:bg-bp-brand-soft hover:text-bp-brand-ink max-md:size-11"
                       onClick={() => setEditItem(item.id)}
                     >
-                      <Edit3 className="w-4 h-4" />
+                      <Edit3 className="size-4" />
                     </button>
                     <button
-                      className="p-2 hover:bg-red-100 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 rounded-lg transition-colors cursor-pointer"
+                      className="bp-focus flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl bg-bp-bad-soft text-bp-danger transition-[filter] hover:brightness-95 max-md:size-11"
                       onClick={() =>
                         setOrderItems((prev) =>
                           prev.filter((el) => el.id !== item.id)
                         )
                       }
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="size-4" />
                     </button>
                   </div>
                 </div>
@@ -415,16 +417,17 @@ const Details: FC<IProps> = ({
 
             {/* Add New Item */}
             {addItem && (
-              <div className="mt-4 p-4 bg-purple-50 dark:bg-purple-900/20 rounded-xl">
-                <h4 className="text-sm font-medium text-purple-700 dark:text-purple-400 mb-3">
+              <div className="flex flex-col gap-2.5 rounded-bp-in border-[1.5px] border-dashed border-bp-focus bg-bp-brand-soft p-3.5">
+                <h4 className="m-0 text-[13px] font-bold text-bp-brand-ink">
                   Yangi mahsulot qo'shish
                 </h4>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2">
                   <Select
                     value={selectedId}
                     onChange={(value) => setSelectedId(value)}
                     placeholder="Mahsulot tanlang"
-                    className="flex-1"
+                    size="large"
+                    className="min-w-0 flex-[1_1_200px] max-md:basis-full"
                   >
                     {marketOptions}
                   </Select>
@@ -432,10 +435,11 @@ const Details: FC<IProps> = ({
                     min={1}
                     value={newQty}
                     onChange={(value) => setNewQty(value ?? 1)}
-                    className="w-20"
+                    size="large"
+                    className="w-[72px] shrink-0 [&_input]:text-center [&_input]:font-bold [&_input]:tabular-nums"
                   />
                   <button
-                    className="px-4 py-2 bg-purple-500 text-white rounded-xl text-sm font-medium hover:bg-purple-600 transition-colors cursor-pointer"
+                    className="bp-primary bp-focus flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-bp-ctl px-4 text-sm font-semibold shadow-bp-brand transition-colors hover:bg-bp-primary-hover max-md:flex-1"
                     onClick={() => {
                       if (!selectedProduct) return;
                       setOrderItems((prev) => [
@@ -460,30 +464,32 @@ const Details: FC<IProps> = ({
             )}
 
             {/* Delivery & Price Settings */}
-            <div className="mt-6 space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
+            <div className="flex flex-col gap-4 max-md:gap-3.5">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-2.5 md:grid-cols-2 md:gap-3.5">
+                <div className="flex min-w-0 flex-col gap-1.5">
+                  <label className="block text-[13px] font-semibold text-bp-muted">
                     Yetkazish turi
                   </label>
                   <Select
                     value={delevery}
                     onChange={(value) => setDelivery(value)}
+                    size="large"
                     className="w-full"
                   >
                     <Select.Option value="center">Markazga</Select.Option>
                     <Select.Option value="address">Manzilga</Select.Option>
                   </Select>
                 </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
+                <div className="flex min-w-0 flex-col gap-1.5">
+                  <label className="block text-[13px] font-semibold text-bp-muted">
                     {t("detail.totalPrice")}
                   </label>
                   <InputNumber
                     min={1}
                     value={totalPrice}
                     onChange={(value) => setTotalPrice(value)}
-                    className="w-full"
+                    size="large"
+                    className="w-full [&_input]:tabular-nums"
                     formatter={(value) =>
                       `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, " ")
                     }
@@ -492,8 +498,8 @@ const Details: FC<IProps> = ({
                 </div>
               </div>
 
-              <div>
-                <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
+              <div className="flex flex-col gap-1.5">
+                <label className="block text-[13px] font-semibold text-bp-muted">
                   Izoh
                 </label>
                 <TextArea
@@ -501,37 +507,39 @@ const Details: FC<IProps> = ({
                   value={updatedComment}
                   onChange={(e) => setComment(e.target.value)}
                   placeholder="Izoh kiriting..."
-                  className="w-full dark:bg-gray-800! dark:text-white! dark:placeholder-gray-500!"
+                  className="w-full resize-none rounded-bp-ctl! dark:border-bp-line! dark:bg-bp-card! dark:text-bp-text! dark:placeholder:text-bp-faint!"
                 />
               </div>
             </div>
           </div>
 
           {/* Modal Footer */}
-          <div className="p-5 border-t border-gray-100 dark:border-gray-700/50 flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2.5 border-t border-bp-border bg-bp-strip px-6 py-4 max-md:flex-col max-md:items-stretch max-md:bg-bp-main max-md:px-4 max-md:pb-[calc(16px+env(safe-area-inset-bottom,0px))] max-md:pt-3">
             <button
               onClick={() => {
                 setAddItem((p) => !p);
                 setIsProductsOpen(true);
               }}
-              className="flex items-center gap-2 px-4 py-2 border-2 border-purple-500 text-purple-600 dark:text-purple-400 rounded-xl text-sm font-medium hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors cursor-pointer"
+              className="bp-focus flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-bp-ctl border-[1.5px] border-bp-focus bg-transparent px-3.5 text-sm font-semibold text-bp-brand-ink transition-colors hover:bg-bp-brand-soft max-md:h-11"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="size-4" />
               {t("detail.add")}
             </button>
-            <div className="flex items-center gap-3">
-              <button
+            <div className="flex items-center gap-2.5 max-md:grid max-md:grid-cols-2">
+              <Button
+                variant="secondary"
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl text-sm font-medium hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors cursor-pointer"
+                className="max-md:h-12 max-md:w-full"
               >
                 Bekor qilish
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="primary"
                 onClick={() => handlesubmit()}
-                className="px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-xl text-sm font-medium hover:shadow-lg hover:shadow-purple-500/25 transition-all cursor-pointer"
+                className="max-md:h-12 max-md:w-full"
               >
                 {t("detail.save")}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

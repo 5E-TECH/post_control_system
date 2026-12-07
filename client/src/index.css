@@ -638,3 +638,50 @@
 .scan-feedback-anim {
   animation: scan-feedback-zoom 0.9s ease-out forwards;
 }
+
+/*
+ * «Okean» — telefonda (< 768) oynalar pastki varaqa bo'lib chiqadi
+ * (dizayn tizimi → «Oynalar»): to'liq kenglik, tepada 24 px burchak va
+ * tutqich, balandlik 90% dan oshmaydi, uzun tarkib ichida aylanadi.
+ * antd yopiq oynaga inline `display: none` beradi — shuning uchun
+ * `display` bu yerda !important emas.
+ */
+@media (max-width: 767.98px) {
+  .ant-modal-wrap {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .ant-modal-wrap .ant-modal {
+    top: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .ant-modal-wrap .ant-modal .ant-modal-content {
+    position: relative;
+    max-height: 90dvh;
+    overflow-y: auto;
+    border-radius: 24px 24px 0 0 !important;
+    padding: 28px 16px calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .ant-modal-wrap .ant-modal .ant-modal-content::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    width: 40px;
+    height: 4px;
+    margin-left: -20px;
+    border-radius: 999px;
+    background: var(--bp-border);
+  }
+
+  .ant-modal-wrap .ant-modal .ant-modal-close {
+    top: 14px;
+  }
+}

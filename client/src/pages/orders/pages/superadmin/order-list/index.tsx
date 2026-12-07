@@ -29,7 +29,7 @@ const OrderList = () => {
   }, []);
 
   return !permission ? (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 lg:gap-5">
       <PageHeader icon={<ShoppingBag />} title={t("title")} />
       <div>
         <Filter />
