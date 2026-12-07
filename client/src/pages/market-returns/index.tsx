@@ -1,16 +1,13 @@
-import { memo, useCallback, useMemo, useState } from "react";
+import { Fragment, memo, useCallback, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Button, Empty, Pagination, type PaginationProps } from "antd";
+import { Button, Pagination, type PaginationProps } from "antd";
 import { useTranslation } from "react-i18next";
 import {
   AlertTriangle,
-  Calendar,
   MapPin,
-  Package,
   Phone,
   RefreshCw,
   ShieldCheck,
-  Truck,
   Warehouse,
 } from "../../shared/ui/icons";
 import {
@@ -27,6 +24,13 @@ import {
   returnAgeTone,
 } from "../../shared/lib/returnStage";
 import ReplacementBadge from "../../shared/components/replacement-badge";
+import {
+  EmptyState,
+  PageHeader,
+  TABLE,
+  TONE_SOFT,
+  cx,
+} from "../../shared/ui/bp";
 import ConsentModal from "./ConsentModal";
 import BatchList from "../handovers/BatchList";
 
@@ -36,28 +40,64 @@ const money = (n?: number | null) =>
   `${Number(n ?? 0).toLocaleString("uz-UZ")} so'm`;
 
 /**
+ * «Okean» ko'rinish bo'laklari (dizayn «MkReturns»): holat yorlig'i 22 px
+ * pill, jadval katagi gorizontal 10 px, statistika kartasi.
+ */
+const CHIP =
+  "inline-flex h-[22px] items-center gap-1 whitespace-nowrap rounded-bp-pill px-2 text-xs font-semibold";
+const TH = "h-10 whitespace-nowrap px-2.5 font-semibold";
+const TD = "px-2.5 py-3";
+const STAT =
+  "flex min-w-0 flex-col gap-1 rounded-bp-card border border-bp-border bg-bp-card p-3.5 shadow-bp-card md:px-[18px] md:py-4";
+const STAT_LABEL = "text-xs uppercase tracking-[0.08em] text-bp-muted";
+const STAT_VALUE =
+  "whitespace-nowrap text-[22px] font-bold tracking-[-0.02em] tabular-nums text-bp-text md:text-2xl";
+
+/**
+ * Planshet (768–1023): jadval 5 ustun — telefon mijoz ostida; mahsulot,
+ * sanalar va izoh qator ostidagi ikkinchi satrda (dizayn «MkReturnsTab»).
+ * `index.css` dagi eski `@media (max-width: 900px)` qoidasi jadvalni
+ * kartaga aylantiradi (th yashiriladi, td grid bo'ladi) — shu yerda `!`
+ * bilan oddiy jadval ko'rinishi qaytariladi.
+ */
+const MD_ROW = "max-lg:border-b-0!";
+const MD_TH = "max-lg:table-cell!";
+const MD_TD =
+  "max-lg:table-cell! max-lg:border-b-0! max-lg:px-2.5! max-lg:py-3!";
+const MD_TD_DETAIL =
+  "max-lg:table-cell! max-lg:border-b-0! max-lg:px-2.5! max-lg:pb-3! max-lg:pt-0!";
+const LG_ONLY = "max-lg:hidden!";
+
+/**
  * Yosh bo'yicha rang — market "qancha vaqt bizda turgan"ini KO'Z BILAN
  * ko'rishi kerak. Sinflar LITERAL (Tailwind shablondan sinf yasamaydi).
  */
 const TableRowSkeleton = () => (
-  <tr className="animate-pulse">
+  <tr className={cx("animate-pulse border-t border-bp-border", MD_ROW)}>
     {[...Array(9)].map((_, i) => (
-      <td key={i} className="px-4 py-4">
-        <div className="h-4 w-full rounded bg-gray-200 dark:bg-gray-700" />
+      <td
+        key={i}
+        className={cx(TD, "h-14", [2, 4, 6, 8].includes(i) ? LG_ONLY : MD_TD)}
+      >
+        <div className="h-3.5 w-full rounded-md bg-bp-skel" />
       </td>
     ))}
   </tr>
 );
 
 const MobileCardSkeleton = () => (
-  <div className="animate-pulse rounded-xl bg-white p-4 dark:bg-[#0E2A3E]">
-    <div className="mb-3 flex items-center justify-between">
-      <div className="h-5 w-20 rounded bg-gray-200 dark:bg-gray-700" />
-      <div className="h-5 w-16 rounded bg-gray-200 dark:bg-gray-700" />
+  <div className="flex animate-pulse flex-col gap-2.5 rounded-bp-card border border-bp-border bg-bp-card px-4 py-3.5 shadow-bp-card">
+    <div className="flex items-center justify-between">
+      <div className="h-4 w-32 rounded-md bg-bp-skel" />
+      <div className="h-4 w-20 rounded-md bg-bp-skel" />
+    </div>
+    <div className="flex gap-1.5">
+      <div className="h-[22px] w-28 rounded-bp-pill bg-bp-skel" />
+      <div className="h-[22px] w-14 rounded-bp-pill bg-bp-skel" />
     </div>
     <div className="grid grid-cols-2 gap-2">
       {[...Array(4)].map((_, i) => (
-        <div key={i} className="h-4 rounded bg-gray-200 dark:bg-gray-700" />
+        <div key={i} className="h-3 rounded-md bg-bp-skel" />
       ))}
     </div>
   </div>
@@ -67,9 +107,9 @@ const MobileCardSkeleton = () => (
  * MARKET — MARKAZDA TURGAN QAYTARISHLAR.
  *
  * ⚠️ TELEFON BIRINCHI. Market QR'ni amalda TELEFONDAN ko'rsatadi — shuning
- * uchun mobilda karta ro'yxati (`block lg:hidden`), asosiy tugma butun
- * kenglikda va yuqorida, telefon raqami `tel:` havolasi. Desktopda esa
- * loyihaning standart jadvali (`hidden lg:block`, gradient sarlavha).
+ * uchun telefonda karta ro'yxati (`md:hidden`), asosiy tugma butun
+ * kenglikda va yuqorida, telefon raqami `tel:` havolasi. Planshet va
+ * kompyuterda «Okean» jadvali (`hidden md:block`; planshetda ixcham).
  *
  * ⚠️ NEGA BU SAHIFA BOR. Avval bekor qilingan posilka markaz uni qabul
  * qilgan zahoti "yopilgan" bo'lib ketardi va market HECH NARSANI
@@ -173,22 +213,16 @@ function MarketReturns() {
     where === "center" ? t("deliverCenter") : t("deliverAddress");
 
   return (
-    <div className="mx-auto w-full max-w-screen-2xl px-3 py-4 sm:px-6 lg:px-8">
+    <div className="flex flex-col gap-4 px-4 pb-6 pt-[18px] md:p-5 lg:gap-5 lg:px-7 lg:pb-8 lg:pt-6">
       {/* ─────── Sarlavha ─────── */}
-      <div className="mb-4 flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-900/30">
-          <Warehouse className="h-5 w-5 text-amber-700 dark:text-amber-400" />
-        </div>
-        <div className="min-w-0">
-          <h1 className="text-lg font-bold text-gray-800 sm:text-xl dark:text-white">
-            {t("marketTitle")}
-          </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400">{t("marketSubtitle")}</p>
-        </div>
-      </div>
+      <PageHeader
+        icon={<Warehouse />}
+        title={t("marketTitle")}
+        subtitle={t("marketSubtitle")}
+      />
 
       {/* ─────── Tablar ─────── */}
-      <div className="mb-4 flex gap-1 rounded-xl bg-gray-100 p-1 dark:bg-[#0E2A3E]">
+      <div className="flex gap-1 rounded-bp-ctl border border-bp-border bg-bp-seg-bg p-1">
         {(["awaiting", "history"] as const).map((key) => (
           <button
             key={key}
@@ -196,15 +230,15 @@ function MarketReturns() {
             onClick={() => setTab(key)}
             // ⚠️ `whitespace-nowrap` — uzun nom ikkinchi qatorga tushib,
             // tab paneli qalinlashib ketardi.
-            className={`flex-1 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-all ${
+            className={`bp-focus flex h-10 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-bp-seg px-3.5 text-sm font-semibold transition md:h-[38px] ${
               tab === key
-                ? "bg-white text-purple-700 shadow-sm dark:bg-[#17384F] dark:text-purple-300"
-                : "text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
+                ? "bg-bp-seg-on text-bp-seg-on-ink shadow-bp-seg"
+                : "text-bp-muted hover:text-bp-text"
             }`}
           >
             {key === "awaiting" ? t("tabAwaiting") : t("tabHistory")}
             {key === "awaiting" && awaiting > 0 && (
-              <span className="ml-1.5 rounded-md bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+              <span className={cx("inline-flex h-5 min-w-5 items-center justify-center rounded-bp-pill px-1.5 text-xs font-semibold tabular-nums", TONE_SOFT.amber)}>
                 {awaiting}
               </span>
             )}
@@ -225,8 +259,8 @@ function MarketReturns() {
         type="primary"
         size="large"
         block
-        className="mb-4 h-12 sm:h-10 sm:w-auto"
-        icon={<ShieldCheck className="h-4 w-4" />}
+        className="h-12! text-[15px]! font-semibold! enabled:shadow-bp-brand! md:h-10! md:w-auto! md:self-start md:text-sm!"
+        icon={<ShieldCheck className="size-4 max-md:size-[18px]" />}
         disabled={awaiting === 0}
         loading={createConsent.isPending && modalOpen}
         onClick={requestConsent}
@@ -237,34 +271,34 @@ function MarketReturns() {
       {/* ─────── Xulosa ─────── */}
       {/* ⚠️ Uchinchi «Qanday olinadi» plitkasi OLIB TASHLANDI: ko'rsatma
           har kirganda takrorlanib, asosiy raqamlarni pastga surardi. */}
-      <div className="mb-4 grid grid-cols-2 gap-2 sm:gap-3">
-        <div className="rounded-xl border border-gray-100 bg-white p-3 sm:p-4 dark:border-gray-800 dark:bg-[#0E2A3E]">
-          <div className="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400">
+      <div className="grid grid-cols-2 gap-2.5 md:gap-4">
+        <div className={STAT}>
+          <div className={STAT_LABEL}>
             {t("statAtCenter")}
           </div>
-          <div className="text-xl font-bold tabular-nums text-gray-800 sm:text-2xl dark:text-white">
+          <div className={STAT_VALUE}>
             {t("pcs", { count: awaiting })}
           </div>
         </div>
-        <div className="rounded-xl border border-gray-100 bg-white p-3 sm:p-4 dark:border-gray-800 dark:bg-[#0E2A3E]">
-          <div className="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400">
+        <div className={STAT}>
+          <div className={STAT_LABEL}>
             {t("statOldest")}
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xl font-bold tabular-nums text-gray-800 sm:text-2xl dark:text-white">
+            <span className={STAT_VALUE}>
               {t("days", { count: oldestDays })}
             </span>
             {oldestDays >= 7 && (
-              <AlertTriangle className="h-5 w-5 shrink-0 text-red-500" />
+              <AlertTriangle className="size-5 shrink-0 text-bp-danger" />
             )}
           </div>
         </div>
       </div>
 
       {/* ─────── Qidiruv ─────── */}
-      <div className="mb-3 flex items-center gap-2">
+      <div className="flex items-center gap-2">
         <SearchInput
-          className="flex-1 sm:max-w-sm"
+          className="min-w-0 flex-1 md:max-w-[380px]"
           value={search}
           onChange={(next) => {
             setSearch(next);
@@ -280,245 +314,263 @@ function MarketReturns() {
           aria-label={t("refresh")}
           title={t("refresh")}
           onClick={() => void refetch()}
-          className="h-10 shrink-0 rounded-xl border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-[#0E2A3E] dark:text-gray-300 dark:hover:bg-[#123349] flex items-center justify-center"
+          className="bp-focus flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl border border-bp-line bg-bp-card text-bp-text transition-colors hover:border-bp-line-hover hover:bg-bp-strip disabled:cursor-not-allowed disabled:bg-bp-dis-bg disabled:text-bp-dis-fg max-md:size-12"
         >
           <RefreshCw
-            className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`}
+            className={`size-4 max-md:size-[18px] ${isFetching ? "animate-spin" : ""}`}
           />
         </button>
       </div>
 
       {/* ─────── Mobil: karta ro'yxati ─────── */}
-      <div className="block space-y-3 lg:hidden">
+      <div className="flex flex-col gap-2.5 md:hidden">
         {isLoading ? (
           [...Array(4)].map((_, i) => <MobileCardSkeleton key={i} />)
         ) : orders.length === 0 ? (
-          <div className="rounded-xl bg-white py-12 dark:bg-[#0E2A3E]">
-            <Empty description={emptyText} />
+          <div className="rounded-bp-card border border-bp-border bg-bp-card shadow-bp-card">
+            <EmptyState icon={<Warehouse />} title={emptyText} className="py-12!" />
           </div>
         ) : (
           orders.map((o) => (
             <div
               key={o.id}
-              className="rounded-xl bg-white p-4 shadow-sm dark:bg-[#0E2A3E]"
+              className="flex flex-col gap-2 rounded-bp-card border border-bp-border bg-bp-card px-4 py-3.5 text-bp-text shadow-bp-card"
             >
               {/* ISM birinchi, yorliq raqami ostida — market posilkani
                   raqamdan emas, MIJOZdan eslaydi. */}
-              <div className="mb-2 min-w-0">
-                <div className="truncate text-base font-bold text-gray-800 dark:text-white">
-                  {o.customer_name || "—"}
+              <div className="flex items-start justify-between gap-2.5">
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <div className="truncate text-base font-bold text-bp-text">
+                    {o.customer_name || "—"}
+                  </div>
+                  <div className="text-xs tabular-nums text-bp-muted">
+                    #{o.order_number}
+                  </div>
                 </div>
-                <div className="text-xs tabular-nums text-gray-500 dark:text-gray-400">
-                  #{o.order_number}
-                </div>
+                <span className="shrink-0 whitespace-nowrap pt-px text-base font-bold tabular-nums text-bp-text">
+                  {money(o.total_price)}
+                </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-md bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-700 dark:bg-sky-900/30 dark:text-sky-300">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className={cx(CHIP, TONE_SOFT.sky)}>
                   {t("statAtCenter")}
                 </span>
                 <span
-                  className={`rounded-md px-2 py-0.5 text-[11px] font-semibold tabular-nums ${returnAgeTone(o.age_days)}`}
+                  className={`${CHIP} tabular-nums ${returnAgeTone(o.age_days)}`}
                   title={t("ageHint")}
                 >
                   {t("days", { count: o.age_days })}
                 </span>
                 <ReplacementBadge order={o} />
                 {o.escalated && (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-700 dark:bg-red-900/30 dark:text-red-300">
-                    <AlertTriangle className="h-3 w-3" />
+                  <span className={cx(CHIP, TONE_SOFT.red)}>
+                    <AlertTriangle className="size-3 shrink-0" />
                     {t("overdue")}
                   </span>
                 )}
-                <span className="ml-auto font-semibold tabular-nums text-gray-800 dark:text-white">
-                  {money(o.total_price)}
-                </span>
               </div>
 
               {/* ⚠️ TELEFON KATTA va bosiladigan: market mijozga aynan shu
                   yerdan qo'ng'iroq qiladi, kichik shrift xato o'qiladi. */}
               {o.customer_phone && (
-                <div className="mt-2 border-t border-gray-100 pt-2 dark:border-gray-700">
+                <div className="border-t border-bp-border pt-1.5">
                   <a
                     href={`tel:${o.customer_phone}`}
-                    className="inline-flex items-center gap-2 py-1 text-lg font-semibold tabular-nums text-purple-700 dark:text-purple-300"
+                    className="inline-flex min-h-11 items-center gap-2 text-lg font-bold tabular-nums text-bp-brand-ink"
                   >
-                    <Phone className="h-4 w-4 shrink-0 text-emerald-500" />
+                    <Phone className="size-4 shrink-0 text-bp-ok" />
                     {formatPhone(o.customer_phone)}
                   </a>
                 </div>
               )}
 
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600 dark:text-gray-300">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-bp-muted">
                 {(o.region_name || o.district_name) && (
                   <span className="inline-flex items-center gap-1">
-                    <MapPin className="h-3 w-3 text-gray-400" />
+                    <MapPin className="size-3.5 shrink-0 text-bp-faint" />
                     {[o.region_name, o.district_name]
                       .filter(Boolean)
                       .join(", ")}
                   </span>
                 )}
                 {o.where_deliver && (
-                  <span className="inline-flex items-center gap-1">
-                    <Truck className="h-3 w-3 text-gray-400" />
+                  <span>
                     {deliverLabel(o.where_deliver)}
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1 tabular-nums">
-                  <Package className="h-3 w-3 text-gray-400" />
+                <span className="tabular-nums text-bp-faint">
                   {t("pcs", { count: Number(o.product_quantity ?? 0) })}
                 </span>
-                <span className="inline-flex items-center gap-1 tabular-nums">
-                  <Calendar className="h-3 w-3 text-gray-400" />
-                  {formatMoment(o.created_at)}
-                </span>
-                <span
-                  className="inline-flex items-center gap-1 tabular-nums text-sky-700 dark:text-sky-300"
-                  title={t("centerReceivedHint")}
-                >
-                  <Warehouse className="h-3 w-3" />
-                  {formatMoment(o.center_received_at)}
-                </span>
               </div>
-
 
               {/* MAHSULOT — market nima olib ketishini oldindan biladi. */}
               {(() => {
                 const p = summarizeProducts(o.items, o.product_quantity);
                 return (
                   <div
-                    className="mt-1.5 flex items-start gap-1.5 text-xs text-gray-700 dark:text-gray-300"
+                    className="flex flex-wrap items-center gap-1.5 text-[13px] text-bp-text"
                     title={p.nameless ? t("noProductName") : p.fullText}
                   >
-                    <Package className="mt-0.5 h-3 w-3 shrink-0 text-gray-400" />
-                    <span className="min-w-0">
-                      {p.nameless
-                        ? t("pcs", { count: p.totalQuantity })
-                        : p.visible
-                            .map((it) => `${it.name} x${it.quantity}`)
-                            .join(", ")}
-                      {p.hiddenCount > 0 &&
-                        ` ${t("moreProducts", { count: p.hiddenCount })}`}
-                    </span>
+                    {p.nameless ? (
+                      <span className="text-bp-muted">
+                        {t("pcs", { count: p.totalQuantity })}
+                      </span>
+                    ) : (
+                      p.visible.map((it) => (
+                        <span
+                          key={it.name}
+                          className="min-w-0 max-w-full truncate rounded-bp-seg bg-bp-sub px-2.5 py-1"
+                        >
+                          {it.name}{" "}
+                          <span className="text-xs text-bp-muted">
+                            x{it.quantity}
+                          </span>
+                        </span>
+                      ))
+                    )}
+                    {p.hiddenCount > 0 && (
+                      <span className="px-1.5 text-xs text-bp-muted">
+                        {t("moreProducts", { count: p.hiddenCount })}
+                      </span>
+                    )}
                   </div>
                 );
               })()}
-              {o.comment && (
-                <p
-                  className="mt-1.5 line-clamp-2 text-xs italic text-gray-500 dark:text-gray-400"
-                  title={o.comment}
-                >
-                  «{o.comment}»
-                </p>
-              )}
+
+              <div className="flex flex-col gap-0.5 text-xs tabular-nums text-bp-muted">
+                <span title={t("centerReceivedHint")}>
+                  {t("colReceived")}: {formatMoment(o.center_received_at)}
+                </span>
+                <span>
+                  {t("colCreated")}: {formatMoment(o.created_at)}
+                </span>
+                {o.comment && (
+                  <p
+                    className="m-0 line-clamp-2 italic"
+                    title={o.comment}
+                  >
+                    «{o.comment}»
+                  </p>
+                )}
+              </div>
             </div>
           ))
         )}
       </div>
 
       {/* ─────── Desktop: jadval ─────── */}
-      <div className="hidden overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm lg:block dark:border-gray-800 dark:bg-[#0E2A3E]">
-        <div className="overflow-x-auto">
-          <table className="w-full">
+      <div className="hidden overflow-hidden rounded-bp-card border border-bp-border bg-bp-card text-bp-text shadow-bp-card md:block">
+        <div className={TABLE.wrap}>
+          <table className={TABLE.table}>
             <thead>
-              <tr className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white">
-                <th className="w-14 px-4 py-4 text-left text-sm font-semibold">
+              <tr className={cx(TABLE.headRow, MD_ROW)}>
+                <th className={cx(TH, "w-11", MD_TH)}>
                   {t("colIndex")}
                 </th>
-                <th className="min-w-[200px] px-4 py-4 text-left text-sm font-semibold">
+                <th className={cx(TH, MD_TH)}>
                   {t("colCustomer")}
                 </th>
-                <th className="min-w-[160px] whitespace-nowrap px-4 py-4 text-left text-sm font-semibold">
+                <th className={cx(TH, LG_ONLY)}>
                   {t("colPhone")}
                 </th>
-                <th className="min-w-[150px] px-4 py-4 text-left text-sm font-semibold">
+                <th className={cx(TH, MD_TH)}>
                   {t("colAddress")}
                 </th>
                 <th
-                  className="min-w-[160px] px-4 py-4 text-left text-sm font-semibold"
+                  className={cx(TH, LG_ONLY)}
                   title={t("productsHint")}
                 >
                   {t("colProduct")}
                 </th>
-                <th className="whitespace-nowrap px-4 py-4 text-right text-sm font-semibold">
+                <th className={cx(TH, "text-right", MD_TH)}>
                   {t("colPrice")}
                 </th>
-                <th className="whitespace-nowrap px-4 py-4 text-left text-sm font-semibold">
+                <th className={cx(TH, LG_ONLY)}>
                   {t("colReceived")}
                 </th>
-                <th className="whitespace-nowrap px-4 py-4 text-left text-sm font-semibold">
+                <th className={cx(TH, MD_TH)}>
                   {t("colStage")}
                 </th>
-                <th className="min-w-[140px] px-4 py-4 text-left text-sm font-semibold">
+                <th className={cx(TH, LG_ONLY)}>
                   {t("colCreated")}
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+            <tbody>
               {isLoading ? (
                 [...Array(8)].map((_, i) => <TableRowSkeleton key={i} />)
               ) : orders.length === 0 ? (
-                <tr>
-                  <td colSpan={9} className="py-12">
-                    <Empty description={emptyText} />
+                <tr className={cx("border-t border-bp-border", MD_ROW)}>
+                  <td colSpan={9} className={MD_TD}>
+                    <EmptyState icon={<Warehouse />} title={emptyText} className="py-12!" />
                   </td>
                 </tr>
               ) : (
                 orders.map((o, index) => (
+                  <Fragment key={o.id}>
                   <tr
-                    key={o.id}
-                    className="transition-colors hover:bg-purple-50 dark:hover:bg-[#17384F]"
+                    className={cx(TABLE.row, "align-top", MD_ROW)}
                   >
                     {/* Tartib raqami — buyurtma raqami EMAS (u ism ostida). */}
-                    <td className="px-4 py-4 text-sm tabular-nums text-gray-500 dark:text-gray-400">
+                    <td className={cx(TD, "tabular-nums text-bp-faint!", MD_TD)}>
                       {(page - 1) * limit + index + 1}
                     </td>
-                    <td className="px-4 py-4">
-                      <div className="min-w-0">
-                        <span className="block truncate font-semibold text-gray-800 dark:text-white">
+                    <td className={cx(TD, MD_TD)}>
+                      <div className="flex min-w-0 flex-col items-start gap-0.5">
+                        <span className="block whitespace-nowrap font-semibold text-bp-text">
                           {o.customer_name || "—"}
                         </span>
                         {/* Yorliq raqami ism OSTIDA — xodim ikkisini birga
                             o'qiydi, alohida ustun esa jadvalni cho'zardi. */}
-                        <span className="text-xs tabular-nums text-gray-500 dark:text-gray-400">
+                        <span className="text-xs tabular-nums text-bp-muted">
                           #{o.order_number}
                         </span>
+                        {/* Planshet: TELEFON ustuni yo'q — raqam ism ostida. */}
+                        {o.customer_phone && (
+                          <a
+                            href={`tel:${o.customer_phone}`}
+                            className="whitespace-nowrap text-[15px] font-semibold tabular-nums text-bp-brand-ink hover:underline lg:hidden"
+                          >
+                            {formatPhone(o.customer_phone)}
+                          </a>
+                        )}
                         <ReplacementBadge order={o} className="mt-0.5" />
                       </div>
                     </td>
                     {/* Telefon KATTA: market mijozga qo'ng'iroq qilish uchun
                         ekrandan o'qiydi, kichik shriftda xato o'qiladi. */}
-                    <td className="whitespace-nowrap px-4 py-4">
+                    <td className={cx(TD, "whitespace-nowrap", LG_ONLY)}>
                       {o.customer_phone ? (
                         <a
                           href={`tel:${o.customer_phone}`}
-                          className="text-base font-semibold tabular-nums text-purple-700 hover:underline dark:text-purple-300"
+                          className="text-base font-semibold tabular-nums text-bp-brand-ink hover:underline"
                         >
                           {formatPhone(o.customer_phone)}
                         </a>
                       ) : (
-                        <span className="text-gray-400">—</span>
+                        <span className="text-bp-faint">—</span>
                       )}
                     </td>
-                    <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-300">
-                      <div className="font-medium text-gray-800 dark:text-gray-100">
+                    <td className={cx(TD, MD_TD)}>
+                      <div className="text-[13px] font-semibold text-bp-text">
                         {o.region_name || "—"}
                       </div>
-                      <div className="text-xs text-gray-500 dark:text-gray-400">
+                      <div className="text-xs text-bp-muted">
                         {o.district_name || "—"}
                       </div>
-                      <div className="text-xs text-gray-400">
+                      <div className="text-xs text-bp-faint">
                         {deliverLabel(o.where_deliver)}
                       </div>
                     </td>
                     {/* MAHSULOT — market nima olib ketishini oldindan biladi. */}
-                    <td className="max-w-[200px] px-4 py-4 text-sm">
+                    <td className={cx(TD, "max-w-[180px]", LG_ONLY)}>
                       {(() => {
                         const p = summarizeProducts(o.items, o.product_quantity);
                         if (p.nameless) {
                           return (
                             <span
-                              className="text-gray-400"
+                              className="text-bp-faint"
                               title={t("noProductName")}
                             >
                               {t("pcs", { count: p.totalQuantity })}
@@ -526,20 +578,20 @@ function MarketReturns() {
                           );
                         }
                         return (
-                          <div className="min-w-0" title={p.fullText}>
+                          <div className="flex min-w-0 flex-col gap-0.5" title={p.fullText}>
                             {p.visible.map((it) => (
                               <div
                                 key={it.name}
-                                className="truncate text-gray-800 dark:text-gray-200"
+                                className="truncate text-[13px] text-bp-text"
                               >
                                 {it.name}
-                                <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">
+                                <span className="ml-1 text-xs text-bp-muted">
                                   x{it.quantity}
                                 </span>
                               </div>
                             ))}
                             {p.hiddenCount > 0 && (
-                              <div className="text-xs text-gray-500 dark:text-gray-400">
+                              <div className="text-xs text-bp-muted">
                                 {t("moreProducts", { count: p.hiddenCount })}
                               </div>
                             )}
@@ -547,45 +599,95 @@ function MarketReturns() {
                         );
                       })()}
                     </td>
-                    <td className="px-4 py-4 text-right text-sm font-semibold tabular-nums text-gray-800 dark:text-white">
-                      <div>{money(o.total_price)}</div>
-                      <div className="text-xs font-normal text-gray-400">
+                    <td className={cx(TD, TABLE.num, MD_TD)}>
+                      <div className="font-bold text-bp-text">{money(o.total_price)}</div>
+                      <div className="text-xs text-bp-faint">
                         {t("pcs", { count: Number(o.product_quantity ?? 0) })}
                       </div>
                     </td>
-                    <td className="px-4 py-4 text-sm tabular-nums text-gray-600 dark:text-gray-300">
+                    <td className={cx(TD, "whitespace-nowrap text-[13px] tabular-nums text-bp-muted", LG_ONLY)}>
                       {formatMoment(o.center_received_at)}
                     </td>
-                    <td className="px-4 py-4">
+                    <td className={cx(TD, MD_TD)}>
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="rounded-md bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-700 dark:bg-sky-900/30 dark:text-sky-300">
+                        <span className={cx(CHIP, TONE_SOFT.sky)}>
                           {t("statAtCenter")}
                         </span>
                         <span
-                          className={`rounded-md px-2 py-0.5 text-[11px] font-semibold tabular-nums ${returnAgeTone(o.age_days)}`}
+                          className={`${CHIP} tabular-nums ${returnAgeTone(o.age_days)}`}
                           title={t("ageHint")}
                         >
                           {t("days", { count: o.age_days })}
                         </span>
                         {o.escalated && (
-                          <span className="inline-flex items-center gap-1 rounded-md bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-700 dark:bg-red-900/30 dark:text-red-300">
-                            <AlertTriangle className="h-3 w-3" />
+                          <span className={cx(CHIP, TONE_SOFT.red)}>
+                            <AlertTriangle className="size-3 shrink-0" />
                             {t("overdue")}
                           </span>
                         )}
                       </div>
                     </td>
-                    <td className="max-w-[220px] px-4 py-4 text-xs text-gray-500 dark:text-gray-400">
-                      <div className="tabular-nums">
+                    <td className={cx(TD, "max-w-[160px] text-xs text-bp-muted", LG_ONLY)}>
+                      <div className="whitespace-nowrap tabular-nums">
                         {formatMoment(o.created_at)}
                       </div>
                       {o.comment && (
-                        <div className="truncate italic" title={o.comment}>
+                        <div className="line-clamp-2 italic leading-snug" title={o.comment}>
                           «{o.comment}»
                         </div>
                       )}
                     </td>
                   </tr>
+                  {/* Planshet: yashirilgan ustunlar (mahsulot, sanalar,
+                      izoh) yo'qolmasin — qator ostidagi ikkinchi satrda. */}
+                  <tr className={cx("align-top lg:hidden", MD_ROW)}>
+                    <td className={MD_TD_DETAIL} />
+                    <td colSpan={4} className={cx("px-2.5 pb-3", MD_TD_DETAIL)}>
+                      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-xs text-bp-muted">
+                        {(() => {
+                          const p = summarizeProducts(o.items, o.product_quantity);
+                          return (
+                            <span
+                              className="inline-flex flex-wrap items-center gap-1.5"
+                              title={p.nameless ? t("noProductName") : p.fullText}
+                            >
+                              {p.nameless
+                                ? t("pcs", { count: p.totalQuantity })
+                                : p.visible.map((it) => (
+                                    <span
+                                      key={it.name}
+                                      className="rounded-bp-seg bg-bp-sub px-2 py-0.5 text-bp-text"
+                                    >
+                                      {it.name}{" "}
+                                      <span className="text-bp-muted">
+                                        x{it.quantity}
+                                      </span>
+                                    </span>
+                                  ))}
+                              {p.hiddenCount > 0 && (
+                                <span>
+                                  {t("moreProducts", { count: p.hiddenCount })}
+                                </span>
+                              )}
+                            </span>
+                          );
+                        })()}
+                        <span
+                          className="whitespace-nowrap tabular-nums"
+                          title={t("centerReceivedHint")}
+                        >
+                          {t("colReceived")}: {formatMoment(o.center_received_at)}
+                        </span>
+                        <span className="whitespace-nowrap tabular-nums">
+                          {t("colCreated")}: {formatMoment(o.created_at)}
+                        </span>
+                        {o.comment && (
+                          <i title={o.comment}>«{o.comment}»</i>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                  </Fragment>
                 ))
               )}
             </tbody>
@@ -595,14 +697,14 @@ function MarketReturns() {
 
       {/* ─────── Sahifalash ─────── */}
       {total > 0 && (
-        <div className="flex justify-center py-4">
+        <div className="flex justify-center py-1.5">
           <Pagination
             showSizeChanger
             current={page}
             total={total}
             pageSize={limit}
             onChange={onChange}
-            className="[&_.ant-pagination-item-active]:border-purple-600 [&_.ant-pagination-item-active]:bg-purple-600 [&_.ant-pagination-item-active_a]:text-white"
+            className="tabular-nums max-md:flex-wrap max-md:justify-center max-md:gap-y-2.5 [&_.ant-pagination-item]:rounded-bp-seg! [&_.ant-pagination-item]:border-bp-line! [&_.ant-pagination-item]:font-semibold [&_.ant-pagination-item-link]:rounded-bp-seg! [&_.ant-pagination-item-link]:border-bp-line! [&_.ant-pagination-item.ant-pagination-item-active]:border-transparent! [&_.ant-pagination-item-active]:bp-primary! [&_.ant-pagination-item-active_a]:text-white! max-sm:[&_.ant-pagination-options]:block! max-md:[&_.ant-pagination-options]:ms-0! max-md:[&_.ant-pagination-options]:basis-full max-md:[&_.ant-pagination-options]:text-center"
           />
         </div>
       )}

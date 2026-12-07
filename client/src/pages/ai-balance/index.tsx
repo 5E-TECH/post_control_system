@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Empty, Spin } from "antd";
+import { Spin } from "antd";
 import {
   Bot,
   Wallet,
@@ -10,8 +10,17 @@ import {
   ArrowUpCircle,
   RotateCcw,
   Info,
+  List,
 } from "../../shared/ui/icons";
 import { api } from "../../shared/api";
+import {
+  Card,
+  EmptyState,
+  PageHeader,
+  TABLE,
+  TONE_SOFT,
+  cx,
+} from "../../shared/ui/bp";
 
 const som = (n?: number | null) =>
   (Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
@@ -44,25 +53,38 @@ const txMeta = {
     label: "To'ldirildi",
     sign: "+",
     icon: ArrowUpCircle,
-    cls: "text-green-600 dark:text-green-400",
-    badge:
-      "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
+    cls: "text-green-600! dark:text-green-300!",
+    badge: TONE_SOFT.green,
   },
   usage: {
     label: "Ishlatildi",
     sign: "−",
     icon: ArrowDownCircle,
-    cls: "text-red-600 dark:text-red-400",
-    badge: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
+    cls: "text-red-600! dark:text-red-300!",
+    badge: TONE_SOFT.red,
   },
   refund: {
     label: "Qaytarildi",
     sign: "+",
     icon: RotateCcw,
-    cls: "text-sky-600 dark:text-sky-400",
-    badge: "bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-400",
+    cls: "text-sky-600! dark:text-sky-300!",
+    badge: TONE_SOFT.sky,
   },
 } as const;
+
+/*
+ * «Okean» (dizayn «MkAiBalance»): kompyuterda 3 karta yonma-yon, planshet
+ * va telefonda balans kartasi to'liq enli, qolgan ikkitasi ostida.
+ * Tarix: telefonda (< 768) kartalar ro'yxati, planshet/kompyuterda jadval.
+ * `index.css` dagi `@media (max-width: 900px)` qoidasi jadvalni kartaga
+ * aylantiradi (th yashiriladi, td grid bo'ladi, rang/shrift majburlanadi) —
+ * 768–1023 da `!` bilan oddiy jadval qaytariladi; td rang/shrifti ham `!`.
+ */
+const TYPE_PILL =
+  "inline-flex h-[26px] items-center gap-1.5 whitespace-nowrap rounded-bp-pill px-2.5 text-xs font-semibold [&_svg]:size-3.5";
+const MD_ROW = "max-lg:border-b-0!";
+const MD_TH = "max-lg:table-cell! max-lg:px-3";
+const MD_TD = "max-lg:table-cell! max-lg:border-b-0! max-lg:px-3! max-lg:py-2!";
 
 const MarketAiBalance = () => {
   const stateQ = useQuery({
@@ -82,22 +104,14 @@ const MarketAiBalance = () => {
   const history = Array.isArray(historyQ.data) ? historyQ.data : [];
 
   return (
-    <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#0B2233] dark:via-[#0D2638] dark:to-[#0B2233]">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+    <div className="min-h-full text-bp-text">
+      <div className="flex flex-col gap-4 px-4 pb-6 pt-[18px] md:p-5 lg:gap-5 lg:px-7 lg:pb-8 lg:pt-6">
         {/* Header */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg">
-            <Bot className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-gray-800 dark:text-white">
-              AI balansi
-            </h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              AI orqali buyurtma yaratish uchun balans va sarflar tarixi
-            </p>
-          </div>
-        </div>
+        <PageHeader
+          icon={<Bot />}
+          title="AI balansi"
+          subtitle="AI orqali buyurtma yaratish uchun balans va sarflar tarixi"
+        />
 
         {stateQ.isLoading ? (
           <div className="py-16 text-center">
@@ -106,48 +120,48 @@ const MarketAiBalance = () => {
         ) : (
           <>
             {/* Balance cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="sm:col-span-1 bg-gradient-to-br from-purple-600 to-indigo-600 rounded-2xl shadow-sm p-5 text-white">
-                <div className="flex items-center gap-2 text-purple-100 text-sm mb-1">
-                  <Wallet className="w-4 h-4" /> Joriy balans
+            <div className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-3">
+              <div className="bp-hero col-span-2 flex flex-col gap-2 rounded-bp-card p-5 text-white shadow-bp-brand lg:col-span-1">
+                <div className="flex items-center gap-2 text-[13px] text-white/80">
+                  <Wallet className="size-4" /> Joriy balans
                 </div>
-                <div className="text-3xl font-bold">
+                <div className="text-[30px] font-bold leading-tight tracking-[-0.02em] tabular-nums">
                   {som(s?.balance)}{" "}
-                  <span className="text-lg font-medium text-purple-200">
+                  <span className="text-[17px] font-medium text-white/75">
                     so'm
                   </span>
                 </div>
               </div>
 
-              <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-5">
-                <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 text-sm mb-1">
-                  <TagIcon className="w-4 h-4" /> Bir buyurtma narxi
+              <Card className="flex min-w-0 flex-col gap-2 p-3.5 md:p-5">
+                <div className="flex items-center gap-1.5 text-[13px] text-bp-muted md:gap-2">
+                  <TagIcon className="size-4 shrink-0" /> Bir buyurtma narxi
                 </div>
-                <div className="text-2xl font-bold text-gray-800 dark:text-white">
+                <div className="text-2xl font-bold tracking-[-0.02em] tabular-nums">
                   {som(s?.price)}{" "}
-                  <span className="text-sm font-medium text-gray-400">so'm</span>
+                  <span className="text-[13px] font-medium text-bp-faint">so'm</span>
                 </div>
-              </div>
+              </Card>
 
-              <div className="bg-white dark:bg-[#0E2A3E] rounded-2xl shadow-sm p-5">
-                <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 text-sm mb-1">
-                  <Power className="w-4 h-4" /> Holat
+              <Card className="flex min-w-0 flex-col gap-2.5 p-3.5 md:p-5">
+                <div className="flex items-center gap-1.5 text-[13px] text-bp-muted md:gap-2">
+                  <Power className="size-4 shrink-0" /> Holat
                 </div>
                 <span
-                  className={`inline-flex items-center px-3 py-1 rounded-lg text-sm font-semibold ${
+                  className={`inline-flex h-7 items-center self-start whitespace-nowrap rounded-bp-pill px-3 text-[13px] font-semibold ${
                     s?.enabled
-                      ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-                      : "bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400"
+                      ? "bg-bp-ok-soft text-bp-ok"
+                      : "bg-bp-sub text-bp-muted"
                   }`}
                 >
                   {s?.enabled ? "AI yoqilgan" : "AI o'chirilgan"}
                 </span>
-              </div>
+              </Card>
             </div>
 
             {/* Info note */}
-            <div className="flex items-start gap-2 rounded-xl bg-sky-50 dark:bg-sky-900/15 border border-sky-100 dark:border-sky-900/30 p-3 text-sm text-sky-700 dark:text-sky-300">
-              <Info className="w-4 h-4 mt-0.5 flex-shrink-0" />
+            <div className={cx("flex items-start gap-2.5 rounded-bp-in px-3.5 py-3 text-[13px] leading-normal", TONE_SOFT.sky)}>
+              <Info className="mt-px size-4 shrink-0" />
               <span>
                 Har yaratilgan buyurtmadan{" "}
                 <b>{som(s?.price)} so'm</b> yechiladi. Balansni to'ldirish uchun
@@ -156,8 +170,8 @@ const MarketAiBalance = () => {
             </div>
 
             {/* History */}
-            <div>
-              <h2 className="text-base font-semibold text-gray-800 dark:text-white mb-3">
+            <div className="flex flex-col gap-3">
+              <h2 className="m-0 text-base font-bold tracking-[-0.02em] text-bp-text">
                 Sarflar tarixi
               </h2>
               {historyQ.isLoading ? (
@@ -165,62 +179,95 @@ const MarketAiBalance = () => {
                   <Spin />
                 </div>
               ) : history.length === 0 ? (
-                <div className="bg-white dark:bg-[#0E2A3E] rounded-xl shadow-sm py-12">
-                  <Empty description="Hali harakat yo'q" />
-                </div>
+                <Card>
+                  <EmptyState icon={<List />} title="Hali harakat yo'q" className="py-12" />
+                </Card>
               ) : (
-                <div className="bg-white dark:bg-[#0E2A3E] rounded-xl overflow-hidden shadow-sm">
-                  <div className="overflow-x-auto">
-                    <table className="w-full">
+                <Card className="overflow-hidden">
+                  {/* Telefon (< 768) — kartalar ro'yxati, jadvaldagi ma'lumot */}
+                  <div className="md:hidden">
+                    {history.map((tx) => {
+                      const m = txMeta[tx.type] ?? txMeta.usage;
+                      const Icon = m.icon;
+                      return (
+                        <div
+                          key={tx.id}
+                          className="flex flex-col gap-1.5 border-t border-bp-border px-3.5 py-3 first:border-t-0"
+                        >
+                          <div className="flex items-center gap-2">
+                            <span className={cx(TYPE_PILL, m.badge)}>
+                              <Icon />
+                              {m.label}
+                            </span>
+                            <b className={cx("ml-auto text-[15px] tabular-nums", m.cls)}>
+                              {m.sign}
+                              {som(tx.amount)}
+                            </b>
+                          </div>
+                          <div className="flex justify-between gap-2.5 text-xs text-bp-muted tabular-nums">
+                            <span>{formatDateTime(tx.created_at)}</span>
+                            <span>Qoldiq: {som(tx.balance_after)}</span>
+                          </div>
+                          <div className="text-[13px] text-bp-muted">
+                            {tx.note || "—"}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Planshet va kompyuter — jadval */}
+                  <div className={cx(TABLE.wrap, "hidden md:block")}>
+                    <table className={cx(TABLE.table, "lg:min-w-[760px]")}>
                       <thead>
-                        <tr className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white">
-                          <th className="px-4 py-3 text-left text-sm font-semibold whitespace-nowrap">
+                        <tr className={cx(TABLE.headRow, MD_ROW)}>
+                          <th className={cx(TABLE.th, MD_TH)}>
                             Sana
                           </th>
-                          <th className="px-4 py-3 text-left text-sm font-semibold">
+                          <th className={cx(TABLE.th, MD_TH)}>
                             Turi
                           </th>
-                          <th className="px-4 py-3 text-right text-sm font-semibold whitespace-nowrap">
+                          <th className={cx(TABLE.th, "text-right", MD_TH)}>
                             Miqdor
                           </th>
-                          <th className="px-4 py-3 text-right text-sm font-semibold whitespace-nowrap">
+                          <th className={cx(TABLE.th, "text-right", MD_TH)}>
                             Qoldiq
                           </th>
-                          <th className="px-4 py-3 text-left text-sm font-semibold">
+                          <th className={cx(TABLE.th, MD_TH)}>
                             Izoh
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                      <tbody>
                         {history.map((tx) => {
                           const m = txMeta[tx.type] ?? txMeta.usage;
                           const Icon = m.icon;
                           return (
                             <tr
                               key={tx.id}
-                              className="hover:bg-purple-50 dark:hover:bg-[#17384F] transition-colors"
+                              className={cx(TABLE.row, MD_ROW)}
                             >
-                              <td className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                              <td className={cx(TABLE.td, "whitespace-nowrap text-[13px]! text-bp-muted! tabular-nums", MD_TD)}>
                                 {formatDateTime(tx.created_at)}
                               </td>
-                              <td className="px-4 py-3">
+                              <td className={cx(TABLE.td, MD_TD)}>
                                 <span
-                                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold ${m.badge}`}
+                                  className={cx(TYPE_PILL, m.badge)}
                                 >
-                                  <Icon className="w-3.5 h-3.5" />
+                                  <Icon />
                                   {m.label}
                                 </span>
                               </td>
                               <td
-                                className={`px-4 py-3 text-right font-semibold whitespace-nowrap ${m.cls}`}
+                                className={cx(TABLE.td, TABLE.num, "text-sm! font-bold", m.cls, MD_TD)}
                               >
                                 {m.sign}
                                 {som(tx.amount)}
                               </td>
-                              <td className="px-4 py-3 text-right text-sm text-gray-600 dark:text-gray-300 whitespace-nowrap">
+                              <td className={cx(TABLE.td, TABLE.num, "text-[13px]! text-bp-muted!", MD_TD)}>
                                 {som(tx.balance_after)}
                               </td>
-                              <td className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400 max-w-[240px] truncate">
+                              <td className={cx(TABLE.td, "text-[13px]! text-bp-muted! max-lg:min-w-[140px] lg:max-w-[260px] lg:truncate", MD_TD)}>
                                 {tx.note || "—"}
                               </td>
                             </tr>
@@ -229,7 +276,7 @@ const MarketAiBalance = () => {
                       </tbody>
                     </table>
                   </div>
-                </div>
+                </Card>
               )}
             </div>
           </>
