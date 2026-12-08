@@ -61,10 +61,22 @@ const SOLD_ELCHI_STATUSES = ['sold', 'paid', 'partly_paid'];
 /**
  * Bitta tikda tekshiriladigan posilka soni.
  *
- * `ElchiApiService`da global navbat bor (600ms) — 40 ta so'rov ~24 soniya
- * oladi. 15 daqiqalik tik uchun bu xavfsiz va Elchi rate-limitidan oshmaydi.
+ * Holatlar `POST /partner/shipments/status` orqali 100 tadan so'raladi —
+ * 300 ta posilka = 3 ta so'rov. Ilgari har biri alohida `GET` edi va tikda
+ * faqat 40 ta sig'ardi: yuzlab ochiq posilkada to'liq aylanish soatlab
+ * cho'zilardi, webhook yo'qolgan o'zgarish (masalan qaytish) kech ko'rinardi.
  */
-const RECONCILE_BATCH = 40;
+const RECONCILE_BATCH = 300;
+
+/** Elchi batch endpointining chegarasi. */
+const STATUS_CHUNK = 100;
+
+/**
+ * Batch so'rov ishlamasa (eski Elchi, vaqtinchalik xato) — eski yo'l:
+ * bittalab `GET`. Global navbat (600ms) sababli tikda shundan oshmaydi;
+ * qolganlari tegilmaydi va keyingi tikda birinchi bo'lib olinadi.
+ */
+const RECONCILE_FALLBACK_LIMIT = 40;
 
 /**
  * Bizdagi pul snapshoti Elchi'dagi KUTILGAN qiymatdan farq qiladimi.
@@ -198,22 +210,53 @@ export class ElchiReconcileService {
     const shipments = await this.findOpenShipments(limit);
     if (!shipments.length) return result;
 
-    for (const shipment of shipments) {
-      result.checked += 1;
-      try {
-        const outcome = await this.reconcileShipment(config, shipment);
-        if (outcome === 'applied') result.applied += 1;
-        else if (outcome === 'mismatch') result.mismatched += 1;
-        else result.unchanged += 1;
-      } catch (error) {
-        result.failed += 1;
-        const msg = error instanceof Error ? error.message : String(error);
-        this.logger.warn(
-          `Elchi solishtirish xatosi (order=${shipment.order_id}): ${msg}`,
-        );
-        // Xato bo'lsa ham `last_synced_at`ni yangilaymiz — aks holda ayni
-        // muammoli posilka navbatni bloklab, qolganlari tekshirilmay qolardi.
-        await this.touchSynced(shipment.id);
+    let fallbackUsed = 0;
+    for (let i = 0; i < shipments.length; i += STATUS_CHUNK) {
+      const chunk = shipments.slice(i, i + STATUS_CHUNK);
+      const batch = await this.fetchStatusBatch(chunk);
+
+      for (const shipment of chunk) {
+        let prefetched: ElchiShipmentStatusResponse | undefined;
+        if (batch) {
+          prefetched = batch.get(String(shipment.elchi_shipment_id));
+          if (!prefetched) {
+            // Elchi topmadi yoki shu posilkada vaqtinchalik xato — keyingi
+            // aylanishda qayta so'raladi.
+            result.checked += 1;
+            result.failed += 1;
+            this.logger.warn(
+              `Elchi solishtirish: posilka javobda yo'q ` +
+                `(order=${shipment.order_id} shipment=${shipment.elchi_shipment_id})`,
+            );
+            await this.touchSynced(shipment.id);
+            continue;
+          }
+        } else if (fallbackUsed >= RECONCILE_FALLBACK_LIMIT) {
+          break;
+        } else {
+          fallbackUsed += 1;
+        }
+
+        result.checked += 1;
+        try {
+          const outcome = await this.reconcileShipment(
+            config,
+            shipment,
+            prefetched,
+          );
+          if (outcome === 'applied') result.applied += 1;
+          else if (outcome === 'mismatch') result.mismatched += 1;
+          else result.unchanged += 1;
+        } catch (error) {
+          result.failed += 1;
+          const msg = error instanceof Error ? error.message : String(error);
+          this.logger.warn(
+            `Elchi solishtirish xatosi (order=${shipment.order_id}): ${msg}`,
+          );
+          // Xato bo'lsa ham `last_synced_at`ni yangilaymiz — aks holda ayni
+          // muammoli posilka navbatni bloklab, qolganlari tekshirilmay qolardi.
+          await this.touchSynced(shipment.id);
+        }
       }
     }
 
@@ -287,8 +330,11 @@ export class ElchiReconcileService {
   private async reconcileShipment(
     config: ElchiConfigEntity,
     shipment: ElchiShipmentEntity,
+    /** Batch so'rovdan allaqachon olingan holat (bo'lmasa — alohida `GET`). */
+    prefetched?: ElchiShipmentStatusResponse,
   ): Promise<'applied' | 'unchanged' | 'mismatch'> {
-    const remote = await this.api.getShipment(shipment.elchi_shipment_id!);
+    const remote =
+      prefetched ?? (await this.api.getShipment(shipment.elchi_shipment_id!));
     const remoteStatus = String(remote?.status ?? '').trim();
 
     if (!remoteStatus) {
@@ -574,6 +620,31 @@ export class ElchiReconcileService {
    * Bu aylanishning YURAGI: aks holda tartib o'zgarmay, ayni posilkalar
    * qayta-qayta tekshirilib, boshqalari navbatga hech qachon kelmasdi.
    */
+  /**
+   * Bir bo'lak (≤100) posilka holatini bitta so'rovda oladi.
+   * `null` — batch ishlamadi, chaqiruvchi bittalab so'rashga o'tadi.
+   */
+  private async fetchStatusBatch(
+    chunk: ElchiShipmentEntity[],
+  ): Promise<Map<string, ElchiShipmentStatusResponse> | null> {
+    try {
+      const res = await this.api.getShipmentsStatus(
+        chunk.map((s) => String(s.elchi_shipment_id)),
+      );
+      return new Map(
+        res.items
+          .filter((item) => item?.shipment_id != null)
+          .map((item) => [String(item.shipment_id), item]),
+      );
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      this.logger.warn(
+        `Elchi batch holat so'rovi ishlamadi — bittalab so'raladi: ${msg}`,
+      );
+      return null;
+    }
+  }
+
   private async touchSynced(shipmentId: string): Promise<void> {
     await this.shipmentRepo.update(
       { id: shipmentId },

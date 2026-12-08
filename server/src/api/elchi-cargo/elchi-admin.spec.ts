@@ -490,3 +490,28 @@ describe("ElchiAdminService — integratsiyani to'xtatish", () => {
     expect(logs[0].action).toBe('elchi_shutdown');
   });
 });
+
+/**
+ * "YETKAZILGAN" FILTRI (2026-12-08). Ro'yxatda Elchi'da yo'q statuslar
+ * (`delivered`, `partly_sold`) turardi, `paid`/`partly_paid` esa yo'q edi —
+ * pul to'langan posilkalar filtrdan tushib qolardi.
+ */
+describe('ElchiAdminService — "yetkazilgan" filtri', () => {
+  it('Elchi sotuv oilasi: sold, paid, partly_paid', async () => {
+    const { svc } = buildSvc();
+    const qbs: any[] = [];
+    const original = svc.shipmentRepo.createQueryBuilder;
+    svc.shipmentRepo.createQueryBuilder = jest.fn(() => {
+      const qb = original();
+      qbs.push(qb);
+      return qb;
+    });
+
+    await svc.getShipments({ filter: 'delivered' });
+
+    expect(qbs[0].andWhere).toHaveBeenCalledWith(
+      'LOWER(s.elchi_status) IN (:...done)',
+      { done: ['sold', 'paid', 'partly_paid'] },
+    );
+  });
+});

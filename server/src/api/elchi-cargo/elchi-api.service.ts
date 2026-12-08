@@ -20,6 +20,7 @@ import {
   ElchiProvisionMarketResponse,
   ElchiRegion,
   ElchiShipmentStatusResponse,
+  ElchiShipmentsStatusBatch,
   ElchiTariffResponse,
 } from './dto/elchi-api.dto';
 
@@ -301,6 +302,31 @@ export class ElchiApiService {
       'GET',
       `/partner/shipments/${encodeURIComponent(elchiShipmentId)}`,
     );
+  }
+
+  /**
+   * KO'P POSILKA HOLATI BITTA SO'ROVDA (100 tagacha).
+   *
+   * Reconcile ilgari har posilkani alohida `GET` qilardi: global navbat
+   * (600ms) bilan 15 daqiqada 40 ta — yuzlab ochiq posilkada aylanish
+   * soatlab cho'zilar va webhook yo'qolgan o'zgarish kech ko'rinardi.
+   * Elchi ichida 10 ta parallel o'qiydi, shuning uchun timeout uzunroq.
+   */
+  async getShipmentsStatus(
+    elchiShipmentIds: string[],
+  ): Promise<ElchiShipmentsStatusBatch> {
+    const res = await this.request<Partial<ElchiShipmentsStatusBatch>>(
+      'POST',
+      '/partner/shipments/status',
+      { body: { shipment_ids: elchiShipmentIds }, timeoutMs: 45_000 },
+    );
+    return {
+      items: Array.isArray(res?.items) ? res.items : [],
+      not_found: Array.isArray(res?.not_found)
+        ? res.not_found.map((id) => String(id))
+        : [],
+      failed: Array.isArray(res?.failed) ? res.failed : [],
+    };
   }
 
   /** Posilkani bekor qilish. Yetkazilgan bo'lsa Elchi **409** qaytaradi. */
