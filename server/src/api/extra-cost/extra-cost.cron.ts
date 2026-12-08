@@ -30,16 +30,23 @@ import { JwtPayload } from 'src/common/utils/types/user.type';
 const ESCALATE_AFTER_MS = 2 * 24 * 60 * 60 * 1000;
 
 /**
- * Eslatmadan keyin ham javob bo'lmasa — avtomatik tasdiq (jami 3 kun).
+ * Eslatma YETGANIDAN keyin ham javob bo'lmasa — avtomatik tasdiq.
  *
  * ⚠️ NEGA 3-KUNNING O'ZIDA EMAS. Market so'rov yaratilganda BITTA
  * Telegram xabari oladi va boshqa hech narsa kelmaydi. Muddat qisqargach
  * o'tkazib yuborilgan bitta xabar = pul jimgina o'tib ketishi bo'lardi.
  * Shuning uchun 2-kuni ESLATMA yuboriladi (tugmalari bilan) va faqat
- * undan keyin avtomatik tasdiq. Shunda market 3 kun va IKKI xabar
+ * undan keyin avtomatik tasdiq. Shunda market kamida 3 kun va IKKI xabar
  * oladi — e'tibor bermasa bu haqiqatan uning aybi.
+ *
+ * ⚠️ HISOB ESLATMA YETGAN PAYTDAN (`reminder_sent_at`), belgidan
+ * (`escalated_at`) EMAS — 2026-12-08. Avval belgi eslatma yetmasa ham
+ * qo'yilardi (market Telegram'ni ulamagan, botni bloklagan) va ertasi kuni
+ * pul baribir yechilardi: market umuman bilmagan pul. Endi eslatma yetmasa
+ * avto-tasdiq BO'LMAYDI; cron har kuni eslatmani qayta urinadi, market esa
+ * so'rovni panelidagi bannerda ko'radi.
  */
-const BACKSTOP_AFTER_ESCALATION_MS = 1 * 24 * 60 * 60 * 1000;
+const BACKSTOP_AFTER_REMINDER_MS = 1 * 24 * 60 * 60 * 1000;
 
 /**
  * QO'SHIMCHA XARAJAT — rejali ishlar.
@@ -52,10 +59,10 @@ const BACKSTOP_AFTER_ESCALATION_MS = 1 * 24 * 60 * 60 * 1000;
  *                     (SOTUVGA tegmaydi).
  *   ESLATMA         — market 2 kun javob bermadi → oxirgi Telegram
  *                     eslatmasi + «muddati o'tgan» belgisi
- *                     (pul HARAKAT QILMAYDI).
- *   ZAXIRA TASDIQ   — jami 3 kun javobsiz → avtomatik tasdiq
- *                     (BU YERDA PUL HARAKAT QILADI, har biri ovozli
- *                     loglanadi).
+ *                     (pul HARAKAT QILMAYDI). Yetmasa — ertasi kuni yana.
+ *   ZAXIRA TASDIQ   — eslatma YETGANIDAN 1 kun keyin ham javobsiz →
+ *                     avtomatik tasdiq (BU YERDA PUL HARAKAT QILADI, har
+ *                     biri ovozli loglanadi).
  */
 @Injectable()
 export class ExtraCostCron {
@@ -231,9 +238,17 @@ export class ExtraCostCron {
    *
    * ⚠️ STATUS O'ZGARMAYDI va PUL HARAKAT QILMAYDI. Ikki ish bajariladi:
    * marketga OXIRGI ESLATMA yuboriladi (tugmalari bilan) va «muddati
-   * o'tgan» belgisi qo'yiladi. Ertaga javob bo'lmasa — avtomatik tasdiq.
+   * o'tgan» belgisi qo'yiladi. Eslatma yetganidan 1 kun keyin ham javob
+   * bo'lmasa — avtomatik tasdiq.
+   *
+   * ⚠️ KUNDUZI (10:00), TUNDA EMAS. Avval 03:00 da ketardi — «ertaga
+   * yechiladi» degan ogohlantirish market uxlab yotganda kelardi.
+   *
+   * ⚠️ YETMAGAN ESLATMA QAYTA URINILADI: tanlov `reminder_sent_at IS NULL`
+   * bo'yicha, ya'ni Telegram xato bergan so'rov ertasi kuni yana olinadi.
+   * Telegram'i ulanmagan marketga xabar umuman ketmaydi (spam yo'q).
    */
-  @Cron('0 0 3 * * *', { timeZone: 'Asia/Tashkent' })
+  @Cron('0 0 10 * * *', { timeZone: 'Asia/Tashkent' })
   async escalateStale(): Promise<void> {
     if (this.escalating) return;
     this.escalating = true;
@@ -250,19 +265,22 @@ export class ExtraCostCron {
       const stale = await this.requestRepo
         .createQueryBuilder('r')
         .where('r.status = :s', { s: ExtraCostStatus.PENDING })
-        .andWhere('r.escalated_at IS NULL')
+        .andWhere('r.reminder_sent_at IS NULL')
         .andWhere('r.created_at < :cutoff', { cutoff })
         .limit(200)
         .getMany();
 
       if (!stale.length) return;
 
+      // Belgi faqat BIR MARTA qo'yiladi — qayta urinishda «muddati o'tgan»
+      // sanasi siljimasin.
       const now = Date.now();
       await this.requestRepo
         .createQueryBuilder()
         .update(ExtraCostRequestEntity)
         .set({ escalated_at: now, updated_at: now })
         .whereInIds(stale.map((r) => r.id))
+        .andWhere('escalated_at IS NULL')
         .execute();
 
       this.logger.warn(
@@ -280,11 +298,27 @@ export class ExtraCostCron {
        * marketning bloklagani qolganlarini to'xtatmasligi kerak
        * (`sendReminder` xato tashlamaydi).
        */
-      let sent = 0;
+      const delivered: string[] = [];
       for (const req of stale) {
-        if (await this.telegram.sendReminder(req)) sent += 1;
+        if (await this.telegram.sendReminder(req)) delivered.push(req.id);
       }
-      this.logger.log(`Eslatma yuborildi: ${sent}/${stale.length}`);
+      // ⚠️ FAQAT YETGANLARGA. Avto-tasdiq aynan shu sanadan sanaydi.
+      if (delivered.length) {
+        await this.requestRepo
+          .createQueryBuilder()
+          .update(ExtraCostRequestEntity)
+          .set({ reminder_sent_at: Date.now() })
+          .whereInIds(delivered)
+          .execute();
+      }
+      this.logger.log(`Eslatma yuborildi: ${delivered.length}/${stale.length}`);
+      const missed = stale.length - delivered.length;
+      if (missed > 0) {
+        this.logger.warn(
+          `${missed} ta so'rovga eslatma YETMADI (market Telegram'i ulanmagan ` +
+            `yoki xato) — avtomatik tasdiq KUTADI, ertaga qayta urinamiz`,
+        );
+      }
     } catch (e) {
       this.logger.error(
         `Eskalatsiya CRON xatosi: ${e instanceof Error ? e.message : String(e)}`,
@@ -295,7 +329,7 @@ export class ExtraCostCron {
   }
 
   /**
-   * ZAXIRA TASDIQ — eslatmadan keyin ham 1 kun javob bo'lmadi (jami 3 kun).
+   * ZAXIRA TASDIQ — eslatma YETGANIDAN keyin ham 1 kun javob bo'lmadi.
    *
    * ⚠️ BU YERDA PUL HARAKAT QILADI. Shuning uchun:
    *   - har bir so'rov `decisions.approve()` orqali o'tadi, ya'ni AYNI
@@ -312,19 +346,22 @@ export class ExtraCostCron {
     if (this.backstopping) return;
     this.backstopping = true;
     try {
-      const cutoff = Date.now() - BACKSTOP_AFTER_ESCALATION_MS;
+      const cutoff = Date.now() - BACKSTOP_AFTER_REMINDER_MS;
+      // ⚠️ `escalated_at` EMAS: u eslatma yetmasa ham qo'yiladi (va
+      // `escalate()` orqali kassa xatosida ham). Pul faqat market
+      // ogohlantirilganini ANIQ bilganimizda yechiladi.
       const stale = await this.requestRepo
         .createQueryBuilder('r')
         .where('r.status = :s', { s: ExtraCostStatus.PENDING })
-        .andWhere('r.escalated_at IS NOT NULL')
-        .andWhere('r.escalated_at < :cutoff', { cutoff })
+        .andWhere('r.reminder_sent_at IS NOT NULL')
+        .andWhere('r.reminder_sent_at < :cutoff', { cutoff })
         .limit(100)
         .getMany();
 
       if (!stale.length) return;
 
       this.logger.warn(
-        `ZAXIRA TASDIQ: ${stale.length} ta so'rov 3 kundan beri javobsiz — avtomatik tasdiqlanmoqda`,
+        `ZAXIRA TASDIQ: ${stale.length} ta so'rov eslatmadan keyin ham javobsiz — avtomatik tasdiqlanmoqda`,
       );
 
       for (const req of stale) {
@@ -335,7 +372,7 @@ export class ExtraCostCron {
           await this.decisions.approve(req.id, actor, { autoBackstop: true });
           this.logger.warn(
             `Zaxira tasdiq: #${req.order_number} — ${req.amount} so'm ` +
-              `(market ${req.market_id} 3 kun javob bermadi)`,
+              `(market ${req.market_id} eslatmadan keyin ham javob bermadi)`,
           );
         } catch (e) {
           // Bitta so'rov o'tmasa qolganlari to'xtamasin (kuryer o'chirilgan,

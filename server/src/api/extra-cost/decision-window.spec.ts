@@ -13,7 +13,8 @@ import * as path from 'path';
  *
  *   0-kun  so'rov yaratiladi, marketga Telegram xabari
  *   2-kun  OXIRGI ESLATMA (tugmalari bilan) + «muddati o'tgan» belgisi
- *   3-kun  avtomatik tasdiq, kassa izohida sababi yoziladi
+ *   eslatma YETGANIDAN 1 kun keyin — avtomatik tasdiq, kassa izohida
+ *          sababi yoziladi. Eslatma yetmasa — avto-tasdiq YO'Q (2026-12-08).
  *
  * ⚠️ ESLATMA SHARTNOMANING AJRALMAS QISMI. Market so'rov yaratilganda
  * BITTA xabar oladi va boshqa hech narsa kelmaydi. Eslatma olib
@@ -56,11 +57,24 @@ describe('qaror muddati', () => {
     expect(msConst('ESCALATE_AFTER_MS')).toBe(2 * DAY);
   });
 
-  it('avtomatik tasdiq eslatmadan 1 kun keyin (jami 3 kun)', () => {
-    expect(msConst('BACKSTOP_AFTER_ESCALATION_MS')).toBe(1 * DAY);
+  it('avtomatik tasdiq eslatmadan 1 kun keyin (jami kamida 3 kun)', () => {
+    expect(msConst('BACKSTOP_AFTER_REMINDER_MS')).toBe(1 * DAY);
     expect(
-      msConst('ESCALATE_AFTER_MS') + msConst('BACKSTOP_AFTER_ESCALATION_MS'),
+      msConst('ESCALATE_AFTER_MS') + msConst('BACKSTOP_AFTER_REMINDER_MS'),
     ).toBe(3 * DAY);
+  });
+
+  /**
+   * ⚠️ PRODUCTION NUQSONI (2026-12-08). Avto-tasdiq `escalated_at` ga
+   * qarardi — u eslatma YETMAGANDA ham qo'yilardi va pul market bilmagan
+   * holda yechilardi. Endi faqat eslatma haqiqatan yetgan sana hisoblanadi.
+   */
+  it('avtomatik tasdiq ESLATMA YETGAN sanadan sanaydi, belgidan emas', () => {
+    const start = code.indexOf('async backstopApprove');
+    const body = code.slice(start);
+    expect(body).toContain('r.reminder_sent_at IS NOT NULL');
+    expect(body).toContain('r.reminder_sent_at < :cutoff');
+    expect(body).not.toContain('r.escalated_at');
   });
 
   /**

@@ -209,13 +209,26 @@ export class ExtraCostRequestEntity extends BaseEntity {
 
   // ======================= MUDDAT VA KUZATUV =======================
 
-  /** Market 2 kun javob bermadi → oxirgi eslatma yuborildi. Status O'ZGARMAYDI. */
+  /** Market 2 kun javob bermadi → «muddati o'tgan» belgisi. Status O'ZGARMAYDI. */
   @Column({
     type: 'bigint',
     nullable: true,
     transformer: bigintTransformerNullable,
   })
   escalated_at: number | null;
+
+  /**
+   * Oxirgi eslatma Telegram'ga HAQIQATAN yetgan payt.
+   *
+   * ⚠️ Avtomatik tasdiq (pul yechiladi) FAQAT shu ustunga qaraydi, `escalated_at`
+   * ga EMAS: eslatma yetmagan bo'lsa market pulning yechilishini bilmaydi.
+   */
+  @Column({
+    type: 'bigint',
+    nullable: true,
+    transformer: bigintTransformerNullable,
+  })
+  reminder_sent_at: number | null;
 
   @Column({
     type: 'bigint',

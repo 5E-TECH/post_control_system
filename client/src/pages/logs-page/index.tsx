@@ -108,7 +108,6 @@ const ACTION_CONFIG: Record<string, ActionCfg> = {
   // uchun tarixda bo'lmasa "kuryerdan qachon olingani" ko'rinmasdi.
   center_received: { icon: ArrowRight, tone: "blue", label: "Viloyatdan markazga qabul qilindi", category: "order" },
   market_handover: { icon: ArrowRight, tone: "gray", label: "Marketga topshirildi", category: "order" },
-  handover_escalated: { icon: ArrowRight, tone: "red", label: "Market olib ketmadi — eskalatsiya", category: "order" },
   handover_authorized: { icon: ArrowRight, tone: "green", label: "Market ruxsati ochildi", category: "order" },
   handover_consent_flag: { icon: ArrowRight, tone: "purple", label: "Market ruxsati majburiyligi o'zgardi", category: "user" },
   return_requested: { icon: AlertTriangle, tone: "orange", label: "Qaytarish so'rovi", category: "order" },

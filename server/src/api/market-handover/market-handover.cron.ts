@@ -8,7 +8,6 @@ import { Group_type } from 'src/common/enums';
 import { findMarketGroup } from 'src/common/utils/telegram-group.util';
 import { awaitingMarketSql } from 'src/common/utils/cancel-return.util';
 import { BotService } from '../bots/notify-bot/bot.service';
-import { ActivityLogService } from '../activity-log/activity-log.service';
 import {
   MarketHandoverCloseReason,
   MarketHandoverSessionStatus,
@@ -69,7 +68,6 @@ export class MarketHandoverCron {
     private readonly sessionRepo: Repository<MarketReturnHandoverSessionEntity>,
     private readonly dataSource: DataSource,
     private readonly botService: BotService,
-    private readonly activityLog: ActivityLogService,
   ) {}
 
   /**
@@ -158,7 +156,14 @@ export class MarketHandoverCron {
    * D+7 ESKALATSIYA va D+14 OGOHLANTIRISH.
    *
    * ⚠️ STATUS O'ZGARMAYDI. Bu yerda faqat belgi qo'yiladi — xodim ekranida
-   * qizil «eskalatsiya» bo'lib ko'rinadi va hisobotga tushadi.
+   * qizil «muddati o'tgan» bo'lib ko'rinadi va hisobotga tushadi.
+   *
+   * ⚠️ BUYURTMA TARIXIGA YOZILMAYDI (ega qarori, 2026-12-08). Avval har
+   * posilka uchun «Market olib ketmadi — eskalatsiya · Tizim tomonidan
+   * (avtomatik)» qadami yozilardi va u «Markazga qabul qilindi» dan keyingi
+   * OXIRGI qadam bo'lib turardi. Xodimlar va marketlar buni «avtomatik
+   * topshirildi» deb o'qiyotgan edi. Belgi (`handover_escalated_at`) ro'yxat
+   * va hisobot uchun qoladi, tarixda esa faqat ODAM qilgan ishlar turadi.
    */
   @Cron('0 20 9 * * *', { timeZone: 'Asia/Tashkent' })
   async escalateStale(): Promise<void> {
@@ -174,7 +179,7 @@ export class MarketHandoverCron {
         .andWhere('o.center_received_at <= :threshold', {
           threshold: now - ESCALATE_AFTER_MS,
         })
-        .select(['o.id', 'o.order_number', 'o.user_id'])
+        .select(['o.id'])
         .limit(BATCH)
         .getMany();
 
@@ -186,16 +191,6 @@ export class MarketHandoverCron {
           },
           { handover_escalated_at: now },
         );
-        for (const o of toEscalate) {
-          void this.activityLog.log({
-            entity_type: 'order',
-            entity_id: o.id,
-            action: 'handover_escalated',
-            new_value: { handover_escalated_at: now },
-            description: `Buyurtma #${o.order_number} markazda 7 kundan beri turibdi — market olib ketmadi`,
-            metadata: { market_id: o.user_id },
-          });
-        }
         this.logger.warn(
           `Bekor qaytarish eskalatsiyasi: ${toEscalate.length} posilka 7 kundan beri markazda`,
         );
