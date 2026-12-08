@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { DashboardService } from './dashboard.service';
+import { DashboardHotService } from './dashboard-hot.service';
 import { DashboardController } from './dashboard.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { OrderEntity } from 'src/core/entity/order.entity';
@@ -51,6 +52,7 @@ import { MarketplaceModule } from '../marketplace/marketplace.module';
   controllers: [DashboardController],
   providers: [
     DashboardService,
+    DashboardHotService,
     OrderService,
     OrderGateaway,
     MyLogger,
