@@ -22,7 +22,7 @@ message.config(MESSAGE_CONFIG);
 
 /*
  * Kirish paneli bezagi — haqiqiy pochta belgilari: forma avia-konvert
- * chegarasida, fonda esa bugungi sana bosilgan pochta muhri va to'lqinli
+ * chegarasida, fonda esa o'rtasida Rizo belgisi bosilgan pochta muhri va to'lqinli
  * so'ndirish chiziqlari (franking). Hammasi ingichka, bir xil qalinlikdagi
  * «gravyura» chiziqlari — nuqta, yoy va emoji yo'q. Faqat ko'rinish,
  * ekran o'quvchidan yashirin.
@@ -33,8 +33,6 @@ const PM_C = 170;
 const PM_R_OUT = 150;
 const PM_R_IN = 104;
 const PM_TEXT_R = 120;
-const PM_BAR = 26; // sana chizig'i markazdan shuncha yuqori va past
-const PM_BAR_HALF = Math.sqrt(PM_R_IN ** 2 - PM_BAR ** 2);
 
 // So'ndirish to'lqinlari: muhrdan o'ngga 6 ta parallel sinusoida.
 const WAVES = Array.from({ length: 6 }, (_, i) => {
@@ -42,11 +40,7 @@ const WAVES = Array.from({ length: 6 }, (_, i) => {
   return `M335 ${y}` + " q17.5 -18 35 0" + " t35 0".repeat(21);
 }).join(" ");
 
-const pad2 = (n: number) => String(n).padStart(2, "0");
-
 const Postmark = ({ className }: { className: string }) => {
-  const now = new Date();
-  const date = `${pad2(now.getDate())}.${pad2(now.getMonth() + 1)}.${now.getFullYear()}`;
   const ringPath = `M${PM_C - PM_TEXT_R} ${PM_C}a${PM_TEXT_R} ${PM_TEXT_R} 0 1 1 ${PM_TEXT_R * 2} 0a${PM_TEXT_R} ${PM_TEXT_R} 0 1 1 ${-PM_TEXT_R * 2} 0`;
 
   return (
@@ -75,32 +69,8 @@ const Postmark = ({ className }: { className: string }) => {
                 RIZO · RIZO · RIZO · RIZO · RIZO · RIZO ·
               </textPath>
             </text>
-            <path
-              d={`M${PM_C - PM_BAR_HALF} ${PM_C - PM_BAR}H${PM_C + PM_BAR_HALF}M${PM_C - PM_BAR_HALF} ${PM_C + PM_BAR}H${PM_C + PM_BAR_HALF}`}
-              strokeWidth={1.5}
-            />
-            <text
-              x={PM_C}
-              y={PM_C}
-              textAnchor="middle"
-              dominantBaseline="central"
-              className="bp-num fill-white stroke-none text-[30px] font-extrabold"
-            >
-              {date}
-            </text>
-            {/* Mamlakat kodi — haqiqiy xalqaro muhrlardagidek sana ostida. */}
-            <text
-              x={PM_C}
-              y={PM_C + PM_BAR + 30}
-              textAnchor="middle"
-              dominantBaseline="central"
-              className="fill-white stroke-none text-[20px] font-extrabold"
-              style={{ letterSpacing: "0.2em" }}
-            >
-              UZ
-            </text>
-            {/* Rizo belgisi (marka bloki) — muhr siyohi rangida. */}
-            <image href={markInk} x={PM_C - 17} y={91} width={34} height={34} />
+            {/* O'rtada Rizo belgisi (marka bloki) — muhr siyohi rangida. */}
+            <image href={markInk} x={PM_C - 55} y={PM_C - 55} width={110} height={110} />
           </g>
           <path d={WAVES} opacity={0.14} strokeWidth={2.5} strokeLinecap="round" />
         </g>
