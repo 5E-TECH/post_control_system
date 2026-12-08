@@ -40,6 +40,25 @@ const MAX_BACKOFF_MS = 8000;
  */
 const ELCHI_REQUEST_GAP_MS = 600;
 
+/**
+ * Elchi biznes xatosi (4xx, 429 dan tashqari).
+ *
+ * Oddiy `HttpException` dan farqi — Elchi javobidagi `code` va `reopens_at`
+ * saqlanadi. Chaqiruvchi ba'zi kodlarni alohida ishlashi kerak: masalan
+ * `ORDER_INTAKE_CLOSED` da posilka yaratilmagan, lekin `reopens_at` dan keyin
+ * ayni so'rov ishlaydi — bu urinish "xato" deb sanalmasligi kerak.
+ */
+export class ElchiApiException extends HttpException {
+  constructor(
+    message: string,
+    status: number,
+    readonly code: string | null = null,
+    readonly reopensAt: string | null = null,
+  ) {
+    super(message, status);
+  }
+}
+
 /** Elchi'ning HTTP timeouti bizdan uzun bo'lishi mumkin — posilka yaratish og'ir. */
 const DEFAULT_TIMEOUT_MS = 15_000;
 const CREATE_SHIPMENT_TIMEOUT_MS = 70_000;
@@ -177,9 +196,14 @@ export class ElchiApiService {
 
           // Biznes xatosi — qayta urinmaymiz, statusni saqlab uzatamiz.
           if (status && !RETRYABLE_STATUSES.includes(status)) {
-            throw new HttpException(
+            const body = axiosError.response?.data as
+              | { code?: unknown; reopens_at?: unknown }
+              | undefined;
+            throw new ElchiApiException(
               this.describeError(axiosError, `Elchi API xatosi (${status})`),
               status,
+              typeof body?.code === 'string' ? body.code : null,
+              typeof body?.reopens_at === 'string' ? body.reopens_at : null,
             );
           }
 

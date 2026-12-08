@@ -32,6 +32,7 @@ import { api } from "../../../../../shared/api";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../../../../app/store";
 import { generateCourierReceipt } from "../../../../../shared/helpers/generate-courier-receipt";
+import { generateElchiBagLabel } from "../../../../../shared/helpers/generate-elchi-bag-label";
 import { exportPostOrdersToExcel } from "../../../../../shared/helpers/export-post-orders-excel";
 import { useApiNotification } from "../../../../../shared/hooks/useApiNotification";
 import { ELCHI_PROVIDER } from "../../../../../shared/api/hooks/useElchiDispatch";
@@ -163,26 +164,45 @@ const OldMails = () => {
     async (e: MouseEvent<HTMLButtonElement>, post: any) => {
       e.stopPropagation();
       /**
-       * ⚠️ VIRTUAL KURYERGA QOG'OZ CHEK CHIQARILMAYDI.
+       * ⚠️ VIRTUAL KURYERGA KURYER CHEKI CHIQARILMAYDI.
        *
        * Kuryer cheki — kuryer IMZOLAYDIGAN hujjat: "shu pochtani qabul
        * qildim". "Elchi" esa odam emas, tashqi provayder — imzolaydigan
-       * hech kim yo'q va chek ma'nosiz qog'oz bo'lardi.
+       * hech kim yo'q. Uning o'rniga pastda ELCHI QOP YORLIG'I chiqadi.
        *
        * Jo'natish ekranidagi ikki yo'lda bu darvoza bor edi, LEKIN bu
        * uchinchi yo'l (eski pochtalar ro'yxatidagi "qayta chop etish")
        * darvozasiz qolgan edi — auditda topildi. Bu yerda `external_provider`
        * ro'yxat javobida keladi (`relations: ['region', 'courier']`).
        */
-      if (post?.courier?.external_provider === ELCHI_PROVIDER) {
-        handleApiError(
-          null,
-          "Bu pochta tashqi provayderga (Elchi) jo'natilgan — kuryer cheki chop etilmaydi",
-        );
-        return;
-      }
       if (!post?.qr_code_token) {
         handleApiError(null, "Bu pochtada QR kod topilmadi");
+        return;
+      }
+      /**
+       * Elchi pochtasi — kuryer cheki o'rniga ELCHI QOP YORLIG'I. Qop
+       * ustiga yopishtiriladi, Elchi operatori uni bitta skan bilan qabul
+       * qiladi (QR — prefikssiz token, Elchi'ga yuborilgani bilan bir xil).
+       */
+      if (post?.courier?.external_provider === ELCHI_PROVIDER) {
+        try {
+          const opened = await generateElchiBagLabel({
+            qrCodeToken: post.qr_code_token,
+            regionName: post?.region?.name || "",
+            orderCount: post?.order_quantity,
+            date: post?.created_at,
+          });
+          if (opened) {
+            handleSuccess("Qop yorlig'i tayyor");
+          } else {
+            handleApiError(
+              null,
+              "Brauzer yangi oynani to'sdi — qop yorlig'i ochilmadi",
+            );
+          }
+        } catch (err) {
+          handleApiError(err, "Qop yorlig'ini yaratishda xatolik");
+        }
         return;
       }
       try {
@@ -594,7 +614,9 @@ const OldMails = () => {
                             className="h-11! flex-1 md:h-9!"
                           >
                             <Printer className="w-4 h-4" />
-                            Chek
+                            {post?.courier?.external_provider === ELCHI_PROVIDER
+                              ? "Qop yorlig'i"
+                              : "Chek"}
                           </Button>
                         )}
                     </div>

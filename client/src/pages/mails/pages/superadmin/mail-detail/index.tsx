@@ -83,6 +83,10 @@ import { resetDownload } from "../../../../../shared/lib/features/excel-download
 import { usePostScanner } from "../../../../../shared/components/post-scanner";
 import { exportToExcel } from "../../../../../shared/helpers/export-download-excel-with-courier";
 import { generateCourierReceipt } from "../../../../../shared/helpers/generate-courier-receipt";
+import {
+  generateElchiBagLabel,
+  type ElchiBagLabelData,
+} from "../../../../../shared/helpers/generate-elchi-bag-label";
 import ConfirmPopup from "../../../../../shared/components/confirmPopup";
 import { useOrder } from "../../../../../shared/api/hooks/useOrder";
 import { buildAdminPath } from "../../../../../shared/const";
@@ -339,6 +343,10 @@ const MailDetail = () => {
   );
   /** Serverga jo'natilgan buyurtmalar soni — "nechtasi qoldi"ni bilish uchun. */
   const [elchiExpected, setElchiExpected] = useState(0);
+  /** Jo'natilgan Elchi pochtasining qop yorlig'i — qayta chop etish uchun. */
+  const [elchiBagLabel, setElchiBagLabel] = useState<ElchiBagLabelData | null>(
+    null,
+  );
   const {
     data: elchiDispatch,
     refetch: refetchElchiDispatch,
@@ -417,6 +425,8 @@ const MailDetail = () => {
               onSuccess: async (res) => {
 
                 const courierName = res?.data?.updatedPost?.courier?.name;
+                // Elchi: qop yorlig'i Excel'dan OLDIN — Excel yiqilsa ham chiqsin.
+                if (chosenIsElchi) startElchiBagLabel(res?.data);
                 // Server HAQIQATAN jo'natgan buyurtmalar soni (stale tanlovlar
                 // post_id bo'yicha tushib qolgan bo'lishi mumkin). Tanlangandan
                 // kam bo'lsa — operatorni ogohlantiramiz.
@@ -468,7 +478,8 @@ const MailDetail = () => {
                     },
                   );
 
-                  // Virtual kuryer (Elchi) uchun qog'oz chek yo'q.
+                  // Virtual kuryer (Elchi) uchun kuryer cheki yo'q — uning
+                  // o'rniga yuqorida qop yorlig'i chiqdi.
                   if (!chosenIsElchi) {
                     generateCourierReceipt({
                       qrCodeToken: res?.data?.updatedPost?.qr_code_token,
@@ -531,10 +542,56 @@ const MailDetail = () => {
 
   const navigate = useNavigate();
 
+  /**
+   * Elchi QOP YORLIG'I — pochta (qop) ustiga yopishtiriladi, Elchi operatori
+   * uni bitta skan bilan qabul qiladi. Kuryer cheki EMAS: uning QR'i
+   * `post_<token>`, Elchi esa prefikssiz tokenni kutadi.
+   */
+  const printElchiBagLabel = async (label: ElchiBagLabelData | null) => {
+    if (!label?.qrCodeToken) {
+      handleApiError(null, "Pochtada QR kod topilmadi — qop yorlig'i chiqmadi");
+      return;
+    }
+    try {
+      const opened = await generateElchiBagLabel(label);
+      if (!opened) {
+        handleWarning(
+          "Qop yorlig'i ochilmadi",
+          "Brauzer yangi oynani to'sdi — «Qop yorlig'i» tugmasini bosing.",
+        );
+      }
+    } catch (err) {
+      handleApiError(err, "Qop yorlig'ini yaratishda xatolik");
+    }
+  };
+
+  /** Elchi'ga jo'natilgan pochta: yorliqni eslab qolib, darhol chop etadi. */
+  const startElchiBagLabel = (data?: {
+    updatedPost?: {
+      qr_code_token?: string;
+      region?: { name?: string };
+      created_at?: string | number;
+    };
+    postTotalInfo?: { total?: number };
+    newOrders?: unknown[];
+  }) => {
+    const label: ElchiBagLabelData = {
+      qrCodeToken: String(data?.updatedPost?.qr_code_token ?? ""),
+      regionName: data?.updatedPost?.region?.name ?? "",
+      orderCount: Number(
+        data?.postTotalInfo?.total ?? data?.newOrders?.length ?? 0,
+      ),
+      date: data?.updatedPost?.created_at,
+    };
+    setElchiBagLabel(label);
+    void printElchiBagLabel(label);
+  };
+
   /** Elchi holat oynasini yopib, pochtalar ro'yxatiga qaytadi. */
   const closeElchiDispatch = () => {
     setElchiDispatchPostId(null);
     setElchiExpected(0);
+    setElchiBagLabel(null);
     navigate(buildAdminPath("mails"));
   };
 
@@ -572,6 +629,8 @@ const MailDetail = () => {
 
           const courierName = res?.data?.updatedPost?.courier?.name;
           handleSuccess(`Pochta ${courierName} kuryerga jo'natildi`);
+          // Elchi: qop yorlig'i Excel'dan OLDIN — Excel yiqilsa ham chiqsin.
+          if (isElchiSelected) startElchiBagLabel(res?.data);
 
           try {
             const mails = res?.data?.newOrders;
@@ -597,8 +656,8 @@ const MailDetail = () => {
               date: res?.data?.updatedPost?.created_at,
             });
 
-            // Virtual kuryer (Elchi) jismoniy shaxs EMAS — qog'oz chekni
-            // imzolatadigan odam yo'q, shu bois chek chiqarilmaydi.
+            // Virtual kuryer (Elchi) jismoniy shaxs EMAS — kuryer chekini
+            // imzolatadigan odam yo'q. Uning o'rniga qop yorlig'i chiqdi.
             if (!isElchiSelected) {
               generateCourierReceipt({
                 qrCodeToken: res?.data?.updatedPost?.qr_code_token,
@@ -1533,6 +1592,24 @@ const MailDetail = () => {
                         </li>
                       ))}
                   </ul>
+                </div>
+              )}
+
+              {elchiBagLabel && (
+                <div className="flex items-center justify-between gap-3 rounded-bp-in border border-bp-border px-3.5 py-3">
+                  <p className="m-0 text-xs leading-normal text-bp-muted">
+                    Pochtani o'rab, ustiga Elchi qop yorlig'ini yopishtiring —
+                    Elchi butun qopni bitta skan bilan qabul qiladi. Skandan
+                    oldin hamma buyurtma «Yetdi» bo'lishi kerak.
+                  </p>
+                  <Button
+                    variant="soft"
+                    size="sm"
+                    onClick={() => void printElchiBagLabel(elchiBagLabel)}
+                  >
+                    <Printer className="size-3.5!" />
+                    Qop yorlig'i
+                  </Button>
                 </div>
               )}
 
