@@ -116,7 +116,7 @@ const PodiumCard = memo(
               size-5 sm:size-[22px] rounded-full
               ${colors.badge}
               flex items-center justify-center
-              text-white font-bold text-[11px]
+              text-white font-bold text-xs
               ring-2 ring-bp-card
             `}
           >
@@ -126,7 +126,7 @@ const PodiumCard = memo(
 
         {/* "Bu siz" badge */}
         {isCurrentUser && (
-          <div className="px-2 py-px bg-blue-600 text-white text-[10px] font-bold rounded-full">
+          <div className="px-2 py-px bg-blue-600 text-white text-xs font-bold rounded-full">
             Bu siz!
           </div>
         )}
@@ -148,7 +148,7 @@ const PodiumCard = memo(
         </div>
 
         {/* Stats */}
-        <div className="text-[11px] text-bp-muted text-center tabular-nums">
+        <div className="text-xs text-bp-muted text-center tabular-nums">
           {item.successfulOrders}/{item.totalOrders} {t("ordersShort")}
         </div>
 
@@ -240,12 +240,12 @@ const LeaderboardRow = memo(
           <div className="flex min-w-0 items-center gap-1.5">
             <p className={`m-0 text-sm sm:text-[13px] truncate ${isCurrentUser ? "text-blue-700 dark:text-blue-300 font-bold" : "font-semibold text-bp-text"}`}>{item.name}</p>
             {isCurrentUser && (
-              <span className="flex-shrink-0 px-1.5 py-px bg-blue-600 text-white text-[10px] font-bold rounded-full">
+              <span className="flex-shrink-0 px-1.5 py-px bg-blue-600 text-white text-xs font-bold rounded-full">
                 Siz
               </span>
             )}
           </div>
-          <p className="m-0 text-[11px] text-bp-muted tabular-nums">
+          <p className="m-0 text-xs text-bp-muted tabular-nums">
             {item.successfulOrders}/{item.totalOrders} {t("ordersShort")}
           </p>
         </div>
@@ -374,7 +374,7 @@ const Leaderboard = memo(
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2.5">
               <div className="h-px flex-1 bg-bp-border" />
-              <span className="text-[11px] sm:text-xs text-bp-muted">
+              <span className="text-xs text-bp-muted">
                 {t("otherParticipants")}
               </span>
               <div className="h-px flex-1 bg-bp-border" />

@@ -137,7 +137,7 @@ const CustomerDetail: FC<IProps> = ({ customer, canEdit: canEditProp }) => {
               <Phone className="size-[18px]" />
             </div>
             <div className="flex min-w-0 flex-1 flex-col">
-              <p className="m-0 text-xs uppercase text-bp-muted md:text-[11px]">
+              <p className="m-0 text-xs uppercase text-bp-muted">
                 {t("phone")}
               </p>
               <p className="bp-num m-0 text-sm font-semibold text-bp-text">

@@ -140,7 +140,7 @@ const ShippingAddress: FC<IProps> = ({ address, districtId, id, isOrderAddress =
             <Map className="size-[18px]" />
           </div>
           <div className="flex min-w-0 flex-1 flex-col">
-            <p className="m-0 text-xs text-bp-muted md:text-[11px]">
+            <p className="m-0 text-xs text-bp-muted">
               {t("detail.viloyat")}
             </p>
             <p className="m-0 truncate text-sm font-semibold text-bp-text">
@@ -155,7 +155,7 @@ const ShippingAddress: FC<IProps> = ({ address, districtId, id, isOrderAddress =
             <Building2 className="size-[18px]" />
           </div>
           <div className="flex min-w-0 flex-1 flex-col">
-            <p className="m-0 text-xs text-bp-muted md:text-[11px]">
+            <p className="m-0 text-xs text-bp-muted">
               {t("detail.tuman")}
             </p>
             <p className="m-0 truncate text-sm font-semibold text-bp-text">
@@ -170,7 +170,7 @@ const ShippingAddress: FC<IProps> = ({ address, districtId, id, isOrderAddress =
             <Home className="size-[18px]" />
           </div>
           <div className="flex min-w-0 flex-1 flex-col">
-            <p className="m-0 text-xs text-bp-muted md:text-[11px]">
+            <p className="m-0 text-xs text-bp-muted">
               {t("detail.manzil")}
             </p>
             <p className="m-0 break-words text-sm font-semibold text-bp-text">

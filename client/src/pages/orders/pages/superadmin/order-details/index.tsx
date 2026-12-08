@@ -351,7 +351,7 @@ const OrderDetails = () => {
             </p>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <div className="flex flex-col gap-0.5">
-                <p className="m-0 text-xs uppercase tracking-[0.06em] text-bp-muted md:text-[11px]">
+                <p className="m-0 text-xs uppercase tracking-[0.06em] text-bp-muted">
                   1. Kuryer bekor qildi
                 </p>
                 <p className="bp-num m-0 text-[13px] font-bold text-bp-text">
@@ -359,7 +359,7 @@ const OrderDetails = () => {
                 </p>
               </div>
               <div className="flex flex-col gap-0.5">
-                <p className="m-0 text-xs uppercase tracking-[0.06em] text-bp-muted md:text-[11px]">
+                <p className="m-0 text-xs uppercase tracking-[0.06em] text-bp-muted">
                   2. Viloyatdan markazga qabul qilindi
                 </p>
                 <p className="bp-num m-0 text-[13px] font-bold text-bp-text">
@@ -369,7 +369,7 @@ const OrderDetails = () => {
                 </p>
               </div>
               <div className="flex flex-col gap-0.5">
-                <p className="m-0 text-xs uppercase tracking-[0.06em] text-bp-muted md:text-[11px]">
+                <p className="m-0 text-xs uppercase tracking-[0.06em] text-bp-muted">
                   3. Marketga topshirildi
                 </p>
                 <p className="bp-num m-0 text-[13px] font-bold text-bp-text">

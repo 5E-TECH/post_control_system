@@ -8,7 +8,7 @@ import { CARRIER_PROVIDER } from "../../api/hooks/useCarrierAccounts";
  */
 const CarrierApiChip = ({ provider }: { provider?: string | null }) =>
   provider === CARRIER_PROVIDER ? (
-    <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-600 text-white shrink-0">
+    <span className="text-xs px-1.5 py-0.5 rounded bg-indigo-600 text-white shrink-0">
       CARRIER API
     </span>
   ) : null;

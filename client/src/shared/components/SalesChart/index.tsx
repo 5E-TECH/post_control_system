@@ -208,7 +208,7 @@ const GradientBar = (props: any) => {
 const SUMMARY_TILE =
   "flex min-w-0 flex-col gap-1 rounded-bp-in border border-bp-border bg-bp-card-2 px-3 py-2.5";
 const SUMMARY_LABEL =
-  "flex min-h-7 items-start gap-1.5 text-[11px] leading-[14px] text-bp-muted";
+  "flex min-h-7 items-start gap-1.5 text-xs leading-4 text-bp-muted";
 
 const StatsSummary = ({
   data,
@@ -440,7 +440,7 @@ const SalesChart = memo(
           </div>
           <div className="flex items-center gap-1.5">
             <div className="rounded-full bg-bp-ok-soft px-1.5">
-              <span className="text-[10px] font-bold text-bp-ok">%</span>
+              <span className="text-xs font-bold text-bp-ok">%</span>
             </div>
             <span className="text-xs text-bp-muted">
               {t("rate")}
