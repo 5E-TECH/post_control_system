@@ -32,6 +32,7 @@ import {
   normalizeNullableRefs,
   setupCarrierSwagger,
 } from './carrier-swagger';
+import { BRAND_NAME } from 'src/config/brand';
 
 /**
  * CARRIER API SWAGGER (`/api/v1/carrier-docs`) — Elchi
@@ -179,8 +180,8 @@ describe('Carrier API Swagger (/api/v1/carrier-docs)', () => {
       }
     });
 
-    it('tavsif — Rizo qo‘llanmasi; teglar faqat Carrier (Elchi bilan bir xil)', () => {
-      expect(doc.info.title).toBe('Rizo — Carrier API');
+    it('tavsif — brend qo‘llanmasi; teglar faqat Carrier (Elchi bilan bir xil)', () => {
+      expect(doc.info.title).toBe(`${BRAND_NAME} — Carrier API`);
       expect(doc.info.description).toBe(CARRIER_SWAGGER_GUIDE);
       expect((doc.tags ?? []).map((t) => t.name)).toEqual(['Carrier']);
       // Qo'llanma Rizo profiliga mos: kalit prefiksi, baza manzili.
@@ -492,7 +493,7 @@ describe('Carrier API Swagger (/api/v1/carrier-docs)', () => {
         password: 'secret-pass',
       });
       expect(ok.status).toBe(200);
-      expect(ok.body.info?.title).toBe('Rizo — Carrier API');
+      expect(ok.body.info?.title).toBe(`${BRAND_NAME} — Carrier API`);
       // Basic auth faqat hujjatga — API'ning o'zi X-Api-Key bilan.
       expect((await get(app, '/api/v1/carrier/ping')).status).toBe(200);
     });

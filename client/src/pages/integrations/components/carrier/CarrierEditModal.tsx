@@ -129,7 +129,6 @@ export const CarrierEditModal = ({ open, account, onClose, afterClose }: Props) 
           layout="vertical"
           onFinish={onFinish}
           requiredMark={false}
-          size="large"
           clearOnDestroy
           initialValues={formValuesOf(account)}
         >

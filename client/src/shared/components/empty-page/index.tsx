@@ -11,9 +11,9 @@ const EmptyPage = () => {
       <img
         src={noDataImg}
         alt=""
-        className="mb-3 size-16 rounded-full bg-bp-brand-soft object-contain p-4"
+        className="w-[180px] h-[180px] object-contain mb-4"
       />
-      <p className="m-0 text-base font-bold text-bp-text">{t("noData")}</p>
+      <p className="text-gray-500 dark:text-gray-300 text-lg">{t("noData")}</p>
     </div>
   );
 };

@@ -28,6 +28,7 @@ import { ElchiConfigService } from './elchi-config.service';
 import { ElchiShipmentService } from './elchi-shipment.service';
 import { ElchiReconcileService } from './elchi-reconcile.service';
 import { UpdateElchiConfigDto } from './dto/elchi-config.dto';
+import { BRAND_NAME } from 'src/config/brand';
 
 class BindElchiCourierDto {
   @IsUUID()
@@ -157,7 +158,7 @@ export class ElchiConfigController {
 
   @ApiOperation({
     summary:
-      'SOATO TEKSHIRUVI — Rizo va Elchi viloyat/tuman kodlari bir xilmi ' +
+      'SOATO TEKSHIRUVI — ' + BRAND_NAME + ' va Elchi viloyat/tuman kodlari bir xilmi ' +
       "(yo'q kodlar, dublikatlar, boshqa viloyatga ketadigan moslamalar). " +
       "Faqat o'qish, hech narsani o'zgartirmaydi.",
   })
@@ -198,7 +199,7 @@ export class ElchiConfigController {
 
   @ApiOperation({
     summary:
-      "Elchi'da Rizo market akkauntini ochish. Tarif VAKIL-KURYERDAN " +
+      "Elchi'da " + BRAND_NAME + " market akkauntini ochish. Tarif VAKIL-KURYERDAN " +
       "olinadi (M4: ikki tomonda teng bo'lishi shart). Idempotent.",
   })
   @Post('config/provision-market')
@@ -305,7 +306,7 @@ export class ElchiConfigController {
   @ApiOperation({
     summary:
       "ZAXIRA YO'LI: buyurtma boshqaruvini Elchi'dan qaytarib olish. " +
-      'Avval Elchi posilkasi bekor qilinadi, keyin Rizoda amallar ochiladi — ' +
+      'Avval Elchi posilkasi bekor qilinadi, keyin ' + BRAND_NAME + 'da amallar ochiladi — ' +
       "ikki tomon bir vaqtda faol bo'lib qolmaydi.",
   })
   @Post('orders/:orderId/reclaim-control')

@@ -1,7 +1,6 @@
 import { Button } from "antd";
 import { returnStageDisplay } from "../../../../shared/lib/returnStage";
-import { AlertCircle } from "../../../../shared/ui/icons";
-import { TONE_SOFT } from "../../../../shared/ui/bp";
+import { AlertCircle } from "lucide-react";
 import { memo, type FC } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -9,21 +8,20 @@ interface Props {
   data: any[];
 }
 
-// «Okean» holat ohanglari (och fon + to'q yozuv).
 const statusColors: Record<string, string> = {
-  new: TONE_SOFT.sky,
-  received: TONE_SOFT.green,
+  new: "bg-blue-500",
+  received: "bg-green-500",
   // Server qiymatlari bo'shliq bilan keladi (Order_status enum).
-  "on the road": TONE_SOFT.amber,
-  on_the_road: TONE_SOFT.amber,
-  waiting: TONE_SOFT.orange,
-  sold: TONE_SOFT.violet,
-  cancelled: TONE_SOFT.red,
-  paid: TONE_SOFT.emerald,
-  partly_paid: TONE_SOFT.teal,
-  "cancelled (sent)": TONE_SOFT.zinc,
-  cancelled_sent: TONE_SOFT.zinc,
-  closed: TONE_SOFT.zinc,
+  "on the road": "bg-yellow-500",
+  on_the_road: "bg-yellow-500",
+  waiting: "bg-orange-500",
+  sold: "bg-purple-500",
+  cancelled: "bg-red-500",
+  paid: "bg-cyan-500",
+  partly_paid: "bg-pink-500",
+  "cancelled (sent)": "bg-gray-500",
+  cancelled_sent: "bg-gray-500",
+  closed: "bg-black",
 };
 
 const OrderTableComp: FC<Props> = ({ data }) => {
@@ -31,7 +29,7 @@ const OrderTableComp: FC<Props> = ({ data }) => {
   return (
     <div>
       <table className="w-full">
-        <thead className="h-10 bg-bp-head text-center text-xs font-semibold uppercase text-bp-head-ink">
+        <thead className="bg-[#f6f7fb] h-[56px] text-[13px] text-[#2E263DE5] text-center dark:bg-[#3d3759] dark:text-[#E7E3FCE5]">
           <tr>
             <th>
               <div className="flex items-center gap-10 ml-10">
@@ -40,51 +38,51 @@ const OrderTableComp: FC<Props> = ({ data }) => {
             </th>
             <th>
               <div className="flex items-center gap-10">
-                <div className="h-3.5 w-0.5 bg-bp-border"></div>
+                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
                 <span>CUSTOMER</span>
               </div>
             </th>
             <th>
               <div className="flex items-center gap-10">
-                <div className="h-3.5 w-0.5 bg-bp-border"></div>
+                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
                 <span>PHONE</span>
               </div>
             </th>
             <th>
               <div className="flex items-center gap-10">
-                <div className="h-3.5 w-0.5 bg-bp-border"></div>
+                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
                 <span>ADDRESS</span>
               </div>
             </th>
             <th>
               <div className="flex items-center gap-10">
-                <div className="h-3.5 w-0.5 bg-bp-border"></div>
+                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
                 <span>MARKET</span>
               </div>
             </th>
             <th>
               <div className="flex items-center gap-10">
-                <div className="h-3.5 w-0.5 bg-bp-border"></div>
+                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
                 <span>STATUS</span>
               </div>
             </th>
             <th>
               <div className="flex items-center gap-10">
-                <div className="h-3.5 w-0.5 bg-bp-border"></div>
+                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
                 <span>PRICE</span>
               </div>
             </th>
             <th>
               <div className="flex items-center gap-10">
-                <div className="h-3.5 w-0.5 bg-bp-border"></div>
+                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
                 <span>STOCK</span>
-                <div className="h-3.5 w-0.5 bg-bp-border"></div>
+                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
               </div>
             </th>
             <th>
               <div className="flex items-center justify-center gap-30">
                 <span>ACTIONS</span>
-                <div className="h-3.5 w-0.5 bg-bp-border"></div>
+                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
               </div>
             </th>
           </tr>
@@ -93,19 +91,19 @@ const OrderTableComp: FC<Props> = ({ data }) => {
           {data?.map((item: any, inx: number) => (
             <tr
               key={item?.id}
-              className="h-14 cursor-pointer border-t border-bp-border transition-colors hover:bg-bp-row-hover"
+              className="h-[56px] hover:bg-[#f6f7fb] dark:hover:bg-[#3d3759] cursor-pointer"
             >
-              <td className="pl-10 text-bp-faint tabular-nums">{inx + 1}</td>
-              <td className="pl-10 text-sm text-bp-text">
+              <td className="pl-10">{inx + 1}</td>
+              <td className="pl-10 text-[#2E263DE5] text-[15px] dark:text-[#d5d1eb]">
                 {item?.customer?.name}
               </td>
-              <td className="pl-10 text-sm text-bp-muted">
+              <td className="pl-10 text-[#2E263DB2] text-[15px] dark:text-[#d5d1eb]">
                 {item?.customer?.phone_number}
               </td>
-              <td className="pl-10 text-sm text-bp-text">
+              <td className="pl-10 text-[#2E263DE5] text-[15px] dark:text-[#d5d1eb]">
                 {item?.district?.name || item?.customer?.district?.name}
               </td>
-              <td className="pl-10 text-sm text-bp-muted">
+              <td className="pl-10 text-[#2E263DB2] text-[15px] dark:text-[#d5d1eb]">
                 {item?.market?.name}
               </td>
               <td className="pl-10">
@@ -118,14 +116,14 @@ const OrderTableComp: FC<Props> = ({ data }) => {
                   return stage ? (
                     <span
                       title={st(stage.titleKey)}
-                      className={`inline-flex h-6 items-center rounded-bp-pill px-2.5 text-xs font-semibold ${stage.tone}`}
+                      className={`rounded-2xl px-3 py-2 text-[13px] font-semibold ${stage.tone}`}
                     >
                       {st(stage.labelKey)}
                     </span>
                   ) : (
                     <span
-                      className={`inline-flex h-6 items-center rounded-bp-pill px-2.5 text-xs font-semibold ${
-                        statusColors[item.status] || TONE_SOFT.neutral
+                      className={`py-2 px-3 rounded-2xl text-[13px] text-white ${
+                        statusColors[item.status] || "bg-slate-400"
                       }`}
                     >
                       {item.status.toUpperCase()}
@@ -133,23 +131,23 @@ const OrderTableComp: FC<Props> = ({ data }) => {
                   );
                 })()}
               </td>
-              <td className="pl-10 text-sm text-bp-muted">
+              <td className="pl-10 text-[#2E263DB2] text-[15px] dark:text-[#d5d1eb]">
                 {new Intl.NumberFormat("uz-UZ").format(item?.total_price)}
               </td>
-              <td className="pl-15 text-sm text-bp-muted tabular-nums">
+              <td className="pl-15 text-[#2E263DB2] text-[15px] dark:text-[#d5d1eb]">
                 {item?.items.length}
               </td>
-              <td className="text-sm text-bp-muted">
+              <td className="text-[#2E263DB2] text-[15px] dark:text-[#d5d1eb]">
                 {item?.status === "sold" || item?.status === "cancelled" ? (
                   <Button>
                     <AlertCircle />
                   </Button>
                 ) : (
                   <div className="flex gap-3">
-                    <Button className="bg-bp-ok-soft! text-bp-ok! border-none! font-semibold hover:opacity-85">
+                    <Button className="bg-[var(--color-bg-sy)]! text-[#ffffff]! border-none! hover:opacity-80">
                       Sotish
                     </Button>
-                    <Button className="border-bp-danger-line! bg-transparent! text-bp-danger! font-semibold hover:bg-bp-danger-soft-hover!">
+                    <Button className="bg-red-500! text-[#ffffff]! border-none! hover:opacity-80">
                       Bekor qilish
                     </Button>
                   </div>

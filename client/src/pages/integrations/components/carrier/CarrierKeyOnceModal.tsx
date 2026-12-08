@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Alert, App, Button, Divider, Input, Modal } from "antd";
-import { Copy } from "../../../../shared/ui/icons";
+import { Copy } from "lucide-react";
 import type { CarrierKeyResult } from "../../../../shared/api/hooks/useCarrierAccounts";
 import { Code, StepList } from "./CarrierParts";
 import { apiPath, carrierApiBase } from "./carrierLib";
@@ -54,7 +54,7 @@ export const CarrierKeyOnceModal = ({ issued, onClose, afterClose }: Props) => {
       focusTriggerAfterClose={false}
       afterClose={afterClose}
       footer={
-        <Button type="primary" size="large" onClick={onClose}>
+        <Button type="primary" onClick={onClose}>
           Nusxaladim, yopish
         </Button>
       }
@@ -81,23 +81,22 @@ export const CarrierKeyOnceModal = ({ issued, onClose, afterClose }: Props) => {
           readOnly
           rows={2}
           spellCheck={false}
-          className="!rounded-bp-ctl !bg-bp-card-2 !font-mono !text-xs !leading-4 [word-break:break-all]"
+          className="!font-mono !text-xs !leading-4 [word-break:break-all]"
         />
         <Button
-          size="large"
           icon={<Copy className="h-4 w-4" />}
           aria-label="Kalitni nusxalash"
           onClick={copy}
         />
       </div>
       {account && (
-        <p className="m-0 mt-2 text-xs text-bp-muted">
+        <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
           Akkaunt: {account.name} · kuryer: {account.courier?.name ?? "—"} ·
           ro'yxatda {account.api_key_masked} bo'lib ko'rinadi
         </p>
       )}
-      <Divider className="!my-4 !border-bp-border" />
-      <h3 className="m-0 mb-3 text-sm font-bold text-bp-text">Kompaniya dasturchisiga yuboring</h3>
+      <Divider className="!my-4" />
+      <h3 className="mb-3 text-sm font-semibold">Kompaniya dasturchisiga yuboring</h3>
       <StepList
         items={[
           <>

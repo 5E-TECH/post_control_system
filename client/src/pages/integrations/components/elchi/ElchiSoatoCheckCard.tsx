@@ -1,15 +1,14 @@
 import type { ReactNode } from "react";
-import { Alert, Button, Card, Table, message } from "antd";
+import { Alert, Button, Card, Table, Tag, message } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import { ListChecks } from "../../../../shared/ui/icons";
-import { Pill } from "../../../../shared/ui/bp";
+import { ListChecks } from "lucide-react";
 import {
   useElchiConfig,
   type ElchiSoatoReport,
 } from "../../../../shared/api/hooks/useElchiConfig";
 
 /**
- * SOATO TEKSHIRUVI — Rizo va Elchi viloyat/tuman kodlari bir xilmi.
+ * SOATO TEKSHIRUVI — BeePost va Elchi viloyat/tuman kodlari bir xilmi.
  *
  * NEGA KERAK. Tuman moslash SOATO kodiga tayanadi: kod ikki tomonda bir xil
  * bo'lsa, posilka o'sha Elchi tumaniga ketadi. Kodlar jimgina ajralib
@@ -32,6 +31,12 @@ interface Section {
   columns: ColumnsType<Row>;
 }
 
+const TONE_COLOR: Record<Section["tone"], string> = {
+  red: "red",
+  orange: "orange",
+  neutral: "default",
+};
+
 const col = (title: string, dataIndex: string, render?: (v: unknown, r: Row) => ReactNode) => ({
   title,
   dataIndex,
@@ -46,7 +51,7 @@ const code = (title = "SOATO", dataIndex = "sato_code") =>
 
 const yesNo = (title: string, dataIndex: string) =>
   col(title, dataIndex, (v) =>
-    v ? <Pill tone="green">ha</Pill> : <Pill tone="neutral">yo'q</Pill>,
+    v ? <Tag color="green">ha</Tag> : <Tag>yo'q</Tag>,
   );
 
 function buildSections(r: ElchiSoatoReport): Section[] {
@@ -61,8 +66,8 @@ function buildSections(r: ElchiSoatoReport): Section[] {
     },
     {
       key: "regions_missing_code",
-      title: "Viloyatda SOATO kodi yo'q (Rizo)",
-      hint: "Rizo bazasida viloyatga rasmiy SOATO kodini yozing.",
+      title: "Viloyatda SOATO kodi yo'q (BeePost)",
+      hint: "BeePost bazasida viloyatga rasmiy SOATO kodini yozing.",
       tone: "red",
       rows: r.regions.missing_code,
       columns: [col("Viloyat", "name")],
@@ -77,7 +82,7 @@ function buildSections(r: ElchiSoatoReport): Section[] {
     },
     {
       key: "districts_missing_code",
-      title: "Tumanda SOATO kodi yo'q (Rizo)",
+      title: "Tumanda SOATO kodi yo'q (BeePost)",
       hint: "Kodsiz tuman Elchi bilan moslanmaydi. Rasmiy SOATO kodini yozing.",
       tone: "red",
       rows: r.districts.missing_code,
@@ -92,13 +97,13 @@ function buildSections(r: ElchiSoatoReport): Section[] {
       columns: [
         col("Tuman", "name"),
         code(),
-        col("Rizo viloyati", "rizo_region"),
+        col("BeePost viloyati", "rizo_region"),
         col("Elchi viloyati", "elchi_region"),
       ],
     },
     {
       key: "districts_wrong_prefix",
-      title: "Tuman kodi o'z viloyati kodi bilan boshlanmaydi (Rizo)",
+      title: "Tuman kodi o'z viloyati kodi bilan boshlanmaydi (BeePost)",
       hint: "SOATO'da tuman kodi viloyat kodi bilan boshlanadi (1708 → 1708204). Kod yoki tumanning viloyati xato yozilgan.",
       tone: "red",
       rows: r.districts.wrong_prefix,
@@ -117,7 +122,7 @@ function buildSections(r: ElchiSoatoReport): Section[] {
       rows: r.mapping.code_mismatch,
       columns: [
         col("Tuman", "name"),
-        code("Rizo kodi", "rizo_sato"),
+        code("BeePost kodi", "rizo_sato"),
         col("Elchi tumani", "elchi_name"),
         code("Elchi kodi", "elchi_sato"),
         yesNo("Qo'lda", "manual"),
@@ -153,8 +158,8 @@ function buildSections(r: ElchiSoatoReport): Section[] {
     },
     {
       key: "districts_rizo_duplicates",
-      title: "Bitta kod Rizo'da bir necha tumanda",
-      hint: "Rizo bazasida dublikat tuman. Ortiqchasini birlashtiring.",
+      title: "Bitta kod BeePost'da bir necha tumanda",
+      hint: "BeePost bazasida dublikat tuman. Ortiqchasini birlashtiring.",
       tone: "orange",
       rows: r.districts.rizo_duplicates,
       columns: [code(), col("Tumanlar", "names", (v) => (v as string[]).join(", "))],
@@ -165,7 +170,7 @@ function buildSections(r: ElchiSoatoReport): Section[] {
       hint: "Yetkazishga ta'sir qilmaydi — moslash kod bo'yicha.",
       tone: "neutral",
       rows: r.districts.name_differs,
-      columns: [code(), col("Rizo nomi", "rizo_name"), col("Elchi nomi", "elchi_name")],
+      columns: [code(), col("BeePost nomi", "rizo_name"), col("Elchi nomi", "elchi_name")],
     },
     {
       key: "regions_name_differs",
@@ -173,12 +178,12 @@ function buildSections(r: ElchiSoatoReport): Section[] {
       hint: "Yetkazishga ta'sir qilmaydi.",
       tone: "neutral",
       rows: r.regions.name_differs,
-      columns: [code(), col("Rizo nomi", "rizo_name"), col("Elchi nomi", "elchi_name")],
+      columns: [code(), col("BeePost nomi", "rizo_name"), col("Elchi nomi", "elchi_name")],
     },
     {
       key: "districts_elchi_only",
-      title: "Elchi'da bor, Rizo'da yo'q kodlar (faqat ma'lumot)",
-      hint: "Rizo bu hududga buyurtma yaratmaydi — muammo emas.",
+      title: "Elchi'da bor, BeePost'da yo'q kodlar (faqat ma'lumot)",
+      hint: "BeePost bu hududga buyurtma yaratmaydi — muammo emas.",
       tone: "neutral",
       rows: r.districts.elchi_only,
       columns: [col("Elchi tumani", "name"), code(), col("Elchi viloyati", "elchi_region")],
@@ -204,11 +209,11 @@ export const ElchiSoatoCheckCard = () => {
     <Card
       title={
         <span className="flex flex-wrap items-center gap-2">
-          <ListChecks className="w-4 h-4" /> SOATO tekshiruvi — Rizo ↔ Elchi
+          <ListChecks className="w-4 h-4" /> SOATO tekshiruvi — BeePost ↔ Elchi
           {report && (
-            <Pill tone={report.ok ? "green" : "red"} className="tabular-nums">
+            <Tag color={report.ok ? "green" : "red"} className="tabular-nums">
               {report.ok ? "mos" : `muammo: ${report.problems}`}
-            </Pill>
+            </Tag>
           )}
         </span>
       }
@@ -219,7 +224,7 @@ export const ElchiSoatoCheckCard = () => {
       }
     >
       {!report ? (
-        <p className="m-0 text-sm text-bp-muted">
+        <p className="m-0 text-sm text-gray-500 dark:text-gray-400">
           Viloyat va tuman kodlari ikki tizimda bir xil ekanini tekshiradi:
           yo'q kodlar, dublikatlar va boshqa viloyatga ketadigan moslamalar.
           Hech narsani o'zgartirmaydi.
@@ -237,9 +242,9 @@ export const ElchiSoatoCheckCard = () => {
             description={
               <span className="tabular-nums">
                 Mos tumanlar: {report.totals.matched_districts} /{" "}
-                {report.totals.rizo_districts}. Viloyatlar: Rizo{" "}
+                {report.totals.rizo_districts}. Viloyatlar: BeePost{" "}
                 {report.totals.rizo_regions}, Elchi {report.totals.elchi_regions}.
-                Tumanlar: Rizo {report.totals.rizo_districts}, Elchi{" "}
+                Tumanlar: BeePost {report.totals.rizo_districts}, Elchi{" "}
                 {report.totals.elchi_districts}.
               </span>
             }
@@ -247,12 +252,12 @@ export const ElchiSoatoCheckCard = () => {
           {sections.map((s) => (
             <div key={s.key} className="flex flex-col gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold text-bp-text">{s.title}</span>
-                <Pill tone={s.tone} className="tabular-nums">
+                <span className="font-semibold text-gray-800 dark:text-gray-100">{s.title}</span>
+                <Tag color={TONE_COLOR[s.tone]} className="tabular-nums">
                   {s.rows.length}
-                </Pill>
+                </Tag>
               </div>
-              <p className="m-0 text-xs leading-normal text-bp-muted">{s.hint}</p>
+              <p className="m-0 text-xs leading-normal text-gray-500 dark:text-gray-400">{s.hint}</p>
               <Table<Row>
                 size="small"
                 rowKey={(row) =>

@@ -98,7 +98,7 @@ export interface ElchiRegionGateResult {
 }
 
 /**
- * SOATO TEKSHIRUVI — Rizo va Elchi viloyat/tuman kodlari bir xilmi.
+ * SOATO TEKSHIRUVI — BeePost va Elchi viloyat/tuman kodlari bir xilmi.
  * Server `GET elchi/soato-check` javobi (faqat o'qish).
  *
  * `problems` — bloklovchi muammolar soni; `name_differs` va `elchi_only`
@@ -266,7 +266,7 @@ export const useElchiConfig = () => {
   });
 
   /**
-   * BUTUN VILOYAT darvozasi. Elchi Rizo uchun "super kuryer" — operator
+   * BUTUN VILOYAT darvozasi. Elchi BeePost uchun "super kuryer" — operator
    * viloyat pochtasini butunligicha jo'nata olishi kerak, 16 ta tumanni
    * bittalab yoqib chiqmasdan.
    */
@@ -339,7 +339,7 @@ export const useElchiConfig = () => {
   });
 
   /**
-   * ELCHI'DA RIZO MARKET AKKAUNTINI OCHISH.
+   * ELCHI'DA BEEPOST MARKET AKKAUNTINI OCHISH.
    *
    * Busiz posilka yaratib bo'lmaydi — `elchi_market_id` qattiq darvoza.
    * Idempotent: qayta bosilsa mavjudini qaytaradi. Tarif VAKIL-KURYERDAN

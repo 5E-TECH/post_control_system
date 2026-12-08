@@ -1,8 +1,7 @@
 import { memo, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, Search, ShieldOff, X } from "../../../shared/ui/icons";
+import { Check, Search, ShieldOff, X } from "lucide-react";
 import type { PenaltyCourier } from "../../../shared/api/hooks/useCourierPenalty";
-import { FIELD, cx } from "../../../shared/ui/bp";
 
 /**
  * KURYER TANLASH — BIR QOIDAGA KO'P KURYER.
@@ -60,23 +59,23 @@ const CourierPicker = ({
   const picked = couriers.filter((c) => selected.has(c.id));
 
   return (
-    <div className="overflow-hidden rounded-bp-in border border-bp-line bg-bp-card">
+    <div className="rounded-xl border border-gray-300 dark:border-gray-600">
       {/* Qidiruv + ommaviy tanlash */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-bp-border px-3 py-2.5">
+      <div className="flex flex-wrap items-center gap-2 border-b border-gray-200 px-3 py-2 dark:border-gray-700">
         <div className="relative min-w-[11rem] flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-bp-faint" />
+          <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={t("rules.searchCourier")}
-            className={cx(FIELD, "w-full pl-9 max-md:h-12 max-md:text-base")}
+            className="h-9 w-full rounded-lg border border-gray-200 bg-white pl-7 pr-2 text-sm dark:border-gray-700 dark:bg-[#231F35] dark:text-white"
           />
         </div>
         <button
           type="button"
           onClick={toggleFiltered}
           disabled={!filteredIds.length}
-          className="bp-focus h-10 shrink-0 cursor-pointer rounded-bp-ctl border border-bp-line bg-bp-card px-3 text-[13px] font-semibold text-bp-text transition-colors hover:border-bp-line-hover hover:bg-bp-strip disabled:cursor-not-allowed disabled:border-bp-border disabled:bg-bp-dis-bg disabled:text-bp-dis-fg max-md:h-12"
+          className="h-9 shrink-0 rounded-lg border border-gray-300 px-2.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-800"
         >
           {allFilteredPicked ? t("rules.unpickAll") : t("rules.pickAll")}
         </button>
@@ -85,27 +84,27 @@ const CourierPicker = ({
       {/* Tanlanganlar — chiplar bilan, chunki ro'yxat uzun bo'lsa
           belgilanganlar ko'rinmay qoladi. */}
       {picked.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 border-b border-bp-border px-3 py-2">
+        <div className="flex flex-wrap gap-1.5 border-b border-gray-200 px-3 py-2 dark:border-gray-700">
           {picked.map((c) => (
             <span
               key={c.id}
-              className="inline-flex h-7 items-center gap-1 rounded-bp-pill bg-bp-brand-soft pl-2.5 pr-1 text-xs font-semibold text-bp-brand-ink"
+              className="inline-flex items-center gap-1 rounded-lg bg-purple-100 py-0.5 pl-2 pr-1 text-xs font-medium text-purple-700 dark:bg-purple-500/20 dark:text-purple-200"
             >
               {c.name}
               <button
                 type="button"
                 onClick={() => toggle(c.id)}
                 aria-label={`${c.name} — ${t("rules.remove")}`}
-                className="bp-focus flex size-5 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-bp-brand-press"
+                className="rounded p-0.5 hover:bg-purple-200 dark:hover:bg-purple-500/30"
               >
-                <X className="size-3" />
+                <X className="h-3 w-3" />
               </button>
             </span>
           ))}
           <button
             type="button"
             onClick={() => onChange([])}
-            className="bp-focus cursor-pointer rounded-bp-seg px-1 text-xs text-bp-muted underline underline-offset-2 hover:text-bp-text"
+            className="text-xs text-gray-500 underline hover:text-gray-700 dark:text-gray-400"
           >
             {t("rules.clear")}
           </button>
@@ -115,7 +114,7 @@ const CourierPicker = ({
       {/* Ro'yxat */}
       <div className="max-h-56 overflow-y-auto">
         {!filtered.length && (
-          <p className="m-0 px-3 py-6 text-center text-sm text-bp-faint">
+          <p className="px-3 py-6 text-center text-sm text-gray-400">
             {t("rules.noCourierFound")}
           </p>
         )}
@@ -127,24 +126,24 @@ const CourierPicker = ({
               type="button"
               onClick={() => toggle(c.id)}
               aria-pressed={on}
-              className={`bp-focus flex min-h-11 w-full cursor-pointer items-center gap-2.5 px-3 py-2 text-left text-sm transition-colors ${
-                on ? "bg-bp-row-sel" : "hover:bg-bp-row-hover"
+              className={`flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-gray-50 dark:hover:bg-gray-800 ${
+                on ? "bg-purple-50/60 dark:bg-purple-500/10" : ""
               }`}
             >
               <span
-                className={`flex size-[18px] shrink-0 items-center justify-center rounded-[5px] border ${
+                className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
                   on
-                    ? "border-transparent bp-primary"
-                    : "border-bp-line bg-bp-card"
+                    ? "border-purple-500 bg-purple-500 text-white"
+                    : "border-gray-300 dark:border-gray-600"
                 }`}
               >
-                {on && <Check className="size-3" />}
+                {on && <Check className="h-3 w-3" />}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium text-bp-text">
+                <span className="block truncate text-gray-800 dark:text-gray-100">
                   {c.name || "—"}
                 </span>
-                <span className="block text-xs text-bp-muted tabular-nums">
+                <span className="block text-xs text-gray-500 tabular-nums dark:text-gray-400">
                   {c.phone_number}
                 </span>
               </span>
@@ -157,9 +156,9 @@ const CourierPicker = ({
               {c.penalty_exempt && (
                 <span
                   title={t("rules.exemptHint")}
-                  className="inline-flex h-[22px] shrink-0 items-center gap-1 rounded-bp-pill bg-bp-sub px-2 text-xs font-semibold text-bp-muted"
+                  className="inline-flex shrink-0 items-center gap-1 rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-500 dark:bg-gray-800 dark:text-gray-400"
                 >
-                  <ShieldOff className="size-3" />
+                  <ShieldOff className="h-3 w-3" />
                   {t("rules.exempt")}
                 </span>
               )}
@@ -168,7 +167,7 @@ const CourierPicker = ({
         })}
       </div>
 
-      <div className="border-t border-bp-border bg-bp-strip px-3 py-2 text-xs text-bp-muted">
+      <div className="border-t border-gray-200 px-3 py-1.5 text-xs text-gray-500 dark:border-gray-700 dark:text-gray-400">
         {t("rules.pickedCount", { count: picked.length })}
       </div>
     </div>

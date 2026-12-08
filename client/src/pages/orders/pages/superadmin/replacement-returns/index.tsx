@@ -11,16 +11,7 @@ import {
   Truck,
   ChevronLeft,
   ChevronRight,
-} from "../../../../../shared/ui/icons";
-import {
-  Button,
-  Card,
-  EmptyState,
-  IconTile,
-  PageHeader,
-  Segmented,
-  TONE_SOFT,
-} from "../../../../../shared/ui/bp";
+} from "lucide-react";
 import { useOrder } from "../../../../../shared/api/hooks/useOrder";
 import { useApiNotification } from "../../../../../shared/hooks/useApiNotification";
 import ConfirmPopup from "../../../../../shared/components/confirmPopup";
@@ -60,19 +51,19 @@ const stateChip = (state?: string) => {
     case "old_collected":
       return {
         label: "Olingan — marketga ketmoqda",
-        cls: "bg-bp-warn-soft text-bp-warn",
+        cls: "bg-amber-100 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400",
         icon: <Truck className="w-3 h-3" />,
       };
     case "old_returned":
       return {
         label: "Marketga qaytarildi",
-        cls: TONE_SOFT.emerald,
+        cls: "bg-emerald-100 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400",
         icon: <PackageCheck className="w-3 h-3" />,
       };
     default:
       return {
         label: "Kutilmoqda — kuryer olishi kerak",
-        cls: TONE_SOFT.zinc,
+        cls: "bg-gray-100 dark:bg-gray-700/40 text-gray-600 dark:text-gray-300",
         icon: <Clock className="w-3 h-3" />,
       };
   }
@@ -125,39 +116,52 @@ const ReplacementReturns = () => {
   return (
     <div className="space-y-4 overflow-y-auto h-full pb-4">
       {/* Header */}
-      <PageHeader
-        icon={<Repeat />}
-        title="Qaytarilayotgan mahsulotlar (almashtirish)"
-        subtitle={
-          <>Jami {total} ta — eski mahsulotlar marketga qaytarilishi kerak</>
-        }
-      />
+      <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-4 flex items-center gap-3">
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center flex-shrink-0">
+          <Repeat className="w-5 h-5 text-white" />
+        </div>
+        <div className="min-w-0">
+          <h3 className="font-semibold text-gray-800 dark:text-white text-sm">
+            Qaytarilayotgan mahsulotlar (almashtirish)
+          </h3>
+          <p className="text-xs text-gray-500 dark:text-gray-400">
+            Jami {total} ta — eski mahsulotlar marketga qaytarilishi kerak
+          </p>
+        </div>
+      </div>
 
       {/* State Tabs */}
-      <div className="flex">
-        <Segmented
-          mode="tabs"
-          ariaLabel="Holat bo'yicha"
-          options={STATE_TABS.map((tab) => ({ value: tab.key, label: tab.label }))}
-          value={stateFilter}
-          onChange={switchTab}
-          className="max-md:grid max-md:w-full max-md:grid-cols-2 max-md:[&>button]:h-10 max-md:[&>button]:justify-center"
-        />
+      <div className="flex flex-wrap gap-2">
+        {STATE_TABS.map((tab) => (
+          <button
+            key={tab.key}
+            onClick={() => switchTab(tab.key)}
+            className={`px-4 h-9 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+              stateFilter === tab.key
+                ? "bg-amber-500 text-white shadow-lg shadow-amber-500/25"
+                : "bg-white dark:bg-[#2A263D] text-gray-600 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-amber-900/10"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
       {/* List */}
       {isLoading ? (
         <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-10 h-10 animate-spin text-bp-brand" />
+          <Loader2 className="w-10 h-10 animate-spin text-amber-500" />
         </div>
       ) : items.length === 0 ? (
-        <Card>
-          <EmptyState
-            icon={<Repeat />}
-            title="Qaytarilayotgan mahsulot yo'q"
-            description="Hozircha almashtirish bo'yicha qaytariladigan mahsulot yo'q"
-          />
-        </Card>
+        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-12 text-center">
+          <Repeat className="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
+          <h3 className="text-lg font-semibold text-gray-800 dark:text-white mb-2">
+            Qaytarilayotgan mahsulot yo'q
+          </h3>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            Hozircha almashtirish bo'yicha qaytariladigan mahsulot yo'q
+          </p>
+        </div>
       ) : (
         <div className="space-y-3">
           {items.map((order: any) => {
@@ -168,25 +172,23 @@ const ReplacementReturns = () => {
               order.replacement_state === "old_collected" &&
               !order.canceled_post_id;
             return (
-              <Card
+              <div
                 key={order.id}
-                className="flex flex-col overflow-hidden"
+                className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden"
               >
                 {/* Almashtirish header */}
-                <div className="px-4 py-2.5 bg-bp-strip border-b border-bp-border flex flex-wrap items-center justify-between gap-2">
-                  <span className="flex min-w-0 items-center gap-2 text-[13px] font-bold text-bp-warn">
-                    <Repeat className="size-4 shrink-0" />
-                    <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 whitespace-nowrap">
-                      ALMASHTIRISH — eski #{order.order_number}
-                      {order.replacement_new_order?.order_number && (
-                        <span className="font-medium opacity-80">
-                          → yangi #{order.replacement_new_order.order_number}
-                        </span>
-                      )}
-                    </span>
+                <div className="px-4 py-2.5 bg-amber-50 dark:bg-amber-900/10 border-b border-amber-100 dark:border-amber-900/30 flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2 text-sm font-semibold text-amber-700 dark:text-amber-400">
+                    <Repeat className="w-4 h-4" />
+                    ALMASHTIRISH — eski #{order.order_number}
+                    {order.replacement_new_order?.order_number && (
+                      <span className="font-normal text-amber-600/80 dark:text-amber-400/70">
+                        → yangi #{order.replacement_new_order.order_number}
+                      </span>
+                    )}
                   </span>
                   <span
-                    className={`inline-flex h-[26px] items-center gap-1 whitespace-nowrap rounded-bp-pill px-2.5 text-xs font-semibold [&_svg]:size-[13px] ${chip.cls}`}
+                    className={`flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium ${chip.cls}`}
                   >
                     {chip.icon}
                     {chip.label}
@@ -194,25 +196,25 @@ const ReplacementReturns = () => {
                 </div>
 
                 {/* Body */}
-                <div className="flex flex-1 flex-col gap-2.5 px-4 pt-3.5 pb-4">
-                  <div className="flex items-center justify-between gap-2">
+                <div className="p-4">
+                  <div className="flex items-center justify-between gap-2 mb-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <IconTile icon={<User />} tone="neutral" size="sm" />
-                      <span className="font-semibold text-bp-text truncate">
+                      <User className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                      <span className="font-semibold text-gray-800 dark:text-white text-sm truncate">
                         {order.customer?.name || "Noma'lum"}
                       </span>
                     </div>
-                    <span className="font-bold text-bp-text whitespace-nowrap tabular-nums">
+                    <span className="text-sm font-bold text-gray-800 dark:text-white whitespace-nowrap">
                       {(order.total_price || 0).toLocaleString()} so'm
                     </span>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-bp-muted">
-                    <span className="flex items-center gap-1 tabular-nums">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs mb-3">
+                    <span className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
                       <Phone className="w-3 h-3" />
                       {formatPhone(order.customer?.phone_number)}
                     </span>
-                    <span className="flex items-center gap-1">
+                    <span className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
                       <Package className="w-3 h-3" />
                       {(order.items || [])
                         .map(
@@ -222,12 +224,12 @@ const ReplacementReturns = () => {
                         .join(", ") || "—"}
                     </span>
                     {order.old_product_collected_at && (
-                      <span className="text-bp-faint">
+                      <span className="text-gray-400 dark:text-gray-500">
                         Olingan: {formatDate(order.old_product_collected_at)}
                       </span>
                     )}
                     {order.old_product_returned_at && (
-                      <span className="text-bp-ok">
+                      <span className="text-emerald-600 dark:text-emerald-400">
                         Qaytarildi: {formatDate(order.old_product_returned_at)}
                         {order.old_returned_by_name
                           ? ` (qabul: ${order.old_returned_by_name})`
@@ -235,7 +237,7 @@ const ReplacementReturns = () => {
                       </span>
                     )}
                     {order.market?.name && (
-                      <span className="text-bp-faint">
+                      <span className="text-gray-400 dark:text-gray-500">
                         Market: {order.market.name}
                       </span>
                     )}
@@ -244,30 +246,29 @@ const ReplacementReturns = () => {
                   {/* Eski mahsulot bekor pochtada — qabul kutilmoqda (avtomatik) */}
                   {order.replacement_state === "old_collected" &&
                     order.canceled_post_id && (
-                      <div className="flex items-center gap-1.5 text-xs text-bp-warn">
-                        <Truck className="w-3.5 h-3.5 shrink-0" />
+                      <div className="flex items-center gap-2 text-xs text-amber-600 dark:text-amber-400">
+                        <Truck className="w-3.5 h-3.5" />
                         Bekor pochtada — markazda qabul qilinishi kutilmoqda
                       </div>
                     )}
 
                   {/* Zaxira: pochtaga tushmagan eski buyurtmani qo'lda topshirish */}
                   {canConfirm && (
-                    <Button
-                      variant="primary"
+                    <button
                       onClick={() =>
                         setConfirmId({
                           id: order.id,
                           order_number: order.order_number,
                         })
                       }
-                      className="self-start max-md:h-12 max-md:self-stretch max-md:text-[15px]"
+                      className="h-9 px-4 rounded-xl flex items-center gap-2 text-sm font-medium bg-emerald-500 text-white hover:bg-emerald-600 cursor-pointer shadow-lg shadow-emerald-500/25 transition-all"
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       Marketga topshirildi (qo'lda)
-                    </Button>
+                    </button>
                   )}
                 </div>
-              </Card>
+              </div>
             );
           })}
         </div>
@@ -275,21 +276,21 @@ const ReplacementReturns = () => {
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2.5 pt-2 tabular-nums">
+        <div className="flex items-center justify-center gap-2 pt-2">
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page <= 1}
-            className="bp-focus size-9 rounded-bp-ctl flex items-center justify-center border border-bp-line bg-bp-card text-bp-text transition-colors hover:border-bp-line-hover hover:bg-bp-strip disabled:cursor-not-allowed disabled:border-bp-border disabled:bg-bp-dis-bg disabled:text-bp-dis-fg cursor-pointer max-md:size-11"
+            className="h-9 w-9 rounded-xl flex items-center justify-center bg-white dark:bg-[#2A263D] text-gray-600 dark:text-gray-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-amber-50 dark:hover:bg-amber-900/10 cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <span className="text-sm text-bp-muted">
+          <span className="text-sm text-gray-600 dark:text-gray-300">
             {page} / {totalPages}
           </span>
           <button
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
             disabled={page >= totalPages}
-            className="bp-focus size-9 rounded-bp-ctl flex items-center justify-center border border-bp-line bg-bp-card text-bp-text transition-colors hover:border-bp-line-hover hover:bg-bp-strip disabled:cursor-not-allowed disabled:border-bp-border disabled:bg-bp-dis-bg disabled:text-bp-dis-fg cursor-pointer max-md:size-11"
+            className="h-9 w-9 rounded-xl flex items-center justify-center bg-white dark:bg-[#2A263D] text-gray-600 dark:text-gray-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-amber-50 dark:hover:bg-amber-900/10 cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -302,7 +303,7 @@ const ReplacementReturns = () => {
         description="Mahsulot marketga jismonan qaytarib berilganini tasdiqlang. Bu moliyaga ta'sir qilmaydi (eski sotuv puli o'zgarmaydi)."
         confirmText="Ha, topshirildi"
         cancelText="Bekor qilish"
-        confirmClassName="bp-primary h-10 px-4 rounded-bp-ctl font-semibold shadow-bp-brand hover:bg-bp-primary-hover cursor-pointer"
+        confirmClassName="bg-emerald-500 text-white px-4 py-2 rounded-lg hover:bg-emerald-600"
         onConfirm={handleConfirmReturned}
         onCancel={() => setConfirmId(null)}
       />

@@ -14,6 +14,7 @@ import {
 } from 'telegraf/typings/core/types/typegram';
 import { BotService } from './bot.service';
 import config from 'src/config';
+import { BRAND_NAME } from 'src/config/brand';
 
 @Update()
 export class BotUpdate {
@@ -25,7 +26,7 @@ export class BotUpdate {
   async start(@Ctx() ctx: Context) {
     try {
       await ctx.reply(
-        `👋 Salom men Rizo botman. Ushbu guruhga xabar jo'natishim uchun platformadagi telegram tokenni shu yerga jo'nating`,
+        `👋 Salom men ${BRAND_NAME} botman. Ushbu guruhga xabar jo'natishim uchun platformadagi telegram tokenni shu yerga jo'nating`,
       );
     } catch (error) {
       console.log(

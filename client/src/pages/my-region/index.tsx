@@ -8,9 +8,8 @@ import {
   Clock,
   TrendingUp,
   Calendar,
-} from "../../shared/ui/icons";
+} from "lucide-react";
 import { useRegion } from "../../shared/api/hooks/useRegion/useRegion";
-import { PageHeader, TONE_SOFT, cx } from "../../shared/ui/bp";
 
 interface DistrictRow {
   id: string;
@@ -30,35 +29,17 @@ const fmtLocalDate = (d: Date) =>
     d.getDate(),
   ).padStart(2, "0")}`;
 
-// Muvaffaqiyat foizi yorlig'i — «Okean» holat jadvali (`TONE_SOFT`).
 const successColor = (rate: number) =>
   rate >= 70
-    ? TONE_SOFT.emerald
+    ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
     : rate >= 50
-      ? TONE_SOFT.amber
-      : TONE_SOFT.red;
+      ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
+      : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400";
 
-// Buyurtma soniga qarab issiqlik-rangi (okean — asosiy rang tokeni,
-// tungi rejimda ham o'sha). 0..1 intensivlik; eng to'q katakda ham matn
-// o'qiladigan bo'lishi uchun 5% → 35%.
+// Buyurtma soniga qarab issiqlik-rangi (indigo). 0..1 intensivlik.
 const heatStyle = (intensity: number): React.CSSProperties => ({
-  backgroundColor: `color-mix(in srgb, var(--bp-primary) ${(5 + 30 * intensity).toFixed(1)}%, transparent)`,
+  backgroundColor: `rgba(99, 102, 241, ${0.06 + 0.5 * intensity})`,
 });
-
-/* «Okean» bo'laklari (dizayn «CourierMyRegion»). */
-const CARD =
-  "rounded-bp-card border border-bp-border bg-bp-card text-bp-text shadow-bp-card";
-/** Ko'rsatkich ranglari — holat tokenlari (tungi rejimda o'zi almashadi). */
-const INK = {
-  total: "text-bp-info",
-  ok: "text-bp-ok",
-  bad: "text-bp-bad",
-  warn: "text-bp-warn",
-  brand: "text-bp-brand-ink",
-} as const;
-/** Bo'sh holat: kulrang doira ichida belgi (dizayn tizimi → «Holatlar»). */
-const EMPTY_ICON =
-  "mb-1 flex size-16 items-center justify-center rounded-full bg-bp-sub text-bp-faint";
 
 const MyRegion = () => {
   const { getMyRegionDistrictStats } = useRegion();
@@ -107,26 +88,28 @@ const MyRegion = () => {
 
   return (
     <div className="h-full overflow-auto">
-      <div className="mx-auto flex w-full max-w-screen-xl flex-col gap-4 px-4 pb-6 pt-[18px] text-bp-text md:p-5 lg:px-7 lg:pb-8 lg:pt-6">
-        {/* Header — telefonda davr pastda to'liq enli, kengroqda o'ngda */}
-        <div className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-center md:justify-between">
-          <PageHeader
-            icon={<MapPin />}
-            title={
-              region?.name
-                ? `${region.name} — tumanlar statistikasi`
-                : "Mening viloyatim"
-            }
-            subtitle="Tuman ustiga bosib yoki olib borib batafsil ma'lumotni ko'ring"
-          />
+      <div className="w-full max-w-screen-xl mx-auto px-4 sm:px-6 py-4">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
+              <MapPin className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-white">
+                {region?.name
+                  ? `${region.name} — tumanlar statistikasi`
+                  : "Mening viloyatim"}
+              </h1>
+              <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+                Tuman ustiga bosib yoki olib borib batafsil ma'lumotni ko'ring
+              </p>
+            </div>
+          </div>
 
           {/* Period toggle */}
-          <div
-            role="group"
-            aria-label="Davr"
-            className="flex items-center gap-1 rounded-bp-ctl border border-bp-border bg-bp-seg-bg p-1 md:self-start"
-          >
-            <Calendar className="ml-1.5 mr-1 size-4 shrink-0 text-bp-faint" />
+          <div className="flex items-center gap-1 bg-white dark:bg-[#2A263D] rounded-xl p-1 shadow-sm border border-gray-100 dark:border-gray-700/50 self-start">
+            <Calendar className="w-4 h-4 text-gray-400 ml-2" />
             {(
               [
                 { value: "today", label: "Bugun" },
@@ -137,15 +120,12 @@ const MyRegion = () => {
             ).map((o) => (
               <button
                 key={o.value}
-                type="button"
-                aria-pressed={dateRange === o.value}
                 onClick={() => setDateRange(o.value)}
-                className={cx(
-                  "bp-focus h-10 flex-1 cursor-pointer whitespace-nowrap rounded-bp-seg px-2 text-sm font-semibold transition md:h-9 md:flex-none md:px-3.5",
+                className={`px-3 py-1.5 text-sm rounded-lg transition-all ${
                   dateRange === o.value
-                    ? "bp-primary shadow-bp-brand"
-                    : "text-bp-muted hover:text-bp-text",
-                )}
+                    ? "bg-indigo-500 text-white"
+                    : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                }`}
               >
                 {o.label}
               </button>
@@ -154,117 +134,112 @@ const MyRegion = () => {
         </div>
 
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center gap-3 py-[88px]">
-            <Loader2 className="size-10 animate-spin text-bp-brand-ink" />
-            <p className="text-sm text-bp-muted">
+          <div className="flex flex-col items-center justify-center py-24">
+            <Loader2 className="w-10 h-10 text-indigo-500 animate-spin mb-3" />
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               Yuklanmoqda...
             </p>
           </div>
         ) : !region ? (
-          <div className={cx(CARD, "flex flex-col items-center gap-2 px-5 py-10 text-center")}>
-            <span className={EMPTY_ICON}>
-              <MapPin className="size-7" />
-            </span>
-            <h3 className="text-base font-bold text-bp-text">
+          <div className="bg-white dark:bg-[#2A263D] rounded-2xl p-10 text-center">
+            <MapPin className="w-14 h-14 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
+            <h3 className="text-lg font-medium text-gray-700 dark:text-gray-300">
               Sizga viloyat biriktirilmagan
             </h3>
-            <p className="max-w-[300px] text-sm leading-normal text-bp-muted">
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
               Administrator sizni viloyatga biriktirgach, bu yerda tumanlar
               statistikasi ko'rinadi.
             </p>
           </div>
         ) : (
-          <div className="flex flex-col gap-4">
-            {/* Summary cards — telefonda 2, planshetda 3, keng ekranda 6 ustun */}
+          <div className="space-y-4">
+            {/* Summary cards */}
             {summary && (
-              <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3 xl:grid-cols-6">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
                 <SummaryCard
                   label="Jami"
                   value={summary.totalOrders}
                   icon={Package}
-                  color={INK.total}
+                  color="text-blue-600 dark:text-blue-400"
                 />
                 <SummaryCard
                   label="Yetkazilgan"
                   value={summary.deliveredOrders}
                   icon={CheckCircle2}
-                  color={INK.ok}
+                  color="text-emerald-600 dark:text-emerald-400"
                 />
                 <SummaryCard
                   label="Bekor"
                   value={summary.cancelledOrders}
                   icon={XCircle}
-                  color={INK.bad}
+                  color="text-red-600 dark:text-red-400"
                 />
                 <SummaryCard
                   label="Kutilmoqda"
                   value={summary.pendingOrders}
                   icon={Clock}
-                  color={INK.warn}
+                  color="text-amber-600 dark:text-amber-400"
                 />
                 <SummaryCard
                   label="Muvaffaqiyat"
                   value={`${summary.successRate || 0}%`}
                   icon={TrendingUp}
-                  color={INK.brand}
+                  color="text-indigo-600 dark:text-indigo-400"
                 />
                 <SummaryCard
                   label="Tushum"
                   value={(summary.totalRevenue || 0).toLocaleString()}
                   icon={TrendingUp}
-                  color={INK.brand}
+                  color="text-purple-600 dark:text-purple-400"
                   small
                 />
               </div>
             )}
 
             {/* Active district detail */}
-            <div className={cx(CARD, "p-3.5 md:px-4")}>
+            <div className="bg-white dark:bg-[#2A263D] rounded-2xl p-4 border border-gray-100 dark:border-gray-700/50">
               {active ? (
-                <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:gap-x-8">
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                   <div className="flex items-center gap-2">
-                    <div className="size-2 shrink-0 rounded-full bg-bp-focus" />
-                    <span className="text-[15px] font-bold">
+                    <div className="w-2 h-2 rounded-full bg-indigo-500" />
+                    <span className="font-semibold text-gray-800 dark:text-white">
                       {active.name}
                     </span>
                     {active.satoCode && (
-                      <span className="inline-flex h-5 items-center rounded-bp-seg bg-bp-sub px-2 text-xs tabular-nums text-bp-faint">
+                      <span className="text-xs text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded">
                         {active.satoCode}
                       </span>
                     )}
                   </div>
-                  {/* Telefonda 2 ustun, kengroqda bir qatorda */}
-                  <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 md:flex md:flex-wrap md:gap-x-7">
-                    <DetailStat label="Jami" value={active.totalOrders} />
-                    <DetailStat
-                      label="Yetkazilgan"
-                      value={active.deliveredOrders}
-                      color={INK.ok}
-                    />
-                    <DetailStat
-                      label="Bekor"
-                      value={active.cancelledOrders}
-                      color={INK.bad}
-                    />
-                    <DetailStat
-                      label="Kutilmoqda"
-                      value={active.pendingOrders}
-                      color={INK.warn}
-                    />
-                    <DetailStat
-                      label="Muvaffaqiyat"
-                      value={`${active.successRate}%`}
-                      color={INK.brand}
-                    />
-                    <DetailStat
-                      label="Tushum"
-                      value={`${active.totalRevenue.toLocaleString()} so'm`}
-                      color={INK.brand}
-                    />
-                  </div>
+                  <DetailStat label="Jami" value={active.totalOrders} />
+                  <DetailStat
+                    label="Yetkazilgan"
+                    value={active.deliveredOrders}
+                    color="text-emerald-600 dark:text-emerald-400"
+                  />
+                  <DetailStat
+                    label="Bekor"
+                    value={active.cancelledOrders}
+                    color="text-red-600 dark:text-red-400"
+                  />
+                  <DetailStat
+                    label="Kutilmoqda"
+                    value={active.pendingOrders}
+                    color="text-amber-600 dark:text-amber-400"
+                  />
+                  <DetailStat
+                    label="Muvaffaqiyat"
+                    value={`${active.successRate}%`}
+                    color="text-indigo-600 dark:text-indigo-400"
+                  />
+                  <DetailStat
+                    label="Tushum"
+                    value={`${active.totalRevenue.toLocaleString()} so'm`}
+                    color="text-purple-600 dark:text-purple-400"
+                  />
                 </div>
               ) : (
-                <p className="py-0.5 text-center text-[13px] text-bp-faint">
+                <p className="text-sm text-gray-400 dark:text-gray-500 text-center py-1">
                   Tuman tanlang — yoki katakcha ustiga sichqonchani olib boring
                 </p>
               )}
@@ -272,58 +247,53 @@ const MyRegion = () => {
 
             {/* District heat grid */}
             {districts.length === 0 ? (
-              <div className={cx(CARD, "flex flex-col items-center gap-2 px-5 py-10 text-center")}>
-                <span className={EMPTY_ICON}>
-                  <Package className="size-7" />
-                </span>
-                <p className="text-base font-bold text-bp-text">
+              <div className="bg-white dark:bg-[#2A263D] rounded-2xl p-10 text-center">
+                <Package className="w-12 h-12 mx-auto text-gray-300 dark:text-gray-600 mb-3" />
+                <p className="text-sm text-gray-500 dark:text-gray-400">
                   Bu davrda tumanlarda buyurtma topilmadi
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3 lg:grid-cols-4 xl:grid-cols-6">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
                 {districts.map((d) => {
                   const intensity = d.totalOrders / maxOrders;
                   const isActive = d.id === activeId;
                   return (
                     <button
                       key={d.id}
-                      type="button"
-                      aria-pressed={isActive}
                       style={heatStyle(intensity)}
                       onMouseEnter={() => setActiveId(d.id)}
                       onClick={() => setActiveId(d.id)}
-                      className={cx(
-                        "bp-focus flex min-w-0 cursor-pointer flex-col gap-1 rounded-bp-in border p-3 text-left text-bp-text transition-[border-color,box-shadow]",
+                      className={`text-left rounded-xl p-3 border transition-all ${
                         isActive
-                          ? "border-bp-focus shadow-bp-ring"
-                          : "border-bp-border hover:border-bp-line-hover",
-                      )}
+                          ? "border-indigo-500 ring-2 ring-indigo-500/30"
+                          : "border-gray-100 dark:border-gray-700/50 hover:border-indigo-300 dark:hover:border-indigo-700"
+                      }`}
                     >
                       <div className="flex items-start justify-between gap-1">
-                        <span className="line-clamp-2 text-[13px] font-semibold leading-[1.3]">
+                        <span className="text-sm font-medium text-gray-800 dark:text-white line-clamp-2">
                           {d.name}
                         </span>
                         <span
-                          className={`inline-flex h-5 shrink-0 items-center rounded-bp-pill px-1.5 text-xs font-bold tabular-nums ${successColor(d.successRate)}`}
+                          className={`shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-medium ${successColor(d.successRate)}`}
                         >
                           {d.successRate}%
                         </span>
                       </div>
-                      <p className="text-2xl font-bold tracking-[-0.02em] tabular-nums">
+                      <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
                         {d.totalOrders}
                       </p>
-                      <div className="flex items-center gap-2 self-start rounded-bp-pill bg-bp-card px-2 py-0.5 text-xs font-semibold tabular-nums">
-                        <span className={`inline-flex items-center gap-0.5 ${INK.ok}`}>
-                          <CheckCircle2 className="size-3" />
+                      <div className="flex items-center gap-2 mt-1.5 text-[11px]">
+                        <span className="inline-flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400">
+                          <CheckCircle2 className="w-3 h-3" />
                           {d.deliveredOrders}
                         </span>
-                        <span className={`inline-flex items-center gap-0.5 ${INK.bad}`}>
-                          <XCircle className="size-3" />
+                        <span className="inline-flex items-center gap-0.5 text-red-600 dark:text-red-400">
+                          <XCircle className="w-3 h-3" />
                           {d.cancelledOrders}
                         </span>
-                        <span className={`inline-flex items-center gap-0.5 ${INK.warn}`}>
-                          <Clock className="size-3" />
+                        <span className="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400">
+                          <Clock className="w-3 h-3" />
                           {d.pendingOrders}
                         </span>
                       </div>
@@ -334,13 +304,13 @@ const MyRegion = () => {
             )}
 
             {/* Legend */}
-            <div className="flex flex-wrap items-center justify-center gap-2.5 text-xs text-bp-muted">
+            <div className="flex items-center justify-center gap-3 text-xs text-gray-500 dark:text-gray-400 pt-1">
               <span>Kam</span>
               <div className="flex items-center gap-1">
                 {[0.1, 0.35, 0.6, 0.9].map((i) => (
                   <span
                     key={i}
-                    className="h-3 w-5 rounded"
+                    className="w-5 h-3 rounded"
                     style={heatStyle(i)}
                   />
                 ))}
@@ -367,12 +337,12 @@ const SummaryCard = ({
   color: string;
   small?: boolean;
 }) => (
-  <div className={cx(CARD, "flex min-w-0 flex-col gap-1.5 p-3")}>
-    <div className="flex items-center gap-1.5">
-      <Icon className={`size-4 shrink-0 ${color}`} />
-      <p className="text-xs text-bp-muted">{label}</p>
+  <div className="bg-white dark:bg-[#2A263D] rounded-xl p-3 shadow-sm border border-gray-100 dark:border-gray-700/50">
+    <div className="flex items-center gap-2 mb-1">
+      <Icon className={`w-4 h-4 ${color}`} />
+      <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
     </div>
-    <p className={`${small ? "text-sm" : "text-lg"} truncate font-bold tabular-nums ${color}`}>
+    <p className={`${small ? "text-sm" : "text-lg"} font-bold ${color}`}>
       {typeof value === "number" ? value.toLocaleString() : value}
     </p>
   </div>
@@ -381,15 +351,15 @@ const SummaryCard = ({
 const DetailStat = ({
   label,
   value,
-  color = "text-bp-text",
+  color = "text-gray-800 dark:text-white",
 }: {
   label: string;
   value: number | string;
   color?: string;
 }) => (
-  <div className="flex min-w-0 flex-col gap-0.5">
-    <p className="text-xs text-bp-faint">{label}</p>
-    <p className={`truncate text-sm font-semibold tabular-nums ${color}`}>
+  <div>
+    <p className="text-[11px] text-gray-400 dark:text-gray-500">{label}</p>
+    <p className={`text-sm font-semibold ${color}`}>
       {typeof value === "number" ? value.toLocaleString() : value}
     </p>
   </div>

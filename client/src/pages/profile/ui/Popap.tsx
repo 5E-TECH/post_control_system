@@ -4,13 +4,7 @@ import { useProfile } from "../../../shared/api/hooks/useProfile";
 import { useDispatch, useSelector } from "react-redux";
 import { setEditing } from "../../../shared/lib/features/profile/profileEditSlice";
 import type { RootState } from "../../../app/store";
-import { User, Phone, Lock, Edit3, Save } from "../../../shared/ui/icons";
-import { IconTile } from "../../../shared/ui/bp";
-
-// «Okean» forma: yorliq 13/600, maydon 40 (telefonda 44), belgi maydon ichida.
-const LABEL = "text-[13px] font-semibold text-bp-text";
-const INPUT = "max-md:h-11!";
-const PREFIX = "mr-1.5 size-4 text-bp-faint";
+import { User, Phone, Lock } from "lucide-react";
 
 interface EditProfileModalProps {
   open: boolean;
@@ -115,15 +109,17 @@ const EditProfileModal = ({
       footer={null}
       centered
       destroyOnClose
-      width={480}
+      width={440}
       title={
-        <div className="-mx-6 flex items-start gap-3 border-b border-bp-border px-6 pb-4 pr-14 max-md:-mx-4 max-md:px-4 max-md:pr-14">
-          <IconTile icon={<Edit3 />} tone="brand" />
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <h3 className="m-0 text-lg font-bold leading-snug tracking-[-0.01em] text-bp-text max-md:text-[17px]">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-[#8C57FF] to-[#6366F1] flex items-center justify-center">
+            <User className="w-5 h-5 text-white" />
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold text-gray-800 dark:text-white m-0">
               Profilni tahrirlash
             </h3>
-            <p className="m-0 text-[13px] font-normal text-bp-muted">
+            <p className="text-xs text-gray-500 dark:text-gray-400 m-0">
               Ma'lumotlaringizni yangilang
             </p>
           </div>
@@ -135,23 +131,23 @@ const EditProfileModal = ({
         layout="vertical"
         onFinish={handleSubmit}
         preserve={false}
-        className="pt-3"
+        className="mt-6"
       >
         <Form.Item
           label={
-            <span className={LABEL}>
+            <span className="flex items-center gap-2 text-gray-600 dark:text-gray-400 text-sm">
+              <Phone className="w-4 h-4" />
               Telefon raqam
             </span>
           }
           name="phone_number"
-          className="mb-4!"
+          className="mb-4"
         >
           <Input
             placeholder="+998 99 000 00 00"
             maxLength={17}
             size="large"
-            prefix={<Phone className={PREFIX} />}
-            className={INPUT}
+            className="rounded-lg"
             onChange={(e) => {
               let val = e.target.value.replace(/\D/g, "");
               if (val.startsWith("998")) {
@@ -177,30 +173,31 @@ const EditProfileModal = ({
         {role?.role !== "market" && role?.role !== "courier" && (
           <Form.Item
             label={
-              <span className={LABEL}>
+              <span className="flex items-center gap-2 text-gray-600 dark:text-gray-400 text-sm">
+                <User className="w-4 h-4" />
                 Ism
               </span>
             }
             name="name"
-            className="mb-4!"
+            className="mb-4"
           >
             <Input
               placeholder="Ismingizni kiriting"
               size="large"
-              prefix={<User className={PREFIX} />}
-              className={INPUT}
+              className="rounded-lg"
             />
           </Form.Item>
         )}
 
         <Form.Item
           label={
-            <span className={LABEL}>
+            <span className="flex items-center gap-2 text-gray-600 dark:text-gray-400 text-sm">
+              <Lock className="w-4 h-4" />
               Yangi parol
             </span>
           }
           name="password"
-          className="mb-4!"
+          className="mb-4"
           rules={[
             { min: 6, message: "Parol kamida 6 belgidan iborat bo'lishi kerak" },
           ]}
@@ -208,8 +205,7 @@ const EditProfileModal = ({
           <Input.Password
             placeholder="Yangi parol kiriting"
             size="large"
-            prefix={<Lock className={PREFIX} />}
-            className={INPUT}
+            className="rounded-lg"
             autoComplete="new-password"
           />
         </Form.Item>
@@ -234,12 +230,13 @@ const EditProfileModal = ({
             return needsCurrent ? (
               <Form.Item
                 label={
-                  <span className={LABEL}>
+                  <span className="flex items-center gap-2 text-gray-600 dark:text-gray-400 text-sm">
+                    <Lock className="w-4 h-4" />
                     Joriy parol
                   </span>
                 }
                 name="current_password"
-                className="mb-4!"
+                className="mb-6"
                 rules={[
                   {
                     required: true,
@@ -250,8 +247,7 @@ const EditProfileModal = ({
                 <Input.Password
                   placeholder="Hozirgi parolingiz"
                   size="large"
-                  prefix={<Lock className={PREFIX} />}
-                  className={INPUT}
+                  className="rounded-lg"
                   autoComplete="current-password"
                 />
               </Form.Item>
@@ -259,12 +255,11 @@ const EditProfileModal = ({
           }}
         </Form.Item>
 
-        {/* Pastki qator: kompyuterda o'ngda, och fonda; telefonda 2 ta teng tugma (48) */}
-        <div className="-mx-6 mt-1 flex justify-end gap-2.5 border-t border-bp-border px-6 max-md:-mx-4 max-md:grid max-md:grid-cols-2 max-md:px-4 max-md:pt-3 md:-mb-5 md:rounded-b-xl md:bg-bp-strip md:py-4">
+        <div className="flex gap-3 pt-4 border-t border-gray-100 dark:border-gray-700">
           <Button
             onClick={onClose}
             size="large"
-            className="font-semibold! max-md:h-12! max-md:w-full"
+            className="flex-1 rounded-lg font-medium"
           >
             Bekor qilish
           </Button>
@@ -273,8 +268,7 @@ const EditProfileModal = ({
             htmlType="submit"
             size="large"
             loading={updateProfil.isPending}
-            icon={<Save className="size-[18px]" />}
-            className="font-semibold! shadow-bp-brand! max-md:h-12! max-md:w-full"
+            className="flex-1 rounded-lg font-medium bg-[#8C57FF] hover:bg-[#7C3AED]!"
           >
             Saqlash
           </Button>

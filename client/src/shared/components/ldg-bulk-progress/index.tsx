@@ -7,7 +7,7 @@ import {
   PackageCheck,
   CircleStop,
   Truck,
-} from "../../ui/icons";
+} from "lucide-react";
 import { useLdgAdmin } from "../../api/hooks/useLdgAdmin";
 
 const MIN_KEY = "ldg_bulk_minimized";
@@ -164,7 +164,7 @@ export const LdgBulkProgress = () => {
           status={
             status.running ? "active" : status.failed > 0 ? "exception" : "success"
           }
-          strokeColor="#0E7490"
+          strokeColor="#7C3AED"
         />
 
         <div className="grid grid-cols-3 gap-2 text-center">
@@ -172,17 +172,17 @@ export const LdgBulkProgress = () => {
             <div className="text-lg font-bold text-green-600">
               {status.success}
             </div>
-            <div className="text-xs text-gray-500">Jo'natildi</div>
+            <div className="text-[11px] text-gray-500">Jo'natildi</div>
           </div>
           <div className="rounded-lg bg-red-50 dark:bg-red-900/20 py-2">
             <div className="text-lg font-bold text-red-500">{status.failed}</div>
-            <div className="text-xs text-gray-500">Xato</div>
+            <div className="text-[11px] text-gray-500">Xato</div>
           </div>
           <div className="rounded-lg bg-gray-50 dark:bg-gray-800 py-2">
             <div className="text-lg font-bold text-gray-600 dark:text-gray-300">
               {Math.max(0, status.total - status.done)}
             </div>
-            <div className="text-xs text-gray-500">Qoldi</div>
+            <div className="text-[11px] text-gray-500">Qoldi</div>
           </div>
         </div>
 

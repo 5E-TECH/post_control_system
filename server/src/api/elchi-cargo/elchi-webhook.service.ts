@@ -23,6 +23,7 @@ import {
   ElchiWebhookPayload,
   ElchiWebhookStatus,
 } from './dto/elchi-webhook.dto';
+import { BRAND_NAME } from 'src/config/brand';
 
 export interface ProcessElchiWebhookArgs {
   rawBody: string;
@@ -634,7 +635,7 @@ export class ElchiWebhookService {
       return {
         status: 'skipped',
         message:
-          "Buyurtma boshqaruvi Rizo'ga qaytarilgan — Elchi amali qo'llanmadi",
+          "Buyurtma boshqaruvi " + BRAND_NAME + "'ga qaytarilgan — Elchi amali qo'llanmadi",
         note: `status=${rawStatus} amal=${mapping.terminal_action}`,
       };
     }

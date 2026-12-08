@@ -5,7 +5,9 @@ import {
   InputNumber,
   Switch,
   Button,
+  Card,
   Select,
+  Tag,
   Spin,
   message,
   Divider,
@@ -22,7 +24,7 @@ import {
   UserPlus,
   CheckCircle2,
   MapPin,
-} from "../../../shared/ui/icons";
+} from "lucide-react";
 import {
   useLdgConfig,
   type LdgConfigSafe,
@@ -31,20 +33,6 @@ import {
 import { useCourier } from "../../../shared/api/hooks/useCourier";
 import { useRegion } from "../../../shared/api/hooks/useRegion/useRegion";
 import { useDistrict } from "../../../shared/api/hooks/useDistrict";
-import { IconTile, Pill } from "../../../shared/ui/bp";
-
-/**
- * «Okean»: sozlama bo'limlari — ichki blok (cardIn + inBorder, r 10),
- * sarlavha pastida chiziq. Form.Item'lar o'z pastki oralig'ini beradi.
- */
-const SECTION = "mb-4 overflow-hidden rounded-bp-in border border-bp-border bg-bp-card-2";
-const SECTION_HEAD =
-  "flex flex-wrap items-center justify-between gap-2 border-b border-bp-border px-4 py-3 max-md:px-3.5";
-const SECTION_TITLE =
-  "m-0 flex items-center gap-2 text-sm font-bold text-bp-text [&_svg]:size-4";
-const SECTION_BODY = "px-4 pt-4 max-md:px-3.5";
-/** Telefonda tugmalar to'liq kenglikda, 44 px. */
-const PHONE_BTN = "max-md:h-11! max-md:w-full";
 
 /**
  * Backend `getSafe()` har xil shaklda javob qaytarishi mumkin —
@@ -245,96 +233,95 @@ export const LdgSettingsTab = () => {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="space-y-4">
       {/* Status banner */}
-      <section className="rounded-bp-in border border-bp-border bg-bp-card-2 p-4 max-md:p-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <IconTile icon={<Truck />} tone="brand" />
-            <div className="flex min-w-0 flex-col gap-0.5">
-              <div className="text-base font-bold text-bp-text">LDG Cargo</div>
-              <div className="text-[13px] text-bp-muted">
+      <Card>
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <div className="flex items-center gap-3">
+            <Truck className="w-6 h-6 text-blue-500" />
+            <div>
+              <div className="font-semibold text-base">LDG Cargo</div>
+              <div className="text-sm text-gray-500">
                 Tashqi yetkazib berish provayderi sifatida ulanish
               </div>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Pill tone={config?.is_active ? "green" : "neutral"}>
+          <div className="flex items-center gap-3 flex-wrap">
+            <Tag color={config?.is_active ? "green" : "default"}>
               {config?.is_active ? "Faol" : "Faol emas"}
-            </Pill>
-            <Pill tone={config?.is_sandbox ? "orange" : "blue"}>
+            </Tag>
+            <Tag color={config?.is_sandbox ? "orange" : "blue"}>
               {config?.is_sandbox ? "Sandbox" : "Production"}
-            </Pill>
-            <Pill tone={config?.api_key_set ? "green" : "red"}>
-              <KeyRound />
+            </Tag>
+            <Tag color={config?.api_key_set ? "green" : "red"}>
+              <KeyRound className="inline w-3 h-3 mr-1" />
               API kalit {config?.api_key_set ? "✓" : "yo'q"}
-            </Pill>
-            <Pill tone={config?.webhook_secret_set ? "green" : "red"}>
-              <Webhook />
+            </Tag>
+            <Tag color={config?.webhook_secret_set ? "green" : "red"}>
+              <Webhook className="inline w-3 h-3 mr-1" />
               Webhook secret {config?.webhook_secret_set ? "✓" : "yo'q"}
-            </Pill>
-            <Pill tone={config?.ldg_courier_user_id ? "green" : "red"}>
+            </Tag>
+            <Tag color={config?.ldg_courier_user_id ? "green" : "red"}>
               {config?.ldg_courier_user_id ? (
                 <>
-                  <CheckCircle2 />
+                  <CheckCircle2 className="inline w-3 h-3 mr-1" />
                   {linkedCourier
                     ? `Kuryer: ${linkedCourier.name}`
                     : "Kuryer ulangan"}
                 </>
               ) : (
                 <>
-                  <UserPlus />
+                  <UserPlus className="inline w-3 h-3 mr-1" />
                   Kuryer yo'q
                 </>
               )}
-            </Pill>
+            </Tag>
           </div>
         </div>
 
         {/* LDG vakil-kuryer holati va boshqaruv — har doim ko'rinadi */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-bp-in bg-bp-info-soft px-3.5 py-3 shadow-[inset_3px_0_0_var(--bp-info)]">
-          <div className="min-w-0 text-[13px] leading-normal text-bp-text">
+        <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg flex items-center justify-between flex-wrap gap-3">
+          <div className="text-sm">
             {config?.ldg_courier_user_id ? (
               <>
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold">
-                  <CheckCircle2 className="size-4 shrink-0 text-bp-ok" />
+                <div className="font-medium flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-green-600" />
                   Joriy LDG vakil-kuryer:{" "}
                   {linkedCourier ? (
-                    <span className="text-bp-brand-ink">
+                    <span className="text-blue-600 dark:text-blue-300">
                       {linkedCourier.name}{" "}
-                      <span className="text-xs font-normal text-bp-muted">
+                      <span className="text-xs text-gray-500 dark:text-gray-400">
                         ({linkedCourier.phone_number})
                       </span>
                     </span>
                   ) : (
-                    <span className="text-bp-warn">
+                    <span className="text-orange-600 dark:text-orange-300">
                       ID: {config.ldg_courier_user_id} (user topilmadi —
                       o'chirilgan bo'lishi mumkin)
                     </span>
                   )}
                 </div>
-                <div className="mt-1 text-bp-muted">
+                <div className="text-gray-600 dark:text-gray-400 mt-1">
                   Boshqa kuryerga o'tkazish yoki yangi virtual yaratish uchun
                   pastdagi tugmalardan foydalaning.
                 </div>
               </>
             ) : (
               <>
-                <div className="font-semibold">
+                <div className="font-medium">
                   Birinchi qadam: LDG vakil-kuryerni belgilang
                 </div>
-                <div className="text-bp-muted">
+                <div className="text-gray-600 dark:text-gray-400">
                   LDG yetkazib berishlari kuryer-user orqali hisoblanadi.
                   Mavjud kuryerni biriktiring yoki yangi virtual user yarating.
                 </div>
               </>
             )}
           </div>
-          <div className="flex flex-wrap gap-2 max-md:w-full max-md:flex-col">
+          <div className="flex gap-2 flex-wrap">
             <Button
               icon={<UserPlus className="w-4 h-4" />}
               onClick={() => setBindModalOpen(true)}
-              className={PHONE_BTN}
             >
               {config?.ldg_courier_user_id
                 ? "Boshqa kuryerga o'tkazish"
@@ -344,13 +331,12 @@ export const LdgSettingsTab = () => {
               type="primary"
               icon={<UserPlus className="w-4 h-4" />}
               onClick={() => setCreateModalOpen(true)}
-              className={PHONE_BTN}
             >
               Yangi virtual yaratish
             </Button>
           </div>
         </div>
-      </section>
+      </Card>
 
       {/* Bind modal */}
       <Modal
@@ -366,14 +352,13 @@ export const LdgSettingsTab = () => {
         confirmLoading={bindCourier.isPending}
       >
         <div className="space-y-3">
-          <div className="text-[13px] leading-normal text-bp-muted">
+          <div className="text-sm text-gray-600">
             Tanlangan kuryer'ga <b>external_provider = 'ldg'</b> bayrog'i
             qo'yiladi va LDG yetkazib berish hisob-kitoblari shu user
             cashbox'ida ishlanadi.
           </div>
           <Select
             className="w-full"
-            size="large"
             placeholder="Kuryer tanlang..."
             showSearch
             optionFilterProp="label"
@@ -403,7 +388,7 @@ export const LdgSettingsTab = () => {
         confirmLoading={createCourier.isPending}
         width={520}
       >
-        <Form form={createForm} layout="vertical" size="large" className="mt-4">
+        <Form form={createForm} layout="vertical" className="mt-4">
           <Form.Item
             label="Ism"
             name="name"
@@ -462,23 +447,24 @@ export const LdgSettingsTab = () => {
               options={regions.map((r) => ({ value: r.id, label: r.name }))}
             />
           </Form.Item>
-          <div className="-mt-2 text-xs leading-normal text-bp-muted">
+          <div className="text-xs text-gray-500 -mt-2">
             User'ga avtomatik <b>role=courier</b>, <b>status=active</b>,{" "}
             <b>external_provider=ldg</b> belgilanadi va kuryer kassasi yaratiladi.
           </div>
         </Form>
       </Modal>
 
-      <Form form={form} layout="vertical" size="large" onFinish={onFinish}>
+      <Form form={form} layout="vertical" onFinish={onFinish}>
         {/* ULANISH */}
-        <section className={SECTION}>
-          <div className={SECTION_HEAD}>
-            <h3 className={SECTION_TITLE}>
-              <ShieldCheck /> Ulanish va xavfsizlik
-            </h3>
-          </div>
-          <div className={SECTION_BODY}>
-          <div className="grid md:grid-cols-2 gap-x-4">
+        <Card
+          title={
+            <span className="flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4" /> Ulanish va xavfsizlik
+            </span>
+          }
+          className="mb-4"
+        >
+          <div className="grid md:grid-cols-2 gap-4">
             <Form.Item label="Faol" name="is_active" valuePropName="checked">
               <Switch />
             </Form.Item>
@@ -537,18 +523,18 @@ export const LdgSettingsTab = () => {
               />
             </Form.Item>
           </div>
-          </div>
-        </section>
+        </Card>
 
         {/* SENDER */}
-        <section className={SECTION}>
-          <div className={SECTION_HEAD}>
-            <h3 className={SECTION_TITLE}>
-              <SettingsIcon /> Yuboruvchi (markaziy filial)
-            </h3>
-          </div>
-          <div className={SECTION_BODY}>
-          <div className="grid md:grid-cols-2 gap-x-4">
+        <Card
+          title={
+            <span className="flex items-center gap-2">
+              <SettingsIcon className="w-4 h-4" /> Yuboruvchi (markaziy filial)
+            </span>
+          }
+          className="mb-4"
+        >
+          <div className="grid md:grid-cols-2 gap-4">
             <Form.Item label="Filial nomi" name="sender_name">
               <Input placeholder="Markaziy ofis" />
             </Form.Item>
@@ -643,21 +629,23 @@ export const LdgSettingsTab = () => {
               />
             </Form.Item>
           </div>
-          </div>
-        </section>
+        </Card>
 
         {/* DEFAULT PACKAGE */}
-        <section className={SECTION}>
-          <div className={SECTION_HEAD}>
-            <h3 className={SECTION_TITLE}>
-              <Package /> Standart paket o'lchovlari
-            </h3>
-            <span className="text-xs text-bp-muted">
+        <Card
+          title={
+            <span className="flex items-center gap-2">
+              <Package className="w-4 h-4" /> Standart paket o'lchovlari
+            </span>
+          }
+          className="mb-4"
+          extra={
+            <span className="text-xs text-gray-500">
               LDG bilan kelishilgan yagona qiymatlar
             </span>
-          </div>
-          <div className={SECTION_BODY}>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4">
+          }
+        >
+          <div className="grid md:grid-cols-4 gap-4">
             <Form.Item label="Vazn (kg)" name="default_weight">
               <InputNumber min={0.01} step={0.1} className="w-full" />
             </Form.Item>
@@ -670,7 +658,7 @@ export const LdgSettingsTab = () => {
             <Form.Item label="Balandligi (cm)" name="default_height">
               <InputNumber min={1} className="w-full" />
             </Form.Item>
-            <Form.Item label="To'lovchi turi" name="default_payer_type" className="col-span-2">
+            <Form.Item label="To'lovchi turi" name="default_payer_type" className="md:col-span-2">
               <Select
                 options={[
                   { value: "receiver", label: "Mijoz to'laydi (receiver)" },
@@ -680,18 +668,16 @@ export const LdgSettingsTab = () => {
               />
             </Form.Item>
           </div>
-          </div>
-        </section>
+        </Card>
 
         <Divider />
 
-        <div className="flex justify-end gap-2.5 max-md:flex-col-reverse">
-          <Button onClick={() => refetch()} className={PHONE_BTN}>Bekor qilish</Button>
+        <div className="flex justify-end gap-2">
+          <Button onClick={() => refetch()}>Bekor qilish</Button>
           <Button
             type="primary"
             htmlType="submit"
             loading={updateConfig.isPending}
-            className={PHONE_BTN}
           >
             Saqlash
           </Button>

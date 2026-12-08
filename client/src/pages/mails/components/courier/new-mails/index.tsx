@@ -7,17 +7,7 @@ import {
   setRegionName,
 } from "../../../../../shared/lib/features/regionSlice";
 import { useTranslation } from "react-i18next";
-import { ChevronRight, Calendar, Truck, Send } from "../../../../../shared/ui/icons";
-import { TONE_SOFT, cx } from "../../../../../shared/ui/bp";
-
-/** Pochta kartalari: telefonda bitta ustun, planshetda 2, kompyuterda 3–4. */
-const GRID =
-  "grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4";
-/** Karta ichidagi «Buyurtmalar / Summa» bloki. */
-const IN_BOX =
-  "flex flex-col gap-1.5 rounded-bp-in border border-bp-border bg-bp-card-2 px-3 py-2.5 text-sm";
-const STAT_PILL_BASE =
-  "inline-flex h-[30px] items-center gap-1 rounded-bp-pill px-3 tabular-nums";
+import { ChevronRight, Loader2, Calendar, Truck, Send } from "lucide-react";
 
 const CourierNewMails = () => {
   useTranslation("mails");
@@ -64,40 +54,22 @@ const CourierNewMails = () => {
   };
 
   if (loading || isLoading) {
-    // Skelet kartalar — haqiqiy karta o'lchamida (dizayn «CourierMailsLoadingMob»).
     return (
-      <div className={GRID}>
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div
-            key={i}
-            className="flex animate-pulse flex-col gap-3 rounded-bp-card border border-bp-border bg-bp-card p-4 shadow-bp-card max-sm:[&:nth-child(n+4)]:hidden"
-          >
-            <div className="flex items-start justify-between">
-              <div className="size-12 rounded-[10px] bg-bp-skel" />
-              <div className="h-[26px] w-20 rounded-bp-pill bg-bp-skel" />
-            </div>
-            <div className="h-3.5 w-[55%] rounded-md bg-bp-skel" />
-            <div className="flex flex-col gap-2 rounded-bp-in border border-bp-border bg-bp-card-2 px-3 py-2.5">
-              <div className="h-3 w-full rounded-md bg-bp-skel" />
-              <div className="h-3 w-full rounded-md bg-bp-skel" />
-            </div>
-          </div>
-        ))}
+      <div className="flex items-center justify-center py-20">
+        <Loader2 className="w-10 h-10 animate-spin text-emerald-500" />
       </div>
     );
   }
 
   if (!posts?.length) {
     return (
-      <div className="rounded-bp-card border border-bp-border bg-bp-card px-6 py-14 shadow-bp-card">
-        <div className="flex flex-col items-center gap-2 text-center">
-          <span className="mb-1 flex size-16 items-center justify-center rounded-full bg-bp-sub text-bp-faint">
-            <Truck className="size-7" />
-          </span>
-          <h3 className="m-0 text-base font-bold text-bp-text">
+      <div className="flex justify-center items-center py-20">
+        <div className="text-center">
+          <Truck className="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
+          <h3 className="text-lg font-semibold text-gray-800 dark:text-white mb-2">
             Yangi pochtalar yo'q
           </h3>
-          <p className="m-0 max-w-[300px] text-sm leading-normal text-bp-muted">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             Hozircha sizga tayinlangan yangi pochtalar mavjud emas
           </p>
         </div>
@@ -110,54 +82,54 @@ const CourierNewMails = () => {
   const totalPrice = posts.reduce((sum: number, p: any) => sum + (Number(p.post_total_price) || 0), 0);
 
   return (
-    <div className="flex flex-col gap-3.5 md:gap-4">
+    <div className="h-full overflow-y-auto">
       {/* Stats - simplified */}
-      <div className="flex flex-wrap items-center gap-2 text-[13px]">
-        <span className={cx(STAT_PILL_BASE, "bg-bp-sub text-bp-muted")}>
-          <span className="font-bold text-bp-text">{posts.length}</span> pochta
+      <div className="flex flex-wrap items-center gap-4 sm:gap-6 mb-6 text-sm">
+        <span className="text-gray-600 dark:text-gray-300">
+          <span className="font-bold text-gray-800 dark:text-white">{posts.length}</span> pochta
         </span>
-        <span className={cx(STAT_PILL_BASE, "bg-bp-sub text-bp-muted")}>
-          <span className="font-bold text-bp-text">{totalOrders}</span> buyurtma
+        <span className="text-gray-600 dark:text-gray-300">
+          <span className="font-bold text-gray-800 dark:text-white">{totalOrders}</span> buyurtma
         </span>
-        <span className={cx(STAT_PILL_BASE, TONE_SOFT.emerald)}>
-          <span className="font-bold">{totalPrice.toLocaleString()}</span> so'm
+        <span className="text-gray-600 dark:text-gray-300">
+          <span className="font-bold text-emerald-600 dark:text-emerald-400">{totalPrice.toLocaleString()}</span> so'm
         </span>
       </div>
 
       {/* Posts Grid */}
-      <div className={GRID}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {posts.map((post: any) => (
           <div
             key={post?.id}
             onClick={() => handleNavigate(post)}
-            className="group flex cursor-pointer flex-col gap-3 rounded-bp-card border border-bp-border bg-bp-card p-4 text-bp-text shadow-bp-card transition hover:border-bp-focus hover:shadow-bp-hover"
+            className="bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl p-5 cursor-pointer hover:shadow-xl hover:shadow-emerald-500/20 transition-all group"
           >
-            <div className="flex items-start justify-between gap-2">
-              <div className={cx("flex size-12 shrink-0 items-center justify-center rounded-[10px]", TONE_SOFT.emerald)}>
-                <Truck className="size-6" />
+            <div className="flex items-start justify-between mb-4">
+              <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center">
+                <Truck className="w-6 h-6 text-white" />
               </div>
-              <div className="flex items-center gap-1.5">
-                <span className={cx("inline-flex h-[26px] items-center gap-1 whitespace-nowrap rounded-bp-pill px-2.5 text-xs font-semibold", TONE_SOFT.emerald)}>
-                  <Send className="size-3" />
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-white/20 text-white">
+                  <Send className="w-3 h-3" />
                   Yo'lda
                 </span>
-                <ChevronRight className="size-[18px] shrink-0 text-bp-faint transition-transform group-hover:translate-x-0.5" />
+                <ChevronRight className="w-5 h-5 text-white/70 group-hover:translate-x-1 transition-transform" />
               </div>
             </div>
 
-            <div className="flex items-center gap-2 text-[13px] text-bp-muted tabular-nums">
-              <Calendar className="size-4 shrink-0" />
+            <div className="flex items-center gap-2 text-white/80 text-sm mb-3">
+              <Calendar className="w-4 h-4" />
               {formatDate(post?.created_at)}
             </div>
 
-            <div className={IN_BOX}>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-bp-muted">Buyurtmalar:</span>
-                <span className="font-bold text-bp-text tabular-nums">{post?.order_quantity} ta</span>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-white/80 text-sm">Buyurtmalar:</span>
+                <span className="text-white font-semibold text-base">{post?.order_quantity} ta</span>
               </div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-bp-muted">Summa:</span>
-                <span className="whitespace-nowrap font-bold text-bp-text tabular-nums">
+              <div className="flex items-center justify-between">
+                <span className="text-white/80 text-sm">Summa:</span>
+                <span className="text-white font-bold text-base">
                   {new Intl.NumberFormat("uz-UZ").format(Number(post?.post_total_price) || 0)} so'm
                 </span>
               </div>

@@ -18,8 +18,7 @@ import { useTranslation } from "react-i18next";
 import { debounce } from "../../../../shared/helpers/DebounceFunc";
 import type { AxiosError } from "axios";
 import CustomCalendar from "../../../../shared/components/customDate";
-import { SELECT_POPUP_CLS } from "../../../../shared/ui/select-styles";
-import { Button, TONE_SOFT } from "../../../../shared/ui/bp";
+import { SELECT_CLS, SELECT_POPUP_CLS } from "../../../../shared/ui/select-styles";
 import {
   ChevronLeft,
   Loader2,
@@ -35,7 +34,7 @@ import {
   LockOpen,
   AlertCircle,
   Download,
-} from "../../../../shared/ui/icons";
+} from "lucide-react";
 import Popup from "../../../../shared/ui/Popup";
 import LoadErrorBanner from "../../../../shared/components/load-error-banner";
 
@@ -295,32 +294,32 @@ const CashDetail = () => {
   const isMarket = data?.data?.cashbox?.user?.role === "market";
 
   return (
-    <div className="flex w-full flex-col gap-4 px-4 pb-6 pt-[18px] text-bp-text sm:px-7 sm:pb-8 sm:pt-6 md:gap-5 [&>[role=alert]]:m-0">
+    <div className="min-h-full bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E] px-4 sm:px-6 py-6">
       <LoadErrorBanner show={cashBoxError} onRetry={() => refetch()} />
-      {/* Header with back button */}
-      <div className="flex items-center gap-3">
-        <button
-          onClick={() => navigate(-1)}
-          className="bp-focus flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl border border-bp-line bg-bp-card text-bp-muted transition-colors hover:border-bp-line-hover hover:text-bp-text"
-        >
-          <ChevronLeft size={20} className="size-[18px]" />
-        </button>
-        <div className="bp-primary flex size-11 shrink-0 items-center justify-center rounded-[10px] max-md:size-[38px]">
-          <Wallet className="size-[22px] max-md:size-5" />
-        </div>
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <h1 className="m-0 truncate text-[22px] font-bold leading-tight tracking-[-0.02em] text-bp-text max-md:text-xl">
-            {data?.data?.cashbox?.user?.name || t("cashbox")}
-          </h1>
-          <p className="m-0 text-[13px] text-bp-muted">
-            {isMarket ? "Market kassasi" : "Kuryer kassasi"}
-          </p>
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-start gap-4 md:gap-5 lg:gap-6">
+      <div className="max-w-screen-2xl mx-auto flex gap-8 lg:gap-16 max-lg:flex-col">
         {/* Left Section - Card & Payment Form */}
-        <div className="flex w-full min-w-0 flex-col gap-4 md:gap-5 lg:w-auto lg:flex-[0_1_420px]">
+        <div className="lg:max-w-[520px] w-full">
+          {/* Header with back button */}
+          <div className="flex items-center gap-3 mb-6">
+            <button
+              onClick={() => navigate(-1)}
+              className="w-10 h-10 rounded-xl bg-white dark:bg-[#2A263D] shadow-lg flex items-center justify-center hover:bg-gray-50 dark:hover:bg-[#312D4B] transition-all cursor-pointer"
+            >
+              <ChevronLeft size={20} className="text-gray-600 dark:text-gray-300" />
+            </button>
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-purple-500/30">
+              <Wallet className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-white">
+                {data?.data?.cashbox?.user?.name || t("cashbox")}
+              </h1>
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                {isMarket ? "Market kassasi" : "Kuryer kassasi"}
+              </p>
+            </div>
+          </div>
+
           <CashboxCard
             role={isMarket ? "market" : "courier"}
             name={data?.data?.cashbox?.user?.name}
@@ -331,22 +330,25 @@ const CashDetail = () => {
 
           {/* Payment Form - Modern Design */}
           {user?.role === "courier" || user?.role === "market" ? null : (
-            <div className="overflow-hidden rounded-bp-card border border-bp-border bg-bp-card shadow-bp-card">
+            <div className="mt-6 bg-white dark:bg-[#2A263D] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 overflow-hidden">
               {/* Form Header */}
-              <div className="border-b border-bp-border px-5 py-4 max-md:p-3.5">
+              <div className={`px-5 py-4 ${isMarket
+                ? "bg-gradient-to-r from-blue-500 to-indigo-500"
+                : "bg-gradient-to-r from-emerald-500 to-teal-500"
+              }`}>
                 <div className="flex items-center gap-3">
-                  <div className={`flex size-[38px] shrink-0 items-center justify-center rounded-[10px] ${isMarket ? TONE_SOFT.blue : TONE_SOFT.emerald}`}>
+                  <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
                     {isMarket ? (
-                      <BanknoteArrowUp size={20} className="size-[18px]" />
+                      <BanknoteArrowUp size={20} className="text-white" />
                     ) : (
-                      <BanknoteArrowDown size={20} className="size-[18px]" />
+                      <BanknoteArrowDown size={20} className="text-white" />
                     )}
                   </div>
-                  <div className="flex min-w-0 flex-col">
-                    <h3 className="m-0 text-base font-bold tracking-[-0.02em] text-bp-text">
+                  <div>
+                    <h3 className="font-bold text-white">
                       {cap(isMarket ? t("to'lash") : t("qabulQilish"))}
                     </h3>
-                    <p className="m-0 text-xs text-bp-muted">
+                    <p className="text-xs text-white/70">
                       {isMarket ? "Marketga to'lov" : "Kuryerdan qabul qilish"}
                     </p>
                   </div>
@@ -354,13 +356,13 @@ const CashDetail = () => {
               </div>
 
               {/* Form Body */}
-              <div className="flex flex-col gap-4 px-5 pb-5 pt-[18px] max-md:px-3.5 max-md:py-4">
+              <div className="p-5 space-y-4">
                 {/* Amount Input */}
                 <div>
-                  <label className="mb-1.5 block text-[13px] font-semibold text-bp-text">
-                    {cap(t("summa"))} <span className={isMarket ? "text-blue-600 dark:text-blue-400" : "text-emerald-600 dark:text-emerald-400"}>*</span>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                    {cap(t("summa"))} <span className={isMarket ? "text-blue-500" : "text-emerald-500"}>*</span>
                   </label>
-                  <div className="flex h-[50px] items-center gap-2 rounded-bp-ctl border border-bp-line bg-bp-card pl-3.5 pr-1.5 transition hover:border-bp-line-hover focus-within:border-bp-focus focus-within:shadow-bp-ring">
+                  <div className="relative">
                     <input
                       name="summa"
                       value={
@@ -371,7 +373,11 @@ const CashDetail = () => {
                       onChange={handleChange}
                       type="text"
                       placeholder="0"
-                      className="bp-num h-full min-w-0 flex-1 border-0 bg-transparent text-lg font-bold text-bp-text outline-none placeholder:text-bp-faint"
+                      className={`w-full px-4 py-3 pr-24 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#312D4B] outline-none transition-all text-lg font-semibold ${
+                        isMarket
+                          ? "focus:border-blue-400 focus:ring-4 focus:ring-blue-100 dark:focus:ring-blue-900/30"
+                          : "focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100 dark:focus:ring-emerald-900/30"
+                      }`}
                     />
                     {(role === "superadmin" || role === "admin") && Math.abs(Math.round(raw)) > 0 && (
                       <button
@@ -379,17 +385,17 @@ const CashDetail = () => {
                         onClick={() =>
                           setForm((prev) => ({ ...prev, summa: String(Math.abs(Math.round(raw))) }))
                         }
-                        className={`bp-focus flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-bp-seg transition hover:brightness-95 active:scale-95 dark:hover:brightness-110 ${
+                        className={`absolute right-12 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center transition-all cursor-pointer active:scale-95 ${
                           isMarket
-                            ? TONE_SOFT.blue
-                            : TONE_SOFT.emerald
+                            ? "bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-200 dark:hover:bg-blue-800/50"
+                            : "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-200 dark:hover:bg-emerald-800/50"
                         }`}
                         title={`To'liq summani to'ldirish: ${new Intl.NumberFormat("uz-UZ").format(Math.abs(Math.round(raw)))} so'm`}
                       >
-                        <Magnet className="size-4" />
+                        <Magnet className="w-4 h-4" />
                       </button>
                     )}
-                    <span className="shrink-0 pl-0.5 pr-2 text-[13px] font-semibold text-bp-faint">
+                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-medium text-gray-400">
                       UZS
                     </span>
                   </div>
@@ -397,13 +403,13 @@ const CashDetail = () => {
 
                 {/* Payment Type — bitta bosishli tugmalar (qulay) */}
                 <div>
-                  <label className="mb-1.5 block text-[13px] font-semibold text-bp-text">
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                     {cap(t("paymentType"))}{" "}
-                    <span className={isMarket ? "text-blue-600 dark:text-blue-400" : "text-emerald-600 dark:text-emerald-400"}>
+                    <span className={isMarket ? "text-blue-500" : "text-emerald-500"}>
                       *
                     </span>
                   </label>
-                  <div className={`grid ${isMarket ? "grid-cols-2" : "grid-cols-3"} gap-2 max-md:grid-cols-1`}>
+                  <div className={`grid ${isMarket ? "grid-cols-2" : "grid-cols-3"} gap-2`}>
                     {[
                       { value: "cash", icon: "💵", label: t("cash") },
                       { value: "click", icon: "💳", label: t("click") },
@@ -436,16 +442,16 @@ const CashDetail = () => {
                                   : "",
                             }))
                           }
-                          className={`bp-focus flex min-h-[74px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-bp-in px-1 py-2.5 transition-colors max-md:min-h-[52px] max-md:flex-row max-md:justify-start max-md:gap-3 max-md:py-0 ${
+                          className={`flex flex-col items-center justify-center gap-1.5 px-2 py-3 rounded-xl border-2 transition-all cursor-pointer ${
                             active
                               ? isMarket
-                                ? "border-2 border-blue-600 bg-blue-100 text-blue-700 max-md:px-[13px] dark:border-blue-400 dark:bg-blue-500/15 dark:text-blue-300"
-                                : "border-2 border-emerald-600 bg-emerald-100 text-emerald-700 max-md:px-[13px] dark:border-emerald-400 dark:bg-emerald-500/15 dark:text-emerald-300"
-                              : "border border-bp-line bg-bp-card text-bp-text hover:border-bp-line-hover max-md:px-3.5"
+                                ? "border-blue-400 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300"
+                                : "border-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300"
+                              : "border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600"
                           }`}
                         >
-                          <span className="text-[22px] leading-none max-md:text-xl">{opt.icon}</span>
-                          <span className="text-center text-xs font-semibold leading-tight max-md:text-left max-md:text-sm">
+                          <span className="text-2xl leading-none">{opt.icon}</span>
+                          <span className="text-xs font-semibold text-center leading-tight">
                             {cap(opt.label)}
                           </span>
                         </button>
@@ -457,9 +463,9 @@ const CashDetail = () => {
                 {/* Market Select (do'konga o'tkazma uchun) */}
                 {form.payment === "click_to_market" && (
                   <div>
-                    <label className="mb-1.5 block text-[13px] font-semibold text-bp-text">
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                       {cap(t("marketniTanlang"))}{" "}
-                      <span className="text-emerald-600 dark:text-emerald-400">*</span>
+                      <span className="text-emerald-500">*</span>
                     </label>
                     <Select
                       showSearch
@@ -470,7 +476,7 @@ const CashDetail = () => {
                         setForm((prev) => ({ ...prev, market: value }))
                       }
                       placeholder={cap(t("marketniTanlang"))}
-                      className="w-full max-md:h-12! max-md:[&_.ant-select-selection-search-input]:h-full!"
+                      className={SELECT_CLS}
                       popupClassName={SELECT_POPUP_CLS}
                       size="large"
                       options={
@@ -486,9 +492,9 @@ const CashDetail = () => {
                 {/* Karta tanlash (faqat O'tkazma usulida) */}
                 {form.payment === "click" && (
                   <div>
-                    <label className="mb-1.5 block text-[13px] font-semibold text-bp-text">
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                       {cap(t("karta") || "Karta")}{" "}
-                      <span className={isMarket ? "text-blue-600 dark:text-blue-400" : "text-emerald-600 dark:text-emerald-400"}>
+                      <span className={isMarket ? "text-blue-500" : "text-emerald-500"}>
                         *
                       </span>
                     </label>
@@ -498,7 +504,7 @@ const CashDetail = () => {
                         setForm((prev) => ({ ...prev, card_id: value }))
                       }
                       placeholder={cap(t("karta") || "Kartani tanlang")}
-                      className="w-full max-md:h-12! max-md:[&_.ant-select-selection-search-input]:h-full!"
+                      className={SELECT_CLS}
                       popupClassName={SELECT_POPUP_CLS}
                       size="large"
                       options={activeCards.map((c: any) => ({
@@ -513,7 +519,7 @@ const CashDetail = () => {
 
                 {/* Comment */}
                 <div>
-                  <label className="mb-1.5 block text-[13px] font-semibold text-bp-text">
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                     {cap(t("comment"))}
                   </label>
                   <TextArea
@@ -522,14 +528,12 @@ const CashDetail = () => {
                     onChange={handleChange}
                     placeholder={`${t("comment")}...`}
                     autoSize={{ minRows: 2, maxRows: 4 }}
-                    className="rounded-bp-ctl! px-3.5! py-2.5! max-md:text-base!"
+                    className="!rounded-xl !border-2 !border-gray-200 dark:!border-gray-700 !bg-gray-50 dark:!bg-[#312D4B] dark:!text-white"
                   />
                 </div>
 
                 {/* Submit Button */}
-                <Button
-                  variant="primary"
-                  size="lg"
+                <button
                   onClick={handleSubmit}
                   disabled={
                     createPaymentMarket.isPending ||
@@ -539,7 +543,11 @@ const CashDetail = () => {
                     !form.summa ||
                     Number(form.summa.replace(/\s/g, "")) <= 0
                   }
-                  className="w-full"
+                  className={`w-full py-3 rounded-xl font-semibold shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                    isMarket
+                      ? "bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white shadow-blue-500/30"
+                      : "bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-emerald-500/30"
+                  }`}
                 >
                   {createPaymentMarket.isPending || createPaymentCourier.isPending ? (
                     <>
@@ -552,39 +560,39 @@ const CashDetail = () => {
                       <span>{cap(isMarket ? t("to'lash") : t("qabulQilish"))}</span>
                     </>
                   )}
-                </Button>
+                </button>
               </div>
             </div>
           )}
         </div>
 
         {/* Right Section - Filters & History */}
-        <div className="flex min-w-0 flex-[1_1_520px] flex-col gap-4">
+        <div className="w-full lg:flex-1">
           {/* Modern Filter Card */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-bp-card border border-bp-border bg-bp-card px-5 py-4 shadow-bp-card max-md:p-3.5">
+          <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 p-5 mb-6">
             {/* Header with date info */}
-            <div className="flex min-w-0 items-center justify-between">
-              <div className="flex min-w-0 items-center gap-3">
-                <div className="flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-bp-brand-soft text-bp-brand-ink max-md:size-8">
-                  <Clock size={18} className="max-md:size-4" />
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-purple-500/30">
+                  <Clock size={18} className="text-white" />
                 </div>
-                <div className="flex min-w-0 flex-col">
+                <div>
                   {form.from === "" ? (
                     <>
-                      <h3 className="m-0 text-base font-bold tracking-[-0.02em] text-bp-text max-md:text-[15px]">{t("today")}</h3>
-                      <p className="m-0 text-xs text-bp-muted">Bugungi operatsiyalar</p>
+                      <h3 className="font-bold text-gray-800 dark:text-white">{t("today")}</h3>
+                      <p className="text-xs text-gray-400">Bugungi operatsiyalar</p>
                     </>
                   ) : form.from === form.to ? (
                     <>
-                      <h3 className="bp-num m-0 text-base font-bold tracking-[-0.02em] text-bp-text max-md:text-[15px]">{form.from}</h3>
-                      <p className="m-0 text-xs text-bp-muted">{t("day")} operatsiyalari</p>
+                      <h3 className="font-bold text-gray-800 dark:text-white">{form.from}</h3>
+                      <p className="text-xs text-gray-400">{t("day")} operatsiyalari</p>
                     </>
                   ) : (
                     <>
-                      <h3 className="bp-num m-0 text-base font-bold tracking-[-0.02em] text-bp-text max-md:text-[15px]">
+                      <h3 className="font-bold text-gray-800 dark:text-white">
                         {form.from} - {form.to}
                       </h3>
-                      <p className="m-0 text-xs text-bp-muted">{t("o'tkazmalar")}</p>
+                      <p className="text-xs text-gray-400">{t("o'tkazmalar")}</p>
                     </>
                   )}
                 </div>
@@ -592,8 +600,8 @@ const CashDetail = () => {
             </div>
 
             {/* Date Range Filter */}
-            <div className="flex min-w-0 flex-[1_1_320px] items-center gap-2 md:max-w-[420px]">
-              <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-3">
+              <div className="flex-1">
                 {isMobile ? (
                   <CustomCalendar
                     from={form.from ? dayjs(form.from) : null}
@@ -627,14 +635,14 @@ const CashDetail = () => {
                     placeholder={[`${t("start")}`, `${t("end")}`]}
                     format="YYYY-MM-DD"
                     size="large"
-                    className="w-full"
+                    className="w-full !rounded-xl !border-gray-200 dark:!border-gray-700 hover:!border-purple-400 focus:!border-purple-500"
                   />
                 )}
               </div>
               {(form.from || form.to) && (
                 <button
                   onClick={() => setForm((prev) => ({ ...prev, from: "", to: "" }))}
-                  className="bp-focus flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl border border-bp-danger-line bg-bp-card text-bp-danger transition-colors hover:border-bp-danger hover:bg-bp-danger-soft-hover max-md:size-11"
+                  className="w-10 h-10 rounded-xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center text-red-500 hover:bg-red-200 dark:hover:bg-red-900/50 transition-all cursor-pointer"
                 >
                   <X size={18} />
                 </button>
@@ -643,14 +651,14 @@ const CashDetail = () => {
           </div>
 
           {/* History Tabs + Excel export */}
-          <div className="flex items-center justify-between gap-2 md:flex-wrap md:gap-2.5">
-            <div className="inline-flex gap-1 rounded-bp-ctl border border-bp-border bg-bp-seg-bg p-1 max-md:grid max-md:min-w-0 max-md:flex-1 max-md:grid-cols-2">
+          <div className="flex items-center justify-between gap-2 mb-4 flex-wrap">
+            <div className="flex gap-2">
               <button
                 onClick={() => setHistoryTab("all")}
-                className={`bp-focus flex h-[34px] cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-bp-seg px-3.5 text-sm font-semibold transition max-md:h-9 max-md:gap-1.5 max-md:px-2 ${
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer ${
                   historyTab === "all"
-                    ? "bp-primary shadow-bp-brand"
-                    : "text-bp-muted hover:text-bp-text"
+                    ? "bg-purple-600 text-white shadow-lg shadow-purple-500/30"
+                    : "bg-white dark:bg-[#2A263D] text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-[#312D4B]"
                 }`}
               >
                 <List size={16} />
@@ -658,10 +666,10 @@ const CashDetail = () => {
               </button>
               <button
                 onClick={() => setHistoryTab("payments")}
-                className={`bp-focus flex h-[34px] cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-bp-seg px-3.5 text-sm font-semibold transition max-md:h-9 max-md:gap-1.5 max-md:px-2 ${
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer ${
                   historyTab === "payments"
-                    ? "bp-primary shadow-bp-brand"
-                    : "text-bp-muted hover:text-bp-text"
+                    ? "bg-purple-600 text-white shadow-lg shadow-purple-500/30"
+                    : "bg-white dark:bg-[#2A263D] text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-[#312D4B]"
                 }`}
               >
                 <ArrowLeftRight size={16} />
@@ -670,8 +678,7 @@ const CashDetail = () => {
             </div>
 
             {/* Excel export — joriy tab va sana oralig'ini eksport qiladi */}
-            <Button
-              variant="secondary"
+            <button
               onClick={handleExportExcel}
               disabled={isExporting}
               title={
@@ -679,15 +686,15 @@ const CashDetail = () => {
                   ? `${historyTab === "payments" ? "Oldi-berdi" : "Barcha tarix"} — ${form.from}${form.to && form.to !== form.from ? ` — ${form.to}` : ""}`
                   : `${historyTab === "payments" ? "Oldi-berdi" : "Barcha tarix"} — butun tarix`
               }
-              className="shrink-0 max-md:size-11 max-md:px-0"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/30 hover:from-emerald-600 hover:to-teal-600 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isExporting ? (
                 <Loader2 size={16} className="animate-spin" />
               ) : (
-                <Download size={16} className="text-bp-ok" />
+                <Download size={16} />
               )}
-              <span className="max-md:sr-only">Excel</span>
-            </Button>
+              Excel
+            </button>
           </div>
 
           {/* History Section */}
@@ -701,38 +708,35 @@ const CashDetail = () => {
       </div>
 
       {/* Shift required modal */}
-      <Popup isShow={showShiftModal} onClose={() => setShowShiftModal(false)} sheetOnPhone>
-        <div className="flex max-h-[88dvh] w-full flex-col overflow-y-auto rounded-t-[24px] bg-bp-card text-bp-text shadow-bp-pop md:max-h-[90vh] md:w-[460px] md:rounded-2xl md:border md:border-bp-border">
-          <span aria-hidden="true" className="mx-auto mt-2 block h-1 w-9 shrink-0 rounded-full bg-bp-border md:hidden" />
-          <div className="shrink-0 border-b border-bp-border px-4 py-3 md:px-6 md:pb-4 md:pt-5">
-            <div className="flex items-start gap-3">
-              <div className="flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-bp-warn-soft text-bp-warn max-md:size-9">
-                <AlertCircle size={24} className="size-[18px]" />
+      <Popup isShow={showShiftModal} onClose={() => setShowShiftModal(false)}>
+        <div className="w-[92vw] max-w-md bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl overflow-hidden">
+          <div className="bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-5 text-white">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center">
+                <AlertCircle size={24} />
               </div>
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <h3 className="m-0 text-lg font-bold leading-snug tracking-[-0.02em] text-bp-text max-md:text-[17px]">Smena ochilmagan</h3>
-                <p className="m-0 text-[13px] text-bp-muted">Kassa operatsiyasi uchun smena ochish kerak</p>
+              <div>
+                <h3 className="text-lg font-bold">Smena ochilmagan</h3>
+                <p className="text-sm text-white/80">Kassa operatsiyasi uchun smena ochish kerak</p>
               </div>
             </div>
           </div>
-          <div className="flex flex-col">
-            <p className="m-0 px-4 py-4 text-sm leading-relaxed text-bp-text md:px-6 md:py-5">
+          <div className="p-6">
+            <p className="text-sm text-gray-600 dark:text-gray-300 mb-5">
               Kuryerdan to'lov qabul qilish yoki marketga to'lash — asosiy kassaga ta'sir ko'rsatadi.
               Avval ish smenasini oching, so'ngra amaliyotni davom ettiring.
             </p>
-            <div className="grid grid-cols-2 gap-2.5 border-t border-bp-border px-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-3 md:flex md:justify-end md:bg-bp-strip md:px-6 md:py-4">
-              <Button
-                variant="secondary"
+            <div className="flex flex-col-reverse sm:flex-row gap-2.5">
+              <button
                 onClick={() => setShowShiftModal(false)}
-                className="max-md:h-12"
+                className="sm:w-32 h-12 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors text-sm whitespace-nowrap"
               >
                 Bekor qilish
-              </Button>
-              <Button
-                variant="primary"
+              </button>
+              <button
                 onClick={handleOpenShiftAndContinue}
                 disabled={openShift.isPending}
-                className="max-md:h-12"
+                className="flex-1 h-12 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-semibold shadow-lg shadow-emerald-500/30 flex items-center justify-center gap-2 hover:from-emerald-600 hover:to-teal-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm whitespace-nowrap"
               >
                 {openShift.isPending ? (
                   <>
@@ -745,7 +749,7 @@ const CashDetail = () => {
                     <span>Smenani ochish</span>
                   </>
                 )}
-              </Button>
+              </button>
             </div>
           </div>
         </div>

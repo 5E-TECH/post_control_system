@@ -1,4 +1,4 @@
-import { Select, Spin } from "antd";
+import { Select, Spin, Empty } from "antd";
 import {
   memo,
   useCallback,
@@ -27,15 +27,7 @@ import {
   UserCheck,
   Loader2,
   AlertTriangle,
-} from "../../../../shared/ui/icons";
-import {
-  Button,
-  Card,
-  FIELD,
-  IconTile,
-  TONE_SOFT,
-  cx,
-} from "../../../../shared/ui/bp";
+} from "lucide-react";
 
 export interface ICustomer {
   id?: string;
@@ -85,14 +77,6 @@ interface OrderHistoryItem {
     quantity: number;
   }[];
 }
-
-// «Okean» forma bo'laklari: yorliq 12/600 muted; maydon 40 px,
-// telefonda 48 px va 16 px shrift (iOS avtomatik kattalashtirmaydi).
-const LABEL =
-  "mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-bp-muted";
-const INPUT = cx(FIELD, "w-full max-md:h-12 max-md:text-base");
-const SELECT =
-  "w-full md:text-sm! md:[&_.ant-select-selection-search-input]:text-sm! max-md:h-12! max-md:[&_.ant-select-selection-search-input]:h-full!";
 
 const CustomerInfocomp = () => {
   const { t } = useTranslation("createOrder");
@@ -309,30 +293,38 @@ const CustomerInfocomp = () => {
 
   const getStatusColor = (status: string) => {
     const colors: Record<string, string> = {
-      new: TONE_SOFT.blue,
-      received: TONE_SOFT.violet,
-      "on the road": TONE_SOFT.orange,
-      sold: TONE_SOFT.green,
-      cancelled: TONE_SOFT.red,
-      paid: TONE_SOFT.emerald,
+      new: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
+      received:
+        "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400",
+      "on the road":
+        "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400",
+      sold: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
+      cancelled:
+        "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
+      paid: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
     };
-    return colors[status] || TONE_SOFT.neutral;
+    return (
+      colors[status] ||
+      "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400"
+    );
   };
 
   return (
-    <Card>
+    <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden">
       {/* Header */}
-      <div className="border-b border-bp-border px-4 py-4 md:px-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <IconTile icon={<User />} tone="gradient" />
-            <div className="min-w-0">
-              <h2 className="m-0 text-base font-bold tracking-[-0.02em] text-bp-text">
+      <div className="p-5 border-b border-gray-100 dark:border-gray-700/50">
+        <div className="flex items-center justify-between flex-wrap gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg">
+              <User className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <h2 className="text-lg font-semibold text-gray-800 dark:text-white">
                 {t("customerInfo")}
               </h2>
               {selectedCustomerId && (
-                <p className="m-0 flex items-center gap-1 text-xs text-bp-ok">
-                  <UserCheck className="size-3" />
+                <p className="text-xs text-green-600 dark:text-green-400 flex items-center gap-1">
+                  <UserCheck className="w-3 h-3" />
                   Mavjud mijoz tanlangan
                 </p>
               )}
@@ -340,54 +332,53 @@ const CustomerInfocomp = () => {
           </div>
 
           {selectedCustomerId && (
-            <Button
-              variant="soft"
+            <button
               onClick={() => setShowHistory(!showHistory)}
-              className="max-md:h-11 md:h-9 md:px-3.5"
+              className="flex items-center gap-2 px-3 py-2 bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 rounded-xl text-sm font-medium hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all cursor-pointer"
             >
-              <History className="size-4" />
+              <History className="w-4 h-4" />
               Buyurtmalar tarixi
               <ChevronRight
-                className={`size-4 transition-transform ${showHistory ? "rotate-90" : ""}`}
+                className={`w-4 h-4 transition-transform ${showHistory ? "rotate-90" : ""}`}
               />
-            </Button>
+            </button>
           )}
         </div>
       </div>
 
       {/* Yangi holatdagi buyurtmalar ogohlantirilishi */}
       {selectedCustomerId && hasNewOrders && (
-        <div className="mx-4 mt-4 rounded-bp-in bg-bp-warn-soft px-4 py-3.5 md:mx-5">
+        <div className="mx-5 mt-4 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl">
           <div className="flex items-start gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-bp-card text-bp-warn">
-              <AlertTriangle className="size-[18px]" />
+            <div className="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center flex-shrink-0">
+              <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
             </div>
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <h4 className="m-0 text-[13px] font-bold text-bp-warn">
+            <div className="flex-1">
+              <h4 className="font-semibold text-amber-800 dark:text-amber-300 text-sm">
                 Diqqat! Bu mijozda yangi holatdagi buyurtma mavjud
               </h4>
-              <p className="m-0 text-xs text-bp-warn">
+              <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
                 Shu marketda bu mijoz uchun {newStatusOrders.length} ta "yangi" holatdagi buyurtma bor. Takroriy buyurtma yaratmasligingizga ishonch hosil qiling.
               </p>
-              <div className="mt-2 flex flex-col gap-1.5">
+              <div className="mt-3 space-y-2">
                 {newStatusOrders.slice(0, 3).map((order) => (
                   <div
                     key={order.id}
-                    className="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1 rounded-bp-ctl bg-bp-card px-3 py-2"
+                    className="flex items-center justify-between p-2.5 bg-white dark:bg-gray-800/50 rounded-lg border border-amber-100 dark:border-amber-800/50"
                   >
-                    <div className="flex min-w-0 items-center gap-2">
-                      <Package className="size-3.5 shrink-0 text-bp-warn" />
-                      <span className="text-xs text-bp-text">
+                    <div className="flex items-center gap-2">
+                      <Package className="w-4 h-4 text-amber-500" />
+                      <span className="text-xs text-gray-700 dark:text-gray-300">
                         {order.items.map((i) => `${i.product_name} x${i.quantity}`).join(", ")}
                       </span>
                     </div>
-                    <span className="ml-auto whitespace-nowrap text-xs font-bold text-bp-warn bp-num">
+                    <span className="text-xs font-semibold text-amber-700 dark:text-amber-400 whitespace-nowrap ml-2">
                       {order.total_price?.toLocaleString()} so'm
                     </span>
                   </div>
                 ))}
                 {newStatusOrders.length > 3 && (
-                  <p className="m-0 text-center text-xs text-bp-warn">
+                  <p className="text-xs text-amber-600 dark:text-amber-400 text-center">
                     va yana {newStatusOrders.length - 3} ta...
                   </p>
                 )}
@@ -398,14 +389,14 @@ const CustomerInfocomp = () => {
       )}
 
       {/* Form Content */}
-      <div className="flex flex-col gap-4 p-4 md:p-5">
+      <div className="p-5 space-y-5">
         {/* Phone Number with Suggestions */}
-        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Main Phone */}
-          <div className="relative min-w-0">
-            <label className={LABEL}>
-              <Phone className="size-3.5" />
-              {t("customerForm.phone")} <span className="text-bp-danger">*</span>
+          <div className="relative">
+            <label className="flex items-center gap-1.5 text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
+              <Phone className="w-3.5 h-3.5" />
+              {t("customerForm.phone")} *
             </label>
             <div className="relative">
               <input
@@ -414,53 +405,53 @@ const CustomerInfocomp = () => {
                 onChange={handlePhoneChange}
                 onFocus={() => phoneSearch.length >= 9 && setShowSuggestions(true)}
                 placeholder="+998 90 123 45 67"
-                className={INPUT}
+                className="w-full h-11 px-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
               />
               {suggestionsLoading && (
                 <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                  <Loader2 className="size-4 animate-spin text-bp-brand" />
+                  <Loader2 className="w-4 h-4 animate-spin text-purple-500" />
                 </div>
               )}
             </div>
 
             {/* Suggestions Dropdown */}
             {showSuggestions && suggestions.length > 0 && (
-              <div className="absolute left-0 right-0 z-50 mt-1.5 max-h-60 overflow-y-auto rounded-bp-in border border-bp-line bg-bp-card shadow-bp-pop md:right-auto md:w-[340px] md:max-w-[90vw]">
-                <div className="flex items-center justify-between border-b border-bp-border py-1 pl-3 pr-1.5">
-                  <span className="flex items-center gap-1.5 text-xs font-semibold text-bp-muted">
-                    <Search className="size-3" />
+              <div className="absolute z-50 w-full mt-1 bg-white dark:bg-[#342d4a] rounded-xl shadow-xl border border-gray-200 dark:border-gray-600 max-h-60 overflow-y-auto">
+                <div className="p-2 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
+                  <span className="text-xs font-medium text-gray-500 dark:text-gray-400 flex items-center gap-1">
+                    <Search className="w-3 h-3" />
                     Topilgan mijozlar ({suggestions.length})
                   </span>
                   <button
                     onClick={() => setShowSuggestions(false)}
-                    className="bp-focus flex size-7 cursor-pointer items-center justify-center rounded-bp-ctl text-bp-faint hover:bg-bp-sub max-md:size-10"
+                    className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg cursor-pointer"
                   >
-                    <X className="size-4" />
+                    <X className="w-4 h-4 text-gray-400" />
                   </button>
                 </div>
                 {suggestions.map((customer) => (
                   <button
                     key={customer.id}
                     onClick={() => handleSelectCustomer(customer)}
-                    className="flex w-full cursor-pointer flex-col gap-1 border-b border-bp-border px-3 py-2.5 text-left text-bp-text transition-colors last:border-0 hover:bg-bp-sub"
+                    className="w-full p-3 hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors text-left border-b border-gray-50 dark:border-gray-700/50 last:border-0 cursor-pointer"
                   >
-                    <div className="flex w-full items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="m-0 text-[13px] font-semibold text-bp-text">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <p className="font-medium text-gray-800 dark:text-white text-sm">
                           {customer.name}
                         </p>
-                        <p className="m-0 text-xs text-bp-muted bp-num">
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
                           {customer.phone_number}
                         </p>
                       </div>
                       {customer.district && (
-                        <span className="inline-flex h-6 shrink-0 items-center rounded-full bg-bp-brand-soft px-2 text-xs font-medium text-bp-brand-ink">
+                        <span className="text-xs text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/20 px-2 py-1 rounded-lg">
                           {customer.district.name}
                         </span>
                       )}
                     </div>
                     {customer.address && (
-                      <p className="m-0 w-full truncate text-xs text-bp-faint">
+                      <p className="text-xs text-gray-400 dark:text-gray-500 mt-1 truncate">
                         {customer.address}
                       </p>
                     )}
@@ -471,9 +462,9 @@ const CustomerInfocomp = () => {
           </div>
 
           {/* Extra Phone */}
-          <div className="min-w-0">
-            <label className={LABEL}>
-              <Phone className="size-3.5" />
+          <div>
+            <label className="flex items-center gap-1.5 text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
+              <Phone className="w-3.5 h-3.5" />
               {t("extraPhone")}
             </label>
             <input
@@ -481,15 +472,15 @@ const CustomerInfocomp = () => {
               value={formData.extra_number || ""}
               onChange={handleExtraPhoneChange}
               placeholder="+998 "
-              className={INPUT}
+              className="w-full h-11 px-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
             />
           </div>
 
           {/* Name */}
-          <div className="min-w-0">
-            <label className={LABEL}>
-              <User className="size-3.5" />
-              {t("customerForm.name")} <span className="text-bp-danger">*</span>
+          <div>
+            <label className="flex items-center gap-1.5 text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
+              <User className="w-3.5 h-3.5" />
+              {t("customerForm.name")} *
             </label>
             <input
               name="name"
@@ -501,24 +492,23 @@ const CustomerInfocomp = () => {
                 dispatch(setCustomerData(updated));
               }}
               placeholder={t("placeholder.name")}
-              className={INPUT}
+              className="w-full h-11 px-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
             />
           </div>
         </div>
 
         {/* Region and District */}
-        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-          <div className="min-w-0">
-            <label className={LABEL}>
-              <MapPin className="size-3.5" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="flex items-center gap-1.5 text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
+              <MapPin className="w-3.5 h-3.5" />
               {t("customerForm.region")}
             </label>
             <Select
-              size="large"
               value={formData.region_id}
               onChange={handleRegionChange}
               placeholder={t("placeholder.selectRegion")}
-              className={SELECT}
+              className="w-full [&_.ant-select-selector]:h-11! [&_.ant-select-selector]:rounded-xl! [&_.ant-select-selector]:border-gray-200! [&_.ant-select-selector]:bg-gray-50! dark:[&_.ant-select-selector]:border-gray-600! dark:[&_.ant-select-selector]:bg-gray-800! [&_.ant-select-selection-item]:leading-[42px]! dark:[&_.ant-select-selection-item]:text-gray-200! dark:[&_.ant-select-selection-placeholder]:text-gray-500!"
               options={regions}
               showSearch
               optionFilterProp="label"
@@ -531,17 +521,16 @@ const CustomerInfocomp = () => {
             />
           </div>
 
-          <div className="min-w-0">
-            <label className={LABEL}>
-              <MapPin className="size-3.5" />
-              {t("customerForm.district")} <span className="text-bp-danger">*</span>
+          <div>
+            <label className="flex items-center gap-1.5 text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
+              <MapPin className="w-3.5 h-3.5" />
+              {t("customerForm.district")} *
             </label>
             <Select
-              size="large"
               value={formData.district_id}
               onChange={(value) => handleSelectChange("district_id", value)}
               placeholder={t("placeholder.selectDistrict")}
-              className={SELECT}
+              className="w-full [&_.ant-select-selector]:h-11! [&_.ant-select-selector]:rounded-xl! [&_.ant-select-selector]:border-gray-200! [&_.ant-select-selector]:bg-gray-50! dark:[&_.ant-select-selector]:border-gray-600! dark:[&_.ant-select-selector]:bg-gray-800! [&_.ant-select-selection-item]:leading-[42px]! dark:[&_.ant-select-selection-item]:text-gray-200! dark:[&_.ant-select-selection-placeholder]:text-gray-500!"
               options={formData?.region_id ? specificDistrictsByRegion : []}
               showSearch
               optionFilterProp="label"
@@ -557,8 +546,8 @@ const CustomerInfocomp = () => {
 
         {/* Address */}
         <div>
-          <label className={LABEL}>
-            <Home className="size-3.5" />
+          <label className="flex items-center gap-1.5 text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
+            <Home className="w-3.5 h-3.5" />
             {t("customerForm.address")}
           </label>
           <input
@@ -566,22 +555,22 @@ const CustomerInfocomp = () => {
             value={formData.address}
             onChange={handleChange}
             placeholder={t("placeholder.address")}
-            className={INPUT}
+            className="w-full h-11 px-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
           />
         </div>
       </div>
 
       {/* Order History Panel */}
       {showHistory && selectedCustomerId && (
-        <div className="border-t border-bp-border">
-          <div className="flex flex-col gap-3 px-4 pb-5 pt-[18px] md:px-5">
-            <div className="flex items-center gap-2">
-              <History className="size-[18px] text-bp-brand-ink" />
-              <h3 className="m-0 text-[15px] font-bold text-bp-text">
+        <div className="border-t border-gray-100 dark:border-gray-700/50">
+          <div className="p-5">
+            <div className="flex items-center gap-2 mb-4">
+              <History className="w-5 h-5 text-purple-500" />
+              <h3 className="font-semibold text-gray-800 dark:text-white">
                 Buyurtmalar tarixi
               </h3>
               {historyData?.data?.total_orders > 0 && (
-                <span className="inline-flex h-[22px] items-center rounded-full bg-bp-brand-soft px-2 text-xs font-semibold text-bp-brand-ink bp-num">
+                <span className="text-xs bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 px-2 py-0.5 rounded-full">
                   {historyData.data.total_orders} ta
                 </span>
               )}
@@ -592,44 +581,49 @@ const CustomerInfocomp = () => {
                 <Spin />
               </div>
             ) : orderHistory.length === 0 ? (
-              <p className="m-0 p-5 text-center text-bp-muted">
-                Bu mijozda hali buyurtma yo'q
-              </p>
+              <Empty
+                description={
+                  <span className="text-gray-500 dark:text-gray-400">
+                    Bu mijozda hali buyurtma yo'q
+                  </span>
+                }
+                image={Empty.PRESENTED_IMAGE_SIMPLE}
+              />
             ) : (
-              <div className="grid max-h-80 grid-cols-1 gap-2.5 overflow-y-auto pr-1 md:grid-cols-2 md:gap-3">
+              <div className="space-y-3 max-h-80 overflow-y-auto pr-2">
                 {orderHistory.map((order) => (
                   <div
                     key={order.id}
-                    className="flex flex-col gap-2.5 rounded-bp-in border border-bp-border bg-bp-card-2 p-3.5"
+                    className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl border border-gray-100 dark:border-gray-700/50"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5">
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex items-center gap-2">
                         <span
-                          className={`inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold ${getStatusColor(order.status)}`}
+                          className={`text-xs px-2 py-1 rounded-lg font-medium ${getStatusColor(order.status)}`}
                         >
                           {order.status}
                         </span>
-                        <span className="flex items-center gap-1 whitespace-nowrap text-xs text-bp-faint bp-num">
-                          <Calendar className="size-3" />
+                        <span className="text-xs text-gray-400 dark:text-gray-500 flex items-center gap-1">
+                          <Calendar className="w-3 h-3" />
                           {formatDate(order.created_at)}
                         </span>
                       </div>
-                      <span className="whitespace-nowrap font-bold text-bp-text bp-num">
+                      <span className="font-semibold text-gray-800 dark:text-white">
                         {formatPrice(order.total_price)}
                       </span>
                     </div>
 
-                    <div className="flex flex-col gap-1.5">
+                    <div className="space-y-1.5">
                       {order.items.map((item, idx) => (
                         <div
                           key={idx}
-                          className="flex items-center justify-between gap-2 text-[13px]"
+                          className="flex items-center justify-between text-sm"
                         >
-                          <span className="flex min-w-0 items-center gap-1.5 text-bp-muted">
-                            <Package className="size-3.5 shrink-0 text-bp-faint" />
+                          <span className="text-gray-600 dark:text-gray-300 flex items-center gap-1.5">
+                            <Package className="w-3.5 h-3.5 text-gray-400" />
                             {item.product_name}
                           </span>
-                          <span className="whitespace-nowrap text-bp-faint bp-num">
+                          <span className="text-gray-500 dark:text-gray-400">
                             {item.quantity} dona
                           </span>
                         </div>
@@ -637,8 +631,8 @@ const CustomerInfocomp = () => {
                     </div>
 
                     {role !== "market" && order.market_name && (
-                      <div className="border-t border-bp-border pt-2">
-                        <span className="text-xs text-bp-faint">
+                      <div className="mt-2 pt-2 border-t border-gray-200 dark:border-gray-700">
+                        <span className="text-xs text-gray-400 dark:text-gray-500">
                           Market: {order.market_name}
                         </span>
                       </div>
@@ -650,7 +644,7 @@ const CustomerInfocomp = () => {
           </div>
         </div>
       )}
-    </Card>
+    </div>
   );
 };
 

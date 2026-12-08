@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Tooltip } from "antd";
-import { Plus } from "../../../../shared/ui/icons";
-import { cx } from "../../../../shared/ui/bp";
+import { Plus } from "lucide-react";
 import { DELIVERY_PROVIDERS } from "./registry";
 
 /**
@@ -16,40 +15,41 @@ export const ProvidersTab = () => {
     DELIVERY_PROVIDERS.find((p) => p.slug === active) ?? DELIVERY_PROVIDERS[0];
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Provayder tanlovi — telefonda ustun, har biri to'liq kenglikda */}
-      <div className="flex flex-wrap gap-2 max-md:flex-col">
+    <div className="space-y-4">
+      {/* Provayder tanlovi */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
         {DELIVERY_PROVIDERS.map((p) => {
           const on = p.slug === active;
           return (
             <button
               key={p.slug}
               onClick={() => setActive(p.slug)}
-              className={cx(
-                "bp-focus flex shrink-0 cursor-pointer items-center gap-2.5 rounded-bp-in border-2 py-2 pl-2 pr-3.5 text-left transition-colors max-md:min-h-14",
+              className={`flex shrink-0 items-center gap-2.5 rounded-xl border-2 px-4 py-2.5 text-left transition-all cursor-pointer ${
                 on
-                  ? "border-bp-focus bg-bp-brand-soft shadow-bp-ring"
-                  : "border-bp-border bg-bp-card hover:border-bp-line-hover",
-              )}
+                  ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-900/25 shadow-sm"
+                  : "border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/50 hover:border-indigo-300"
+              }`}
             >
               <span
-                className={cx(
-                  "flex size-9 shrink-0 items-center justify-center rounded-bp-seg [&_svg]:size-[17px]",
-                  on ? "bp-primary" : "bg-bp-sub text-bp-muted",
-                )}
+                className={`flex h-9 w-9 items-center justify-center rounded-lg ${
+                  on
+                    ? "bg-indigo-600 text-white"
+                    : "bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300"
+                }`}
               >
                 {p.icon}
               </span>
-              <span className="flex min-w-0 flex-col">
+              <span>
                 <span
-                  className={cx(
-                    "block text-sm font-bold leading-tight",
-                    on ? "text-bp-brand-ink" : "text-bp-text",
-                  )}
+                  className={`block text-sm font-bold leading-tight ${
+                    on
+                      ? "text-indigo-700 dark:text-indigo-300"
+                      : "text-gray-700 dark:text-gray-200"
+                  }`}
                 >
                   {p.label}
                 </span>
-                <span className="block text-xs leading-tight text-bp-faint">
+                <span className="block text-[11px] text-gray-400 dark:text-gray-500 leading-tight">
                   {p.desc}
                 </span>
               </span>
@@ -66,10 +66,10 @@ export const ProvidersTab = () => {
         <Tooltip title="Yangi yetkazuvchi qo'shish hozircha kod talab qiladi. Kelajakda yangi cargolar Elchi platformasiga ulanadi.">
           <button
             disabled
-            className="flex min-h-14 shrink-0 cursor-not-allowed items-center justify-center gap-2 rounded-bp-in border-2 border-dashed border-bp-border bg-transparent px-3.5 text-bp-faint max-md:min-h-12"
+            className="flex shrink-0 items-center gap-2 rounded-xl border-2 border-dashed border-gray-200 dark:border-gray-700 px-4 py-2.5 text-gray-400 cursor-not-allowed"
           >
-            <Plus className="size-4" />
-            <span className="text-sm font-semibold">Yangi</span>
+            <Plus className="w-4 h-4" />
+            <span className="text-sm font-medium">Yangi</span>
           </button>
         </Tooltip>
       </div>

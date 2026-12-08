@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertTriangle, Camera, Loader2, Video as VideoIcon, X } from "../../ui/icons";
+import { AlertTriangle, Camera, Loader2, Video as VideoIcon, X } from "lucide-react";
 import {
   MAX_FILES,
   MAX_TOTAL_BYTES,
@@ -205,63 +205,59 @@ export default function ProofPicker({
 
   return (
     <div>
-      <div className="mb-2 flex items-center justify-between gap-2 text-xs text-bp-muted">
-        <span>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <span className="text-[11px] text-gray-500 dark:text-gray-400">
           Rasm yoki video — {MAX_FILES} tagacha
         </span>
-        <span className="tabular-nums">
+        <span className="text-[11px] text-gray-500 dark:text-gray-400">
           {items.length}/{MAX_FILES} · {mb(usedBytes)}/{mb(MAX_TOTAL_BYTES)} MB
         </span>
       </div>
 
       {/* Byudjet ko'rsatkichi — kuryer joy qolganini ko'rib tursin */}
       {items.length > 0 && (
-        <div className="mb-2 h-1 overflow-hidden rounded-full bg-bp-border">
+        <div className="mb-2 h-1 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
           <div
             className={`h-full rounded-full transition-all ${
-              budgetPct > 90 ? "bg-bp-danger-fill" : "bg-amber-700 dark:bg-amber-400"
+              budgetPct > 90 ? "bg-red-500" : "bg-amber-500"
             }`}
             style={{ width: `${budgetPct}%` }}
           />
         </div>
       )}
 
-      {/* Tepada joy — o'chirish tugmasi kafel burchagidan chiqib turadi */}
-      <div className="flex flex-wrap gap-3 pt-1">
+      <div className="flex flex-wrap gap-2">
         {items.map((m, idx) => (
           <div
             key={m.preview}
-            className="relative size-20 shrink-0 rounded-bp-seg border border-amber-700 bg-bp-sub dark:border-amber-400/70"
+            className="relative h-20 w-20 overflow-hidden rounded-lg border border-amber-300 bg-black/5 dark:border-amber-700"
           >
             {m.isVideo ? (
               <>
                 <video
                   src={m.preview}
-                  className="h-full w-full rounded-[7px] object-cover"
+                  className="h-full w-full object-cover"
                   muted
                   playsInline
                   preload="metadata"
                 />
-                <VideoIcon className="absolute bottom-1.5 left-1.5 size-3.5 text-white drop-shadow" />
+                <VideoIcon className="absolute bottom-1 left-1 h-3.5 w-3.5 text-white drop-shadow" />
               </>
             ) : (
               <img
                 src={m.preview}
                 alt="isbot"
-                className="h-full w-full rounded-[7px] object-cover"
+                className="h-full w-full object-cover"
               />
             )}
-            {/* Bosish maydoni 36 px, ko'rinadigan doira 26 px */}
             <button
               type="button"
               onClick={() => removeAt(idx)}
               disabled={busy}
-              className="bp-focus group absolute -right-3 -top-3 flex size-9 cursor-pointer items-center justify-center rounded-full text-white disabled:cursor-not-allowed"
+              className="absolute right-0.5 top-0.5 rounded-full bg-black/60 p-0.5 text-white disabled:opacity-40"
               aria-label="O'chirish"
             >
-              <span className="flex size-[26px] items-center justify-center rounded-full border-2 border-bp-card bg-black/75 group-disabled:opacity-40">
-                <X className="size-3" />
-              </span>
+              <X className="h-3 w-3" />
             </button>
           </div>
         ))}
@@ -271,14 +267,14 @@ export default function ProofPicker({
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={busy}
-            className="bp-focus flex size-20 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-bp-seg border-2 border-dashed border-amber-700 text-amber-800 transition-colors hover:bg-amber-100 disabled:cursor-wait disabled:opacity-60 disabled:hover:bg-transparent dark:border-amber-400/70 dark:text-amber-300 dark:hover:bg-amber-500/15"
+            className="flex h-20 w-20 flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-amber-400 text-amber-600 disabled:opacity-40 dark:border-amber-700 dark:text-amber-400"
           >
             {busy ? (
-              <Loader2 className="size-5 animate-spin" />
+              <Loader2 className="h-5 w-5 animate-spin" />
             ) : (
               <>
-                <Camera className="size-5" />
-                <span className="text-xs font-semibold">Rasm/video</span>
+                <Camera className="h-5 w-5" />
+                <span className="text-[10px]">Rasm/video</span>
               </>
             )}
           </button>
@@ -298,15 +294,15 @@ export default function ProofPicker({
       />
 
       {error && (
-        <div className="mt-2 flex items-start gap-1.5 rounded-bp-seg bg-bp-bad-soft px-2.5 py-2 text-xs leading-[1.4] text-bp-bad">
-          <AlertTriangle className="mt-px size-3.5 shrink-0" />
+        <div className="mt-2 flex items-start gap-1.5 rounded-lg bg-red-50 px-2.5 py-1.5 text-[11px] text-red-700 dark:bg-red-900/20 dark:text-red-300">
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {dupCount > 1 && (
-        <div className="mt-2 flex items-start gap-1.5 rounded-bp-seg bg-bp-bad-soft px-2.5 py-2 text-xs leading-[1.4] text-bp-bad">
-          <AlertTriangle className="mt-px size-3.5 shrink-0" />
+        <div className="mt-2 flex items-start gap-1.5 rounded-lg bg-red-50 px-2.5 py-1.5 text-[11px] text-red-700 dark:bg-red-900/20 dark:text-red-300">
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>
             Bu fayl bugun boshqa so'rovlarda ham ishlatilgan — market buni
             ko'radi.
@@ -314,7 +310,7 @@ export default function ProofPicker({
         </div>
       )}
 
-      <p className="mt-2 text-xs leading-[1.45] text-bp-muted">
+      <p className="mt-2 text-[11px] leading-snug text-gray-500 dark:text-gray-400">
         Rasm telefoningizda, video esa serverda <b>avtomatik siqiladi</b>.
         Bitta video {mb(MAX_VIDEO_BYTES)} MB gacha (~40 soniya).
       </p>

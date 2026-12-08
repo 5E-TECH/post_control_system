@@ -13,9 +13,8 @@ import {
   Search,
   Minus,
   ShoppingBag,
-} from "../../../../shared/ui/icons";
+} from "lucide-react";
 import { Select, Empty } from "antd";
-import { Card, IconTile } from "../../../../shared/ui/bp";
 
 export interface IOrderItems {
   product_id: string | undefined;
@@ -179,17 +178,19 @@ const OrderItems = () => {
   );
 
   return (
-    <Card className="overflow-hidden">
+    <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden">
       {/* Header */}
-      <div className="border-b border-bp-border px-4 py-4 md:px-5">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <IconTile icon={<ShoppingBag />} tone="gradient" />
-            <div className="min-w-0">
-              <h2 className="m-0 text-base font-bold tracking-[-0.02em] text-bp-text">
+      <div className="p-4 sm:p-5 border-b border-gray-100 dark:border-gray-700/50">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg">
+              <ShoppingBag className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <h2 className="text-base font-semibold text-gray-800 dark:text-white">
                 {t("orderItems.title")}
               </h2>
-              <p className="m-0 text-xs text-bp-muted">
+              <p className="text-xs text-gray-500 dark:text-gray-400">
                 {formDataList.length > 0
                   ? `${formDataList.length} xil mahsulot, ${totalItems} dona`
                   : "Mahsulot qo'shing"}
@@ -197,9 +198,9 @@ const OrderItems = () => {
             </div>
           </div>
           {formDataList.length > 0 && (
-            <div className="inline-flex h-[30px] shrink-0 items-center gap-1 rounded-full bg-bp-brand-soft px-3 text-bp-brand-ink">
-              <Package className="size-3.5" />
-              <span className="whitespace-nowrap text-xs font-semibold bp-num">
+            <div className="flex items-center gap-2 px-3 py-1.5 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
+              <Package className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+              <span className="text-sm font-medium text-purple-600 dark:text-purple-400">
                 {totalItems} dona
               </span>
             </div>
@@ -208,10 +209,10 @@ const OrderItems = () => {
       </div>
 
       {/* Product Search/Add */}
-      <div className="border-b border-bp-border bg-bp-strip px-4 py-4 md:px-5">
+      <div className="p-4 sm:p-5 border-b border-gray-100 dark:border-gray-700/50 bg-gray-50 dark:bg-gray-800/30">
         <div className="relative">
-          <div className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2">
-            <Search className="size-[18px] text-bp-faint" />
+          <div className="absolute left-3 top-1/2 -translate-y-1/2 z-10 pointer-events-none">
+            <Search className="w-5 h-5 text-gray-400" />
           </div>
           <Select
             showSearch
@@ -220,7 +221,7 @@ const OrderItems = () => {
             onDropdownVisibleChange={setIsSelectOpen}
             value={undefined}
             placeholder={t("orderItems.selectProduct")}
-            className="h-12! w-full max-md:text-base! [&_.ant-select-selection-search-input]:h-full! max-md:[&_.ant-select-selection-search-input]:text-base! [&_.ant-select-selector]:rounded-bp-ctl! [&_.ant-select-selector]:pl-10!"
+            className="w-full h-12 [&_.ant-select-selector]:pl-10! [&_.ant-select-selector]:rounded-xl! [&_.ant-select-selector]:border-gray-200! dark:[&_.ant-select-selector]:border-gray-600! dark:[&_.ant-select-selector]:bg-gray-800! [&_.ant-select-selection-placeholder]:text-gray-400!"
             onSearch={debouncedSearch}
             onChange={handleAddProduct}
             filterOption={false}
@@ -231,7 +232,7 @@ const OrderItems = () => {
               />
             }
             dropdownRender={(menu) => (
-              <div className="bg-bp-card">{menu}</div>
+              <div className="dark:bg-[#2A263D]">{menu}</div>
             )}
           >
             {filteredProducts.map((product: any) => {
@@ -246,23 +247,23 @@ const OrderItems = () => {
                     <img
                       src={product.image_url || DEFAULT_PRODUCT_IMAGE}
                       alt={product.name}
-                      className="size-10 shrink-0 rounded-bp-ctl bg-bp-sub object-cover"
+                      className="w-10 h-10 object-cover rounded-lg bg-gray-100 dark:bg-gray-700"
                       onError={(e) => {
                         (e.target as HTMLImageElement).src = DEFAULT_PRODUCT_IMAGE;
                       }}
                     />
-                    <div className="min-w-0 flex-1">
-                      <p className="m-0 truncate font-semibold text-bp-text">
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-gray-800 dark:text-white truncate">
                         {product.name}
                       </p>
                       {isSelected && (
-                        <p className="m-0 whitespace-normal text-xs text-bp-brand-ink">
+                        <p className="text-xs text-purple-600 dark:text-purple-400">
                           Allaqachon qo'shilgan (yana qo'shish mumkin)
                         </p>
                       )}
                     </div>
                     {isSelected && (
-                      <div className="size-2 shrink-0 rounded-full bg-bp-focus"></div>
+                      <div className="w-2 h-2 rounded-full bg-purple-500"></div>
                     )}
                   </div>
                 </Select.Option>
@@ -273,68 +274,68 @@ const OrderItems = () => {
       </div>
 
       {/* Items List */}
-      <div className="px-4 pb-5 pt-4 md:px-5">
+      <div className="p-4 sm:p-5">
         {formDataList.length === 0 ? (
-          <div className="flex flex-col items-center gap-1 py-6 text-center">
-            <div className="mb-2 flex size-14 items-center justify-center rounded-[10px] bg-bp-sub text-bp-faint">
-              <Package className="size-[26px]" />
+          <div className="py-8 text-center">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
+              <Package className="w-8 h-8 text-gray-400" />
             </div>
-            <p className="m-0 text-sm text-bp-muted">
+            <p className="text-gray-500 dark:text-gray-400 text-sm">
               Hali mahsulot qo'shilmagan
             </p>
-            <p className="m-0 text-xs text-bp-faint">
+            <p className="text-gray-400 dark:text-gray-500 text-xs mt-1">
               Yuqoridagi qidiruv orqali mahsulot qo'shing
             </p>
           </div>
         ) : (
-          <div className="flex flex-col gap-2.5">
+          <div className="space-y-3">
             {formDataList.map((item, index) => (
               <div
                 key={`${item.product_id}-${index}`}
-                className="rounded-bp-in border border-bp-border bg-bp-card-2 px-3 py-2.5 transition-colors"
+                className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-xl group hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
               >
                 {/* Mobile Layout */}
-                <div className="flex flex-col gap-2.5 md:hidden">
+                <div className="flex flex-col sm:hidden gap-3">
                   {/* Top row: Image + Name + Delete */}
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-start gap-3">
                     <img
                       src={item.product_image || DEFAULT_PRODUCT_IMAGE}
                       alt={item.product_name}
-                      className="size-12 shrink-0 rounded-bp-in bg-bp-sub object-cover"
+                      className="w-12 h-12 object-cover rounded-xl flex-shrink-0 bg-gray-200 dark:bg-gray-700"
                       onError={(e) => {
                         (e.target as HTMLImageElement).src = DEFAULT_PRODUCT_IMAGE;
                       }}
                     />
-                    <div className="min-w-0 flex-1">
-                      <p className="m-0 font-semibold leading-tight text-bp-text" title={item.product_name}>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-gray-800 dark:text-white text-sm leading-tight" title={item.product_name}>
                         {item.product_name || "Noma'lum mahsulot"}
                       </p>
-                      <p className="m-0 mt-0.5 text-xs text-bp-muted">
+                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                         {t("orderItems.item")} #{index + 1}
                       </p>
                     </div>
                     <button
                       onClick={() => removeItem(index)}
-                      className="bp-focus flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl bg-bp-bad-soft text-bp-danger"
+                      className="w-8 h-8 rounded-lg flex items-center justify-center bg-red-50 dark:bg-red-900/20 text-red-500 dark:text-red-400 flex-shrink-0 cursor-pointer"
                     >
-                      <Trash2 className="size-[18px]" />
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
 
                   {/* Bottom row: Quantity Controls */}
-                  <div className="flex items-center justify-end gap-1.5">
+                  <div className="flex items-center justify-end gap-1">
                     <button
                       onClick={() =>
                         handleQuantityChange(index, Number(item.quantity) - 1)
                       }
                       disabled={Number(item.quantity) <= 1}
-                      className={`bp-focus flex size-11 items-center justify-center rounded-bp-ctl transition-colors ${
+                      className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all ${
                         Number(item.quantity) <= 1
-                          ? "cursor-not-allowed bg-bp-sub text-bp-dis-fg"
-                          : "cursor-pointer bg-bp-sub text-bp-text hover:bg-bp-dis-bg"
+                          ? "bg-gray-100 dark:bg-gray-700 text-gray-300 dark:text-gray-600 cursor-not-allowed"
+                          : "bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 cursor-pointer"
                       }`}
                     >
-                      <Minus className="size-[18px]" />
+                      <Minus className="w-4 h-4" />
                     </button>
 
                     <input
@@ -344,7 +345,7 @@ const OrderItems = () => {
                         const val = parseInt(e.target.value) || 1;
                         handleQuantityChange(index, val);
                       }}
-                      className="h-11 w-14 rounded-bp-ctl border border-bp-line bg-bp-card text-center text-base font-bold text-bp-text outline-none transition bp-num focus:border-bp-focus focus:shadow-bp-ring"
+                      className="w-14 h-9 text-center text-sm font-semibold bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
                       min={1}
                       max={99}
                     />
@@ -354,35 +355,35 @@ const OrderItems = () => {
                         handleQuantityChange(index, Number(item.quantity) + 1)
                       }
                       disabled={Number(item.quantity) >= 99}
-                      className={`bp-focus flex size-11 items-center justify-center rounded-bp-ctl transition-colors ${
+                      className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all ${
                         Number(item.quantity) >= 99
-                          ? "cursor-not-allowed bg-bp-sub text-bp-dis-fg"
-                          : "cursor-pointer bg-bp-brand-soft text-bp-brand-ink hover:bg-bp-brand-press"
+                          ? "bg-gray-100 dark:bg-gray-700 text-gray-300 dark:text-gray-600 cursor-not-allowed"
+                          : "bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 hover:bg-purple-200 dark:hover:bg-purple-900/50 cursor-pointer"
                       }`}
                     >
-                      <Plus className="size-[18px]" />
+                      <Plus className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
 
                 {/* Desktop Layout */}
-                <div className="hidden items-center gap-3 md:flex">
+                <div className="hidden sm:flex items-center gap-3">
                   {/* Product Image */}
                   <img
                     src={item.product_image || DEFAULT_PRODUCT_IMAGE}
                     alt={item.product_name}
-                    className="size-14 shrink-0 rounded-bp-in bg-bp-sub object-cover"
+                    className="w-14 h-14 object-cover rounded-xl flex-shrink-0 bg-gray-200 dark:bg-gray-700"
                     onError={(e) => {
                       (e.target as HTMLImageElement).src = DEFAULT_PRODUCT_IMAGE;
                     }}
                   />
 
                   {/* Product Info */}
-                  <div className="min-w-0 flex-1">
-                    <p className="m-0 truncate font-semibold text-bp-text">
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-gray-800 dark:text-white truncate">
                       {item.product_name || "Noma'lum mahsulot"}
                     </p>
-                    <p className="m-0 mt-0.5 text-xs text-bp-muted">
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                       {t("orderItems.item")} #{index + 1}
                     </p>
                   </div>
@@ -394,13 +395,13 @@ const OrderItems = () => {
                         handleQuantityChange(index, Number(item.quantity) - 1)
                       }
                       disabled={Number(item.quantity) <= 1}
-                      className={`bp-focus flex size-8 items-center justify-center rounded-bp-ctl transition-colors ${
+                      className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${
                         Number(item.quantity) <= 1
-                          ? "cursor-not-allowed bg-bp-sub text-bp-dis-fg"
-                          : "cursor-pointer bg-bp-sub text-bp-text hover:bg-bp-dis-bg"
+                          ? "bg-gray-100 dark:bg-gray-700 text-gray-300 dark:text-gray-600 cursor-not-allowed"
+                          : "bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 cursor-pointer"
                       }`}
                     >
-                      <Minus className="size-4" />
+                      <Minus className="w-4 h-4" />
                     </button>
 
                     <input
@@ -410,7 +411,7 @@ const OrderItems = () => {
                         const val = parseInt(e.target.value) || 1;
                         handleQuantityChange(index, val);
                       }}
-                      className="h-8 w-12 rounded-bp-ctl border border-bp-line bg-bp-card text-center text-sm font-bold text-bp-text outline-none transition bp-num focus:border-bp-focus focus:shadow-bp-ring"
+                      className="w-12 h-8 text-center text-sm font-semibold bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
                       min={1}
                       max={99}
                     />
@@ -420,22 +421,22 @@ const OrderItems = () => {
                         handleQuantityChange(index, Number(item.quantity) + 1)
                       }
                       disabled={Number(item.quantity) >= 99}
-                      className={`bp-focus flex size-8 items-center justify-center rounded-bp-ctl transition-colors ${
+                      className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${
                         Number(item.quantity) >= 99
-                          ? "cursor-not-allowed bg-bp-sub text-bp-dis-fg"
-                          : "cursor-pointer bg-bp-brand-soft text-bp-brand-ink hover:bg-bp-brand-press"
+                          ? "bg-gray-100 dark:bg-gray-700 text-gray-300 dark:text-gray-600 cursor-not-allowed"
+                          : "bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 hover:bg-purple-200 dark:hover:bg-purple-900/50 cursor-pointer"
                       }`}
                     >
-                      <Plus className="size-4" />
+                      <Plus className="w-4 h-4" />
                     </button>
                   </div>
 
                   {/* Delete Button */}
                   <button
                     onClick={() => removeItem(index)}
-                    className="bp-focus flex size-8 cursor-pointer items-center justify-center rounded-bp-ctl bg-bp-bad-soft text-bp-danger transition-colors hover:bg-bp-danger-soft-hover"
+                    className="w-8 h-8 rounded-lg flex items-center justify-center bg-red-50 dark:bg-red-900/20 text-red-500 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 transition-all opacity-0 group-hover:opacity-100 cursor-pointer"
                   >
-                    <Trash2 className="size-4" />
+                    <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
               </div>
@@ -447,14 +448,14 @@ const OrderItems = () => {
         {formDataList.length > 0 && (
           <button
             onClick={() => setIsSelectOpen(true)}
-            className="bp-focus mt-2.5 flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-bp-ctl border-[1.5px] border-dashed border-bp-border text-sm font-semibold text-bp-muted transition-colors hover:border-bp-focus hover:text-bp-brand-ink max-md:h-12"
+            className="mt-4 w-full h-11 rounded-xl border-2 border-dashed border-gray-200 dark:border-gray-700 flex items-center justify-center gap-2 text-sm font-medium text-gray-500 dark:text-gray-400 hover:border-purple-300 dark:hover:border-purple-700 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/10 transition-all cursor-pointer"
           >
-            <Plus className="size-4" />
+            <Plus className="w-4 h-4" />
             {t("orderItems.addAnotherItem")}
           </button>
         )}
       </div>
-    </Card>
+    </div>
   );
 };
 

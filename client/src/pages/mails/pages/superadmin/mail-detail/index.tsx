@@ -1,50 +1,49 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { Check, Printer, Trash2, ArrowLeft, Search, Package, Home, MapPin, Phone, User, Store, Calendar, Send, Loader2, CheckCircle, XCircle, RefreshCw, ChevronDown, Globe, FileText, AlertTriangle, Repeat, Truck } from "../../../../../shared/ui/icons";
-import { Button, TONE_SOFT, cx } from "../../../../../shared/ui/bp";
+import { Check, Printer, Trash2, ArrowLeft, Search, Package, Home, MapPin, Phone, User, Store, Calendar, Send, Loader2, CheckCircle, XCircle, RefreshCw, ChevronDown, Globe, FileText, AlertTriangle, Repeat, Truck } from "lucide-react";
 
 // Skeleton Loading Component
 const SkeletonCard = () => (
-  <div className="animate-pulse rounded-bp-in border border-bp-border bg-bp-card-2 p-3 md:px-3.5">
-    <div className="flex items-center gap-3.5">
-      <div className="size-5 shrink-0 rounded-md bg-bp-skel" />
-      <div className="grid flex-1 grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <div className="h-4 w-28 rounded bg-bp-skel" />
-        <div className="h-4 w-20 rounded bg-bp-skel" />
-        <div className="h-4 w-20 rounded bg-bp-skel" />
-        <div className="h-4 w-16 rounded bg-bp-skel" />
-        <div className="h-6 w-24 rounded-bp-pill bg-bp-skel" />
-        <div className="h-4 w-20 rounded bg-bp-skel" />
+  <div className="bg-gray-50 dark:bg-[#3A3650] rounded-xl p-3 sm:p-4 animate-pulse">
+    <div className="flex items-center gap-4">
+      <div className="w-5 h-5 bg-gray-200 dark:bg-gray-600 rounded" />
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 lg:gap-4 flex-1">
+        <div className="h-4 bg-gray-200 dark:bg-gray-600 rounded w-24" />
+        <div className="h-4 bg-gray-200 dark:bg-gray-600 rounded w-28" />
+        <div className="h-4 bg-gray-200 dark:bg-gray-600 rounded w-20" />
+        <div className="h-4 bg-gray-200 dark:bg-gray-600 rounded w-16" />
+        <div className="h-4 bg-gray-200 dark:bg-gray-600 rounded w-20" />
+        <div className="h-6 bg-gray-200 dark:bg-gray-600 rounded w-24" />
+        <div className="h-4 bg-gray-200 dark:bg-gray-600 rounded w-20" />
       </div>
     </div>
   </div>
 );
 
 const MailDetailSkeleton = () => (
-  <div className="w-full text-bp-text">
-    <div className="flex flex-col gap-4 px-4 pb-6 pt-[18px] sm:px-7 sm:pb-8 sm:pt-6 md:gap-5">
+  <div className="h-full flex flex-col overflow-hidden">
+    <div className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col flex-1 overflow-hidden">
       {/* Header Skeleton */}
-      <div className="flex flex-col gap-4 md:gap-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="size-10 shrink-0 animate-pulse rounded-bp-ctl bg-bp-skel" />
-            <div className="size-11 shrink-0 animate-pulse rounded-[10px] bg-bp-skel" />
-            <div className="flex flex-col gap-2">
-              <div className="h-6 w-48 animate-pulse rounded bg-bp-skel" />
-              <div className="h-4 w-32 animate-pulse rounded bg-bp-skel" />
+      <div className="mb-4 flex-shrink-0">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="w-10 h-10 rounded-xl bg-gray-200 dark:bg-gray-700 animate-pulse" />
+            <div>
+              <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded w-48 animate-pulse" />
+              <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-32 mt-2 animate-pulse" />
             </div>
           </div>
-          <div className="h-12 w-full animate-pulse rounded-bp-ctl bg-bp-skel md:h-10 md:w-[280px]" />
+          <div className="w-full sm:w-72 h-11 bg-gray-200 dark:bg-gray-700 rounded-xl animate-pulse" />
         </div>
 
         {/* Stats Cards Skeleton */}
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3 lg:grid-cols-[repeat(auto-fit,minmax(240px,1fr))] lg:gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-4">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="rounded-bp-card border border-bp-border bg-bp-card p-3.5 shadow-bp-card lg:px-[18px] lg:py-4">
-              <div className="flex items-center gap-3 lg:gap-3.5">
-                <div className="size-11 shrink-0 animate-pulse rounded-[10px] bg-bp-skel" />
-                <div className="flex flex-col gap-1.5">
-                  <div className="h-3 w-16 animate-pulse rounded bg-bp-skel" />
-                  <div className="h-5 w-12 animate-pulse rounded bg-bp-skel" />
+            <div key={i} className="bg-white dark:bg-[#2A263D] rounded-xl p-3 sm:p-4 shadow-sm border border-gray-100 dark:border-gray-700/50">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-gray-200 dark:bg-gray-700 animate-pulse" />
+                <div>
+                  <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-16 animate-pulse" />
+                  <div className="h-5 bg-gray-200 dark:bg-gray-700 rounded w-12 mt-1 animate-pulse" />
                 </div>
               </div>
             </div>
@@ -53,12 +52,12 @@ const MailDetailSkeleton = () => (
       </div>
 
       {/* Content Skeleton */}
-      <div className="flex flex-col rounded-bp-card border border-bp-border bg-bp-card shadow-bp-card">
-        <div className="flex items-center gap-3 border-b border-bp-border px-4 py-4 md:px-5">
-          <div className="size-5 animate-pulse rounded-md bg-bp-skel" />
-          <div className="h-4 w-32 animate-pulse rounded bg-bp-skel" />
+      <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden flex flex-col flex-1">
+        <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-700/50 flex items-center gap-3 flex-shrink-0">
+          <div className="w-5 h-5 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+          <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-32 animate-pulse" />
         </div>
-        <div className="flex flex-col gap-2 p-3 md:px-4 md:py-3.5">
+        <div className="p-3 sm:p-4 space-y-3 overflow-y-auto flex-1">
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <SkeletonCard key={i} />
           ))}
@@ -762,43 +761,43 @@ const MailDetail = () => {
   }
 
   return (
-    <div className="w-full text-bp-text">
-      <div className="flex flex-col gap-4 px-4 pb-6 pt-[18px] sm:px-7 sm:pb-8 sm:pt-6 md:gap-5">
+    <div className="h-full flex flex-col overflow-hidden">
+      <div className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col flex-1 overflow-hidden">
         {/* Header */}
-        <div className="flex flex-col gap-4 md:gap-5">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex min-w-0 items-center gap-3">
+        <div className="mb-4 flex-shrink-0">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex items-center gap-3 sm:gap-4">
               <button
                 onClick={() => navigate(-1)}
-                className="bp-focus flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl border border-bp-line bg-bp-card text-bp-muted transition-colors hover:border-bp-line-hover hover:text-bp-text max-md:size-11"
+                className="w-10 h-10 rounded-xl bg-white dark:bg-[#2A263D] border border-gray-200 dark:border-gray-700 flex items-center justify-center hover:bg-gray-50 dark:hover:bg-[#3A3650] transition-colors flex-shrink-0"
               >
-                <ArrowLeft className="size-[18px]" />
+                <ArrowLeft className="w-5 h-5 text-gray-600 dark:text-gray-300" />
               </button>
-              <div className="bp-primary flex size-11 shrink-0 items-center justify-center rounded-[10px]">
-                <MapPin className="size-[22px]" />
-              </div>
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <h1 className="m-0 truncate text-[22px] font-bold leading-tight tracking-[-0.02em] text-bp-text">
+              <div className="min-w-0">
+                <h1 className="text-lg sm:text-2xl font-bold text-gray-800 dark:text-white flex items-center gap-2 sm:gap-3">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg flex-shrink-0">
+                    <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                  </div>
                   <span className="truncate">
                     {titleRegion ? `${titleRegion} ${t("buyurtmalari")}` : t("buyurtmalari")}
                   </span>
                 </h1>
-                <p className="bp-num m-0 text-[13px] text-bp-muted">
+                <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1 ml-10 sm:ml-13">
                   {filteredPostData?.length || 0} ta buyurtma mavjud
                 </p>
               </div>
             </div>
 
-            <div className="flex w-full flex-wrap items-center gap-2.5 md:w-auto">
+            <div className="flex items-center gap-3">
               {/* Search */}
-              <div className="relative w-full md:w-[280px]">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-bp-faint" />
+              <div className="relative w-full sm:w-72">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={handleSearchChange}
                   placeholder="Ism yoki telefon raqam..."
-                  className="h-12 w-full rounded-bp-ctl border border-bp-line bg-bp-card pl-10 pr-3.5 text-base text-bp-text outline-none transition placeholder:text-bp-faint hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring md:h-10 md:text-sm"
+                  className="w-full h-11 pl-10 pr-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#2A263D] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
                 />
               </div>
 
@@ -806,9 +805,9 @@ const MailDetail = () => {
               {hideSend && role === "superadmin" && (
                 <button
                   onClick={handleOpenReassign}
-                  className="bp-focus inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-bp-ctl border border-amber-600 bg-bp-card px-4 text-sm font-semibold text-amber-600 transition-colors hover:bg-amber-50 dark:border-amber-300 dark:text-amber-300 dark:hover:bg-amber-500/10 md:h-10"
+                  className="h-11 px-4 rounded-xl flex items-center gap-2 text-sm font-medium border border-amber-500 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-all cursor-pointer whitespace-nowrap"
                 >
-                  <Repeat className="size-4" />
+                  <Repeat className="w-4 h-4" />
                   <span className="hidden sm:inline">Kuryerni o'zgartirish</span>
                 </button>
               )}
@@ -823,37 +822,37 @@ const MailDetail = () => {
                       }
                     }}
                     disabled={isPrintDisabled || selectedIds.length === 0}
-                    className={`bp-focus inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-bp-ctl border px-4 text-sm font-semibold transition-colors md:h-10 ${
+                    className={`h-11 px-4 rounded-xl flex items-center gap-2 text-sm font-medium border transition-all whitespace-nowrap ${
                       isPrintDisabled || selectedIds.length === 0
-                        ? "cursor-not-allowed border-bp-border bg-bp-dis-bg text-bp-dis-fg"
-                        : "cursor-pointer border-bp-focus bg-bp-card text-bp-brand-ink hover:bg-bp-brand-soft"
+                        ? "opacity-50 cursor-not-allowed border-gray-300 text-gray-400 dark:border-gray-600 dark:text-gray-500"
+                        : "border-purple-500 text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-900/20 cursor-pointer"
                     }`}
                   >
-                    <Printer className="size-4" />
+                    <Printer className="w-4 h-4" />
                     {isPrintDisabled ? "Kutayapti..." : `Chop etish (${selectedIds.length})`}
-                    <ChevronDown className={`size-3.5 transition-transform ${bulkPrintDropdownOpen ? "rotate-180" : ""}`} />
+                    <ChevronDown className={`w-3.5 h-3.5 transition-transform ${bulkPrintDropdownOpen ? "rotate-180" : ""}`} />
                   </button>
                   {bulkPrintDropdownOpen && (
-                    <div className="absolute right-0 top-full z-50 mt-1.5 flex w-60 flex-col gap-0.5 rounded-bp-in border border-bp-line bg-bp-card p-1.5 shadow-bp-pop max-md:left-0 max-md:right-auto">
+                    <div className="absolute right-0 mt-1 w-56 bg-white dark:bg-[#2A263D] rounded-xl border border-gray-200 dark:border-gray-700 shadow-xl z-50 overflow-hidden">
                       <button
                         onClick={() => handleBrowserPrint(selectedIds)}
-                        className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-bp-seg px-3 py-2.5 text-left text-sm text-bp-text transition-colors hover:bg-bp-sub"
+                        className="w-full px-4 py-3 text-left text-sm flex items-center gap-3 hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors cursor-pointer"
                       >
-                        <Globe className="size-4 shrink-0 text-blue-600 dark:text-blue-300" />
-                        <div className="flex flex-col">
-                          <p className="m-0 font-semibold text-bp-text">Brauzer orqali</p>
-                          <p className="m-0 text-xs text-bp-faint">Istalgan printer</p>
+                        <Globe className="w-4 h-4 text-blue-500" />
+                        <div>
+                          <p className="font-medium text-gray-800 dark:text-white">Brauzer orqali</p>
+                          <p className="text-xs text-gray-400">Istalgan printer</p>
                         </div>
                       </button>
-                      <div className="mx-1.5 my-0.5 h-px bg-bp-border" />
+                      <div className="border-t border-gray-100 dark:border-gray-700" />
                       <button
                         onClick={() => handleThermalPdf(selectedIds)}
-                        className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-bp-seg px-3 py-2.5 text-left text-sm text-bp-text transition-colors hover:bg-bp-sub"
+                        className="w-full px-4 py-3 text-left text-sm flex items-center gap-3 hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors cursor-pointer"
                       >
-                        <FileText className="size-4 shrink-0 text-red-600 dark:text-red-300" />
-                        <div className="flex flex-col">
-                          <p className="m-0 font-semibold text-bp-text">PDF (100x60mm)</p>
-                          <p className="m-0 text-xs text-bp-faint">Termal printer uchun</p>
+                        <FileText className="w-4 h-4 text-red-500" />
+                        <div>
+                          <p className="font-medium text-gray-800 dark:text-white">PDF (100x60mm)</p>
+                          <p className="text-xs text-gray-400">Termal printer uchun</p>
                         </div>
                       </button>
                     </div>
@@ -864,31 +863,31 @@ const MailDetail = () => {
           </div>
 
           {/* Stats Cards */}
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3 lg:grid-cols-[repeat(auto-fit,minmax(240px,1fr))] lg:gap-4">
+          <div className={`grid gap-3 sm:gap-4 mt-4 ${!hideSend ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-1 sm:grid-cols-2"}`}>
             {!hideSend && (
-              <div className={`rounded-bp-card border bg-bp-card p-3.5 shadow-bp-card lg:px-[18px] lg:py-4 ${
+              <div className={`bg-white dark:bg-[#2A263D] rounded-xl p-3 sm:p-4 shadow-sm border ${
                 selectedIds.length === postData?.length
-                  ? "border-green-600 dark:border-green-300"
-                  : "border-red-600 dark:border-red-300"
+                  ? "border-emerald-500"
+                  : "border-red-400"
               }`}>
-                <div className="flex items-center gap-3 lg:gap-3.5">
-                  <div className={`flex size-11 shrink-0 items-center justify-center rounded-[10px] ${
+                <div className="flex items-center gap-3">
+                  <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
                     selectedIds.length === postData?.length
-                      ? TONE_SOFT.green
-                      : TONE_SOFT.red
+                      ? "bg-emerald-100 dark:bg-emerald-900/30"
+                      : "bg-red-100 dark:bg-red-900/30"
                   }`}>
-                    <Package className={`size-5 ${
+                    <Package className={`w-5 h-5 ${
                       selectedIds.length === postData?.length
-                        ? "text-green-600 dark:text-green-300"
-                        : "text-red-600 dark:text-red-300"
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-red-600 dark:text-red-400"
                     }`} />
                   </div>
-                  <div className="flex min-w-0 flex-col gap-0.5">
-                    <p className="m-0 text-[13px] text-bp-muted">Tanlangan</p>
-                    <p className={`bp-num m-0 text-[22px] font-bold leading-tight tracking-[-0.01em] ${
+                  <div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">Tanlangan</p>
+                    <p className={`text-lg font-bold ${
                       selectedIds.length === postData?.length
-                        ? "text-green-600 dark:text-green-300"
-                        : "text-red-600 dark:text-red-300"
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-red-600 dark:text-red-400"
                     }`}>
                       {selectedIds.length} / {postData?.length}
                     </p>
@@ -897,36 +896,34 @@ const MailDetail = () => {
               </div>
             )}
 
-            <div className="rounded-bp-card border border-bp-border bg-bp-card p-3.5 shadow-bp-card lg:px-[18px] lg:py-4">
-              <div className="flex items-center gap-3 lg:gap-3.5">
-                <div className={`flex size-11 shrink-0 items-center justify-center rounded-[10px] ${TONE_SOFT.blue}`}>
-                  <Home className="size-5" />
+            <div className="bg-white dark:bg-[#2A263D] rounded-xl p-3 sm:p-4 shadow-sm border border-gray-100 dark:border-gray-700/50">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                  <Home className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                 </div>
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <p className="m-0 text-[13px] text-bp-muted">{t("uygacha")}</p>
-                  <p className="bp-num m-0 text-[22px] font-bold leading-tight tracking-[-0.01em] text-bp-text">
-                    {data?.data?.homeOrders?.homeOrders ?? 0}{" "}
-                    <span className="text-[13px] font-medium tracking-normal text-bp-muted">ta</span>
+                <div>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">{t("uygacha")}</p>
+                  <p className="text-lg font-bold text-gray-800 dark:text-white">
+                    {data?.data?.homeOrders?.homeOrders ?? 0} ta
                   </p>
-                  <p className="bp-num m-0 text-xs text-bp-muted">
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
                     {Number(data?.data?.homeOrders?.homeOrdersTotalPrice || 0).toLocaleString("uz-UZ")} so'm
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="rounded-bp-card border border-bp-border bg-bp-card p-3.5 shadow-bp-card lg:px-[18px] lg:py-4">
-              <div className="flex items-center gap-3 lg:gap-3.5">
-                <div className={`flex size-11 shrink-0 items-center justify-center rounded-[10px] ${TONE_SOFT.violet}`}>
-                  <MapPin className="size-5" />
+            <div className="bg-white dark:bg-[#2A263D] rounded-xl p-3 sm:p-4 shadow-sm border border-gray-100 dark:border-gray-700/50">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+                  <MapPin className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                 </div>
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <p className="m-0 text-[13px] text-bp-muted">{t("markazgacha")}</p>
-                  <p className="bp-num m-0 text-[22px] font-bold leading-tight tracking-[-0.01em] text-bp-text">
-                    {data?.data?.centerOrders?.centerOrders ?? 0}{" "}
-                    <span className="text-[13px] font-medium tracking-normal text-bp-muted">ta</span>
+                <div>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">{t("markazgacha")}</p>
+                  <p className="text-lg font-bold text-gray-800 dark:text-white">
+                    {data?.data?.centerOrders?.centerOrders ?? 0} ta
                   </p>
-                  <p className="bp-num m-0 text-xs text-bp-muted">
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
                     {Number(data?.data?.centerOrders?.centerOrdersTotalPrice || 0).toLocaleString("uz-UZ")} so'm
                   </p>
                 </div>
@@ -937,21 +934,21 @@ const MailDetail = () => {
 
         {/* Takroriy telefon raqamlar haqida ogohlantirish */}
         {duplicateInfo.groups.length > 0 && (
-          <div className="flex flex-col gap-2 rounded-bp-card border border-amber-600 bg-bp-warn-soft px-4 py-3.5 text-bp-warn dark:border-amber-300 md:px-[18px]">
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="size-[18px] shrink-0" />
+          <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 rounded-xl p-3 sm:p-4 space-y-2">
+            <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400">
+              <AlertTriangle className="w-5 h-5 flex-shrink-0" />
               <span className="text-sm font-semibold">
                 Takroriy telefon raqamlar aniqlandi ({duplicateInfo.groups.length} ta raqam)
               </span>
             </div>
-            <div className="ml-[26px] flex flex-col gap-1.5">
+            <div className="space-y-1.5 ml-7">
               {duplicateInfo.groups.map((group, idx) => {
                 const uniqueNames = [...new Set(group.orders.map((o: any) => o?.customer?.name).filter(Boolean))];
                 return (
-                  <div key={idx} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
-                    <Phone className="size-3.5 shrink-0" />
-                    <span className="bp-num whitespace-nowrap font-bold">{group.phone}</span>
-                    <span>
+                  <div key={idx} className="flex items-center gap-2 text-sm">
+                    <Phone className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
+                    <span className="font-medium text-amber-800 dark:text-amber-300">{group.phone}</span>
+                    <span className="text-amber-600 dark:text-amber-400">
                       — {group.orders.length} ta buyurtma
                       {uniqueNames.length > 0 && ` (${uniqueNames.join(", ")})`}
                     </span>
@@ -963,13 +960,13 @@ const MailDetail = () => {
         )}
 
         {/* Content */}
-        <div className="flex flex-col rounded-bp-card border border-bp-border bg-bp-card shadow-bp-card">
+        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden flex flex-col flex-1">
           {/* Select All Header */}
           {!hideSend && (
-            <div className="flex min-h-[52px] items-center gap-3 border-b border-bp-border px-4 py-3 md:px-5 md:py-4">
+            <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-700/50 flex items-center gap-3 flex-shrink-0">
               <input
                 type="checkbox"
-                className="bp-focus size-5 shrink-0 cursor-pointer rounded accent-bp-primary"
+                className="w-5 h-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
                 checked={!!postData && selectedIds.length === postData?.length}
                 onChange={(e) => {
                   if (e.target.checked) {
@@ -979,76 +976,47 @@ const MailDetail = () => {
                   }
                 }}
               />
-              <span className="text-sm font-semibold text-bp-text">
+              <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 Barchasini tanlash
               </span>
             </div>
           )}
 
           {/* Orders List */}
-          <div className="flex flex-col gap-2 p-3 md:px-4 md:py-3.5">
+          <div className="p-3 sm:p-4 space-y-3 overflow-y-auto flex-1">
             {filteredPostData?.map((order: any) => (
               <div
                 key={order?.id}
                 onClick={() => !hideSend && toggleSelect(order.id)}
-                className={`rounded-bp-in border border-bp-border bg-bp-card-2 p-3 transition-[border-color,box-shadow] md:px-3.5 ${
-                  !hideSend ? "cursor-pointer hover:border-bp-line-hover" : ""
-                } ${selectedIds.includes(order.id) ? "ring-2 ring-bp-focus" : duplicateInfo.orderIds.has(order.id) ? "ring-2 ring-amber-600 dark:ring-amber-300" : ""}`}
+                className={`bg-gray-50 dark:bg-[#3A3650] rounded-xl p-3 sm:p-4 transition-all ${
+                  !hideSend ? "cursor-pointer hover:bg-gray-100 dark:hover:bg-[#4A4660]" : ""
+                } ${selectedIds.includes(order.id) ? "ring-2 ring-indigo-500" : duplicateInfo.orderIds.has(order.id) ? "ring-2 ring-amber-400 dark:ring-amber-500" : ""}`}
               >
                 {/* Mobile Layout */}
-                <div className="flex items-start gap-3 md:hidden">
-                  {!hideSend && (
-                    <input
-                      type="checkbox"
-                      className="bp-focus mt-px size-5 shrink-0 cursor-pointer rounded accent-bp-primary"
-                      onClick={(e) => e.stopPropagation()}
-                      checked={selectedIds.includes(order.id)}
-                      onChange={() => toggleSelect(order.id)}
-                    />
-                  )}
-                  <div className="flex min-w-0 flex-1 flex-col gap-2 text-[13px]">
-                    <div className="flex items-start justify-between gap-2.5">
-                      <div className="flex min-w-0 items-center gap-2">
-                        <p className="m-0 truncate text-[15px] font-semibold text-bp-text">
+                <div className="block sm:hidden">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-start gap-3 flex-1 min-w-0">
+                      {!hideSend && (
+                        <input
+                          type="checkbox"
+                          className="w-5 h-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 mt-0.5 flex-shrink-0"
+                          onClick={(e) => e.stopPropagation()}
+                          checked={selectedIds.includes(order.id)}
+                          onChange={() => toggleSelect(order.id)}
+                        />
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-gray-800 dark:text-white truncate">
                           {order?.customer?.name}
                         </p>
-                        <ReplacementBadge order={order} />
+                        <ReplacementBadge order={order} className="mt-0.5" />
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                          {formatPhone(order?.customer?.phone_number)}
+                        </p>
                       </div>
-                      <div className="bp-num shrink-0 whitespace-nowrap font-bold text-bp-text">
-                        {new Intl.NumberFormat("uz-UZ").format(Number(order?.total_price) || 0)}{" "}
-                        <span className="text-xs font-medium text-bp-muted">so'm</span>
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap gap-x-3.5 gap-y-1.5 text-bp-muted">
-                      <p className="bp-num m-0 inline-flex items-center gap-1.5">
-                        <Phone className="size-3.5 shrink-0 text-bp-faint" />
-                        {formatPhone(order?.customer?.phone_number)}
-                      </p>
-                      <div className="inline-flex min-w-0 items-center gap-1.5">
-                        <MapPin className="size-3.5 shrink-0 text-bp-faint" />
-                        <span className="truncate">{order?.district?.name || order?.customer?.district?.name}</span>
-                      </div>
-                      <div className="inline-flex min-w-0 items-center gap-1.5">
-                        <Store className="size-3.5 shrink-0 text-bp-faint" />
-                        <span className="truncate">{order?.market?.name}</span>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className={`inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-bp-pill px-2 text-xs font-semibold ${
-                        order?.where_deliver === "address"
-                          ? TONE_SOFT.blue
-                          : TONE_SOFT.violet
-                      }`}>
-                        {order?.where_deliver === "address" ? <Home className="size-3" /> : <MapPin className="size-3" />}
-                        {order?.where_deliver === "address" ? "Uygacha" : "Markazgacha"}
-                      </span>
-                      <span className="bp-num inline-flex items-center gap-1.5 text-bp-muted">
-                        <Calendar className="size-3.5 shrink-0 text-bp-faint" />
-                        {formatDate(order?.created_at)}
-                      </span>
                     </div>
                     {!hideSend && (
-                      <div className="flex items-center justify-end gap-2 border-t border-bp-border pt-2.5">
+                      <div className="flex items-center gap-1 flex-shrink-0">
                         <div className="relative" ref={printDropdownOpen === order?.id ? printDropdownRef : undefined}>
                           <button
                             disabled={isPrintDisabled}
@@ -1056,31 +1024,26 @@ const MailDetail = () => {
                               e.stopPropagation();
                               setPrintDropdownOpen(printDropdownOpen === order?.id ? null : order?.id);
                             }}
-                            className={cx(
-                              "bp-focus flex size-11 items-center justify-center rounded-bp-ctl transition-[filter]",
-                              isPrintDisabled
-                                ? "cursor-not-allowed bg-bp-dis-bg text-bp-dis-fg"
-                                : `cursor-pointer hover:brightness-95 dark:hover:brightness-125 ${TONE_SOFT.blue}`,
-                            )}
+                            className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors disabled:opacity-50"
                           >
-                            <Printer className="size-[18px]" />
+                            <Printer className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                           </button>
                           {printDropdownOpen === order?.id && (
-                            <div className="absolute right-0 top-full z-50 mt-1.5 flex w-[220px] flex-col gap-0.5 rounded-bp-in border border-bp-line bg-bp-card p-1.5 shadow-bp-pop">
+                            <div className="absolute right-0 mt-1 w-48 bg-white dark:bg-[#2A263D] rounded-xl border border-gray-200 dark:border-gray-700 shadow-xl z-50 overflow-hidden">
                               <button
                                 onClick={(e) => { e.stopPropagation(); handleBrowserPrint([order.id]); }}
-                                className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-bp-seg px-3 py-2.5 text-left text-sm transition-colors hover:bg-bp-sub"
+                                className="w-full px-3 py-2.5 text-left text-sm flex items-center gap-2 hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors cursor-pointer"
                               >
-                                <Globe className="size-4 shrink-0 text-blue-600 dark:text-blue-300" />
-                                <span className="text-bp-text">Brauzer orqali</span>
+                                <Globe className="w-4 h-4 text-blue-500" />
+                                <span className="text-gray-800 dark:text-white">Brauzer orqali</span>
                               </button>
-                              <div className="mx-1.5 my-0.5 h-px bg-bp-border" />
+                              <div className="border-t border-gray-100 dark:border-gray-700" />
                               <button
                                 onClick={(e) => { e.stopPropagation(); handleThermalPdf([order.id]); }}
-                                className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-bp-seg px-3 py-2.5 text-left text-sm transition-colors hover:bg-bp-sub"
+                                className="w-full px-3 py-2.5 text-left text-sm flex items-center gap-2 hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors cursor-pointer"
                               >
-                                <FileText className="size-4 shrink-0 text-red-600 dark:text-red-300" />
-                                <span className="text-bp-text">PDF (100x60mm)</span>
+                                <FileText className="w-4 h-4 text-red-500" />
+                                <span className="text-gray-800 dark:text-white">PDF (100x60mm)</span>
                               </button>
                             </div>
                           )}
@@ -1092,89 +1055,108 @@ const MailDetail = () => {
                               setDeleteId(order.id);
                               setConfirmPopup(true);
                             }}
-                            className={`bp-focus flex size-11 cursor-pointer items-center justify-center rounded-bp-ctl transition-[filter] hover:brightness-95 dark:hover:brightness-125 ${TONE_SOFT.red}`}
+                            className="w-8 h-8 rounded-lg bg-red-100 dark:bg-red-900/30 flex items-center justify-center hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors"
                           >
-                            <Trash2 className="size-[18px]" />
+                            <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" />
                           </button>
                         )}
                       </div>
                     )}
                   </div>
+                  <div className="mt-2 pt-2 border-t border-gray-200 dark:border-gray-600 grid grid-cols-2 gap-2 text-xs">
+                    <div className="flex items-center gap-1 text-gray-600 dark:text-gray-300">
+                      <MapPin className="w-3 h-3 text-gray-400" />
+                      <span className="truncate">{order?.district?.name || order?.customer?.district?.name}</span>
+                    </div>
+                    <div className="flex items-center gap-1 text-gray-600 dark:text-gray-300">
+                      <Store className="w-3 h-3 text-gray-400" />
+                      <span className="truncate">{order?.market?.name}</span>
+                    </div>
+                    <div className="font-semibold text-gray-800 dark:text-white">
+                      {new Intl.NumberFormat("uz-UZ").format(Number(order?.total_price) || 0)} so'm
+                    </div>
+                    <div>
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium ${
+                        order?.where_deliver === "address"
+                          ? "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
+                          : "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400"
+                      }`}>
+                        {order?.where_deliver === "address" ? "Uygacha" : "Markazgacha"}
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
                 {/* Desktop Layout */}
-                <div className="hidden items-center justify-between gap-3.5 md:flex">
-                  <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                <div className="hidden sm:flex items-center justify-between">
+                  <div className="flex items-center gap-4 flex-1">
                     {!hideSend && (
                       <input
                         type="checkbox"
-                        className="bp-focus size-5 shrink-0 cursor-pointer rounded accent-bp-primary"
+                        className="w-5 h-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
                         onClick={(e) => e.stopPropagation()}
                         checked={selectedIds.includes(order.id)}
                         onChange={() => toggleSelect(order.id)}
                       />
                     )}
 
-                    <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-2 text-[13px] xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_118px_126px_96px] xl:gap-3">
-                      <div className="flex min-w-0 flex-col gap-1">
-                        {/* Customer Name */}
-                        <div className="flex min-w-0 items-center gap-2">
-                          <User className="size-4 shrink-0 text-bp-faint" />
-                          <span className="truncate font-semibold text-bp-text">
-                            {order?.customer?.name}
-                          </span>
-                          <ReplacementBadge order={order} />
-                        </div>
+                    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 lg:gap-4 flex-1">
+                      {/* Customer Name */}
+                      <div className="flex items-center gap-2 min-w-0">
+                        <User className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                        <span className="text-sm font-medium text-gray-800 dark:text-white truncate">
+                          {order?.customer?.name}
+                        </span>
+                        <ReplacementBadge order={order} />
+                      </div>
 
-                        {/* Phone */}
-                        <div className="flex items-center gap-2">
-                          <Phone className="mx-px size-3.5 shrink-0 text-bp-faint" />
-                          <span className="bp-num whitespace-nowrap text-bp-muted">
-                            {formatPhone(order?.customer?.phone_number)}
-                          </span>
-                        </div>
+                      {/* Phone */}
+                      <div className="flex items-center gap-2">
+                        <Phone className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                        <span className="text-sm text-gray-600 dark:text-gray-300">
+                          {formatPhone(order?.customer?.phone_number)}
+                        </span>
                       </div>
 
                       {/* District */}
-                      <div className="flex min-w-0 items-center gap-2">
-                        <MapPin className="size-3.5 shrink-0 text-bp-faint" />
-                        <span className="truncate text-bp-muted">
+                      <div className="flex items-center gap-2">
+                        <MapPin className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                        <span className="text-sm text-gray-600 dark:text-gray-300 truncate">
                           {order?.district?.name || order?.customer?.district?.name}
                         </span>
                       </div>
 
                       {/* Market */}
-                      <div className="flex min-w-0 items-center gap-2">
-                        <Store className="size-3.5 shrink-0 text-bp-faint" />
-                        <span className="truncate text-bp-muted">
+                      <div className="flex items-center gap-2">
+                        <Store className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                        <span className="text-sm text-gray-600 dark:text-gray-300 truncate">
                           {order?.market?.name}
                         </span>
                       </div>
 
                       {/* Price */}
                       <div>
-                        <span className="bp-num whitespace-nowrap font-semibold text-bp-text">
-                          {new Intl.NumberFormat("uz-UZ").format(Number(order?.total_price) || 0)}{" "}
-                          <span className="text-xs font-medium text-bp-muted">so'm</span>
+                        <span className="text-sm font-semibold text-gray-800 dark:text-white">
+                          {new Intl.NumberFormat("uz-UZ").format(Number(order?.total_price) || 0)} so'm
                         </span>
                       </div>
 
                       {/* Delivery */}
                       <div>
-                        <span className={`inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-bp-pill px-2 text-xs font-semibold ${
+                        <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium ${
                           order?.where_deliver === "address"
-                            ? TONE_SOFT.blue
-                            : TONE_SOFT.violet
+                            ? "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
+                            : "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400"
                         }`}>
-                          {order?.where_deliver === "address" ? <Home className="size-3" /> : <MapPin className="size-3" />}
+                          {order?.where_deliver === "address" ? <Home className="w-3 h-3" /> : <MapPin className="w-3 h-3" />}
                           {t(`${order?.where_deliver}`)}
                         </span>
                       </div>
 
                       {/* Date */}
                       <div className="flex items-center gap-2">
-                        <Calendar className="size-3.5 shrink-0 text-bp-faint" />
-                        <span className="bp-num whitespace-nowrap text-bp-muted">
+                        <Calendar className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                        <span className="text-sm text-gray-600 dark:text-gray-300">
                           {formatDate(order?.created_at)}
                         </span>
                       </div>
@@ -1183,7 +1165,7 @@ const MailDetail = () => {
 
                   {/* Actions */}
                   {!hideSend && (
-                    <div className="flex shrink-0 items-center gap-2">
+                    <div className="flex items-center gap-2 ml-4">
                       <div className="relative" ref={printDropdownOpen === order?.id ? printDropdownRef : undefined}>
                         <button
                           disabled={isPrintDisabled}
@@ -1191,31 +1173,26 @@ const MailDetail = () => {
                             e.stopPropagation();
                             setPrintDropdownOpen(printDropdownOpen === order?.id ? null : order?.id);
                           }}
-                          className={cx(
-                            "bp-focus flex size-9 items-center justify-center rounded-bp-ctl transition-[filter]",
-                            isPrintDisabled
-                              ? "cursor-not-allowed bg-bp-dis-bg text-bp-dis-fg"
-                              : `cursor-pointer hover:brightness-95 dark:hover:brightness-125 ${TONE_SOFT.blue}`,
-                          )}
+                          className="w-9 h-9 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors disabled:opacity-50"
                         >
-                          <Printer className="size-4" />
+                          <Printer className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                         </button>
                         {printDropdownOpen === order?.id && (
-                          <div className="absolute right-0 top-full z-50 mt-1.5 flex w-[210px] flex-col gap-0.5 rounded-bp-in border border-bp-line bg-bp-card p-1.5 shadow-bp-pop">
+                          <div className="absolute right-0 mt-1 w-48 bg-white dark:bg-[#2A263D] rounded-xl border border-gray-200 dark:border-gray-700 shadow-xl z-50 overflow-hidden">
                             <button
                               onClick={(e) => { e.stopPropagation(); handleBrowserPrint([order.id]); }}
-                              className="flex w-full cursor-pointer items-center gap-2.5 rounded-bp-seg px-3 py-2.5 text-left text-sm transition-colors hover:bg-bp-sub"
+                              className="w-full px-3 py-2.5 text-left text-sm flex items-center gap-2 hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors cursor-pointer"
                             >
-                              <Globe className="size-4 shrink-0 text-blue-600 dark:text-blue-300" />
-                              <span className="text-bp-text">Brauzer orqali</span>
+                              <Globe className="w-4 h-4 text-blue-500" />
+                              <span className="text-gray-800 dark:text-white">Brauzer orqali</span>
                             </button>
-                            <div className="mx-1.5 my-0.5 h-px bg-bp-border" />
+                            <div className="border-t border-gray-100 dark:border-gray-700" />
                             <button
                               onClick={(e) => { e.stopPropagation(); handleThermalPdf([order.id]); }}
-                              className="flex w-full cursor-pointer items-center gap-2.5 rounded-bp-seg px-3 py-2.5 text-left text-sm transition-colors hover:bg-bp-sub"
+                              className="w-full px-3 py-2.5 text-left text-sm flex items-center gap-2 hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors cursor-pointer"
                             >
-                              <FileText className="size-4 shrink-0 text-red-600 dark:text-red-300" />
-                              <span className="text-bp-text">PDF (100x60mm)</span>
+                              <FileText className="w-4 h-4 text-red-500" />
+                              <span className="text-gray-800 dark:text-white">PDF (100x60mm)</span>
                             </button>
                           </div>
                         )}
@@ -1227,9 +1204,9 @@ const MailDetail = () => {
                             setDeleteId(order.id);
                             setConfirmPopup(true);
                           }}
-                          className={`bp-focus flex size-9 cursor-pointer items-center justify-center rounded-bp-ctl transition-[filter] hover:brightness-95 dark:hover:brightness-125 ${TONE_SOFT.red}`}
+                          className="w-9 h-9 rounded-lg bg-red-100 dark:bg-red-900/30 flex items-center justify-center hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors"
                         >
-                          <Trash2 className="size-4" />
+                          <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" />
                         </button>
                       )}
                     </div>
@@ -1241,21 +1218,19 @@ const MailDetail = () => {
 
           {/* Send Button */}
           {!hideSend && (
-            <div className="sticky bottom-0 z-10 rounded-b-bp-card border-t border-bp-border bg-bp-card p-3 md:p-4">
-              <Button
-                variant="primary"
-                size="lg"
+            <div className="px-4 py-4 border-t border-gray-100 dark:border-gray-700/50 flex-shrink-0">
+              <button
                 disabled={isPending}
                 onClick={() => handleClick(id as string)}
-                className="w-full"
+                className="w-full px-6 py-4 bg-gradient-to-r from-emerald-500 to-green-600 text-white rounded-xl font-semibold text-base hover:shadow-lg hover:shadow-emerald-500/25 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {isPending ? (
-                  <Loader2 className="animate-spin" />
+                  <Loader2 className="w-5 h-5 animate-spin" />
                 ) : (
-                  <Send />
+                  <Send className="w-5 h-5" />
                 )}
                 {t("pochtanijonatish")}
-              </Button>
+              </button>
             </div>
           )}
         </div>
@@ -1280,62 +1255,56 @@ const MailDetail = () => {
       )}
 
       {isShow && (
-        <Popup isShow={isShow} onClose={() => setIsShow(false)} sheetOnPhone>
-          <div className="flex max-h-[88dvh] w-full flex-col overflow-y-auto rounded-t-[24px] bg-bp-main text-bp-text shadow-bp-pop md:max-h-[calc(100dvh-48px)] md:w-[460px] md:rounded-bp-card md:border md:border-bp-border md:bg-bp-card">
-            <span aria-hidden="true" className="mx-auto mt-2 block h-1 w-10 shrink-0 rounded-full bg-bp-border md:hidden" />
-            <div className="flex shrink-0 items-center gap-3 px-4 pb-3 pt-2.5 md:bp-hero md:px-[22px] md:py-[18px]">
-              <span aria-hidden="true" className="bp-primary flex size-[38px] shrink-0 items-center justify-center rounded-[10px] md:hidden">
-                <Truck className="size-[18px]" />
-              </span>
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <h1 className="m-0 text-[17px] font-bold leading-snug tracking-[-0.01em] text-bp-text md:text-lg md:text-white">Kuryerlar ro'yxati</h1>
-                <p className="m-0 text-[13px] text-bp-muted md:text-white/80">Pochtani jo'natish uchun kuryer tanlang</p>
-              </div>
+        <Popup isShow={isShow} onClose={() => setIsShow(false)}>
+          <div className="min-h-[300px] sm:min-h-[450px] w-[calc(100vw-32px)] sm:w-[450px] max-w-[450px] bg-white dark:bg-[#2A263D] rounded-2xl overflow-hidden">
+            <div className="bg-gradient-to-r from-indigo-500 to-purple-600 px-4 sm:px-6 py-4">
+              <h1 className="text-lg sm:text-xl font-bold text-white">Kuryerlar ro'yxati</h1>
+              <p className="text-xs sm:text-sm text-white/80">Pochtani jo'natish uchun kuryer tanlang</p>
             </div>
 
-            <div className="flex flex-col gap-2 px-4 pb-4 pt-1 md:gap-2.5 md:p-4">
+            <div className="p-3 sm:p-4 space-y-3 max-h-[60vh] overflow-y-auto">
               {couriers.map((courier: any) => (
                 <div
                   key={courier?.id}
                   onClick={() => handleSelectedCourier(courier?.id)}
-                  className={`cursor-pointer rounded-bp-in border-2 px-3.5 py-3 transition-colors ${
+                  className={`p-3 sm:p-4 rounded-xl border-2 cursor-pointer transition-all ${
                     selectedCourierId === courier?.id
-                      ? "border-bp-focus bg-bp-brand-soft"
-                      : "border-bp-border hover:border-bp-line-hover"
+                      ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20"
+                      : "border-gray-200 dark:border-gray-700 hover:border-indigo-300"
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <div className={`flex size-10 shrink-0 items-center justify-center rounded-full ${
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
                         selectedCourierId === courier?.id
-                          ? "bp-primary"
-                          : "bg-bp-sub"
+                          ? "bg-indigo-500"
+                          : "bg-gray-200 dark:bg-gray-700"
                       }`}>
-                        <User className={`size-[18px] ${
+                        <User className={`w-5 h-5 ${
                           selectedCourierId === courier?.id
                             ? "text-white"
-                            : "text-bp-muted"
+                            : "text-gray-600 dark:text-gray-400"
                         }`} />
                       </div>
-                      <div className="flex min-w-0 flex-col gap-0.5">
-                        <h2 className="m-0 flex items-center gap-2 text-sm font-semibold text-bp-text">
+                      <div>
+                        <h2 className="font-semibold text-gray-800 dark:text-white flex items-center gap-2">
                           {courier?.name}
                           {courier?.external_provider === ELCHI_PROVIDER && (
-                            <span className="rounded px-1.5 py-px text-xs font-bold text-bp-card bg-bp-brand-ink">
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500 text-white">
                               ELCHI
                             </span>
                           )}
                         </h2>
-                        <p className="bp-num m-0 flex items-center gap-1.5 text-[13px] text-bp-muted">
-                          <Phone className="size-3 shrink-0" />
+                        <p className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1">
+                          <Phone className="w-3 h-3" />
                           {courier?.phone_number || "Telefon raqami yo'q"}
                         </p>
                       </div>
                     </div>
 
                     {selectedCourierId === courier?.id && (
-                      <div className="bp-primary flex size-6 shrink-0 items-center justify-center rounded-full">
-                        <Check className="size-3.5 text-white" />
+                      <div className="w-6 h-6 rounded-full bg-indigo-500 flex items-center justify-center">
+                        <Check className="w-4 h-4 text-white" />
                       </div>
                     )}
                   </div>
@@ -1343,61 +1312,61 @@ const MailDetail = () => {
               ))}
 
               {superCouriers.length > 0 && (
-                <div className="mt-1 flex flex-col gap-2 md:gap-2.5">
-                  <div className="flex items-center gap-2.5">
-                    <div className="h-px flex-1 bg-amber-100 dark:bg-amber-500/15" />
-                    <span className="text-xs font-bold uppercase tracking-[0.06em] text-amber-600 dark:text-amber-300">
+                <div className="pt-2">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="h-px flex-1 bg-amber-200 dark:bg-amber-800" />
+                    <span className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wide">
                       Tashqi / Super kuryer
                     </span>
-                    <div className="h-px flex-1 bg-amber-100 dark:bg-amber-500/15" />
+                    <div className="h-px flex-1 bg-amber-200 dark:bg-amber-800" />
                   </div>
                   {superCouriers.map((courier: any) => (
                     <div
                       key={courier?.id}
                       onClick={() => handleSelectedCourier(courier?.id)}
-                      className={`cursor-pointer rounded-bp-in border-2 px-3.5 py-3 transition-colors ${
+                      className={`p-3 sm:p-4 rounded-xl border-2 cursor-pointer transition-all mb-2 ${
                         selectedCourierId === courier?.id
-                          ? "border-amber-600 bg-amber-100 dark:border-amber-300 dark:bg-amber-500/15"
-                          : "border-amber-100 hover:border-amber-400 dark:border-amber-500/20 dark:hover:border-amber-300/60"
+                          ? "border-amber-500 bg-amber-50 dark:bg-amber-900/20"
+                          : "border-amber-200 dark:border-amber-800/60 hover:border-amber-400"
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex min-w-0 items-center gap-3">
-                          <div className={`flex size-10 shrink-0 items-center justify-center rounded-full ${
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
                             selectedCourierId === courier?.id
-                              ? "bg-amber-600 dark:bg-amber-300"
-                              : "bg-amber-100 dark:bg-amber-500/15"
+                              ? "bg-amber-500"
+                              : "bg-amber-100 dark:bg-amber-900/40"
                           }`}>
-                            <Truck className={`size-[18px] ${
+                            <Truck className={`w-5 h-5 ${
                               selectedCourierId === courier?.id
-                                ? "text-bp-card"
-                                : "text-amber-800 dark:text-amber-300"
+                                ? "text-white"
+                                : "text-amber-600 dark:text-amber-400"
                             }`} />
                           </div>
-                          <div className="flex min-w-0 flex-col gap-0.5">
-                            <h2 className="m-0 flex items-center gap-2 text-sm font-semibold text-bp-text">
+                          <div>
+                            <h2 className="font-semibold text-gray-800 dark:text-white flex items-center gap-2">
                               {courier?.name}
                               {courier?.external_provider === "ldg" && (
-                                <span className="rounded px-1.5 py-px text-xs font-bold text-bp-card bg-amber-600 dark:bg-amber-300">
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500 text-white">
                                   LDG
                                 </span>
                               )}
                               {courier?.external_provider === ELCHI_PROVIDER && (
-                                <span className="rounded px-1.5 py-px text-xs font-bold text-bp-card bg-bp-brand-ink">
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500 text-white">
                                   ELCHI
                                 </span>
                               )}
                             </h2>
-                            <p className="bp-num m-0 flex items-center gap-1.5 text-[13px] text-bp-muted">
-                              <Phone className="size-3 shrink-0" />
+                            <p className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1">
+                              <Phone className="w-3 h-3" />
                               {courier?.phone_number || "Telefon raqami yo'q"}
                             </p>
                           </div>
                         </div>
 
                         {selectedCourierId === courier?.id && (
-                          <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-amber-600 dark:bg-amber-300">
-                            <Check className="size-3.5 text-white dark:text-bp-card" />
+                          <div className="w-6 h-6 rounded-full bg-amber-500 flex items-center justify-center">
+                            <Check className="w-4 h-4 text-white" />
                           </div>
                         )}
                       </div>
@@ -1408,65 +1377,61 @@ const MailDetail = () => {
 
               {/* ═══════ ELCHI DARVOZASI — jo'natishdan OLDINGI tekshiruv ═══════ */}
               {isElchiSelected && (
-                <div className="mt-1">
+                <div className="mt-3">
                   {previewGate.isPending ? (
-                    <div className="flex items-center gap-2 rounded-bp-in bg-bp-sub px-3.5 py-3 text-[13px] text-bp-muted">
-                      <Loader2 className="size-4 animate-spin" />
+                    <div className="flex items-center gap-2 p-3 rounded-xl bg-gray-50 dark:bg-gray-800/60 text-sm text-gray-600 dark:text-gray-300">
+                      <Loader2 className="w-4 h-4 animate-spin" />
                       Elchi darvozasi tekshirilmoqda...
                     </div>
                   ) : gateBlocked > 0 ? (
-                    <div className="flex flex-col gap-1.5 rounded-bp-in border border-bp-danger-line bg-bp-bad-soft px-3.5 py-3 text-bp-bad">
-                      <div className="flex items-center gap-1.5 text-[13px] font-bold">
-                        <AlertTriangle className="size-4 shrink-0" />
+                    <div className="p-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/60">
+                      <div className="flex items-center gap-2 text-sm font-semibold text-red-600 dark:text-red-400">
+                        <AlertTriangle className="w-4 h-4" />
                         {gateBlocked} ta buyurtma Elchi darvozasidan o'tmaydi
                       </div>
-                      <p className="m-0 text-xs leading-normal">
+                      <p className="mt-1 text-xs text-red-500 dark:text-red-300">
                         Tumani ruxsat ro'yxatida yo'q. Qoida — hammasi yoki hech
                         biri: bittasi to'sib tursa butun pochta jo'natilmaydi.
                       </p>
-                      <ul className="mt-0.5 flex max-h-28 flex-col gap-1 overflow-y-auto">
+                      <ul className="mt-2 space-y-1 max-h-28 overflow-y-auto">
                         {gatePreview?.blocked?.map((item) => (
                           <li
                             key={item.order_id}
-                            className="flex items-center gap-1.5 text-xs text-bp-text"
+                            className="text-xs text-gray-700 dark:text-gray-200 flex items-center gap-1"
                           >
-                            <XCircle className="size-3 shrink-0 text-bp-bad" />
-                            <span className="font-semibold">{item.label}</span>
-                            <span className="text-bp-faint">·</span>
+                            <XCircle className="w-3 h-3 text-red-500 flex-shrink-0" />
+                            <span className="font-medium">{item.label}</span>
+                            <span className="text-gray-400">·</span>
                             <span>{item.district_name}</span>
                           </li>
                         ))}
                       </ul>
-                      <p className="m-0 text-xs text-bp-muted">
+                      <p className="mt-2 text-[11px] text-gray-500 dark:text-gray-400">
                         Yechim: shu tumanlarni Elchi sozlamalarida yoqing yoki bu
                         buyurtmalarni tanlovdan chiqaring.
                       </p>
                     </div>
                   ) : gatePreview ? (
-                    <div className="flex items-center gap-2 rounded-bp-in bg-bp-ok-soft px-3.5 py-3 text-[13px] text-bp-ok">
-                      <CheckCircle className="size-4 shrink-0" />
+                    <div className="flex items-center gap-2 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800/60 text-sm text-emerald-700 dark:text-emerald-400">
+                      <CheckCircle className="w-4 h-4" />
                       {gatePreview.allowed} ta buyurtma Elchi darvozasidan o'tadi
                     </div>
                   ) : null}
                 </div>
               )}
 
-              <div className="sticky bottom-0 -mx-4 -mb-4 mt-1 border-t border-bp-border bg-bp-main px-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-3 md:static md:mx-0 md:mb-0 md:mt-1.5 md:border-0 md:bg-transparent md:p-0">
-                <Button
-                  variant="primary"
-                  size="lg"
-                  disabled={isPending || (isElchiSelected && gateBlocked > 0)}
-                  onClick={handleConfirmCouriers}
-                  className="w-full md:h-[46px]"
-                >
-                  {isPending ? (
-                    <Loader2 className="animate-spin" />
-                  ) : (
-                    <Check />
-                  )}
-                  Tasdiqlash
-                </Button>
-              </div>
+              <button
+                disabled={isPending || (isElchiSelected && gateBlocked > 0)}
+                onClick={handleConfirmCouriers}
+                className="w-full py-3 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-xl font-medium hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-4"
+              >
+                {isPending ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                  <Check className="w-5 h-5" />
+                )}
+                Tasdiqlash
+              </button>
             </div>
           </div>
         </Popup>
@@ -1474,63 +1439,58 @@ const MailDetail = () => {
 
       {/* ═══════════ ELCHI'GA UZATISH HOLATI ═══════════ */}
       {elchiDispatchPostId && (
-        <Popup isShow={true} onClose={closeElchiDispatch} sheetOnPhone>
-          <div className="flex max-h-[88dvh] w-full flex-col overflow-y-auto rounded-t-[24px] bg-bp-main text-bp-text shadow-bp-pop md:max-h-[calc(100dvh-48px)] md:w-[500px] md:rounded-2xl md:border md:border-bp-border md:bg-bp-card">
-            <span aria-hidden="true" className="mx-auto mt-2 block h-1 w-10 shrink-0 rounded-full bg-bp-border md:hidden" />
-            <div className="flex shrink-0 items-center gap-3 px-4 pb-3 pt-2.5 md:items-start md:border-b md:border-bp-border md:pb-4 md:pl-6 md:pr-5 md:pt-5">
-              <span aria-hidden="true" className="bp-primary flex size-[38px] shrink-0 items-center justify-center rounded-[10px]">
-                <Send className="size-[18px]" />
-              </span>
-              <div className="flex min-w-0 flex-col gap-0.5 md:gap-1">
-                <h1 className="m-0 text-[17px] font-bold leading-snug tracking-[-0.01em] text-bp-text md:text-lg">
-                  Elchi'ga uzatilmoqda
-                </h1>
-                <p className="m-0 text-[13px] text-bp-muted">
-                  Pochta jo'natildi. Endi har bir buyurtma Elchi'ga alohida
-                  uzatiladi.
-                </p>
-              </div>
+        <Popup isShow={true} onClose={closeElchiDispatch}>
+          <div className="w-[calc(100vw-32px)] sm:w-[460px] max-w-[460px] bg-white dark:bg-[#2A263D] rounded-2xl overflow-hidden">
+            <div className="bg-gradient-to-r from-indigo-500 to-purple-600 px-4 sm:px-6 py-4">
+              <h1 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                <Globe className="w-5 h-5" />
+                Elchi'ga uzatilmoqda
+              </h1>
+              <p className="text-xs sm:text-sm text-white/80">
+                Pochta jo'natildi. Endi har bir buyurtma Elchi'ga alohida
+                uzatiladi.
+              </p>
             </div>
 
-            <div className="flex flex-col gap-3.5 px-4 pb-4 pt-1 md:px-6 md:py-5">
-              <div className="grid grid-cols-3 gap-2.5">
-                <div className="flex flex-col items-center gap-0.5 rounded-bp-in bg-bp-sub p-3 text-center">
-                  <p className="m-0 text-xs text-bp-text">
+            <div className="p-4 space-y-3">
+              <div className="grid grid-cols-3 gap-2">
+                <div className="rounded-xl p-3 bg-gray-50 dark:bg-gray-800/60 text-center">
+                  <p className="text-[11px] text-gray-500 dark:text-gray-400">
                     Jami
                   </p>
-                  <p className="bp-num m-0 text-[22px] font-bold leading-tight text-bp-text">
+                  <p className="text-lg font-bold text-gray-800 dark:text-white">
                     {elchiExpected}
                   </p>
                 </div>
-                <div className="flex flex-col items-center gap-0.5 rounded-bp-in bg-bp-ok-soft p-3 text-center">
-                  <p className="m-0 text-xs text-bp-ok">
+                <div className="rounded-xl p-3 bg-emerald-50 dark:bg-emerald-900/20 text-center">
+                  <p className="text-[11px] text-emerald-600 dark:text-emerald-400">
                     Yetdi
                   </p>
-                  <p className="bp-num m-0 text-[22px] font-bold leading-tight text-bp-ok">
+                  <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
                     {elchiDelivered}
                   </p>
                 </div>
                 <div
-                  className={`flex flex-col items-center gap-0.5 rounded-bp-in p-3 text-center ${
+                  className={`rounded-xl p-3 text-center ${
                     elchiFailed > 0
-                      ? "bg-bp-bad-soft"
-                      : "bg-bp-sub"
+                      ? "bg-red-50 dark:bg-red-900/20"
+                      : "bg-gray-50 dark:bg-gray-800/60"
                   }`}
                 >
                   <p
-                    className={`m-0 text-xs ${
+                    className={`text-[11px] ${
                       elchiFailed > 0
-                        ? "text-bp-bad"
-                        : "text-bp-muted"
+                        ? "text-red-500 dark:text-red-400"
+                        : "text-gray-500 dark:text-gray-400"
                     }`}
                   >
                     Yetmadi
                   </p>
                   <p
-                    className={`bp-num m-0 text-[22px] font-bold leading-tight ${
+                    className={`text-lg font-bold ${
                       elchiFailed > 0
-                        ? "text-bp-bad"
-                        : "text-bp-text"
+                        ? "text-red-600 dark:text-red-400"
+                        : "text-gray-800 dark:text-white"
                     }`}
                   >
                     {elchiFailed}
@@ -1539,53 +1499,52 @@ const MailDetail = () => {
               </div>
 
               {elchiPending > 0 && (
-                <div className={`flex items-center gap-2 rounded-bp-in px-3 py-2.5 text-[13px] font-semibold ${TONE_SOFT.blue}`}>
-                  <Loader2 className="size-4 shrink-0 animate-spin" />
+                <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+                  <Loader2 className="w-4 h-4 animate-spin" />
                   {elchiPending} ta buyurtma navbatda...
                 </div>
               )}
 
               {elchiPending === 0 && elchiFailed === 0 && elchiExpected > 0 && (
-                <div className="flex items-center gap-2 rounded-bp-in bg-bp-ok-soft px-3.5 py-3 text-[13px] font-semibold text-bp-ok">
-                  <CheckCircle className="size-4 shrink-0" />
+                <div className="flex items-center gap-2 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800/60 text-sm text-emerald-700 dark:text-emerald-400">
+                  <CheckCircle className="w-4 h-4" />
                   Barcha buyurtmalar Elchi'ga yetdi
                 </div>
               )}
 
               {elchiFailed > 0 && (
-                <div className="flex flex-col gap-2 rounded-bp-in border border-bp-danger-line bg-bp-bad-soft px-3.5 py-3">
-                  <div className="flex items-center gap-2 text-[13px] font-bold text-bp-bad">
-                    <AlertTriangle className="size-4 shrink-0" />
+                <div className="p-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/60">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-red-600 dark:text-red-400">
+                    <AlertTriangle className="w-4 h-4" />
                     Elchi'ga yetmagan buyurtmalar
                   </div>
-                  <p className="m-0 text-xs leading-normal text-bp-bad">
-                    Ular Rizoda qoladi — Elchi ularni ko'rmaydi. Sababi
+                  <p className="mt-1 text-xs text-red-500 dark:text-red-300">
+                    Ular BeePostda qoladi — Elchi ularni ko'rmaydi. Sababi
                     tuzatilgach qayta jo'nating.
                   </p>
-                  <ul className="flex max-h-40 flex-col gap-2 overflow-y-auto">
+                  <ul className="mt-2 space-y-2 max-h-40 overflow-y-auto">
                     {elchiDispatch?.items
                       ?.filter((item) => !item.elchi_shipment_id)
                       ?.map((item) => (
                         <li
                           key={item.order_id}
-                          className="flex flex-col gap-1.5 rounded-bp-ctl bg-bp-card px-3 py-2.5 text-xs"
+                          className="text-xs bg-white dark:bg-[#2A263D] rounded-lg p-2 border border-red-100 dark:border-red-900/40"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-xs text-bp-muted">
+                            <span className="font-mono text-gray-500 dark:text-gray-400">
                               {item.order_id.slice(0, 8)}
                             </span>
-                            <Button
-                              variant="soft"
-                              size="sm"
+                            <button
                               disabled={retryDispatch.isPending}
                               onClick={() => handleRetryDispatch(item.order_id)}
+                              className="px-2 py-1 rounded-md bg-indigo-500 text-white text-[11px] font-medium disabled:opacity-50 flex items-center gap-1"
                             >
-                              <RefreshCw className="size-3.5!" />
+                              <RefreshCw className="w-3 h-3" />
                               Qayta jo'natish
-                            </Button>
+                            </button>
                           </div>
                           {item.last_error && (
-                            <p className="m-0 break-words text-xs text-bp-bad">
+                            <p className="mt-1 text-[11px] text-red-500 dark:text-red-300 break-words">
                               {item.last_error}
                             </p>
                           )}
@@ -1596,49 +1555,46 @@ const MailDetail = () => {
               )}
 
               {elchiBagLabel && (
-                <div className="flex items-center justify-between gap-3 rounded-bp-in border border-bp-border px-3.5 py-3">
-                  <p className="m-0 text-xs leading-normal text-bp-muted">
+                <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-gray-200 dark:border-gray-700">
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
                     Pochtani o'rab, ustiga Elchi qop yorlig'ini yopishtiring —
                     Elchi butun qopni bitta skan bilan qabul qiladi. Skandan
                     oldin hamma buyurtma «Yetdi» bo'lishi kerak.
                   </p>
-                  <Button
-                    variant="soft"
-                    size="sm"
+                  <button
                     onClick={() => void printElchiBagLabel(elchiBagLabel)}
+                    className="shrink-0 px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-300 text-xs font-medium flex items-center gap-1.5"
                   >
-                    <Printer className="size-3.5!" />
+                    <Printer className="w-3.5 h-3.5" />
                     Qop yorlig'i
-                  </Button>
+                  </button>
                 </div>
               )}
 
-              <p className="m-0 text-xs leading-normal text-bp-muted">
+              <p className="text-[11px] text-gray-500 dark:text-gray-400">
                 Uzatish fon rejimida ketadi — bu oynani yopsangiz ham jarayon
                 to'xtamaydi. Holatni keyin Elchi sozlamalari sahifasidan ham
                 ko'rish mumkin.
               </p>
 
-              <div className="sticky bottom-0 -mx-4 -mb-4 grid grid-cols-2 gap-2.5 border-t border-bp-border bg-bp-main px-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-3 md:static md:-mx-6 md:-mb-5 md:mt-1.5 md:flex md:justify-end md:rounded-b-2xl md:bg-bp-strip md:px-6 md:py-4">
-                <Button
-                  variant="secondary"
+              <div className="flex gap-2">
+                <button
                   disabled={isElchiFetching}
                   onClick={() => refetchElchiDispatch()}
-                  className="max-md:h-12"
+                  className="flex-1 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 text-sm font-medium text-gray-700 dark:text-gray-200 disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   <RefreshCw
-                    className={`${isElchiFetching ? "animate-spin" : ""}`}
+                    className={`w-4 h-4 ${isElchiFetching ? "animate-spin" : ""}`}
                   />
                   Yangilash
-                </Button>
-                <Button
-                  variant="secondary"
+                </button>
+                <button
                   onClick={closeElchiDispatch}
-                  className="max-md:h-12"
+                  className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white text-sm font-medium flex items-center justify-center gap-2"
                 >
-                  <Check />
+                  <Check className="w-4 h-4" />
                   Yopish
-                </Button>
+                </button>
               </div>
             </div>
           </div>
@@ -1663,32 +1619,32 @@ const MailDetail = () => {
           <div className="relative flex flex-col items-center justify-center scan-feedback-anim">
             {/* Circle background */}
             <div
-              className={`flex size-40 items-center justify-center rounded-full shadow-2xl md:size-52 ${
+              className={`w-40 h-40 sm:w-52 sm:h-52 rounded-full flex items-center justify-center shadow-2xl ${
                 visualFeedback.type === 'success'
-                  ? 'bg-green-600 shadow-green-600/45 dark:bg-green-500'
+                  ? 'bg-green-500 shadow-green-500/50'
                   : visualFeedback.type === 'warning'
-                  ? 'bg-amber-500 shadow-amber-500/45'
-                  : 'bg-red-600 shadow-red-600/45 dark:bg-red-500'
+                  ? 'bg-amber-500 shadow-amber-500/50'
+                  : 'bg-red-500 shadow-red-500/50'
               }`}
             >
               {visualFeedback.type === 'success' ? (
-                <CheckCircle className="size-24 text-white md:size-32" strokeWidth={2.5} />
+                <CheckCircle className="w-24 h-24 sm:w-32 sm:h-32 text-white" strokeWidth={2.5} />
               ) : visualFeedback.type === 'warning' ? (
-                <RefreshCw className="size-24 text-white md:size-32" strokeWidth={2.5} />
+                <RefreshCw className="w-24 h-24 sm:w-32 sm:h-32 text-white" strokeWidth={2.5} />
               ) : (
-                <XCircle className="size-24 text-white md:size-32" strokeWidth={2.5} />
+                <XCircle className="w-24 h-24 sm:w-32 sm:h-32 text-white" strokeWidth={2.5} />
               )}
             </div>
 
             {/* Message text */}
             {visualFeedback.message && (
               <p
-                className={`mt-6 text-[26px] font-extrabold md:text-[32px] ${
+                className={`mt-6 text-2xl sm:text-3xl font-bold ${
                   visualFeedback.type === 'success'
-                    ? 'text-green-700 dark:text-green-300'
+                    ? 'text-green-600'
                     : visualFeedback.type === 'warning'
-                    ? 'text-amber-700 dark:text-amber-300'
-                    : 'text-red-700 dark:text-red-300'
+                    ? 'text-amber-600'
+                    : 'text-red-600'
                 }`}
               >
                 {visualFeedback.message}
@@ -1700,51 +1656,50 @@ const MailDetail = () => {
 
       {/* Reassign Courier Modal */}
       {showReassign && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-bp-scrim p-6 max-md:items-end max-md:p-0" onClick={() => setShowReassign(false)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm" onClick={() => setShowReassign(false)}>
           <div
-            className="flex max-h-[calc(100dvh-48px)] w-full max-w-[460px] flex-col overflow-hidden rounded-2xl border border-bp-border bg-bp-card text-bp-text shadow-bp-pop max-md:max-h-[88dvh] max-md:max-w-none max-md:rounded-b-none max-md:rounded-t-[24px] max-md:border-0 max-md:bg-bp-main"
+            className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-[450px] max-w-[95vw] overflow-hidden max-h-[80vh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            <span aria-hidden="true" className="mx-auto mt-2 block h-1 w-10 shrink-0 rounded-full bg-bp-border md:hidden" />
             {/* Header */}
-            <div className="shrink-0 border-b border-bp-border pb-4 pl-6 pr-5 pt-5 max-md:border-0 max-md:px-4 max-md:pb-3 max-md:pt-2.5">
-              <div className="flex items-start gap-3 max-md:items-center">
-                <div className={`flex size-[38px] shrink-0 items-center justify-center rounded-[10px] ${TONE_SOFT.amber}`}>
-                  <Repeat className="size-[18px]" />
+            <div className="bg-gradient-to-r from-amber-500 to-orange-500 px-5 py-4 flex-shrink-0">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                  <Repeat className="w-5 h-5 text-white" />
                 </div>
-                <div className="flex min-w-0 flex-col gap-1 max-md:gap-0.5">
-                  <h2 className="m-0 text-lg font-bold leading-snug tracking-[-0.01em] text-bp-text max-md:text-[17px]">Kuryerni o'zgartirish</h2>
-                  <p className="m-0 text-[13px] text-bp-muted">Shu viloyatning boshqa kuryerini tanlang</p>
+                <div>
+                  <h2 className="text-lg font-bold text-white">Kuryerni o'zgartirish</h2>
+                  <p className="text-xs text-white/70">Shu viloyatning boshqa kuryerini tanlang</p>
                 </div>
               </div>
             </div>
 
             {/* Courier List */}
-            <div className="flex flex-1 flex-col gap-2.5 overflow-y-auto px-6 py-5 max-md:px-4 max-md:pb-4 max-md:pt-1">
+            <div className="flex-1 overflow-y-auto p-3 space-y-2">
               {reassignCouriers.length === 0 ? (
-                <div className="flex flex-col items-center gap-2 py-8 text-center text-bp-muted">
-                  <User className="size-10 text-bp-faint" />
-                  <p className="m-0 text-sm">Bu viloyatda boshqa kuryer topilmadi</p>
+                <div className="py-8 text-center text-gray-500 dark:text-gray-400">
+                  <User className="w-10 h-10 mx-auto mb-2 opacity-30" />
+                  <p className="text-sm">Bu viloyatda boshqa kuryer topilmadi</p>
                 </div>
               ) : (
                 reassignCouriers.map((courier: any) => (
                   <div
                     key={courier.id}
                     onClick={() => setSelectedCourierId(courier.id)}
-                    className={`flex min-h-[60px] cursor-pointer items-center rounded-bp-in border px-3.5 py-2.5 transition-colors max-md:min-h-16 ${
+                    className={`p-3 rounded-xl cursor-pointer transition-all ${
                       selectedCourierId === courier.id
-                        ? "border-amber-600 bg-amber-100 ring-1 ring-inset ring-amber-600 dark:border-amber-300 dark:bg-amber-500/15 dark:ring-amber-300"
-                        : "border-bp-border bg-bp-card-2 hover:border-bp-line-hover"
+                        ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg"
+                        : "bg-gray-50 dark:bg-gray-800/50 hover:bg-gray-100 dark:hover:bg-gray-800"
                     }`}
                   >
-                    <div className="flex w-full items-center gap-3">
-                      <div className={`flex size-10 shrink-0 items-center justify-center rounded-full ${
-                        selectedCourierId === courier.id ? "bg-amber-600 dark:bg-amber-300" : "bg-amber-100 dark:bg-amber-500/15"
+                    <div className="flex items-center gap-3">
+                      <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${
+                        selectedCourierId === courier.id ? "bg-white/20" : "bg-amber-100 dark:bg-amber-900/30"
                       }`}>
-                        <User className={`size-[18px] ${selectedCourierId === courier.id ? "text-bp-card" : "text-amber-800 dark:text-amber-300"}`} />
+                        <User className={`w-4 h-4 ${selectedCourierId === courier.id ? "text-white" : "text-amber-600 dark:text-amber-400"}`} />
                       </div>
-                      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <p className="m-0 flex min-w-0 items-center gap-2 text-sm font-semibold text-bp-text">
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-sm flex items-center gap-2 min-w-0">
                           <span className="truncate">{courier.name}</span>
                           {/*
                             Tashqi yetkazuvchi (Carrier API) kuryeri — ELCHI belgisi
@@ -1753,13 +1708,8 @@ const MailDetail = () => {
                           */}
                           <CarrierApiChip provider={courier.external_provider} />
                         </p>
-                        <p className="bp-num m-0 text-[13px] text-bp-muted">{courier.phone_number}</p>
+                        <p className={`text-xs ${selectedCourierId === courier.id ? "text-white/70" : "text-gray-500"}`}>{courier.phone_number}</p>
                       </div>
-                      {selectedCourierId === courier.id && (
-                        <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center rounded-full bg-amber-600 text-white dark:bg-amber-300 dark:text-bp-card">
-                          <Check className="size-3.5" />
-                        </span>
-                      )}
                     </div>
                   </div>
                 ))
@@ -1767,23 +1717,21 @@ const MailDetail = () => {
             </div>
 
             {/* Footer */}
-            <div className="flex shrink-0 items-center justify-end gap-2.5 border-t border-bp-border bg-bp-strip px-6 py-4 max-md:grid max-md:grid-cols-2 max-md:bg-bp-main max-md:px-4 max-md:pb-[calc(16px+env(safe-area-inset-bottom,0px))] max-md:pt-3">
-              <Button
-                variant="secondary"
+            <div className="px-4 py-3 bg-gray-50 dark:bg-[#312D4B] border-t border-gray-100 dark:border-gray-800 flex gap-3 justify-end flex-shrink-0">
+              <button
                 onClick={() => setShowReassign(false)}
-                className="max-md:h-12"
+                className="px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 font-medium transition-all cursor-pointer text-sm"
               >
                 Bekor qilish
-              </Button>
-              <Button
-                variant="primary"
+              </button>
+              <button
                 disabled={!selectedCourierId || reassignPost.isPending}
                 onClick={handleReassign}
-                className="min-w-[112px] max-md:h-12"
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold shadow-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer text-sm flex items-center gap-2"
               >
-                {reassignPost.isPending ? <Loader2 className="animate-spin" /> : <Repeat />}
+                {reassignPost.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Repeat className="w-4 h-4" />}
                 O'tkazish
-              </Button>
+              </button>
             </div>
           </div>
         </div>

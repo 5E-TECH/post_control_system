@@ -1,6 +1,6 @@
 import { memo, useMemo } from "react";
 import { Select } from "antd";
-import { FilterX } from "../../../shared/ui/icons";
+import { FilterX } from "lucide-react";
 import { sourceTypeLabel } from "../../../shared/const/source-type-labels";
 
 /**
@@ -122,7 +122,7 @@ const CashboxFilters: React.FC<Props> = ({ rows, cards = [], value, onChange }) 
     mode: "multiple" as const,
     allowClear: true,
     maxTagCount: "responsive" as const,
-    className: "min-w-[calc(50%-4px)] flex-1 basis-0 md:min-w-[120px] [&_.ant-select-selector]:min-h-9! [&_.ant-select-selector]:rounded-bp-ctl! max-md:[&_.ant-select-selector]:min-h-11!",
+    className: "min-w-[150px] flex-1 sm:flex-none sm:w-[190px]",
     size: "middle" as const,
   };
 
@@ -137,7 +137,7 @@ const CashboxFilters: React.FC<Props> = ({ rows, cards = [], value, onChange }) 
       />
       <Select
         {...common}
-        className="min-w-[calc(50%-4px)] flex-1 basis-0 md:min-w-[110px] [&_.ant-select-selector]:min-h-9! [&_.ant-select-selector]:rounded-bp-ctl! max-md:[&_.ant-select-selector]:min-h-11!"
+        className="min-w-[130px] flex-1 sm:flex-none sm:w-[150px]"
         placeholder="Yo'nalish"
         options={dirOpts}
         value={value.directions}
@@ -162,9 +162,9 @@ const CashboxFilters: React.FC<Props> = ({ rows, cards = [], value, onChange }) 
         <button
           type="button"
           onClick={() => onChange(EMPTY_FILTERS)}
-          className="bp-focus inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-bp-ctl border border-bp-danger-line bg-bp-card px-3 text-[13px] font-semibold text-bp-danger transition-colors hover:border-bp-danger hover:bg-bp-danger-soft-hover max-md:h-11"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
         >
-          <FilterX className="size-4 shrink-0" />
+          <FilterX className="w-4 h-4" />
           Tozalash
         </button>
       )}

@@ -15,29 +15,9 @@ import {
   Shield,
   Eye,
   EyeOff,
-} from "../../../../shared/ui/icons";
-import { Button, TONE_SOFT, cx } from "../../../../shared/ui/bp";
+} from "lucide-react";
 import { DatePicker } from "antd";
 import dayjs from "dayjs";
-
-/**
- * «Okean» forma ko'rinishi (dizayn «CreateAdmin», «…Tab», «…Mob»): yorliq maydon
- * ustida 13/600, majburiy «*» qizil; maydon 40 px (telefonda 48 px / 16 px
- * shrift); xato maydon ostida, chegara qizil. Pul qiymati o'ngga tekis.
- */
-const LABEL = "mb-1.5 block text-[13px] font-semibold text-bp-text";
-const ICON =
-  "pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-bp-faint";
-const INPUT =
-  "h-10 w-full rounded-bp-ctl border bg-bp-card pl-10 text-sm text-bp-text outline-none transition placeholder:text-bp-faint max-md:h-12 max-md:text-base";
-const OK =
-  "border-bp-line hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring";
-const BAD = "border-bp-danger shadow-bp-ring-bad";
-const MONEY = "bp-num text-right";
-const EYE =
-  "bp-focus absolute right-1 top-1/2 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-bp-seg text-bp-faint transition-colors hover:text-bp-text max-md:size-10";
-const ERR = "mb-0 mt-1.5 text-xs font-medium text-bp-danger";
-const HINT = "mb-0 mt-1.5 text-xs text-bp-faint";
 
 const CreateAdmin = () => {
   const { t } = useTranslation("users");
@@ -141,83 +121,95 @@ const CreateAdmin = () => {
   return (
     <div>
       {/* Header */}
-      <div className="mb-4 flex items-center gap-3">
-        <div className={cx("flex size-11 shrink-0 items-center justify-center rounded-[10px]", TONE_SOFT.violet)}>
-          <Shield className="size-5" />
+      <div className="flex items-center gap-3 mb-4 sm:mb-6">
+        <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+          <Shield className="w-5 h-5 text-purple-600 dark:text-purple-400" />
         </div>
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <h2 className="m-0 text-base font-bold tracking-[-0.01em] text-bp-text">
+        <div>
+          <h2 className="text-base sm:text-lg font-bold text-gray-800 dark:text-white">
             {t("adminTitle")}
           </h2>
-          <p className="m-0 text-[13px] text-bp-muted">
+          <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
             {t("adminDescription")}
           </p>
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
         {/* Name */}
         <div>
-          <label className={LABEL}>
-            Ism <span className="text-bp-danger">*</span>
+          <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+            Ism <span className="text-red-500">*</span>
           </label>
           <div className="relative">
-            <User className={ICON} />
+            <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               value={formData.name}
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, name: e.target.value }))
               }
-              className={cx(INPUT, "pr-3.5", errors.name ? BAD : OK)}
+              className={`w-full h-10 sm:h-11 pl-10 pr-4 text-sm sm:text-base rounded-lg sm:rounded-xl border ${
+                errors.name
+                  ? "border-red-300 dark:border-red-700 focus:ring-red-500/20 focus:border-red-500"
+                  : "border-gray-200 dark:border-gray-700 focus:ring-purple-500/20 focus:border-purple-500"
+              } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
               placeholder={t("enterName")}
             />
           </div>
           {errors.name && (
-            <p className={ERR}>{errors.name}</p>
+            <p className="text-red-500 text-xs mt-1">{errors.name}</p>
           )}
         </div>
 
         {/* Phone */}
         <div>
-          <label className={LABEL}>
-            Telefon raqam <span className="text-bp-danger">*</span>
+          <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+            Telefon raqam <span className="text-red-500">*</span>
           </label>
           <div className="relative">
-            <Phone className={ICON} />
+            <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               value={formData.phone_number}
               onChange={(e) => handlePhoneChange(e.target.value)}
-              className={cx(INPUT, "pr-3.5", errors.phone_number ? BAD : OK)}
+              className={`w-full h-10 sm:h-11 pl-10 pr-4 text-sm sm:text-base rounded-lg sm:rounded-xl border ${
+                errors.phone_number
+                  ? "border-red-300 dark:border-red-700 focus:ring-red-500/20 focus:border-red-500"
+                  : "border-gray-200 dark:border-gray-700 focus:ring-purple-500/20 focus:border-purple-500"
+              } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
               placeholder={t("enterPhoneNumber")}
             />
           </div>
           {errors.phone_number && (
-            <p className={ERR}>{errors.phone_number}</p>
+            <p className="text-red-500 text-xs mt-1">{errors.phone_number}</p>
           )}
         </div>
 
         {/* Password */}
         <div>
-          <label className={LABEL}>
-            Parol <span className="text-bp-danger">*</span>
+          <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+            Parol <span className="text-red-500">*</span>
           </label>
           <div className="relative">
-            <Lock className={ICON} />
+            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type={showPassword ? "text" : "password"}
               value={formData.password}
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, password: e.target.value }))
               }
-              className={cx(INPUT, "pr-10 max-md:pr-12", errors.password ? BAD : OK)}
+              className={`w-full h-10 sm:h-11 pl-10 pr-10 text-sm sm:text-base rounded-lg sm:rounded-xl border ${
+                errors.password
+                  ? "border-red-300 dark:border-red-700 focus:ring-red-500/20 focus:border-red-500"
+                  : "border-gray-200 dark:border-gray-700 focus:ring-purple-500/20 focus:border-purple-500"
+              } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
               placeholder={t("enterPassword")}
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className={EYE}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
             >
               {showPassword ? (
                 <EyeOff className="w-4 h-4" />
@@ -227,37 +219,41 @@ const CreateAdmin = () => {
             </button>
           </div>
           {errors.password && (
-            <p className={ERR}>{errors.password}</p>
+            <p className="text-red-500 text-xs mt-1">{errors.password}</p>
           )}
         </div>
 
         {/* Salary */}
         <div>
-          <label className={LABEL}>
-            Maosh <span className="text-bp-danger">*</span>
+          <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+            Maosh <span className="text-red-500">*</span>
           </label>
           <div className="relative">
-            <DollarSign className={ICON} />
+            <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               value={formData.salary}
               onChange={(e) => handleSalaryChange(e.target.value)}
-              className={cx(INPUT, "pr-3.5", errors.salary ? BAD : OK, MONEY)}
+              className={`w-full h-10 sm:h-11 pl-10 pr-4 text-sm sm:text-base rounded-lg sm:rounded-xl border ${
+                errors.salary
+                  ? "border-red-300 dark:border-red-700 focus:ring-red-500/20 focus:border-red-500"
+                  : "border-gray-200 dark:border-gray-700 focus:ring-purple-500/20 focus:border-purple-500"
+              } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
               placeholder={t("enterSalary")}
             />
           </div>
           {errors.salary && (
-            <p className={ERR}>{errors.salary}</p>
+            <p className="text-red-500 text-xs mt-1">{errors.salary}</p>
           )}
         </div>
 
         {/* Payment Day - Ishga kirgan sanasi */}
         <div>
-          <label className={LABEL}>
+          <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
             Ishga kirgan sanasi
           </label>
           <div className="relative">
-            <Calendar className={cx(ICON, "z-10")} />
+            <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 z-10 pointer-events-none" />
             <DatePicker
               value={formData.payment_day ? dayjs().date(Number(formData.payment_day)) : null}
               onChange={(date) => {
@@ -268,25 +264,28 @@ const CreateAdmin = () => {
               }}
               format="DD-MMMM"
               placeholder="Sanani tanlang"
-              className={cx("h-12 w-full rounded-bp-ctl! pl-10! md:h-10 max-md:[&_.ant-picker-input>input]:text-base!", errors.payment_day && "border-bp-danger! shadow-bp-ring-bad!")}
+              className={`w-full h-10 sm:h-11 pl-10! text-sm sm:text-base rounded-lg sm:rounded-xl border ${
+                errors.payment_day
+                  ? "border-red-300! dark:border-red-700!"
+                  : "border-gray-200! dark:border-gray-700!"
+              } bg-white! dark:bg-[#312D4B]! dark:[&_.ant-picker-input>input]:text-white! dark:[&_.ant-picker-input>input]:placeholder-gray-400!`}
             />
           </div>
           {formData.payment_day && (
-            <p className={HINT}>
+            <p className="text-xs text-gray-400 mt-1">
               Har oyning {formData.payment_day}-sanasida oylik hisoblanadi
             </p>
           )}
           {errors.payment_day && (
-            <p className={ERR}>{errors.payment_day}</p>
+            <p className="text-red-500 text-xs mt-1">{errors.payment_day}</p>
           )}
         </div>
 
         {/* Submit Button */}
-        <Button
+        <button
           type="submit"
-          variant="primary"
           disabled={isLoading || createUser.isPending}
-          className="mt-1 w-full max-md:h-12 max-md:text-[15px]"
+          className="w-full h-10 sm:h-11 rounded-lg sm:rounded-xl bg-gradient-to-r from-purple-500 to-indigo-600 text-white text-sm sm:text-base font-medium flex items-center justify-center gap-2 shadow-lg shadow-purple-500/25 hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer mt-4 sm:mt-6"
         >
           {isLoading || createUser.isPending ? (
             <>
@@ -299,7 +298,7 @@ const CreateAdmin = () => {
               <ArrowRight className="w-4 h-4" />
             </>
           )}
-        </Button>
+        </button>
       </form>
     </div>
   );

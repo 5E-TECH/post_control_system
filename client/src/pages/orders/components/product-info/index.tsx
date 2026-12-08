@@ -13,19 +13,7 @@ import {
   User,
   FileText,
   Phone,
-} from "../../../../shared/ui/icons";
-import {
-  Card,
-  FIELD,
-  IconTile,
-  TONE_SOFT,
-  cx,
-} from "../../../../shared/ui/bp";
-
-// «Okean» forma bo'laklari: yorliq 12/600 muted; maydon 40 px,
-// telefonda 48 px va 16 px shrift (iOS avtomatik kattalashtirmaydi).
-const LABEL = "flex items-center gap-1.5 text-xs font-semibold text-bp-muted";
-const INPUT = cx(FIELD, "w-full max-md:h-12 max-md:text-base");
+} from "lucide-react";
 
 const parsePriceToNumber = (value: string | number): number => {
   if (!value) return 0;
@@ -217,16 +205,18 @@ const ProductInfo = () => {
   };
 
   return (
-    <Card className="overflow-hidden">
+    <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden">
       {/* Header */}
-      <div className="border-b border-bp-border px-4 py-4 md:px-5">
+      <div className="p-4 sm:p-5 border-b border-gray-100 dark:border-gray-700/50">
         <div className="flex items-center gap-3">
-          <IconTile icon={<FileText />} tone="emerald" />
-          <div className="min-w-0">
-            <h2 className="m-0 text-base font-bold tracking-[-0.02em] text-bp-text">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg">
+            <FileText className="w-5 h-5 text-white" />
+          </div>
+          <div>
+            <h2 className="text-base font-semibold text-gray-800 dark:text-white">
               {t("productInfo.title")}
             </h2>
-            <p className="m-0 text-xs text-bp-muted">
+            <p className="text-xs text-gray-500 dark:text-gray-400">
               Buyurtma ma'lumotlari
             </p>
           </div>
@@ -234,13 +224,13 @@ const ProductInfo = () => {
       </div>
 
       {/* Form Content */}
-      <div className="flex flex-col gap-[18px] p-4 md:p-5">
+      <div className="p-4 sm:p-5 space-y-5">
         {/* Price and Delivery Type Row */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Total Price */}
-          <div className="flex flex-col gap-1.5">
-            <label className={LABEL}>
-              <DollarSign className="size-3.5" />
+          <div className="space-y-2">
+            <label className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+              <DollarSign className="w-4 h-4 text-emerald-500" />
               {t("productInfo.totalPrice")}
             </label>
             <div className="relative">
@@ -266,43 +256,43 @@ const ProductInfo = () => {
                 }}
                 type="text"
                 placeholder={t("productInfo.totalPricePlaceholder")}
-                className="h-12 w-full rounded-bp-ctl border border-bp-line bg-bp-card px-3.5 pr-16 text-lg font-bold text-bp-text outline-none transition bp-num placeholder:text-base placeholder:font-normal placeholder:text-bp-faint hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring"
+                className="w-full h-12 px-4 pr-16 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all text-lg font-semibold"
               />
-              <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-bp-muted">
+              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-500 dark:text-gray-400">
                 so'm
               </span>
             </div>
           </div>
 
           {/* Delivery Type */}
-          <div className="flex flex-col gap-1.5">
-            <label className={LABEL}>
-              <Truck className="size-3.5" />
+          <div className="space-y-2">
+            <label className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+              <Truck className="w-4 h-4 text-blue-500" />
               {t("productInfo.whereDeliver")}
             </label>
-            <div className="grid h-12 grid-cols-2 gap-1 rounded-bp-ctl border border-bp-border bg-bp-seg-bg p-1">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => handleSelectChange("where_deliver", "center")}
-                className={`bp-focus flex h-full cursor-pointer items-center justify-center gap-1.5 rounded-bp-seg px-3 text-sm font-semibold transition ${
+                className={`h-12 px-4 rounded-xl flex items-center justify-center gap-2 text-sm font-medium transition-all cursor-pointer ${
                   formData.where_deliver === "center"
-                    ? "bg-bp-seg-on text-bp-seg-on-ink shadow-bp-seg"
-                    : "text-bp-muted hover:text-bp-text"
+                    ? "bg-blue-500 text-white shadow-lg shadow-blue-500/25"
+                    : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
                 }`}
               >
-                <Truck className="size-4" />
+                <Truck className="w-4 h-4" />
                 {t("productInfo.whereDeliverCenter")}
               </button>
               <button
                 type="button"
                 onClick={() => handleSelectChange("where_deliver", "address")}
-                className={`bp-focus flex h-full cursor-pointer items-center justify-center gap-1.5 rounded-bp-seg px-3 text-sm font-semibold transition ${
+                className={`h-12 px-4 rounded-xl flex items-center justify-center gap-2 text-sm font-medium transition-all cursor-pointer ${
                   formData.where_deliver === "address"
-                    ? "bg-bp-seg-on text-bp-seg-on-ink shadow-bp-seg"
-                    : "text-bp-muted hover:text-bp-text"
+                    ? "bg-orange-500 text-white shadow-lg shadow-orange-500/25"
+                    : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
                 }`}
               >
-                <Home className="size-4" />
+                <Home className="w-4 h-4" />
                 {t("productInfo.whereDeliverAddress")}
               </button>
             </div>
@@ -310,10 +300,10 @@ const ProductInfo = () => {
         </div>
 
         {/* Operator */}
-        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
-          <div className="flex flex-col gap-2">
-            <label className={LABEL}>
-              <User className="size-3.5" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <label className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+              <User className="w-4 h-4 text-purple-500" />
               {t("Operator")}
             </label>
             {/*
@@ -339,7 +329,7 @@ const ProductInfo = () => {
                       operator: picked ? picked.name : "",
                     }));
                   }}
-                  className={cx(INPUT, "cursor-pointer")}
+                  className="w-full h-11 px-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
                 >
                   <option value="">{t("Tanlanmagan")}</option>
                   {selectableOperators.map((o) => (
@@ -354,11 +344,11 @@ const ProductInfo = () => {
                     value={formData.operator}
                     onChange={handleChange}
                     placeholder={t("Operator...")}
-                    className={INPUT}
+                    className="w-full h-11 px-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
                   />
                 )}
                 {formData.operator_id && (
-                  <p className="m-0 text-xs text-bp-muted">
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
                     Sotuvdan keyin komissiya shu operatorga yoziladi
                   </p>
                 )}
@@ -369,19 +359,19 @@ const ProductInfo = () => {
                 value={formData.operator}
                 onChange={handleChange}
                 placeholder={t("Operator...")}
-                className={INPUT}
+                className="w-full h-11 px-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
               />
             )}
           </div>
           {showOperatorPhoneInput && (
-            <div className="flex flex-col gap-2">
-              <label className={LABEL}>
-                <Phone className="size-3.5" />
+            <div className="space-y-2">
+              <label className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+                <Phone className="w-4 h-4 text-purple-500" />
                 Operator telefon raqami{" "}
                 {operatorPhoneInputRequired ? (
-                  <span className="text-bp-danger">*</span>
+                  <span className="text-red-500">*</span>
                 ) : (
-                  <span className="font-medium text-bp-faint">(ixtiyoriy)</span>
+                  <span className="text-gray-400">(ixtiyoriy)</span>
                 )}
               </label>
               <input
@@ -393,14 +383,14 @@ const ProductInfo = () => {
                 placeholder="+998 90 123 45 67"
                 maxLength={20}
                 required={operatorPhoneInputRequired}
-                className={`${INPUT} ${
+                className={`w-full h-11 px-4 bg-gray-50 dark:bg-gray-800 border rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all ${
                   operatorPhoneInputRequired &&
                   (formData.operator_phone || "").replace(/\D/g, "").replace(/^998/, "").length !== 9
-                    ? "border-bp-danger! focus:shadow-bp-ring-bad!"
-                    : ""
+                    ? "border-red-400 dark:border-red-500"
+                    : "border-gray-200 dark:border-gray-600"
                 }`}
               />
-              <p className="m-0 text-xs text-bp-muted">
+              <p className="text-xs text-gray-500 dark:text-gray-400">
                 {operatorPhoneInputRequired
                   ? "Bu marketda default operator raqami yo'q — chek uchun raqamni shu yerda kiriting."
                   : "Chekdagi 1-raqam — market default'idan avtomatik. Shu yerda yozsangiz — chekda 2-raqam sifatida chop etiladi."}
@@ -410,9 +400,9 @@ const ProductInfo = () => {
         </div>
 
         {/* Comment */}
-        <div className="flex flex-col gap-1.5">
-          <label className={LABEL}>
-            <MessageSquare className="size-3.5" />
+        <div className="space-y-2">
+          <label className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+            <MessageSquare className="w-4 h-4 text-amber-500" />
             {t("productInfo.comment")}
           </label>
           <textarea
@@ -421,43 +411,43 @@ const ProductInfo = () => {
             onChange={handleChange}
             rows={3}
             placeholder={t("productInfo.commentPlaceholder")}
-            className="w-full resize-none rounded-bp-ctl border border-bp-line bg-bp-card px-3.5 py-3 text-sm text-bp-text outline-none transition placeholder:text-bp-faint hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring max-md:text-base"
+            className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all resize-none"
           />
         </div>
 
         {/* Summary Preview */}
         {formData.total_price !== "" && formData.total_price !== null && (
-          <div className="flex flex-col gap-2 rounded-bp-in bg-bp-ok-soft px-4 py-3.5">
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-sm text-bp-muted">
+          <div className="p-4 bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-900/20 dark:to-teal-900/20 rounded-xl border border-emerald-100 dark:border-emerald-800/30">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-gray-600 dark:text-gray-400">
                 Jami narx:
               </span>
-              <span className="text-xl font-bold text-bp-ok bp-num">
+              <span className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
                 {formatPrice(formData.total_price)} so'm
               </span>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2 mt-2 text-xs text-gray-500 dark:text-gray-400">
               <span
-                className={`inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold ${
+                className={`px-2 py-1 rounded-md ${
                   formData.where_deliver === "center"
-                    ? TONE_SOFT.blue
-                    : TONE_SOFT.orange
+                    ? "bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400"
+                    : "bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400"
                 }`}
               >
                 {formData.where_deliver === "center" ? (
                   <span className="flex items-center gap-1">
-                    <Truck className="size-3" />
+                    <Truck className="w-3 h-3" />
                     Markazga
                   </span>
                 ) : (
                   <span className="flex items-center gap-1">
-                    <Home className="size-3" />
+                    <Home className="w-3 h-3" />
                     Manzilga
                   </span>
                 )}
               </span>
               {formData.operator && (
-                <span className="inline-flex h-6 items-center rounded-full bg-bp-brand-soft px-2.5 text-xs font-semibold text-bp-brand-ink">
+                <span className="px-2 py-1 rounded-md bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400">
                   Operator: {formData.operator}
                 </span>
               )}
@@ -465,7 +455,7 @@ const ProductInfo = () => {
           </div>
         )}
       </div>
-    </Card>
+    </div>
   );
 };
 

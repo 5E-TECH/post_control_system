@@ -1,19 +1,12 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { buildAdminPath } from '../const';
-import { House } from './icons';
 
 export default function NotFound() {
   return (
-    <div className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-bp-page px-6 py-12 text-center text-bp-text max-md:items-stretch max-md:px-4 max-md:py-6">
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 size-[560px] -translate-x-1/2 -translate-y-[58%] rounded-full bg-bp-brand-soft opacity-80 max-md:top-[46%] max-md:size-[340px]"
-      />
-      {/* Telefonda matn markazda, tugma pastda (dizayn). */}
-      <div className="relative flex flex-col items-center max-md:flex-1 max-md:justify-center">
+    <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-[#8C57FF] via-purple-800 to-black text-white px-4">
       <motion.h1
-        className="m-0 bg-bp-primary bg-clip-text text-[168px] leading-none font-extrabold tracking-[0.06em] text-transparent max-md:text-[112px]"
+        className="text-9xl font-extrabold tracking-widest drop-shadow-lg"
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
         transition={{ type: 'spring', stiffness: 80 }}
@@ -22,7 +15,7 @@ export default function NotFound() {
       </motion.h1>
 
       <motion.h2
-        className="m-0 mt-6 text-[30px] font-bold tracking-[-0.01em] max-md:mt-5 max-md:text-2xl"
+        className="mt-6 text-2xl md:text-3xl font-semibold text-gray-200"
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3 }}
@@ -31,27 +24,26 @@ export default function NotFound() {
       </motion.h2>
 
       <motion.p
-        className="m-0 mt-2.5 max-w-[448px] text-[15px] leading-[1.55] text-bp-muted max-md:max-w-[320px]"
+        className="mt-2 text-gray-300 text-center max-w-md"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.6 }}
       >
         Kechirasiz, siz qidirayotgan sahifa mavjud emas yoki o‘chirilgan.
       </motion.p>
-      </div>
 
       <motion.div
-        className="relative mt-8 max-md:mt-0"
+        className="mt-8"
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.9 }}
       >
         <Link
           to={buildAdminPath()}
-          className="bp-primary bp-focus inline-flex h-[52px] items-center justify-center gap-2 rounded-bp-ctl px-7 text-base font-bold no-underline shadow-bp-brand transition-colors hover:bg-bp-primary-hover hover:text-white max-md:flex max-md:h-12 max-md:w-full"
+          className="relative inline-block px-8 py-3 font-medium group"
         >
-          <House className="size-[18px] shrink-0" />
-          <span>
+          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-[#8C57FF] to-purple-600 rounded-xl blur-md opacity-70 group-hover:opacity-100 transition duration-300"></span>
+          <span className="relative text-lg font-bold tracking-wide bg-black/70 rounded-xl px-6 py-3">
             Bosh sahifaga qaytish
           </span>
         </Link>

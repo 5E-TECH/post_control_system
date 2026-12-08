@@ -1,14 +1,12 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
-import { Alert, App, Button, Segmented, Spin } from "antd";
+import { Alert, App, Button, Empty, Segmented, Spin } from "antd";
 import {
   Activity,
-  Cable,
   KeyRound,
   List,
   Plus,
   Settings as SettingsIcon,
-} from "../../../../shared/ui/icons";
-import { EmptyState } from "../../../../shared/ui/bp";
+} from "lucide-react";
 import ProviderSubNav, { type SubNavItem } from "../providers/ProviderSubNav";
 import {
   useCarrierAccountList,
@@ -24,7 +22,7 @@ import { CarrierCreateModal } from "./CarrierCreateModal";
 import { CarrierEditModal } from "./CarrierEditModal";
 import { CarrierKeyOnceModal } from "./CarrierKeyOnceModal";
 import { useCarrierActions } from "./useCarrierActions";
-import { CarrierCard, OkeanAntd } from "./CarrierParts";
+import { CarrierCard } from "./CarrierParts";
 import { errText } from "./carrierLib";
 
 type Section = "accounts" | "settings" | "key" | "activity";
@@ -100,21 +98,18 @@ const CarrierPanel = () => {
 
   const noAccount = (
     <CarrierCard>
-      <EmptyState
-        icon={<Cable />}
-        title="Carrier akkauntlari hali yo'q"
-        className="!py-10"
-        action={
-          <Button
-            type="primary"
-            size="large"
-            icon={<Plus className="size-4" />}
-            onClick={openCreate}
-          >
-            Akkaunt yaratish
-          </Button>
-        }
-      />
+      <Empty
+        image={Empty.PRESENTED_IMAGE_SIMPLE}
+        description="Carrier akkauntlari hali yo'q"
+      >
+        <Button
+          type="primary"
+          icon={<Plus className="h-4 w-4" />}
+          onClick={openCreate}
+        >
+          Akkaunt yaratish
+        </Button>
+      </Empty>
     </CarrierCard>
   );
 
@@ -219,7 +214,7 @@ const CarrierPanel = () => {
   }
 
   return (
-    <div className="flex flex-col gap-3.5">
+    <div className="flex flex-col gap-4">
       {list.isError && list.data !== undefined && (
         <Alert
           type="warning"
@@ -282,7 +277,7 @@ const CarrierPanel = () => {
 };
 
 /**
- * CARRIER API — tashqi yetkazuvchi kompaniya Rizoda bitta kuryer
+ * CARRIER API — tashqi yetkazuvchi kompaniya BeePost'da bitta kuryer
  * bo'lib ishlaydi va `/api/v1/carrier/*` ga `X-Api-Key` bilan kiradi.
  * 4 bo'lim: Akkauntlar · Sozlamalar · Kalit · Faollik.
  *
@@ -292,9 +287,7 @@ const CarrierPanel = () => {
  */
 export const CarrierCargoTab = () => (
   <App component={false} message={MESSAGE_CONFIG}>
-    <OkeanAntd>
-      <CarrierPanel />
-    </OkeanAntd>
+    <CarrierPanel />
   </App>
 );
 

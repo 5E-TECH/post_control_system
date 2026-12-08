@@ -17,33 +17,7 @@ import {
   EyeOff,
   ChevronDown,
   Truck,
-} from "../../../../shared/ui/icons";
-import { Button, TONE_SOFT, cx } from "../../../../shared/ui/bp";
-
-/**
- * «Okean» forma ko'rinishi (dizayn «CreateMarket», «…Tab», «…Mob»): yorliq maydon
- * ustida 13/600, majburiy «*» qizil; maydon 40 px (telefonda 48 px / 16 px
- * shrift); xato maydon ostida, chegara qizil. Pul qiymati o'ngga tekis.
- */
-const LABEL = "mb-1.5 block text-[13px] font-semibold text-bp-text";
-const ICON =
-  "pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-bp-faint";
-const INPUT =
-  "h-10 w-full rounded-bp-ctl border bg-bp-card pl-10 text-sm text-bp-text outline-none transition placeholder:text-bp-faint max-md:h-12 max-md:text-base";
-const OK =
-  "border-bp-line hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring";
-const BAD = "border-bp-danger shadow-bp-ring-bad";
-const MONEY = "bp-num text-right";
-const EYE =
-  "bp-focus absolute right-1 top-1/2 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-bp-seg text-bp-faint transition-colors hover:text-bp-text max-md:size-10";
-const ERR = "mb-0 mt-1.5 text-xs font-medium text-bp-danger";
-/** Ochiladigan ro'yxat paneli va varianti (tanlangani — brandSoft). */
-const PANEL =
-  "absolute z-20 mt-1.5 flex w-full flex-col gap-0.5 rounded-bp-in border border-bp-line bg-bp-card p-1.5 shadow-bp-pop";
-const OPT =
-  "flex min-h-9 cursor-pointer items-center rounded-bp-seg px-3 text-sm transition-colors max-md:min-h-11";
-const OPT_ON = "bg-bp-brand-soft font-semibold text-bp-brand-ink";
-const OPT_OFF = "font-medium text-bp-text hover:bg-bp-sub";
+} from "lucide-react";
 
 const CreateMarket = () => {
   const { t } = useTranslation("users");
@@ -170,83 +144,95 @@ const CreateMarket = () => {
   return (
     <div>
       {/* Header */}
-      <div className="mb-4 flex items-center gap-3">
-        <div className={cx("flex size-11 shrink-0 items-center justify-center rounded-[10px]", TONE_SOFT.emerald)}>
-          <Store className="size-5" />
+      <div className="flex items-center gap-3 mb-4 sm:mb-6">
+        <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
+          <Store className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
         </div>
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <h2 className="m-0 text-base font-bold tracking-[-0.01em] text-bp-text">
+        <div>
+          <h2 className="text-base sm:text-lg font-bold text-gray-800 dark:text-white">
             {t("marketTitle")}
           </h2>
-          <p className="m-0 text-[13px] text-bp-muted">
+          <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
             {t("marketDescription")}
           </p>
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
         {/* Name */}
         <div>
-          <label className={LABEL}>
-            Market nomi <span className="text-bp-danger">*</span>
+          <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+            Market nomi <span className="text-red-500">*</span>
           </label>
           <div className="relative">
-            <User className={ICON} />
+            <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               value={formData.name}
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, name: e.target.value }))
               }
-              className={cx(INPUT, "pr-3.5", errors.name ? BAD : OK)}
+              className={`w-full h-10 sm:h-11 pl-10 pr-4 text-sm sm:text-base rounded-lg sm:rounded-xl border ${
+                errors.name
+                  ? "border-red-300 dark:border-red-700"
+                  : "border-gray-200 dark:border-gray-700 focus:ring-emerald-500/20 focus:border-emerald-500"
+              } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
               placeholder={t("enterName")}
             />
           </div>
           {errors.name && (
-            <p className={ERR}>{errors.name}</p>
+            <p className="text-red-500 text-xs mt-1">{errors.name}</p>
           )}
         </div>
 
         {/* Phone */}
         <div>
-          <label className={LABEL}>
-            Telefon raqam <span className="text-bp-danger">*</span>
+          <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+            Telefon raqam <span className="text-red-500">*</span>
           </label>
           <div className="relative">
-            <Phone className={ICON} />
+            <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               value={formData.phone_number}
               onChange={(e) => handlePhoneChange(e.target.value)}
-              className={cx(INPUT, "pr-3.5", errors.phone_number ? BAD : OK)}
+              className={`w-full h-10 sm:h-11 pl-10 pr-4 text-sm sm:text-base rounded-lg sm:rounded-xl border ${
+                errors.phone_number
+                  ? "border-red-300 dark:border-red-700"
+                  : "border-gray-200 dark:border-gray-700 focus:ring-emerald-500/20 focus:border-emerald-500"
+              } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
               placeholder={t("enterPhoneNumber")}
             />
           </div>
           {errors.phone_number && (
-            <p className={ERR}>{errors.phone_number}</p>
+            <p className="text-red-500 text-xs mt-1">{errors.phone_number}</p>
           )}
         </div>
 
         {/* Password */}
         <div>
-          <label className={LABEL}>
-            Parol <span className="text-bp-danger">*</span>
+          <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+            Parol <span className="text-red-500">*</span>
           </label>
           <div className="relative">
-            <Lock className={ICON} />
+            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type={showPassword ? "text" : "password"}
               value={formData.password}
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, password: e.target.value }))
               }
-              className={cx(INPUT, "pr-10 max-md:pr-12", errors.password ? BAD : OK)}
+              className={`w-full h-10 sm:h-11 pl-10 pr-10 text-sm sm:text-base rounded-lg sm:rounded-xl border ${
+                errors.password
+                  ? "border-red-300 dark:border-red-700"
+                  : "border-gray-200 dark:border-gray-700 focus:ring-emerald-500/20 focus:border-emerald-500"
+              } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
               placeholder={t("enterPassword")}
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className={EYE}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
             >
               {showPassword ? (
                 <EyeOff className="w-4 h-4" />
@@ -256,53 +242,61 @@ const CreateMarket = () => {
             </button>
           </div>
           {errors.password && (
-            <p className={ERR}>{errors.password}</p>
+            <p className="text-red-500 text-xs mt-1">{errors.password}</p>
           )}
         </div>
 
         {/* Tariffs */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-3">
+        <div className="grid grid-cols-2 gap-3">
           {/* Home Tariff */}
           <div>
-            <label className={LABEL}>
-              Uyga <span className="text-bp-danger">*</span>
+            <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+              Uyga <span className="text-red-500">*</span>
             </label>
             <div className="relative">
-              <Home className={ICON} />
+              <Home className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
                 type="text"
                 value={formData.tariff_home}
                 onChange={(e) =>
                   handleTariffChange("tariff_home", e.target.value)
                 }
-                className={cx(INPUT, "pr-3.5", errors.tariff_home ? BAD : OK, MONEY)}
+                className={`w-full h-10 sm:h-11 pl-10 pr-4 text-sm sm:text-base rounded-lg sm:rounded-xl border ${
+                  errors.tariff_home
+                    ? "border-red-300 dark:border-red-700"
+                    : "border-gray-200 dark:border-gray-700 focus:ring-emerald-500/20 focus:border-emerald-500"
+                } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
                 placeholder={t("enterHomeTariff")}
               />
             </div>
             {errors.tariff_home && (
-              <p className={ERR}>{errors.tariff_home}</p>
+              <p className="text-red-500 text-xs mt-1">{errors.tariff_home}</p>
             )}
           </div>
 
           {/* Center Tariff */}
           <div>
-            <label className={LABEL}>
-              Markazga <span className="text-bp-danger">*</span>
+            <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+              Markazga <span className="text-red-500">*</span>
             </label>
             <div className="relative">
-              <Building2 className={ICON} />
+              <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
                 type="text"
                 value={formData.tariff_center}
                 onChange={(e) =>
                   handleTariffChange("tariff_center", e.target.value)
                 }
-                className={cx(INPUT, "pr-3.5", errors.tariff_center ? BAD : OK, MONEY)}
+                className={`w-full h-10 sm:h-11 pl-10 pr-4 text-sm sm:text-base rounded-lg sm:rounded-xl border ${
+                  errors.tariff_center
+                    ? "border-red-300 dark:border-red-700"
+                    : "border-gray-200 dark:border-gray-700 focus:ring-emerald-500/20 focus:border-emerald-500"
+                } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
                 placeholder={t("enterCenterTariff")}
               />
             </div>
             {errors.tariff_center && (
-              <p className={ERR}>
+              <p className="text-red-500 text-xs mt-1">
                 {errors.tariff_center}
               </p>
             )}
@@ -311,25 +305,25 @@ const CreateMarket = () => {
 
         {/* Default Delivery */}
         <div>
-          <label className={LABEL}>
+          <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
             Yetkazib berish turi
           </label>
           <div className="relative" ref={deliveryDropdownRef}>
-            <Truck className={cx(ICON, "z-10")} />
+            <Truck className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 z-10" />
             <button
               type="button"
               onClick={() => setDeliveryDropdownOpen(!deliveryDropdownOpen)}
-              className={cx(INPUT, "flex cursor-pointer items-center justify-between gap-2.5 pr-3.5 text-left", deliveryDropdownOpen ? "border-bp-focus shadow-bp-ring" : OK)}
+              className="w-full h-10 sm:h-11 pl-10 pr-10 text-sm sm:text-base rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#312D4B] text-left flex items-center justify-between cursor-pointer hover:border-emerald-300 dark:hover:border-emerald-600 transition-colors"
             >
-              <span className="min-w-0 truncate text-bp-text">
+              <span className="text-gray-800 dark:text-white">
                 {selectedDelivery?.label}
               </span>
               <ChevronDown
-                className={`size-4 shrink-0 text-bp-faint transition-transform ${deliveryDropdownOpen ? "rotate-180" : ""}`}
+                className={`w-4 h-4 text-gray-400 transition-transform ${deliveryDropdownOpen ? "rotate-180" : ""}`}
               />
             </button>
             {deliveryDropdownOpen && (
-              <div className={PANEL}>
+              <div className="absolute z-20 w-full mt-1 bg-white dark:bg-[#312D4B] rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg overflow-hidden">
                 {deliveryOptions.map((option) => (
                   <div
                     key={option.value}
@@ -340,7 +334,11 @@ const CreateMarket = () => {
                       }));
                       setDeliveryDropdownOpen(false);
                     }}
-                    className={cx(OPT, formData.default_tariff === option.value ? OPT_ON : OPT_OFF)}
+                    className={`px-4 py-2.5 text-sm cursor-pointer transition-colors ${
+                      formData.default_tariff === option.value
+                        ? "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300"
+                        : "hover:bg-emerald-50 dark:hover:bg-emerald-900/20 text-gray-700 dark:text-gray-300"
+                    }`}
                   >
                     {option.label}
                   </div>
@@ -351,11 +349,10 @@ const CreateMarket = () => {
         </div>
 
         {/* Submit Button */}
-        <Button
+        <button
           type="submit"
-          variant="primary"
           disabled={isLoading || createUser.isPending}
-          className="mt-1 w-full max-md:h-12 max-md:text-[15px]"
+          className="w-full h-10 sm:h-11 rounded-lg sm:rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 text-white text-sm sm:text-base font-medium flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer mt-4 sm:mt-6"
         >
           {isLoading || createUser.isPending ? (
             <>
@@ -368,7 +365,7 @@ const CreateMarket = () => {
               <ArrowRight className="w-4 h-4" />
             </>
           )}
-        </Button>
+        </button>
       </form>
     </div>
   );

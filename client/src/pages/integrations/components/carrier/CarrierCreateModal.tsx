@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Alert, App, Form, Input, Modal, Select } from "antd";
-import { Ban, User } from "../../../../shared/ui/icons";
+import { Ban, User } from "lucide-react";
 import {
   CARRIER_IP_ALLOWLIST_MAX,
   CARRIER_NAME_MAX_LENGTH,
@@ -44,7 +44,7 @@ const DROPDOWN_FOOTER =
  * Kuryer tanlovi FAQAT frontend biladigan sabablarni o'chiradi (allaqachon
  * bog'langan, kassasi 0 emas). Qolganini (pochtasi bor, boshqa provayder,
  * yaqinda kirilgan) server tekshiradi — matni `message.error` da aynan
- * chiqadi, maydonlar oddiy holatda qoladi (Rizo naqshi).
+ * chiqadi, maydonlar oddiy holatda qoladi (BeePost naqshi).
  *
  * ⚠️ So'rov ketayotganda oynani yopib bo'lmaydi (X, Esc, «Bekor qilish»
  * o'chiq): akkaunt serverda yaratilib, kalit javobda kelganda panel
@@ -137,7 +137,6 @@ export const CarrierCreateModal = ({ open, accounts, onClose, onCreated }: Props
         layout="vertical"
         onFinish={onFinish}
         requiredMark={false}
-        size="large"
         // Oyna yopilganda (destroyOnHidden) qiymatlar ham tozalanadi.
         clearOnDestroy
       >
@@ -184,14 +183,14 @@ export const CarrierCreateModal = ({ open, accounts, onClose, onCreated }: Props
                     <span
                       className={
                         reason
-                          ? "block truncate text-bp-dis-fg"
+                          ? "block truncate text-black/25 dark:text-white/45"
                           : "block truncate"
                       }
                     >
                       {opt.data.label as string}
                     </span>
                     {reason && (
-                      <span className="block text-xs leading-5 text-bp-warn">
+                      <span className="block text-xs leading-5 text-orange-700 dark:text-orange-300">
                         {reason}
                       </span>
                     )}
@@ -202,7 +201,7 @@ export const CarrierCreateModal = ({ open, accounts, onClose, onCreated }: Props
             popupRender={(menu) => (
               <>
                 {menu}
-                <div className="mt-1 border-t border-bp-border px-3 pb-1 pt-2 text-xs leading-5 text-bp-muted">
+                <div className="mt-1 border-t border-gray-100 px-3 pb-1 pt-1.5 text-xs leading-5 text-gray-500 dark:border-gray-700 dark:text-gray-400">
                   {DROPDOWN_FOOTER}
                 </div>
               </>

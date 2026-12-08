@@ -7,6 +7,7 @@ import {
 } from '@nestjs/swagger';
 import { createHash, timingSafeEqual } from 'crypto';
 import config from 'src/config';
+import { BRAND_NAME } from 'src/config/brand';
 
 /**
  * CARRIER API UCHUN ALOHIDA SWAGGER — tashqi yetkazuvchi dasturchisi FAQAT
@@ -79,7 +80,7 @@ const CARRIER_PATH_PREFIX = '/carrier/';
  * aytilmaydi — `carrier-public-docs-hidden.spec.ts` qulflaydi. Qayta
  * ochish ro'yxati: `docs/integrations/15-carrier-api.md` §12.
  */
-export const CARRIER_SWAGGER_GUIDE = `Rizo posilkalarini yetkazadigan tashqi kompaniya uchun API. Elchi Pochta Carrier API bilan **bir xil kontrakt**: yo'llar, maydonlar, javob shakllari va xato \`code\` lari bir xil — farq baza manzili, kalit va "Rizo profili" (\`CARRIER_API.md\`, Ilova A). Rizoda siz **bitta kurier akkaunti** sifatida ishlaysiz: Rizo xodimi pochtani sizga jo'natadi, siz posilka QR'ini skanerlaysiz va yetkazish natijasini yuborasiz. Pul sizning kurier kassangizga yoziladi.
+export const CARRIER_SWAGGER_GUIDE = `${BRAND_NAME} posilkalarini yetkazadigan tashqi kompaniya uchun API. Elchi Pochta Carrier API bilan **bir xil kontrakt**: yo'llar, maydonlar, javob shakllari va xato \`code\` lari bir xil — farq baza manzili, kalit va "${BRAND_NAME} profili" (\`CARRIER_API.md\`, Ilova A). ${BRAND_NAME}da siz **bitta kurier akkaunti** sifatida ishlaysiz: ${BRAND_NAME} xodimi pochtani sizga jo'natadi, siz posilka QR'ini skanerlaysiz va yetkazish natijasini yuborasiz. Pul sizning kurier kassangizga yoziladi.
 
 ## Ish tartibi (qisqa)
 
@@ -90,9 +91,9 @@ export const CARRIER_SWAGGER_GUIDE = `Rizo posilkalarini yetkazadigan tashqi kom
 
 ## 1. Kirish
 
-Baza manzili: \`https://<rizo-domain>/api/v1\` (aniq domenni Rizo operatori beradi). Har so'rovda \`X-Api-Key\` sarlavhasi (kalit \`bpc_\` bilan boshlanadi, uni Rizo operatori beradi). Kalit faqat bir marta ko'rsatiladi — xavfsiz saqlang.
+Baza manzili: \`https://<rizo-domain>/api/v1\` (aniq domenni ${BRAND_NAME} operatori beradi). Har so'rovda \`X-Api-Key\` sarlavhasi (kalit \`bpc_\` bilan boshlanadi, uni ${BRAND_NAME} operatori beradi). Kalit faqat bir marta ko'rsatiladi — xavfsiz saqlang.
 
-Interaktiv hujjat: \`https://<rizo-domain>/api/v1/carrier-docs\` (login va parolni Rizo beradi). U yerda **Authorize** tugmasiga kalitni kiritib, so'rovlarni to'g'ridan-to'g'ri sinash mumkin.
+Interaktiv hujjat: \`https://<rizo-domain>/api/v1/carrier-docs\` (login va parolni ${BRAND_NAME} beradi). U yerda **Authorize** tugmasiga kalitni kiritib, so'rovlarni to'g'ridan-to'g'ri sinash mumkin.
 
 \`\`\`bash
 curl https://<rizo-domain>/api/v1/carrier/ping -H "X-Api-Key: bpc_..."
@@ -108,7 +109,7 @@ curl -X POST https://<rizo-domain>/api/v1/carrier/scan \\
   -d '{"qr_token":"5f2a9c1e7b3d4a6f8e0c2b19"}'
 \`\`\`
 
-Javobda buyurtma (\`data.order\`): mijoz, manzil, tovarlar va **\`cod_amount\` — mijozdan olinadigan naqd** (Rizoda \`= total_price\`). Viloyat va tuman nomi emas, **SOATO kodi** bilan keladi: \`region.soato_code\` (4 xona), \`district.soato_code\` (7 xona; kod noma'lum bo'lsa \`null\`). Yo'ldagi (\`on the road\`) posilka shu skanda sizga qabul qilinadi (\`status: waiting\`). Sotish va bekor qilish faqat shundan keyin mumkin. \`replacement.old_item_required: true\` — almashtirish: eski mahsulotni oling va sotishda \`old_item_collected: true\` yuboring.
+Javobda buyurtma (\`data.order\`): mijoz, manzil, tovarlar va **\`cod_amount\` — mijozdan olinadigan naqd** (${BRAND_NAME}da \`= total_price\`). Viloyat va tuman nomi emas, **SOATO kodi** bilan keladi: \`region.soato_code\` (4 xona), \`district.soato_code\` (7 xona; kod noma'lum bo'lsa \`null\`). Yo'ldagi (\`on the road\`) posilka shu skanda sizga qabul qilinadi (\`status: waiting\`). Sotish va bekor qilish faqat shundan keyin mumkin. \`replacement.old_item_required: true\` — almashtirish: eski mahsulotni oling va sotishda \`old_item_collected: true\` yuboring.
 
 **2) Natijani yuborish** — \`data.order.id\` (UUID) bilan. **\`Idempotency-Key\` majburiy** — har yangi urinish uchun yangi UUID:
 
@@ -125,9 +126,9 @@ curl -X POST https://<rizo-domain>/api/v1/carrier/orders/3f6c1a2e-8b4d-4c7a-9e21
 | \`partly_sold\` | Qisman sotildi | \`total_price\` (mijoz olgan tovarlar qiymati, butun so'm), \`items: [{order_item_id, quantity}]\` — buyurtmaning har bir qatori |
 | \`cancelled\` | Mijoz olmadi | \`reason\`: \`CUSTOMER_NO_ANSWER\`, \`CUSTOMER_REFUSED\`, \`WRONG_ADDRESS\`, \`DEFECTIVE_PRODUCT\`, \`PRICE_DISPUTE\`, \`OTHER\` (+ \`comment\`) |
 
-Natijani xato yuborgan bo'lsangiz — Rizo operatoriga murojaat qiling, u tuzatadi.
+Natijani xato yuborgan bo'lsangiz — ${BRAND_NAME} operatoriga murojaat qiling, u tuzatadi.
 
-**3) Bekor qilinganlarni qaytarish** — \`cancelled\` posilkalar (qisman sotuvning sotilmagan qismi ham) sizda qoladi: \`POST /carrier/returns\` \`{"order_ids":["3f6c1a2e-8b4d-4c7a-9e21-5d0b7f3a9c10"]}\` → qaytarish pochtasi (\`post_id\`); posilkalarni Rizoga topshirasiz. Qaytarilgan posilka \`/carrier/orders\` ro'yxatidan chiqadi.
+**3) Bekor qilinganlarni qaytarish** — \`cancelled\` posilkalar (qisman sotuvning sotilmagan qismi ham) sizda qoladi: \`POST /carrier/returns\` \`{"order_ids":["3f6c1a2e-8b4d-4c7a-9e21-5d0b7f3a9c10"]}\` → qaytarish pochtasi (\`post_id\`); posilkalarni ${BRAND_NAME}ga topshirasiz. Qaytarilgan posilka \`/carrier/orders\` ro'yxatidan chiqadi.
 
 **4) Solishtirish** — \`GET /carrier/orders\` (sizdagi buyurtmalar) va \`GET /carrier/cashbox\` (balans va oxirgi 30 kunlik harakatlar).
 
@@ -136,13 +137,13 @@ Natijani xato yuborgan bo'lsangiz — Rizo operatoriga murojaat qiling, u tuzata
 - Faqat **sizga biriktirilgan** buyurtmalar ko'rinadi; boshqasiga \`404\`. Barcha id'lar — UUID satr; UUID bo'lmagan id — \`400\`.
 - \`Idempotency-Key\`: har **yangi** urinish — yangi kalit; javob kelmasa — **ayni kalit** bilan qayta yuboring (amal ikki marta bajarilmaydi). Buyurtma holati o'shandan beri o'zgargan bo'lsa, eski kalit bilan amal bajarilmaydi — \`409 CARRIER_IDEMPOTENCY_KEY_STALE\`; yangi natija — yangi kalit.
 - Limit: akkaunt uchun daqiqada 120 so'rov, barcha endpoint birgalikda (\`429\`, \`Retry-After\`). Ro'yxatni bittalab emas, sahifalab oling.
-- Xato javobi: \`{ statusCode, message, code?, trace_id }\` (\`trace_id\` \`X-Trace-Id\` sarlavhasida ham). Qarorni matnga emas, \`statusCode\`/\`code\` ga qarab qiling. \`trace_id\` ni saqlang — muammo bo'lsa Rizoga yuboring.
-- \`409\`, \`429\`, \`5xx\`, \`503\`, \`504\` — biroz kutib, **ayni** \`Idempotency-Key\` bilan qayta urining (\`CARRIER_IDEMPOTENCY_KEY_STALE\` — yangi kalit; 10 daqiqadan uzoq takrorlansa — Rizoga). Boshqa \`4xx\` — so'rovni tuzating.
+- Xato javobi: \`{ statusCode, message, code?, trace_id }\` (\`trace_id\` \`X-Trace-Id\` sarlavhasida ham). Qarorni matnga emas, \`statusCode\`/\`code\` ga qarab qiling. \`trace_id\` ni saqlang — muammo bo'lsa ${BRAND_NAME}ga yuboring.
+- \`409\`, \`429\`, \`5xx\`, \`503\`, \`504\` — biroz kutib, **ayni** \`Idempotency-Key\` bilan qayta urining (\`CARRIER_IDEMPOTENCY_KEY_STALE\` — yangi kalit; 10 daqiqadan uzoq takrorlansa — ${BRAND_NAME}ga). Boshqa \`4xx\` — so'rovni tuzating.
 - \`refreshed: false\` — holat qabul qilindi, buyurtmani keyinroq o'qing (qayta yubormang).
 
 ## 4. Pul
 
-Sotuvda kassangizga **(mijozdan olingan naqd − yetkazish haqingiz)** yoziladi — bu Rizoga topshiriladigan summa. Naqdni topshirganingizda Rizo xodimi qabul qiladi va kassada chiqim paydo bo'ladi. Bekor qilishda pul harakati yo'q. Kassa yozuvi holat bilan **bir vaqtda** paydo bo'ladi. Rizo operatori xato natijani tuzatsa, sotuv teskari yoziladi (\`correction\`) — naqd topshirilgandan keyin ham, ya'ni balans manfiy bo'lishi mumkin. Yo'nalish — \`type\` (income/expense), \`amount\` doim musbat.`;
+Sotuvda kassangizga **(mijozdan olingan naqd − yetkazish haqingiz)** yoziladi — bu ${BRAND_NAME}ga topshiriladigan summa. Naqdni topshirganingizda ${BRAND_NAME} xodimi qabul qiladi va kassada chiqim paydo bo'ladi. Bekor qilishda pul harakati yo'q. Kassa yozuvi holat bilan **bir vaqtda** paydo bo'ladi. ${BRAND_NAME} operatori xato natijani tuzatsa, sotuv teskari yoziladi (\`correction\`) — naqd topshirilgandan keyin ham, ya'ni balans manfiy bo'lishi mumkin. Yo'nalish — \`type\` (income/expense), \`amount\` doim musbat.`;
 
 export type CarrierSwaggerSetupResult =
   | 'mounted'
@@ -309,7 +310,7 @@ export function buildCarrierOpenApiDocument(
   options: BuildCarrierOpenApiOptions = {},
 ): OpenAPIObject {
   const docConfig = new DocumentBuilder()
-    .setTitle('Rizo — Carrier API')
+    .setTitle(BRAND_NAME + ' — Carrier API')
     .setDescription(CARRIER_SWAGGER_GUIDE)
     .setVersion('1.0.0')
     .addServer(options.serverUrl ?? CARRIER_OPENAPI_LIVE_SERVER)
@@ -399,7 +400,7 @@ export function carrierDocsBasicAuth(
     }
     res.setHeader(
       'WWW-Authenticate',
-      'Basic realm="Rizo Carrier API Docs", charset="UTF-8"',
+      'Basic realm="' + BRAND_NAME + ' Carrier API Docs", charset="UTF-8"',
     );
     res.status(401).send('Unauthorized');
   };
@@ -441,7 +442,7 @@ export function setupCarrierSwagger(
      * uni ham qoplardi, lekin yo'q eshik — eng xavfsiz eshik.
      */
     raw: ['json'],
-    customSiteTitle: 'Rizo — Carrier API',
+    customSiteTitle: BRAND_NAME + ' — Carrier API',
     swaggerOptions: { persistAuthorization: true },
   });
   return 'mounted';

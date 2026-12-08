@@ -48,7 +48,7 @@ export interface CarrierAccount {
   /**
    * YASHIRIN (faqat admin ko'radi): kompaniya yuborgan rollback qabul
    * qilinadimi. Sukut `false` — rollback noma'lum status kabi 400 oladi,
-   * xato natijani Rizo operatori tuzatadi. Kompaniyaga hujjatlarda
+   * xato natijani BeePost operatori tuzatadi. Kompaniyaga hujjatlarda
    * ko'rsatilmaydi. Eski server bermasa — o'chiq deb qaraladi
    * (`isRollbackEnabled`).
    */

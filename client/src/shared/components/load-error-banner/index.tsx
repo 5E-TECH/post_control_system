@@ -1,6 +1,4 @@
 import { memo } from "react";
-import { Button } from "../../ui/bp";
-import { AlertCircle, RefreshCw } from "../../ui/icons";
 
 /**
  * MA'LUMOT YUKLANMADI — OGOHLANTIRISH.
@@ -23,23 +21,19 @@ const LoadErrorBanner = ({
   return (
     <div
       role="alert"
-      className="max-w-screen-2xl mx-auto mb-4 flex flex-col gap-2.5 rounded-bp-in border border-bp-danger-line bg-bp-bad-soft px-3.5 py-3 text-sm leading-[1.45] text-bp-bad md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-3 md:px-4"
+      className="max-w-screen-2xl mx-auto mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-300"
     >
-      <span className="flex min-w-0 items-start gap-2 md:flex-1">
-        <AlertCircle className="mt-px size-[18px] shrink-0" />
-        <span>
-          {what} yuklanmadi — ko'rsatilgan summalar haqiqiy emas. Internetni
-          tekshiring va qayta yuklang.
-        </span>
+      <span>
+        {what} yuklanmadi — ko'rsatilgan summalar haqiqiy emas. Internetni
+        tekshiring va qayta yuklang.
       </span>
-      <Button
-        variant="danger-solid"
+      <button
+        type="button"
         onClick={onRetry}
-        className="max-md:h-11 max-md:w-full"
+        className="rounded-lg bg-red-600 px-3 py-1.5 font-medium text-white hover:bg-red-700"
       >
-        <RefreshCw />
         Qayta yuklash
-      </Button>
+      </button>
     </div>
   );
 };

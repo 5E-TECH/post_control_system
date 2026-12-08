@@ -1,12 +1,11 @@
-import { Alert, Button, Card, Modal, Spin, Switch, Tooltip, message } from "antd";
+import { Alert, Button, Card, Modal, Spin, Switch, Tag, Tooltip, message } from "antd";
 import {
   Activity,
   Info,
   PowerOff,
   RefreshCcwDot,
   Webhook,
-} from "../../../../shared/ui/icons";
-import { Pill } from "../../../../shared/ui/bp";
+} from "lucide-react";
 import { useElchiConfig } from "../../../../shared/api/hooks/useElchiConfig";
 import { useElchiAdmin } from "../../../../shared/api/hooks/useElchiAdmin";
 
@@ -77,7 +76,7 @@ export const ElchiControlTab = () => {
   const handleShutdown = () => {
     Modal.confirm({
       title: "Integratsiyani butunlay to'xtatish",
-      icon: <PowerOff className="w-5 h-5 text-bp-danger" />,
+      icon: <PowerOff className="w-5 h-5 text-red-500" />,
       content: (
         <div className="space-y-2 text-sm">
           <p>
@@ -114,24 +113,24 @@ export const ElchiControlTab = () => {
   }
 
   return (
-    <div className="flex flex-col gap-3.5">
+    <div className="space-y-4">
       {/* ═══════ MASTER ═══════ */}
       <Card
         className={
           config?.is_active
-            ? "!border-l-[3px] !border-l-bp-ok"
-            : "!border-l-[3px] !border-l-bp-danger"
+            ? "border-green-200 dark:border-green-800"
+            : "border-red-200 dark:border-red-800"
         }
       >
         <div className="flex items-center justify-between gap-4 flex-wrap">
-          <div className="min-w-0">
-            <h3 className="m-0 flex flex-wrap items-center gap-2 text-base font-bold text-bp-text">
+          <div>
+            <h3 className="text-base font-semibold flex items-center gap-2">
               <Activity className="w-4 h-4" /> MASTER kalit
-              <Pill tone={config?.is_active ? "green" : "red"}>
+              <Tag color={config?.is_active ? "green" : "red"}>
                 {config?.is_active ? "FAOL" : "O'CHIQ"}
-              </Pill>
+              </Tag>
             </h3>
-            <p className="m-0 mt-1.5 max-w-2xl text-[13px] leading-normal text-bp-muted">
+            <p className="text-sm text-gray-500 mt-1 max-w-2xl">
               O'chirilsa Elchi'ga hech narsa jo'natilmaydi va kiruvchi webhook
               ham ishlanmaydi. Bu — quyidagi ikki kalitdan <b>ustun</b>: master
               o'chiq bo'lsa ular yoqilgan bo'lsa ham ta'sir qilmaydi.
@@ -147,14 +146,14 @@ export const ElchiControlTab = () => {
         </div>
       </Card>
 
-      <div className="grid gap-3.5 md:grid-cols-2">
+      <div className="grid md:grid-cols-2 gap-4">
         <Card>
           <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h4 className="m-0 flex items-center gap-2 text-[15px] font-bold text-bp-text">
+            <div>
+              <h4 className="font-semibold flex items-center gap-2">
                 <Webhook className="w-4 h-4" /> Kiruvchi webhook
               </h4>
-              <p className="m-0 mt-1.5 text-[13px] leading-normal text-bp-muted">
+              <p className="text-sm text-gray-500 mt-1">
                 Elchi'dan kelgan holat o'zgarishlarini qabul qilish. O'chirilsa
                 hodisalar jurnalga yoziladi, lekin <b>qo'llanmaydi</b>.
               </p>
@@ -169,16 +168,16 @@ export const ElchiControlTab = () => {
 
         <Card>
           <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h4 className="m-0 flex items-center gap-2 text-[15px] font-bold text-bp-text">
+            <div>
+              <h4 className="font-semibold flex items-center gap-2">
                 <RefreshCcwDot className="w-4 h-4" /> Solishtiruvchi (CRON)
               </h4>
-              <p className="m-0 mt-1.5 text-[13px] leading-normal text-bp-muted">
+              <p className="text-sm text-gray-500 mt-1">
                 Har 15 daqiqada ochiq posilkalarni Elchi'dan so'raydi.
                 <b> Yo'qolgan webhookni aynan shu tutadi</b> — o'chirilsa
                 buyurtma abadiy "kutilmoqda"da qolishi mumkin.
               </p>
-              <p className="m-0 mt-1.5 text-xs tabular-nums text-bp-faint">
+              <p className="text-xs text-gray-400 mt-1">
                 Oxirgi solishtiruv: {when(config?.last_reconcile_at)}
               </p>
             </div>
@@ -203,7 +202,7 @@ export const ElchiControlTab = () => {
             </Button>
           </Tooltip>
         </div>
-        <p className="m-0 mt-3.5 flex items-start gap-1.5 text-xs leading-normal text-bp-muted">
+        <p className="mt-3 text-xs text-gray-500 flex items-start gap-1.5">
           <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
           Tenglashtirish `cod_collected` ni <b>yubormaydi</b> — Elchi'ning
           so'rov javobidagi summa boshqa miqdorni bildiradi (to'lanishi kerak

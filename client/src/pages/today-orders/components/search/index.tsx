@@ -5,11 +5,11 @@ const Search = () => {
   const { t } = useTranslation("todayOrderList");
   
   return (
-    <div className="flex w-full flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-7">
-        <h2 className='m-0 text-[22px] font-bold leading-tight tracking-[-0.02em] text-bp-text'>{t("title")}</h2>
-      <form action="" className="w-full md:w-72">
-        <div className='rounded-bp-ctl border border-bp-line bg-bp-card transition hover:border-bp-line-hover focus-within:border-bp-focus focus-within:shadow-bp-ring'>
-            <input className='h-12 w-full rounded-bp-ctl bg-transparent px-3.5 text-base text-bp-text outline-none placeholder:text-bp-faint md:h-10 md:text-sm' type="text" placeholder={t("placeholder.search")}/>
+    <div className="flex justify-between w-full items-center p-10">
+        <h2 className='text-[20px] font-medium text-[#2E263DE5] dark:text-[#E7E3FCE5]'>{t("title")}</h2>
+      <form action="">
+        <div className='border border-[#d1cfd4] rounded-md'>
+            <input className='outline-none px-4 py-3' type="text" placeholder={t("placeholder.search")}/>
         </div>
       </form>
     </div>

@@ -11,11 +11,10 @@ import { useTranslation } from "react-i18next";
 import { DatePicker, Pagination, Select, type PaginationProps } from "antd";
 import dayjs from "dayjs";
 import { useParamsHook } from "../../../../../shared/hooks/useParams";
-import { ChevronRight, Loader2, Clock, Calendar, CheckCircle, XCircle, Archive, Filter, X, FileSpreadsheet } from "../../../../../shared/ui/icons";
+import { ChevronRight, Loader2, Clock, Calendar, CheckCircle, XCircle, Archive, Filter, X, FileSpreadsheet } from "lucide-react";
 import { api } from "../../../../../shared/api";
 import { useApiNotification } from "../../../../../shared/hooks/useApiNotification";
 import { exportPostOrdersToExcel } from "../../../../../shared/helpers/export-post-orders-excel";
-import { Button, CountBadge, TONE_SOFT, cx } from "../../../../../shared/ui/bp";
 
 const { RangePicker } = DatePicker;
 
@@ -27,26 +26,13 @@ const courierStatusOptions = [
   { value: "canceled_received", label: "Qaytarilgan" },
 ];
 
-// Holat yorlig'i ranglari — «Okean» holat jadvalidagi och fon + to'q yozuv.
 const statusConfig: Record<string, { badge: string; icon: typeof CheckCircle; label: string }> = {
-  sent: { badge: TONE_SOFT.blue, icon: CheckCircle, label: "Jo'natilgan" },
-  received: { badge: TONE_SOFT.emerald, icon: CheckCircle, label: "Qabul qilingan" },
-  canceled: { badge: TONE_SOFT.red, icon: XCircle, label: "Bekor qilingan" },
-  canceled_received: { badge: TONE_SOFT.orange, icon: XCircle, label: "Qaytarilgan" },
-  new: { badge: TONE_SOFT.neutral, icon: Clock, label: "Yangi" },
+  sent: { badge: "bg-blue-500/80", icon: CheckCircle, label: "Jo'natilgan" },
+  received: { badge: "bg-emerald-500/80", icon: CheckCircle, label: "Qabul qilingan" },
+  canceled: { badge: "bg-red-500/80", icon: XCircle, label: "Bekor qilingan" },
+  canceled_received: { badge: "bg-orange-500/80", icon: XCircle, label: "Qaytarilgan" },
+  new: { badge: "bg-gray-500/80", icon: Clock, label: "Yangi" },
 };
-
-/** Pochta kartalari: telefonda bitta ustun, planshetda 2, kompyuterda 3–4. */
-const GRID =
-  "grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4";
-
-/** Okean sahifalash (superadmin «Eski pochtalar» bilan bir xil). */
-const PAGINATION_CLS =
-  "cursor-pointer tabular-nums max-md:flex-wrap max-md:justify-center max-md:gap-y-2.5 [&_.ant-pagination-item]:rounded-bp-seg! [&_.ant-pagination-item]:border-bp-line! [&_.ant-pagination-item]:font-semibold [&_.ant-pagination-item-link]:rounded-bp-seg! [&_.ant-pagination-item-link]:border-bp-line! [&_.ant-pagination-item.ant-pagination-item-active]:border-transparent! [&_.ant-pagination-item-active]:bp-primary! [&_.ant-pagination-item-active_a]:text-white! max-sm:[&_.ant-pagination-options]:block! max-md:[&_.ant-pagination-options]:ms-0! max-md:[&_.ant-pagination-options]:basis-full max-md:[&_.ant-pagination-options]:text-center";
-
-/** Qiymati tanlangan filtr maydoni «faol»: chegara focus + halqa. */
-const ACTIVE_SELECT =
-  "[&_.ant-select-selector]:border-bp-focus! [&_.ant-select-selector]:shadow-bp-ring!";
 
 const CourierOldMails = () => {
   useTranslation("mails");
@@ -179,44 +165,38 @@ const CourierOldMails = () => {
 
   const activeCount = [status, from || to].filter(Boolean).length;
   const labelCls =
-    "flex items-center gap-1.5 text-xs font-semibold text-bp-muted mb-1.5";
+    "flex items-center gap-1.5 text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5";
 
-  /**
-   * «Okean» filtr kartasi (dizayn «CourierMails» → eski pochtalar): sarlavha
-   * qatori (belgi, «Filtrlar», faol son, o'ngda «Tozalash»), ostida maydonlar —
-   * telefonda bitta ustun (44 px), planshet va kompyuterda 2 ustun.
-   */
   const filterBar = (
-    <div className="relative z-[2] flex flex-col gap-3 rounded-bp-card border border-bp-border bg-bp-card p-3.5 text-bp-text shadow-bp-card md:p-4">
+    <div className="flex-shrink-0 mb-4 rounded-2xl border border-gray-200 dark:border-gray-700/60 bg-white dark:bg-[#2A263D] p-4 shadow-sm">
       {/* Header */}
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <div className={cx("flex size-8 shrink-0 items-center justify-center rounded-bp-seg", TONE_SOFT.blue)}>
-            <Filter className="size-4" />
+          <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center">
+            <Filter className="w-4 h-4 text-blue-500" />
           </div>
-          <span className="text-sm font-bold tracking-[-0.01em] text-bp-text">
+          <span className="text-sm font-semibold text-gray-700 dark:text-gray-200">
             Filtrlar
           </span>
           {activeCount > 0 && (
-            <CountBadge>
+            <span className="min-w-5 h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-blue-500 text-white text-xs font-semibold">
               {activeCount}
-            </CountBadge>
+            </span>
           )}
         </div>
         {hasFilter && (
-          <Button
-            variant="danger"
+          <button
             onClick={clearFilters}
-            className="h-11! md:h-9!"
+            className="h-8 px-3 rounded-lg bg-gray-100 dark:bg-gray-700/60 text-gray-600 dark:text-gray-300 text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/30 dark:hover:text-red-400 transition-colors"
           >
-            <X className="size-3.5" /> Tozalash
-          </Button>
+            <X className="w-3.5 h-3.5" /> Tozalash
+          </button>
         )}
       </div>
 
       {/* Controls */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 max-md:[&_.ant-select]:min-h-11! max-md:[&_.ant-select-selector]:min-h-11!">
-        <div className={status ? ACTIVE_SELECT : undefined}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-2.5">
+        <div>
           <label className={labelCls}>
             <Archive className="w-3.5 h-3.5" /> Pochta turi
           </label>
@@ -247,10 +227,7 @@ const CourierOldMails = () => {
             }}
             placeholder={["Boshlanish", "Tugash"]}
             format="YYYY-MM-DD"
-            className={cx(
-              "w-full rounded-bp-ctl! max-md:h-11 [&.ant-picker-focused]:border-bp-focus! [&.ant-picker-focused]:shadow-bp-ring! [&_.ant-picker-suffix]:text-bp-faint! [&_.ant-picker-separator]:text-bp-faint!",
-              (from || to) && "border-bp-focus! shadow-bp-ring!",
-            )}
+            className="w-full"
           />
         </div>
       </div>
@@ -258,23 +235,21 @@ const CourierOldMails = () => {
   );
 
   return (
-    <div className="flex flex-col gap-3.5 md:gap-4">
+    <div className="h-full flex flex-col overflow-hidden">
       {filterBar}
 
       {isLoading ? (
-        <div className="flex items-center justify-center py-20">
-          <Loader2 className="size-9 animate-spin text-bp-brand-ink" />
+        <div className="flex items-center justify-center flex-1 py-20">
+          <Loader2 className="w-10 h-10 animate-spin text-blue-500" />
         </div>
       ) : !posts?.length ? (
-        <div className="px-4 py-12">
-          <div className="flex flex-col items-center gap-2 text-center">
-            <span className="mb-1 flex size-16 items-center justify-center rounded-full bg-bp-sub text-bp-faint">
-              <Clock className="size-7" />
-            </span>
-            <h3 className="m-0 text-base font-bold text-bp-text">
+        <div className="flex justify-center items-center flex-1 py-20">
+          <div className="text-center">
+            <Clock className="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
+            <h3 className="text-lg font-semibold text-gray-800 dark:text-white mb-2">
               {hasFilter ? "Filtr bo'yicha pochta topilmadi" : "Eski pochtalar yo'q"}
             </h3>
-            <p className="m-0 max-w-md text-[13px] leading-normal text-bp-muted">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               {hasFilter
                 ? "Boshqa pochta turi yoki sanani tanlab ko'ring"
                 : "Hozircha arxivlangan pochtalar mavjud emas"}
@@ -284,8 +259,8 @@ const CourierOldMails = () => {
       ) : (
         <>
       {/* Posts Grid */}
-      <div>
-        <div className={GRID}>
+      <div className="flex-1 overflow-y-auto">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {posts.map((post: any) => {
             const config = getStatusConfig(post?.status);
             const StatusIcon = config.icon;
@@ -294,34 +269,34 @@ const CourierOldMails = () => {
               <div
                 key={post?.id}
                 onClick={() => handleNavigate(post)}
-                className="group flex cursor-pointer flex-col gap-3 rounded-bp-card border border-bp-border bg-bp-card p-4 text-bp-text shadow-bp-card transition hover:border-bp-focus hover:shadow-bp-hover"
+                className="bg-gradient-to-br from-slate-600 to-gray-700 rounded-2xl p-5 cursor-pointer hover:shadow-xl hover:from-slate-500 hover:to-gray-600 transition-all group opacity-90"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div className={cx("flex size-12 shrink-0 items-center justify-center rounded-[10px]", TONE_SOFT.zinc)}>
-                    <Archive className="size-6" />
+                <div className="flex items-start justify-between mb-4">
+                  <div className="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center">
+                    <Archive className="w-6 h-6 text-white/80" />
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className={cx("inline-flex h-[26px] items-center gap-1 whitespace-nowrap rounded-bp-pill px-2.5 text-xs font-semibold", config.badge)}>
-                      <StatusIcon className="size-3" />
+                  <div className="flex items-center gap-2">
+                    <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium text-white ${config.badge}`}>
+                      <StatusIcon className="w-3 h-3" />
                       {config.label}
                     </span>
-                    <ChevronRight className="size-[18px] shrink-0 text-bp-faint transition-transform group-hover:translate-x-0.5" />
+                    <ChevronRight className="w-5 h-5 text-white/50 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 text-[13px] text-bp-muted tabular-nums">
-                  <Calendar className="size-4 shrink-0" />
+                <div className="flex items-center gap-2 text-white/60 text-sm mb-3">
+                  <Calendar className="w-4 h-4" />
                   {formatDate(post?.created_at)}
                 </div>
 
-                <div className="flex flex-col gap-1.5 rounded-bp-in border border-bp-border bg-bp-card-2 px-3 py-2.5 text-sm">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-bp-muted">Buyurtmalar:</span>
-                    <span className="font-bold text-bp-text tabular-nums">{post?.order_quantity} ta</span>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-white/60 text-sm">Buyurtmalar:</span>
+                    <span className="text-white/90 font-semibold text-base">{post?.order_quantity} ta</span>
                   </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-bp-muted">Summa:</span>
-                    <span className="whitespace-nowrap font-bold text-bp-text tabular-nums">
+                  <div className="flex items-center justify-between">
+                    <span className="text-white/60 text-sm">Summa:</span>
+                    <span className="text-white/90 font-bold text-base">
                       {new Intl.NumberFormat("uz-UZ").format(Number(post?.post_total_price) || 0)} so'm
                     </span>
                   </div>
@@ -330,7 +305,7 @@ const CourierOldMails = () => {
                 <button
                   onClick={(e) => handleDownloadExcel(e, post)}
                   disabled={!!excelLoadingId}
-                  className="bp-focus mt-auto flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-bp-ctl bg-bp-ok-soft px-3 text-sm font-semibold text-bp-ok transition-[filter] hover:brightness-95 disabled:cursor-not-allowed disabled:bg-bp-dis-bg disabled:text-bp-dis-fg disabled:hover:brightness-100 dark:hover:brightness-125"
+                  className="mt-4 w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-white text-sm font-medium transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {excelLoadingId === post?.id ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -346,7 +321,7 @@ const CourierOldMails = () => {
       </div>
 
       {/* Pagination */}
-      <div className="flex justify-center border-t border-bp-border pt-4">
+      <div className="flex justify-center py-4 flex-shrink-0 border-t border-gray-100 dark:border-gray-700/50 mt-4">
         <Pagination
           showSizeChanger
           current={page}
@@ -354,7 +329,7 @@ const CourierOldMails = () => {
           pageSize={limit}
           onChange={onChange}
           pageSizeOptions={["8", "12", "24", "48"]}
-          className={PAGINATION_CLS}
+          className="cursor-pointer"
         />
       </div>
         </>

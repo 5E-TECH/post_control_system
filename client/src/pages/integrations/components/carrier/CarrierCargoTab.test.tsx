@@ -577,7 +577,7 @@ describe("Carrier API paneli", () => {
       );
       // Faol akkaunt — kompaniya kuryer xabarini oladi.
       expect(document.getElementById("carrier-key-blocked-reason")).toHaveTextContent(
-        "403 «Bog'langan kuryer faol emas — Rizo operatoriga murojaat qiling»",
+        "403 «Bog'langan kuryer faol emas — BeePost operatoriga murojaat qiling»",
       );
     });
 
@@ -595,7 +595,7 @@ describe("Carrier API paneli", () => {
       await findButton("Kalitni yangilash");
       const alert = document.getElementById("carrier-key-blocked-reason");
       expect(alert).toHaveTextContent("403 «Carrier akkaunt faol emas»");
-      expect(alert).not.toHaveTextContent("Rizo operatoriga murojaat qiling");
+      expect(alert).not.toHaveTextContent("BeePost operatoriga murojaat qiling");
     });
   });
 

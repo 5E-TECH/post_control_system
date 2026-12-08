@@ -1,13 +1,6 @@
-import { Modal, Spin } from "antd";
+import { Modal, Alert, Spin } from "antd";
 import { useQuery } from "@tanstack/react-query";
-import {
-  AlertCircle,
-  AlertTriangle,
-  Bot,
-  ChevronRight,
-  PencilLine,
-} from "../../../../../shared/ui/icons";
-import { TONE_SOFT, cx } from "../../../../../shared/ui/bp";
+import { Bot, PencilLine } from "lucide-react";
 import { api } from "../../../../../shared/api";
 
 interface Props {
@@ -44,65 +37,51 @@ export default function OrderModeModal({
           <Spin />
         </div>
       ) : (
-        <div className="flex flex-col gap-4 pt-1">
-          <p className="m-0 text-sm text-bp-muted">
+        <div className="space-y-4">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             Buyurtmani qanday yaratamiz?
           </p>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {avail?.available && (
               <button
                 onClick={onAi}
-                className="bp-focus flex min-h-[76px] cursor-pointer items-center gap-3.5 rounded-bp-in border-[1.5px] border-bp-focus bg-bp-brand-soft p-3.5 text-left text-bp-text transition-colors hover:bg-bp-brand-press md:flex-col md:gap-2 md:px-4 md:py-[22px] md:text-center"
+                className="flex flex-col items-center gap-2 p-5 rounded-xl border-2 border-purple-200 dark:border-purple-800 hover:border-purple-500 dark:hover:border-purple-500 hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-all cursor-pointer"
               >
-                <span className="bp-primary flex size-12 shrink-0 items-center justify-center rounded-[10px]">
-                  <Bot className="size-6 md:size-[26px]" />
+                <Bot className="w-7 h-7 text-purple-600 dark:text-purple-400" />
+                <span className="font-semibold text-gray-800 dark:text-white">
+                  AI orqali
                 </span>
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5 md:items-center md:gap-2">
-                  <span className="text-[15px] font-bold">
-                    AI orqali
-                  </span>
-                  <span className="text-[13px] text-bp-muted md:text-xs">
-                    Matn yozing — AI to'ldiradi
-                  </span>
+                <span className="text-xs text-gray-500 dark:text-gray-400 text-center">
+                  Matn yozing — AI to'ldiradi
                 </span>
-                <ChevronRight className="size-[18px] shrink-0 text-bp-brand-ink md:hidden" />
               </button>
             )}
             <button
               onClick={onManual}
-              className="bp-focus flex min-h-[76px] cursor-pointer items-center gap-3.5 rounded-bp-in border border-bp-border bg-bp-card-2 p-3.5 text-left text-bp-text transition-colors hover:border-bp-focus md:flex-col md:gap-2 md:px-4 md:py-[22px] md:text-center"
+              className="flex flex-col items-center gap-2 p-5 rounded-xl border-2 border-gray-200 dark:border-gray-600 hover:border-indigo-500 dark:hover:border-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-all cursor-pointer"
             >
-              <span className={cx("flex size-12 shrink-0 items-center justify-center rounded-[10px]", TONE_SOFT.violet)}>
-                <PencilLine className="size-6 md:size-[26px]" />
+              <PencilLine className="w-7 h-7 text-indigo-600 dark:text-indigo-400" />
+              <span className="font-semibold text-gray-800 dark:text-white">
+                Qo'lda to'ldirish
               </span>
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5 md:items-center md:gap-2">
-                <span className="text-[15px] font-bold">
-                  Qo'lda to'ldirish
-                </span>
-                <span className="text-[13px] text-bp-muted md:text-xs">
-                  Maydonlarni o'zingiz to'ldirasiz
-                </span>
+              <span className="text-xs text-gray-500 dark:text-gray-400 text-center">
+                Maydonlarni o'zingiz to'ldirasiz
               </span>
-              <ChevronRight className="size-[18px] shrink-0 text-bp-faint md:hidden" />
             </button>
           </div>
           {!avail?.available && avail?.reason === "insufficient" && (
-            <div
-              role="alert"
-              className="flex gap-2.5 rounded-bp-in bg-bp-warn-soft px-3.5 py-3 text-[13px] text-bp-warn"
-            >
-              <AlertTriangle className="size-[18px] shrink-0" />
-              AI balansi tugagan — to'lov qilib qayta urinib ko'ring yoki qo'lda to'ldiring.
-            </div>
+            <Alert
+              type="warning"
+              showIcon
+              message="AI balansi tugagan — to'lov qilib qayta urinib ko'ring yoki qo'lda to'ldiring."
+            />
           )}
           {!avail?.available && avail?.reason === "disabled" && (
-            <div
-              role="status"
-              className={cx("flex gap-2.5 rounded-bp-in px-3.5 py-3 text-[13px]", TONE_SOFT.sky)}
-            >
-              <AlertCircle className="size-[18px] shrink-0" />
-              Bu market uchun AI yoqilmagan.
-            </div>
+            <Alert
+              type="info"
+              showIcon
+              message="Bu market uchun AI yoqilmagan."
+            />
           )}
         </div>
       )}

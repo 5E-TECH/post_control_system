@@ -67,54 +67,9 @@ const ThemedShell = ({ children }: { children: ReactNode }) => {
         algorithm: isDark
           ? antdTheme.darkAlgorithm
           : antdTheme.defaultAlgorithm,
-        // «Okean» dizayn tizimi bilan bir xil qiymatlar
-        // (shared/styles/brand.css). Balandlik (controlHeight) ataylab
-        // o'zgartirilmagan: zich jadvallar buzilmasin; sahifalar yangi
-        // dizaynga o'tganda `size="large"` (40 px) ni o'zi tanlaydi.
         token: {
-          colorPrimary: "#0E7490",
-          colorLink: isDark ? "#67E8F9" : "#0E7490",
-          colorInfo: "#0E7490",
-          colorError: "#DC2626",
-          colorWarning: "#D97706",
-          colorSuccess: "#16A34A",
-          fontFamily: '"Manrope", ui-sans-serif, system-ui, sans-serif',
-          borderRadius: 10,
-          borderRadiusLG: 12,
-          borderRadiusSM: 8,
-          colorText: isDark ? "#E6F1F7" : "#0F2233",
-          colorTextSecondary: isDark ? "#9DB6C6" : "#4A6072",
-          colorTextTertiary: isDark ? "#93ADBE" : "#556B7D",
-          colorTextPlaceholder: isDark ? "#93ADBE" : "#556B7D",
-          colorBorder: isDark ? "#1F4A64" : "#CFDDE5",
-          colorBorderSecondary: isDark ? "#17384F" : "#DCE6EC",
-          colorBgLayout: isDark ? "#071A28" : "#EEF3F6",
-          colorBgContainer: isDark ? "#0E2A3E" : "#FFFFFF",
-          colorBgElevated: isDark ? "#113049" : "#FFFFFF",
-          colorBgMask: isDark ? "rgba(1,8,14,0.7)" : "rgba(7,26,40,0.5)",
-          colorFillAlter: isDark ? "#0D2638" : "#F6F9FB",
-          controlItemBgActive: isDark ? "rgba(34,211,238,0.14)" : "#E0F2F7",
-          controlItemBgHover: isDark ? "#123349" : "#EEF3F6",
-          controlOutline: isDark
-            ? "rgba(34,211,238,0.22)"
-            : "rgba(14,116,144,0.18)",
-        },
-        components: {
-          Table: {
-            headerBg: isDark ? "#0F2D42" : "#F1F6F9",
-            headerColor: isDark ? "#9DB6C6" : "#355266",
-            rowHoverBg: isDark ? "#113049" : "#F6F9FB",
-            rowSelectedBg: isDark ? "rgba(34,211,238,0.09)" : "#EAF6FA",
-            rowSelectedHoverBg: isDark ? "rgba(34,211,238,0.14)" : "#E0F2F7",
-          },
-          Modal: {
-            contentBg: isDark ? "#0E2A3E" : "#FFFFFF",
-            headerBg: isDark ? "#0E2A3E" : "#FFFFFF",
-          },
-          Tabs: {
-            itemSelectedColor: isDark ? "#67E8F9" : "#0E6A84",
-            inkBarColor: isDark ? "#22D3EE" : "#0E7490",
-          },
+          // Loyihaning brand rangiga moslashtirish — purple/indigo
+          colorPrimary: "#7C3AED",
         },
       }}
     >

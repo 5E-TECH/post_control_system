@@ -6,6 +6,7 @@ import {
   IsUrl,
   MaxLength,
 } from 'class-validator';
+import { BRAND_NAME } from 'src/config/brand';
 
 /**
  * Elchi sozlamalarini yangilash.
@@ -73,7 +74,7 @@ export class UpdateElchiConfigDto {
 
   @ApiPropertyOptional({
     description:
-      "Elchi tomonidagi \"Rizo\" market akkaunti id'si " +
+      "Elchi tomonidagi \"" + BRAND_NAME + "\" market akkaunti id'si " +
       '(POST /partner/markets javobidan)',
   })
   @IsOptional()

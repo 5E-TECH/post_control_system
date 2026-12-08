@@ -7,7 +7,7 @@ import {
   ScrollText,
   Settings2,
   Sigma,
-} from "../../shared/ui/icons";
+} from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import OverdueTab from "./tabs/OverdueTab";
 import LedgerTab from "./tabs/LedgerTab";
@@ -15,7 +15,6 @@ import RulesTab from "./tabs/RulesTab";
 import SummaryTab from "./tabs/SummaryTab";
 import SettingsTab from "./tabs/SettingsTab";
 import ModuleStatusBar from "./components/ModuleStatusBar";
-import { PageHeader } from "../../shared/ui/bp";
 
 type TabKey = "overdue" | "summary" | "ledger" | "rules" | "settings";
 
@@ -37,21 +36,29 @@ const CourierPenaltyPage = () => {
   const active = (params.get("tab") as TabKey) || "overdue";
 
   const tabs: Array<{ key: TabKey; label: string; icon: React.ReactNode }> = [
-    { key: "overdue", label: t("tabs.overdue"), icon: <ListChecks className="size-4" /> },
-    { key: "summary", label: t("tabs.summary"), icon: <Sigma className="size-4" /> },
-    { key: "ledger", label: t("tabs.ledger"), icon: <ScrollText className="size-4" /> },
-    { key: "rules", label: t("tabs.rules"), icon: <ClipboardList className="size-4" /> },
-    { key: "settings", label: t("tabs.settings"), icon: <Settings2 className="size-4" /> },
+    { key: "overdue", label: t("tabs.overdue"), icon: <ListChecks className="h-4 w-4" /> },
+    { key: "summary", label: t("tabs.summary"), icon: <Sigma className="h-4 w-4" /> },
+    { key: "ledger", label: t("tabs.ledger"), icon: <ScrollText className="h-4 w-4" /> },
+    { key: "rules", label: t("tabs.rules"), icon: <ClipboardList className="h-4 w-4" /> },
+    { key: "settings", label: t("tabs.settings"), icon: <Settings2 className="h-4 w-4" /> },
   ];
 
   return (
-    <div className="px-4 pb-6 pt-[18px] text-bp-text md:p-5 lg:px-7 lg:pb-8 lg:pt-6">
-      <div className="flex flex-col gap-4 lg:gap-5">
-        <PageHeader
-          icon={<Gavel />}
-          title={t("title")}
-          subtitle={t("subtitle")}
-        />
+    <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 p-3 sm:p-6 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E]">
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-4 flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 shadow-lg">
+            <Gavel className="h-5 w-5 text-white" />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold text-gray-800 sm:text-2xl dark:text-white">
+              {t("title")}
+            </h1>
+            <p className="text-xs text-gray-500 sm:text-sm dark:text-gray-400">
+              {t("subtitle")}
+            </p>
+          </div>
+        </div>
 
         {/*
           ⚠️ Tablar tor ekranda O'RALMAYDI, SURILADI. Beshta tab 390px
@@ -59,16 +66,16 @@ const CourierPenaltyPage = () => {
           ochib yuborardi; surilish tartibni saqlaydi va «yana tab bormi»
           degan savolni ham yo'qotadi.
         */}
-        <div className="flex max-w-full gap-1 self-start overflow-x-auto rounded-bp-ctl border border-bp-border bg-bp-seg-bg p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {tabs.map((tab) => (
             <button
               key={tab.key}
               type="button"
               onClick={() => setParams({ tab: tab.key }, { replace: true })}
-              className={`bp-focus inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-bp-seg px-4 text-sm font-semibold transition md:h-[38px] ${
+              className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
                 active === tab.key
-                  ? "bp-primary shadow-bp-brand"
-                  : "text-bp-muted hover:text-bp-text"
+                  ? "bg-purple-500 text-white shadow"
+                  : "bg-white text-gray-600 hover:bg-gray-50 dark:bg-[#2A263D] dark:text-gray-300 dark:hover:bg-[#332D4A]"
               }`}
             >
               {tab.icon}

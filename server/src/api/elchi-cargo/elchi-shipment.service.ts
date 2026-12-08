@@ -17,6 +17,7 @@ import { JwtPayload } from 'src/common/utils/types/user.type';
 import { ActivityLogService } from '../activity-log/activity-log.service';
 import { ElchiApiException, ElchiApiService } from './elchi-api.service';
 import { ElchiConfigService } from './elchi-config.service';
+import { BRAND_NAME } from 'src/config/brand';
 
 /** Bu provayderning slug'i — `order.control_owner` va `users.external_provider`da. */
 export const ELCHI_PROVIDER = 'elchi';
@@ -819,7 +820,7 @@ export class ElchiShipmentService {
       return {
         reclaimed: true,
         elchi_cancelled: false,
-        note: 'Buyurtma allaqachon Rizo nazoratida',
+        note: 'Buyurtma allaqachon ' + BRAND_NAME + ' nazoratida',
       };
     }
 

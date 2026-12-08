@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
-import { Alert, Button, Card, Input, Spin, Table, message } from "antd";
-import { Languages, RotateCcw } from "../../../../shared/ui/icons";
-import { Pill } from "../../../../shared/ui/bp";
-import { dataCell } from "../carrier/carrierLib";
+import { Alert, Button, Card, Input, Spin, Table, Tag, message } from "antd";
+import { Languages, RotateCcw } from "lucide-react";
 import {
   useMarketplaceConfig,
   type MarketplaceStatusRow,
@@ -92,11 +90,10 @@ export const MarketplaceStatusMapCard = ({ slug }: Props) => {
     {
       title: "Bizning status",
       dataIndex: "canonical",
-      onCell: dataCell("Bizning status"),
       render: (v: string) => (
-        <div className="flex flex-col gap-0.5">
-          <div className="font-mono text-xs font-semibold text-bp-text">{v}</div>
-          <div className="text-xs text-bp-faint">{MEANING[v] ?? ""}</div>
+        <div>
+          <div className="font-mono text-xs">{v}</div>
+          <div className="text-xs text-gray-400">{MEANING[v] ?? ""}</div>
         </div>
       ),
     },
@@ -104,10 +101,9 @@ export const MarketplaceStatusMapCard = ({ slug }: Props) => {
       title: "Ularning qiymati",
       dataIndex: "partner",
       width: 220,
-      onCell: dataCell("Ularning qiymati"),
       render: (_: unknown, r: MarketplaceStatusRow) => (
         <Input
-          className="!font-mono"
+          size="small"
           value={draft[r.canonical] ?? ""}
           placeholder="sozlanmagan"
           maxLength={64}
@@ -121,14 +117,13 @@ export const MarketplaceStatusMapCard = ({ slug }: Props) => {
       title: "Yuboriladi",
       dataIndex: "effective",
       width: 180,
-      onCell: dataCell("Yuboriladi"),
       render: (_: unknown, r: MarketplaceStatusRow) => {
         const val = (draft[r.canonical] ?? "").trim() || r.canonical;
         const isDefault = !(draft[r.canonical] ?? "").trim();
         return (
-          <Pill tone={isDefault ? "neutral" : "blue"} className="font-mono">
+          <Tag color={isDefault ? "default" : "blue"} className="font-mono">
             {val}
-          </Pill>
+          </Tag>
         );
       },
     },
@@ -142,8 +137,9 @@ export const MarketplaceStatusMapCard = ({ slug }: Props) => {
         </span>
       }
       extra={
-        <div className="flex flex-wrap gap-2">
+        <div className="flex gap-2">
           <Button
+            size="small"
             icon={<RotateCcw className="w-4 h-4" />}
             disabled={!dirty}
             onClick={() => {
@@ -156,6 +152,7 @@ export const MarketplaceStatusMapCard = ({ slug }: Props) => {
           </Button>
           <Button
             type="primary"
+            size="small"
             loading={setStatusMap.isPending}
             disabled={!dirty}
             onClick={save}
@@ -168,7 +165,7 @@ export const MarketplaceStatusMapCard = ({ slug }: Props) => {
       <Alert
         type="info"
         showIcon
-        className="!mb-3.5"
+        className="mb-3"
         message="Hamkorning statuslari qanday bo'lsa — shunday yozing"
         description="Raqam (7), so'z (dostavleno) yoki kod (ST-07) bo'lishi mumkin. Bo'sh qoldirilsa bizning nomimiz o'zgarishsiz yuboriladi. Bu xarita ikki tomonga ishlaydi: ularga yuborishda ham, ularning javobini o'qishda ham."
       />
@@ -177,17 +174,17 @@ export const MarketplaceStatusMapCard = ({ slug }: Props) => {
         <Alert
           type="warning"
           showIcon
-          className="!mb-3.5"
+          className="mb-3"
           message="Bir qiymat bir nechta statusga berilgan"
           description={
-            <div className="text-[13px]">
+            <div className="text-sm">
               {view.conflicts.map((c) => (
                 <div key={c.value}>
                   <span className="font-mono">{c.value}</span> ←{" "}
                   {c.statuses.join(", ")}
                 </div>
               ))}
-              <div className="mt-2 text-xs text-bp-muted">
+              <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
                 Ularning javobini o'qiganda qaysi biri ekanini aniqlab
                 bo'lmaydi — bizga yuboriladigan tomoni baribir to'g'ri ishlaydi.
               </div>
@@ -196,15 +193,13 @@ export const MarketplaceStatusMapCard = ({ slug }: Props) => {
         />
       )}
 
-      <div className="md:overflow-x-auto">
-        <Table<MarketplaceStatusRow>
-          size="small"
-          rowKey="canonical"
-          pagination={false}
-          dataSource={view?.rows ?? []}
-          columns={columns}
-        />
-      </div>
+      <Table<MarketplaceStatusRow>
+        size="small"
+        rowKey="canonical"
+        pagination={false}
+        dataSource={view?.rows ?? []}
+        columns={columns}
+      />
     </Card>
   );
 };

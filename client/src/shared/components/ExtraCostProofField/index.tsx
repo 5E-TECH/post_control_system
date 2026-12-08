@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera } from "../../ui/icons";
+import { Camera } from "lucide-react";
 import ProofPicker from "../ProofPicker";
 
 /** Kuryer modallariga qaytariladigan holat. */
@@ -76,9 +76,9 @@ export default function ExtraCostProofField({
   const canSkip = required && proofIds.length === 0 && !busy;
 
   return (
-    <div className="mt-1.5 flex flex-col gap-2 rounded-bp-in border border-amber-200 bg-amber-100 p-3 text-amber-800 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300">
-      <div className="flex items-center gap-2 text-sm font-semibold">
-        <Camera className="size-4" />
+    <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 dark:border-amber-800/40 dark:bg-amber-900/15">
+      <div className="mb-2 flex items-center gap-2 text-sm font-medium text-amber-800 dark:text-amber-300">
+        <Camera className="h-4 w-4" />
         {required ? "Isbot (majburiy)" : "Isbot (ixtiyoriy)"}
       </div>
 
@@ -90,7 +90,7 @@ export default function ExtraCostProofField({
 
       {/* Isbotsiz davom etish — SOTUV HECH QACHON YIQILMASLIGI KERAK */}
       {canSkip && (
-        <label className="flex min-h-11 cursor-pointer items-start gap-2.5 py-1 text-xs leading-[1.45]">
+        <label className="mt-2 flex cursor-pointer items-start gap-2 text-[11px] text-amber-800 dark:text-amber-300">
           <input
             type="checkbox"
             checked={skipProof}
@@ -98,7 +98,7 @@ export default function ExtraCostProofField({
               setSkipProof(e.target.checked);
               emit(proofIds, e.target.checked);
             }}
-            className="mt-0.5 size-5 shrink-0 cursor-pointer accent-amber-600"
+            className="mt-0.5"
           />
           <span>
             Yuklanmayapti — <b>isbotsiz davom etaman</b>. So'rov "isbot
@@ -109,7 +109,7 @@ export default function ExtraCostProofField({
       )}
 
       {required && (
-        <p className="m-0 text-xs leading-[1.45]">
+        <p className="mt-2 text-[11px] leading-snug text-amber-800 dark:text-amber-300">
           {skipProof
             ? "⚠️ Isbot biriktirilmaguncha bu so'rov marketga YUBORILMAYDI va tasdiqlanmaydi."
             : "Bu xarajat market tasdiqlagandan keyin hisobingizga o'tkaziladi. Naqdni kassaga to'liq topshirasiz."}

@@ -1,5 +1,3 @@
-import { TONE_SOFT } from "../../../shared/ui/bp/tones";
-
 /**
  * SHTRAF EKRANI — KO'RINISH YORDAMCHILARI (YAGONA MANBA).
  *
@@ -55,11 +53,10 @@ export function lateTone(lateDays: number): LateTone {
   return "mild";
 }
 
-/** «Okean» holat ohanglari (dizayn: amber → orange → red). */
 export const lateToneClass: Record<LateTone, string> = {
-  mild: TONE_SOFT.amber,
-  warn: TONE_SOFT.orange,
-  severe: TONE_SOFT.red,
+  mild: "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300",
+  warn: "bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300",
+  severe: "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300",
 };
 
 /**

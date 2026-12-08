@@ -81,7 +81,7 @@ export async function generateCourierReceipt(data: CourierReceiptData): Promise<
     display: flex;
     flex-direction: column;
   }
-  /* Yuqori — RIZO + sana */
+  /* Yuqori — BEEPOST + sana */
   .top {
     display: flex;
     justify-content: space-between;
@@ -174,7 +174,7 @@ export async function generateCourierReceipt(data: CourierReceiptData): Promise<
 <body>
   <div class="receipt">
     <div class="top">
-      <div class="brand">RIZO</div>
+      <div class="brand">BEEPOST</div>
       <div class="date">${date}</div>
     </div>
     <div class="divider"></div>

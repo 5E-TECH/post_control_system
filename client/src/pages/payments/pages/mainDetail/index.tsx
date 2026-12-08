@@ -20,7 +20,7 @@ import {
   Magnet,
   ChevronLeft,
   HandCoins,
-} from "../../../../shared/ui/icons";
+} from "lucide-react";
 import {
   blobErrorMessage,
   downloadFile,
@@ -37,53 +37,12 @@ import { debounce } from "../../../../shared/helpers/DebounceFunc";
 import { useTranslation } from "react-i18next";
 import type { AxiosError } from "axios";
 import CustomCalendar from "../../../../shared/components/customDate";
-import Popup from "../../../../shared/ui/Popup";
+import PaymentPopup from "../../../../shared/ui/paymentPopup";
 import CardsManager from "../../components/CardsManager";
-import { SELECT_POPUP_CLS } from "../../../../shared/ui/select-styles";
+import { SELECT_CLS, SELECT_POPUP_CLS } from "../../../../shared/ui/select-styles";
 import LoadErrorBanner from "../../../../shared/components/load-error-banner";
-import { Button, Card, PageHeader, TONE_SOFT, cx } from "../../../../shared/ui/bp";
 
 const { RangePicker } = DatePicker;
-
-/*
- * «Okean» oyna bo'laklari (faqat klasslar): telefonda (< 768) pastki
- * varaqa — tutqich, sarlavha + ✕, pastda to'liq kenglikdagi tugmalar;
- * kompyuterda markazdagi oyna, tugmalar o'ngda («Bekor qilish» chapda).
- */
-const DLG = {
-  panel:
-    "flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-[24px] bg-bp-card text-bp-text shadow-bp-pop md:max-h-[90vh] md:max-w-[calc(100vw-48px)] md:rounded-2xl md:border md:border-bp-border",
-  grip: "mx-auto mt-2 block h-1 w-10 shrink-0 rounded-full bg-bp-border md:hidden",
-  head: "shrink-0 border-b border-bp-border px-4 py-3 md:px-6 md:pb-4 md:pt-5",
-  headRow: "flex items-start justify-between gap-3",
-  headMain: "flex min-w-0 items-center gap-3",
-  tile: "flex size-9 shrink-0 items-center justify-center rounded-[10px] md:size-[38px]",
-  title: "m-0 text-[17px] font-bold leading-snug tracking-[-0.01em] text-bp-text md:text-lg",
-  sub: "m-0 text-[13px] text-bp-muted",
-  icon: "bp-focus flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl border border-bp-line bg-bp-card text-bp-muted transition-colors hover:border-bp-line-hover hover:text-bp-text md:size-9",
-  body: "flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-4 md:gap-4 md:px-6 md:py-5",
-  foot: "grid shrink-0 grid-cols-2 gap-2.5 border-t border-bp-border bg-bp-card px-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-3 md:flex md:justify-end md:bg-bp-strip md:px-6 md:py-4",
-  btn: "md:h-10 md:px-4 md:text-sm md:[&_svg]:size-4",
-  label: "mb-1.5 block text-[13px] font-semibold text-bp-text",
-  search:
-    "h-12 w-full rounded-bp-ctl border border-bp-line bg-bp-card pl-10 pr-3.5 text-base text-bp-text outline-none transition placeholder:text-bp-faint hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring md:h-10 md:text-sm",
-  money:
-    "bp-num h-12 w-full rounded-bp-ctl border border-bp-line bg-bp-card pl-3.5 pr-16 text-right text-lg font-bold text-bp-text outline-none transition placeholder:text-bp-faint hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring md:h-[50px]",
-  unit: "pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[13px] font-semibold text-bp-faint",
-  area: "rounded-bp-ctl! border-bp-line! bg-bp-card! px-3.5! py-2.5! text-base! text-bp-text! hover:border-bp-line-hover! focus:border-bp-focus! focus:shadow-bp-ring! md:text-sm!",
-};
-
-/* antd Select — «Okean» maydoni: 44 px, telefonda 48 px / 16 px shrift. */
-const FIELD_SELECT =
-  "w-full [&_.ant-select-selector]:flex! [&_.ant-select-selector]:h-11! [&_.ant-select-selector]:items-center! [&_.ant-select-selector]:rounded-bp-ctl! max-md:[&_.ant-select-selector]:h-12! max-md:[&_.ant-select-selection-item]:text-base! max-md:[&_.ant-select-selection-placeholder]:text-base!";
-
-/* Sahifadagi dumaloq amal tugmalari: yozuv 12 px, telefonda bosish maydoni ≥ 88. */
-const ACT = {
-  btn: "bp-focus group flex min-h-[88px] cursor-pointer flex-col items-center gap-2 rounded-bp-in md:min-h-0",
-  circle:
-    "flex size-[52px] items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-105 group-active:scale-95",
-  label: "text-center text-xs font-semibold leading-tight text-bp-muted",
-};
 
 interface IForm {
   from: string;
@@ -422,17 +381,25 @@ const MainDetail = () => {
   const isShiftOpen = shiftData?.data?.shift?.status === "open";
 
   return (
-    <div className="min-h-full w-full px-4 pb-6 pt-[18px] text-bp-text sm:px-7 sm:pb-8 sm:pt-6">
+    <div className="min-h-full bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E] px-4 sm:px-6 py-6">
       <LoadErrorBanner show={cashBoxError} onRetry={() => refetch()} />
-      {/* Header */}
-      <PageHeader
-        icon={<Wallet />}
-        title={t("title")}
-        subtitle="Asosiy kassa boshqaruvi"
-        className="mx-auto mb-4 max-w-screen-2xl md:mb-5"
-      />
-      <div className="mx-auto flex max-w-screen-2xl gap-4 max-lg:flex-col md:gap-5 lg:items-start lg:gap-6">
-        <div className="flex w-full min-w-0 flex-col gap-4 md:gap-5 lg:max-w-[460px]">
+      <div className="max-w-screen-2xl mx-auto flex gap-8 lg:gap-16 max-lg:flex-col">
+        <div className="lg:max-w-[520px] w-full">
+          {/* Header */}
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-purple-500/30">
+              <Wallet className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-white">
+                {t("title")}
+              </h1>
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                Asosiy kassa boshqaruvi
+              </p>
+            </div>
+          </div>
+
           <CashboxCard
             role={"superadmin"}
             name={data?.data?.cashbox?.user?.name}
@@ -446,19 +413,19 @@ const MainDetail = () => {
           />
 
           {/* === ACTION BUTTONS - Modern Circular Design === */}
-          <Card className="flex flex-col gap-4 px-3 py-4 md:gap-[18px] md:px-4 md:py-5">
-            <div className="grid grid-cols-2 gap-x-2 gap-y-4 md:grid-cols-3">
+          <div className="mt-8">
+            <div className="flex items-start justify-center gap-4 sm:gap-6 flex-wrap">
               {/* Kuryerdan olish */}
               <button
                 onClick={() => setShowCurier(true)}
-                className={ACT.btn}
+                className="group flex flex-col items-center gap-2 cursor-pointer"
               >
                 <div className="relative">
-                  <div className={cx(ACT.circle, TONE_SOFT.emerald)}>
-                    <BanknoteArrowDown size={22} className="shrink-0" />
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-emerald-400 via-green-500 to-teal-500 flex items-center justify-center shadow-xl shadow-emerald-500/40 group-hover:shadow-emerald-500/60 group-hover:scale-110 group-active:scale-95 transition-all duration-300">
+                    <BanknoteArrowDown size={24} className="text-white" />
                   </div>
                 </div>
-                <span className={ACT.label}>
+                <span className="text-[10px] sm:text-xs font-semibold text-gray-600 dark:text-gray-300 text-center max-w-[60px] leading-tight">
                   {t("kuriyerdanOlish") || "Kuryerdan"}
                 </span>
               </button>
@@ -466,14 +433,14 @@ const MainDetail = () => {
               {/* Marketga to'lash */}
               <button
                 onClick={() => setShowMarket(true)}
-                className={ACT.btn}
+                className="group flex flex-col items-center gap-2 cursor-pointer"
               >
                 <div className="relative">
-                  <div className={cx(ACT.circle, TONE_SOFT.blue)}>
-                    <BanknoteArrowUp size={22} className="shrink-0" />
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-blue-400 via-indigo-500 to-purple-500 flex items-center justify-center shadow-xl shadow-blue-500/40 group-hover:shadow-blue-500/60 group-hover:scale-110 group-active:scale-95 transition-all duration-300">
+                    <BanknoteArrowUp size={24} className="text-white" />
                   </div>
                 </div>
-                <span className={ACT.label}>
+                <span className="text-[10px] sm:text-xs font-semibold text-gray-600 dark:text-gray-300 text-center max-w-[60px] leading-tight">
                   {t("marketgaTo'lash") || "Marketga"}
                 </span>
               </button>
@@ -489,14 +456,14 @@ const MainDetail = () => {
                     setMaosh(false);
                   }
                 }}
-                className={ACT.btn}
+                className="group flex flex-col items-center gap-2 cursor-pointer"
               >
                 <div className="relative">
-                  <div className={cx(ACT.circle, TONE_SOFT.red)}>
-                    <CircleMinus size={22} className="shrink-0" />
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-red-400 via-rose-500 to-pink-500 flex items-center justify-center shadow-xl shadow-red-500/40 group-hover:shadow-red-500/60 group-hover:scale-110 group-active:scale-95 transition-all duration-300">
+                    <CircleMinus size={24} className="text-white" />
                   </div>
                 </div>
-                <span className={ACT.label}>
+                <span className="text-[10px] sm:text-xs font-semibold text-gray-600 dark:text-gray-300 text-center max-w-[60px] leading-tight">
                   {t("kassadanSarflash") || "Chiqim"}
                 </span>
               </button>
@@ -512,14 +479,14 @@ const MainDetail = () => {
                     setSpand(false);
                   }
                 }}
-                className={ACT.btn}
+                className="group flex flex-col items-center gap-2 cursor-pointer"
               >
                 <div className="relative">
-                  <div className={cx(ACT.circle, TONE_SOFT.green)}>
-                    <CirclePlus size={22} className="shrink-0" />
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-green-400 via-emerald-500 to-cyan-500 flex items-center justify-center shadow-xl shadow-green-500/40 group-hover:shadow-green-500/60 group-hover:scale-110 group-active:scale-95 transition-all duration-300">
+                    <CirclePlus size={24} className="text-white" />
                   </div>
                 </div>
-                <span className={ACT.label}>
+                <span className="text-[10px] sm:text-xs font-semibold text-gray-600 dark:text-gray-300 text-center max-w-[60px] leading-tight">
                   {t("kassaniTo'ldirish") || "Kirim"}
                 </span>
               </button>
@@ -527,14 +494,14 @@ const MainDetail = () => {
               {/* Maosh to'lash */}
               <button
                 onClick={() => setshowAdminAndRegistrator(true)}
-                className={ACT.btn}
+                className="group flex flex-col items-center gap-2 cursor-pointer"
               >
                 <div className="relative">
-                  <div className={cx(ACT.circle, TONE_SOFT.amber)}>
-                    <Wallet size={22} className="shrink-0" />
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-amber-400 via-orange-500 to-yellow-500 flex items-center justify-center shadow-xl shadow-amber-500/40 group-hover:shadow-amber-500/60 group-hover:scale-110 group-active:scale-95 transition-all duration-300">
+                    <Wallet size={24} className="text-white" />
                   </div>
                 </div>
-                <span className={ACT.label}>
+                <span className="text-[10px] sm:text-xs font-semibold text-gray-600 dark:text-gray-300 text-center max-w-[60px] leading-tight">
                   {t("maoshTo'lash") || "Maosh"}
                 </span>
               </button>
@@ -542,14 +509,14 @@ const MainDetail = () => {
               {/* Investorga to'lash */}
               <button
                 onClick={() => navigate("/cashbox/pay-investor")}
-                className={ACT.btn}
+                className="group flex flex-col items-center gap-2 cursor-pointer"
               >
                 <div className="relative">
-                  <div className={cx(ACT.circle, TONE_SOFT.teal)}>
-                    <HandCoins size={22} className="shrink-0" />
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-teal-400 via-emerald-500 to-green-600 flex items-center justify-center shadow-xl shadow-emerald-500/40 group-hover:shadow-emerald-500/60 group-hover:scale-110 group-active:scale-95 transition-all duration-300">
+                    <HandCoins size={24} className="text-white" />
                   </div>
                 </div>
-                <span className={ACT.label}>
+                <span className="text-[10px] sm:text-xs font-semibold text-gray-600 dark:text-gray-300 text-center max-w-[60px] leading-tight">
                   {t("investorgaTolash")}
                 </span>
               </button>
@@ -557,58 +524,58 @@ const MainDetail = () => {
             </div>
 
             {/* Secondary Actions - Pills */}
-            <div className="flex flex-col gap-2 border-t border-bp-border pt-3.5 md:flex-row md:flex-wrap md:justify-center md:gap-2.5 md:pt-4">
+            <div className="mt-6 flex items-center justify-center gap-3 flex-wrap">
               {/* Excel export */}
               <button
                 onClick={handleExportExcel}
                 disabled={isExporting}
-                className="bp-focus inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-bp-pill border border-bp-line bg-bp-card px-4 font-semibold text-bp-brand-ink transition-colors hover:border-bp-line-hover hover:bg-bp-strip disabled:cursor-not-allowed disabled:border-bp-border disabled:bg-bp-dis-bg disabled:text-bp-dis-fg md:h-9"
+                className="flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-purple-500/10 to-indigo-500/10 dark:from-purple-500/20 dark:to-indigo-500/20 text-purple-600 dark:text-purple-400 hover:from-purple-500/20 hover:to-indigo-500/20 transition-all duration-200 cursor-pointer border border-purple-200/50 dark:border-purple-700/50 disabled:opacity-50"
               >
                 {isExporting ? (
                   <Loader2 size={16} className="animate-spin" />
                 ) : (
                   <Download size={16} />
                 )}
-                <span className="text-[13px] md:text-sm">{t("button.export") || "Excel"}</span>
+                <span className="text-sm font-medium">{t("button.export") || "Excel"}</span>
               </button>
 
               {/* Smena tugmasi */}
               {isShiftOpen ? (
                 <button
                   onClick={() => setShowShiftConfirm(true)}
-                  className="bp-focus inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-bp-pill border border-orange-600 bg-orange-100 px-3.5 font-semibold text-orange-700 transition-colors hover:bg-orange-200 dark:border-orange-400 dark:bg-orange-500/15 dark:text-orange-300 dark:hover:bg-orange-500/25 md:h-9"
+                  className="flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-orange-500/10 to-red-500/10 dark:from-orange-500/20 dark:to-red-500/20 text-orange-600 dark:text-orange-400 hover:from-orange-500/20 hover:to-red-500/20 transition-all duration-200 cursor-pointer border border-orange-200/50 dark:border-orange-700/50"
                 >
                   <Square size={16} />
-                  <span className="text-[13px] md:text-sm">{t("button.closeShift") || "Smenani yopish"}</span>
+                  <span className="text-sm font-medium">{t("button.closeShift") || "Smenani yopish"}</span>
                 </button>
               ) : (
                 <button
                   onClick={handleOpenShift}
                   disabled={openShift.isPending}
-                  className="bp-focus inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-bp-pill border border-teal-600 bg-teal-100 px-3.5 font-semibold text-teal-700 transition-colors hover:bg-teal-200 disabled:cursor-not-allowed disabled:border-bp-border disabled:bg-bp-dis-bg disabled:text-bp-dis-fg dark:border-teal-400 dark:bg-teal-500/15 dark:text-teal-300 dark:hover:bg-teal-500/25 md:h-9"
+                  className="flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-teal-500/10 to-cyan-500/10 dark:from-teal-500/20 dark:to-cyan-500/20 text-teal-600 dark:text-teal-400 hover:from-teal-500/20 hover:to-cyan-500/20 transition-all duration-200 cursor-pointer border border-teal-200/50 dark:border-teal-700/50 disabled:opacity-50"
                 >
                   {openShift.isPending ? (
                     <Loader2 size={16} className="animate-spin" />
                   ) : (
                     <Play size={16} />
                   )}
-                  <span className="text-[13px] md:text-sm">{t("button.openShift") || "Smena ochish"}</span>
+                  <span className="text-sm font-medium">{t("button.openShift") || "Smena ochish"}</span>
                 </button>
               )}
             </div>
-          </Card>
+          </div>
 
           {/* Smena status ko'rsatgich */}
           {isShiftOpen && shiftData?.data?.shift && (
-            <div className="flex items-center gap-3 rounded-bp-in bg-bp-ok-soft px-3.5 py-3 md:px-4 md:py-3.5">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-bp-seg bg-bp-ok text-bp-card md:size-[38px] md:rounded-[10px]">
-                <Clock size={18} className="size-4 md:size-[18px]" />
+            <div className="mt-4 p-4 bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-2xl border border-green-200 dark:border-green-800 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-green-500 flex items-center justify-center">
+                <Clock size={20} className="text-white" />
               </div>
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <p className="m-0 text-sm font-bold text-bp-ok">
+              <div>
+                <p className="text-sm font-semibold text-green-700 dark:text-green-300">
                   {t("shiftStatus.open") || "Smena ochiq"}
                 </p>
-                <p className="m-0 truncate text-xs text-bp-ok">
+                <p className="text-xs text-green-600 dark:text-green-400">
                   {shiftData.data.shift.openedByUser?.name || ""}
                 </p>
               </div>
@@ -618,32 +585,32 @@ const MainDetail = () => {
       </div>
 
       {/* === FILTERS & HISTORY === */}
-      <div className="flex w-full min-w-0 flex-col gap-4 lg:flex-1">
+      <div className="w-full lg:flex-1">
         {/* Modern Filter Card */}
-        <Card className="flex flex-col gap-3 p-3.5 md:flex-row md:flex-wrap md:items-center md:justify-between md:px-5 md:py-4">
+        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 p-5 mb-6">
           {/* Header with date info */}
-          <div className="flex min-w-0 items-center">
-            <div className="flex min-w-0 items-center gap-2.5 md:gap-3">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-bp-seg bg-bp-brand-soft text-bp-brand-ink md:size-[38px] md:rounded-[10px]">
-                <Clock size={18} className="size-4 md:size-[18px]" />
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-purple-500/30">
+                <Clock size={18} className="text-white" />
               </div>
-              <div className="flex min-w-0 flex-col">
+              <div>
                 {form.from === "" ? (
                   <>
-                    <h3 className="m-0 text-[15px] font-bold text-bp-text md:text-base">{t("today")}</h3>
-                    <p className="m-0 text-xs text-bp-muted">Bugungi operatsiyalar</p>
+                    <h3 className="font-bold text-gray-800 dark:text-white">{t("today")}</h3>
+                    <p className="text-xs text-gray-400">Bugungi operatsiyalar</p>
                   </>
                 ) : form.from === form.to ? (
                   <>
-                    <h3 className="m-0 text-[15px] font-bold text-bp-text md:text-base">{form.from}</h3>
-                    <p className="m-0 text-xs text-bp-muted">{t("day")} operatsiyalari</p>
+                    <h3 className="font-bold text-gray-800 dark:text-white">{form.from}</h3>
+                    <p className="text-xs text-gray-400">{t("day")} operatsiyalari</p>
                   </>
                 ) : (
                   <>
-                    <h3 className="m-0 text-[15px] font-bold text-bp-text md:text-base">
+                    <h3 className="font-bold text-gray-800 dark:text-white">
                       {form.from} - {form.to}
                     </h3>
-                    <p className="m-0 text-xs text-bp-muted">{t("o'tkazmalar")}</p>
+                    <p className="text-xs text-gray-400">{t("o'tkazmalar")}</p>
                   </>
                 )}
               </div>
@@ -651,8 +618,8 @@ const MainDetail = () => {
           </div>
 
           {/* Date Range Filter */}
-          <div className="flex items-center gap-2 md:min-w-0 md:max-w-[420px] md:flex-[1_1_320px]">
-            <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-3">
+            <div className="flex-1">
               {isMobile ? (
                 <CustomCalendar
                   from={form.from ? dayjs(form.from) : null}
@@ -686,20 +653,20 @@ const MainDetail = () => {
                   placeholder={[`${t("start")}`, `${t("end")}`]}
                   format="YYYY-MM-DD"
                   size="large"
-                  className="w-full rounded-bp-ctl! [&.ant-picker-focused]:border-bp-focus! [&.ant-picker-focused]:shadow-bp-ring! [&_.ant-picker-separator]:text-bp-faint! [&_.ant-picker-suffix]:text-bp-faint!"
+                  className="w-full !rounded-xl !border-gray-200 dark:!border-gray-700 hover:!border-purple-400 focus:!border-purple-500"
                 />
               )}
             </div>
             {(form.from || form.to) && (
               <button
                 onClick={() => setForm((prev) => ({ ...prev, from: "", to: "" }))}
-                className="bp-focus flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl border border-bp-danger-line bg-bp-card text-bp-danger transition-colors hover:border-bp-danger hover:bg-bp-danger-soft-hover md:size-10"
+                className="w-10 h-10 rounded-xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center text-red-500 hover:bg-red-200 dark:hover:bg-red-900/50 transition-all cursor-pointer"
               >
                 <X size={18} />
               </button>
             )}
           </div>
-        </Card>
+        </div>
 
         {/* History Section */}
         <CashboxHistory
@@ -713,75 +680,74 @@ const MainDetail = () => {
       </div>
 
       {/* === POPUP MARKET === */}
-      <Popup isShow={showMarket} onClose={() => handleClose()} sheetOnPhone>
-        <div className={cx(DLG.panel, "md:w-[600px]")}>
-          <span aria-hidden="true" className={DLG.grip} />
+      <PaymentPopup isShow={showMarket} onClose={() => handleClose()}>
+        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-[600px] max-w-[95vw] max-md:w-full overflow-hidden max-h-[85vh] sm:max-h-[90vh] flex flex-col">
           {/* Header */}
-          <div className={DLG.head}>
-            <div className={DLG.headRow}>
-              <div className={DLG.headMain}>
-                <div className={cx(DLG.tile, TONE_SOFT.blue)}>
-                  <BanknoteArrowUp size={20} className="size-[18px] md:size-5" />
+          <div className="bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 px-4 py-4 sm:px-6 sm:py-5 flex-shrink-0">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center flex-shrink-0">
+                  <BanknoteArrowUp size={20} className="text-white sm:w-6 sm:h-6" />
                 </div>
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <h2 className={cx(DLG.title, "truncate")}>
+                <div className="min-w-0">
+                  <h2 className="text-base sm:text-xl font-bold text-white truncate">
                     {t("berilishiKerak") || "Marketga to'lash"}
                   </h2>
-                  <p className={DLG.sub}>Marketni tanlang</p>
+                  <p className="text-xs sm:text-sm text-white/70">Marketni tanlang</p>
                 </div>
               </div>
               <button
                 onClick={() => handleClose()}
-                className={DLG.icon}
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center transition-all cursor-pointer flex-shrink-0"
               >
-                <X size={18} className="size-[18px] md:size-4" />
+                <X size={18} className="text-white" />
               </button>
             </div>
           </div>
 
           {/* Search */}
-          <div className="shrink-0 border-b border-bp-border px-4 py-3 md:px-6 md:py-3.5">
+          <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800 flex-shrink-0">
             <div className="relative">
-              <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-bp-faint" />
+              <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
               <input
                 defaultValue={form.search}
                 onChange={handleSearchChange}
                 type="text"
                 placeholder={`${t("search") || "Qidirish"}...`}
-                className={DLG.search}
+                className="w-full pl-11 pr-4 py-3 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#312D4B] focus:border-blue-400 focus:ring-4 focus:ring-blue-100 dark:focus:ring-blue-900/30 outline-none transition-all"
               />
             </div>
           </div>
 
           {/* List */}
-          <div className="min-h-0 flex-1 overflow-y-auto p-3">
-            <div className="flex flex-col gap-2">
+          <div className="flex-1 overflow-y-auto px-3 py-3">
+            <div className="space-y-2">
               {[...(marketData?.data?.data || [])].sort((a: any, b: any) => Math.abs(b?.cashbox?.balance || 0) - Math.abs(a?.cashbox?.balance || 0)).map((item: any, inx: number) => (
                 <div
                   key={item?.id}
                   onClick={() => setSelect(item?.id)}
-                  className={`cursor-pointer rounded-bp-in border-2 px-3 py-2.5 text-bp-text transition-colors md:px-3.5 md:py-3 ${
+                  className={`p-4 rounded-xl cursor-pointer transition-all duration-200 ${
                     item.id === select
-                      ? "border-blue-600 bg-blue-50 shadow-bp-ring dark:border-blue-400 dark:bg-blue-500/15"
-                      : "border-transparent bg-bp-card-2 hover:border-bp-line-hover"
+                      ? "bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-lg shadow-blue-500/30"
+                      : "bg-gray-50 dark:bg-[#312D4B] hover:bg-gray-100 dark:hover:bg-[#3d3759]"
                   }`}
                 >
-                  <div className="flex items-center gap-3 md:gap-3.5">
-                    <div className={`flex size-9 shrink-0 items-center justify-center rounded-[10px] font-bold md:size-10 ${
-                      item.id === select ? "bg-blue-600 text-white dark:bg-blue-400 dark:text-bp-card" : TONE_SOFT.blue
+                  <div className="flex items-center gap-4">
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold ${
+                      item.id === select ? "bg-white/20" : "bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400"
                     }`}>
                       {inx + 1}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="m-0 truncate font-semibold">{item?.name}</p>
+                      <p className="font-semibold truncate">{item?.name}</p>
                     </div>
-                    <div className="shrink-0 text-right">
-                      <p className={`bp-num m-0 text-[15px] font-bold md:text-[17px] ${
-                        item.id === select ? "text-blue-800 dark:text-blue-200" : "text-blue-700 dark:text-blue-300"
+                    <div className="text-right">
+                      <p className={`text-lg font-bold ${
+                        item.id === select ? "text-white" : "text-blue-600 dark:text-blue-400"
                       }`}>
                         {(item?.cashbox?.balance ?? 0).toLocaleString("uz-UZ")}
                       </p>
-                      <p className={`m-0 text-xs ${item.id === select ? "text-bp-muted" : "text-bp-faint"}`}>
+                      <p className={`text-xs ${item.id === select ? "text-white/70" : "text-gray-400"}`}>
                         UZS
                       </p>
                     </div>
@@ -792,57 +758,56 @@ const MainDetail = () => {
           </div>
 
           {/* Footer */}
-          <div className={DLG.foot}>
-            <Button
+          <div className="px-4 py-3 sm:px-6 sm:py-4 bg-gray-50 dark:bg-[#312D4B] border-t border-gray-100 dark:border-gray-800 flex gap-2 sm:gap-3 justify-end flex-shrink-0">
+            <button
               onClick={() => handleClose()}
-              variant="secondary" size="lg" className={DLG.btn}
+              className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 font-medium transition-all cursor-pointer text-sm sm:text-base"
             >
               {t("bekorQilish") || "Bekor qilish"}
-            </Button>
-            <Button
+            </button>
+            <button
               disabled={!select}
               onClick={() => handleNavigate()}
-              variant="primary" size="lg" className={DLG.btn}
+              className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white font-semibold shadow-lg shadow-blue-500/30 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer text-sm sm:text-base"
             >
               {t("tanlash") || "Tanlash"}
-            </Button>
+            </button>
           </div>
         </div>
-      </Popup>
+      </PaymentPopup>
 
       {/* === ADMIN/REGISTRATOR POPUP === */}
-      <Popup isShow={showAdminAndRegistrator} onClose={() => { handleClose(); setSalaryUser(null); setSalaryAmount(""); setSalaryComment(""); setSalaryPayMethod("cash"); }} sheetOnPhone>
-        <div className={cx(DLG.panel, "md:w-[560px]")}>
-          <span aria-hidden="true" className={DLG.grip} />
+      <PaymentPopup isShow={showAdminAndRegistrator} onClose={() => { handleClose(); setSalaryUser(null); setSalaryAmount(""); setSalaryComment(""); setSalaryPayMethod("cash"); }}>
+        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-[600px] max-md:w-[95%] overflow-hidden max-h-[90vh] flex flex-col">
           {/* Header */}
-          <div className={DLG.head}>
-            <div className={DLG.headRow}>
-              <div className={DLG.headMain}>
+          <div className="bg-gradient-to-r from-amber-500 via-orange-500 to-yellow-500 px-6 py-5 flex-shrink-0">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
                 {salaryUser && (
                   <button
                     onClick={() => setSalaryUser(null)}
-                    className={DLG.icon}
+                    className="w-10 h-10 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center transition-all cursor-pointer mr-1"
                   >
-                    <ChevronLeft size={20} className="size-[18px] md:size-4" />
+                    <ChevronLeft size={20} className="text-white" />
                   </button>
                 )}
-                <div className={cx(DLG.tile, "bg-bp-warn-soft text-bp-warn")}>
-                  <Wallet size={24} className="size-[18px] md:size-5" />
+                <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                  <Wallet size={24} className="text-white" />
                 </div>
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <h2 className={cx(DLG.title, "truncate")}>
+                <div>
+                  <h2 className="text-lg font-bold text-white">
                     {salaryUser ? salaryUser.name : (t("hodimniTanlang") || "Hodimni tanlang")}
                   </h2>
-                  <p className={DLG.sub}>
+                  <p className="text-sm text-white/70">
                     {salaryUser ? "Maosh to'lash" : "Maosh to'lash uchun"}
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => { handleClose(); setSalaryUser(null); setSalaryAmount(""); setSalaryComment(""); }}
-                className={DLG.icon}
+                className="w-10 h-10 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center transition-all cursor-pointer"
               >
-                <X size={20} className="size-[18px] md:size-4" />
+                <X size={20} className="text-white" />
               </button>
             </div>
           </div>
@@ -850,29 +815,29 @@ const MainDetail = () => {
           {!salaryUser ? (
             <>
               {/* Search */}
-              <div className="shrink-0 border-b border-bp-border px-4 py-3 md:px-6 md:py-3.5">
+              <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800 flex-shrink-0">
                 <div className="relative">
-                  <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-bp-faint" />
+                  <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
                   <input
                     defaultValue={form.search}
                     onChange={handleSearchChange}
                     type="text"
                     placeholder={`${t("search") || "Qidirish"}...`}
-                    className={DLG.search}
+                    className="w-full pl-11 pr-4 py-3 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#312D4B] focus:border-amber-400 focus:ring-4 focus:ring-amber-100 dark:focus:ring-amber-900/30 outline-none transition-all"
                   />
                 </div>
               </div>
 
               {/* User List */}
-              <div className="min-h-0 flex-1 overflow-y-auto p-3">
-                <div className="flex flex-col gap-2">
+              <div className="flex-1 overflow-y-auto px-3 py-3">
+                <div className="space-y-2">
                   {adminAndRegisterData?.data?.data?.map((item: any, inx: number) => {
                     const roleColors: Record<string, { bg: string; text: string }> = {
-                      admin: { bg: "bg-bp-brand-soft", text: "text-bp-brand-ink" },
-                      registrator: { bg: "bg-blue-100 dark:bg-blue-500/15", text: "text-blue-700 dark:text-blue-300" },
-                      logist: { bg: "bg-teal-100 dark:bg-teal-500/15", text: "text-teal-700 dark:text-teal-300" },
+                      admin: { bg: "bg-purple-100 dark:bg-purple-900/30", text: "text-purple-600 dark:text-purple-400" },
+                      registrator: { bg: "bg-blue-100 dark:bg-blue-900/30", text: "text-blue-600 dark:text-blue-400" },
+                      logist: { bg: "bg-teal-100 dark:bg-teal-900/30", text: "text-teal-600 dark:text-teal-400" },
                     };
-                    const colors = roleColors[item?.role] || { bg: "bg-bp-sub", text: "text-bp-muted" };
+                    const colors = roleColors[item?.role] || { bg: "bg-gray-100 dark:bg-gray-800", text: "text-gray-600 dark:text-gray-400" };
                     const haveToPay = item?.salary?.have_to_pay || 0;
 
                     return (
@@ -884,27 +849,27 @@ const MainDetail = () => {
                           setSalaryComment("");
                           setSalaryPayMethod("cash");
                         }}
-                        className="cursor-pointer rounded-bp-in border-2 border-transparent bg-bp-card-2 px-3 py-2.5 text-bp-text transition-colors hover:border-bp-line-hover md:px-3.5 md:py-3"
+                        className="p-4 rounded-xl cursor-pointer transition-all duration-200 bg-gray-50 dark:bg-[#312D4B] hover:bg-gray-100 dark:hover:bg-[#3d3759]"
                       >
-                        <div className="flex items-center gap-3 md:gap-3.5">
-                          <div className={cx("flex size-9 shrink-0 items-center justify-center rounded-[10px] font-bold md:size-10", TONE_SOFT.amber)}>
+                        <div className="flex items-center gap-4">
+                          <div className="w-10 h-10 rounded-xl flex items-center justify-center font-bold bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400">
                             {inx + 1}
                           </div>
-                          <div className="min-w-0 flex-1">
-                            <p className="m-0 truncate font-semibold text-bp-text">{item?.name}</p>
-                            <span className={`mt-1 inline-flex h-[22px] items-center rounded-bp-pill px-2 text-xs font-semibold md:h-5 ${colors.bg} ${colors.text}`}>
+                          <div className="flex-1">
+                            <p className="font-semibold text-gray-800 dark:text-white">{item?.name}</p>
+                            <span className={`inline-block mt-1 px-2 py-0.5 rounded-md text-xs font-medium ${colors.bg} ${colors.text}`}>
                               {item?.role}
                             </span>
                           </div>
-                          <div className="shrink-0 text-right">
+                          <div className="text-right">
                             {haveToPay > 0 ? (
-                              <p className="bp-num m-0 text-sm font-bold text-bp-warn">
+                              <p className="text-sm font-bold text-amber-600 dark:text-amber-400">
                                 {haveToPay.toLocaleString("uz-UZ")} so'm
                               </p>
                             ) : (
-                              <p className="bp-num m-0 text-sm font-semibold text-bp-faint">0</p>
+                              <p className="text-xs text-gray-400">0</p>
                             )}
-                            <p className="m-0 text-xs text-bp-faint">to'lanmagan</p>
+                            <p className="text-[10px] text-gray-400">to'lanmagan</p>
                           </div>
                         </div>
                       </div>
@@ -915,18 +880,18 @@ const MainDetail = () => {
             </>
           ) : (
             /* === SALARY PAYMENT FORM === */
-            <div className={DLG.body}>
+            <div className="p-5 space-y-4 flex-1 overflow-y-auto">
               {/* Salary info */}
-              <div className="grid grid-cols-2 gap-2">
-                <div className="flex min-w-0 flex-col gap-1 rounded-bp-in bg-bp-warn-soft px-3.5 py-3">
-                  <p className="m-0 text-xs text-bp-warn">To'lanmagan qoldiq</p>
-                  <p className="bp-num m-0 text-base font-bold text-bp-warn md:text-[17px]">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/30">
+                  <p className="text-xs text-amber-600 dark:text-amber-400">To'lanmagan qoldiq</p>
+                  <p className="text-lg font-bold text-amber-700 dark:text-amber-300">
                     {(salaryUser?.salary?.have_to_pay || 0).toLocaleString("uz-UZ")} so'm
                   </p>
                 </div>
-                <div className="flex min-w-0 flex-col gap-1 rounded-bp-in border border-bp-border bg-bp-card-2 px-3.5 py-3">
-                  <p className="m-0 text-xs text-bp-muted">Oylik maosh</p>
-                  <p className="bp-num m-0 text-base font-bold text-bp-text md:text-[17px]">
+                <div className="p-3 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700">
+                  <p className="text-xs text-gray-500 dark:text-gray-400">Oylik maosh</p>
+                  <p className="text-lg font-bold text-gray-700 dark:text-gray-200">
                     {(salaryUser?.salary?.salary_amount || 0).toLocaleString("uz-UZ")} so'm
                   </p>
                 </div>
@@ -934,7 +899,7 @@ const MainDetail = () => {
 
               {/* Summa */}
               <div>
-                <label className={DLG.label}>Summa</label>
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5 block">Summa</label>
                 <div className="relative">
                   <input
                     type="text"
@@ -944,12 +909,12 @@ const MainDetail = () => {
                       setSalaryAmount(v ? Number(v).toLocaleString("uz-UZ") : "");
                     }}
                     placeholder="0"
-                    className="bp-num h-12 w-full rounded-bp-ctl border border-bp-line bg-bp-card pl-3.5 pr-14 text-right text-lg font-bold text-bp-text outline-none transition placeholder:text-bp-faint hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring md:h-[50px]"
+                    className="w-full h-12 px-4 pr-12 text-lg font-bold rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all"
                   />
                   {(salaryUser?.salary?.have_to_pay || 0) > 0 && (
                     <button
                       onClick={() => setSalaryAmount(Number(salaryUser.salary.have_to_pay).toLocaleString("uz-UZ"))}
-                      className="bp-focus absolute right-1.5 top-1/2 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-bp-seg bg-bp-warn-soft text-bp-warn transition-colors hover:bg-amber-200 dark:hover:bg-amber-500/25"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-amber-600 dark:text-amber-400 hover:bg-amber-200 dark:hover:bg-amber-800/50 transition-all cursor-pointer"
                       title="To'liq summani to'ldirish"
                     >
                       <Magnet className="w-4 h-4" />
@@ -960,24 +925,24 @@ const MainDetail = () => {
 
               {/* To'lov usuli */}
               <div>
-                <label className={DLG.label}>To'lov usuli</label>
-                <div className="grid grid-cols-2 gap-2">
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5 block">To'lov usuli</label>
+                <div className="flex gap-2">
                   <button
                     onClick={() => setSalaryPayMethod("cash")}
-                    className={`bp-focus h-12 cursor-pointer rounded-bp-ctl text-[15px] font-semibold transition-colors md:h-11 md:text-sm ${
+                    className={`flex-1 h-10 rounded-xl text-sm font-medium transition-all cursor-pointer ${
                       salaryPayMethod === "cash"
-                        ? "border-2 border-bp-ok bg-bp-ok-soft text-bp-ok"
-                        : "border border-bp-line bg-bp-card text-bp-muted hover:border-bp-line-hover"
+                        ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 border-2 border-green-400 dark:border-green-600"
+                        : "bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-gray-700"
                     }`}
                   >
                     Naqd
                   </button>
                   <button
                     onClick={() => setSalaryPayMethod("click")}
-                    className={`bp-focus h-12 cursor-pointer rounded-bp-ctl text-[15px] font-semibold transition-colors md:h-11 md:text-sm ${
+                    className={`flex-1 h-10 rounded-xl text-sm font-medium transition-all cursor-pointer ${
                       salaryPayMethod === "click"
-                        ? "border-2 border-bp-info bg-bp-info-soft text-bp-info"
-                        : "border border-bp-line bg-bp-card text-bp-muted hover:border-bp-line-hover"
+                        ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-2 border-blue-400 dark:border-blue-600"
+                        : "bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-gray-700"
                     }`}
                   >
                     Karta
@@ -988,15 +953,15 @@ const MainDetail = () => {
               {/* Karta tanlash (faqat Karta usulida) */}
               {salaryPayMethod === "click" && (
                 <div>
-                  <label className={DLG.label}>
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5 block">
                     {t("karta") || "Karta"}{" "}
-                    <span className="text-bp-danger">*</span>
+                    <span className="text-red-500">*</span>
                   </label>
                   <Select
                     value={salaryCardId || defaultCardId}
                     onChange={(value) => setSalaryCardId(value)}
                     placeholder={t("karta") || "Kartani tanlang"}
-                    className={FIELD_SELECT}
+                    className={SELECT_CLS}
                     popupClassName={SELECT_POPUP_CLS}
                     size="large"
                     options={activeCards.map((c: any) => ({
@@ -1011,13 +976,13 @@ const MainDetail = () => {
 
               {/* Izoh */}
               <div>
-                <label className={DLG.label}>Izoh</label>
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5 block">Izoh</label>
                 <input
                   type="text"
                   value={salaryComment}
                   onChange={(e) => setSalaryComment(e.target.value)}
                   placeholder="Ixtiyoriy"
-                  className="h-12 w-full rounded-bp-ctl border border-bp-line bg-bp-card px-3.5 text-base text-bp-text outline-none transition placeholder:text-bp-faint hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring md:h-11 md:text-sm"
+                  className="w-full h-10 px-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 text-sm"
                 />
               </div>
 
@@ -1028,24 +993,24 @@ const MainDetail = () => {
                 const afterBalance = currentBalance - amount;
                 if (amount > 0 && afterBalance < 0 && currentBalance >= 0) {
                   return (
-                    <div className="rounded-bp-in bg-bp-bad-soft px-3.5 py-3">
-                      <p className="m-0 text-xs font-semibold text-bp-bad">Diqqat! Bu to'lovdan keyin ishchi qarzga tushadi</p>
-                      <p className="bp-num m-0 mt-0.5 text-sm font-bold text-bp-bad">Qoldiq: {afterBalance.toLocaleString()} so'm</p>
+                    <div className="p-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/30">
+                      <p className="text-xs font-semibold text-red-600 dark:text-red-400">Diqqat! Bu to'lovdan keyin ishchi qarzga tushadi</p>
+                      <p className="text-sm font-bold text-red-700 dark:text-red-300 mt-0.5">Qoldiq: {afterBalance.toLocaleString()} so'm</p>
                     </div>
                   );
                 }
                 if (amount > 0 && currentBalance < 0) {
                   return (
-                    <div className="rounded-bp-in bg-bp-warn-soft px-3.5 py-3">
-                      <p className="bp-num m-0 text-xs font-semibold text-bp-warn">Ishchi hozir qarzda: {currentBalance.toLocaleString()} so'm</p>
-                      <p className="bp-num m-0 mt-0.5 text-sm font-bold text-bp-warn">To'lovdan keyin: {afterBalance.toLocaleString()} so'm</p>
+                    <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/30">
+                      <p className="text-xs font-semibold text-amber-600 dark:text-amber-400">Ishchi hozir qarzda: {currentBalance.toLocaleString()} so'm</p>
+                      <p className="text-sm font-bold text-amber-700 dark:text-amber-300 mt-0.5">To'lovdan keyin: {afterBalance.toLocaleString()} so'm</p>
                     </div>
                   );
                 }
                 if (amount > 0 && afterBalance >= 0) {
                   return (
-                    <div className="rounded-bp-in bg-bp-ok-soft px-3.5 py-3">
-                      <p className="m-0 text-[13px] text-bp-ok">To'lovdan keyin qoldiq: <span className="bp-num font-bold">{afterBalance.toLocaleString()} so'm</span></p>
+                    <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800/30">
+                      <p className="text-xs text-emerald-600 dark:text-emerald-400">To'lovdan keyin qoldiq: <span className="font-bold">{afterBalance.toLocaleString()} so'm</span></p>
                     </div>
                   );
                 }
@@ -1053,7 +1018,7 @@ const MainDetail = () => {
               })()}
 
               {/* Submit */}
-              <Button
+              <button
                 onClick={() => {
                   const amount = Number(salaryAmount.replace(/\D/g, ""));
                   if (!amount || !salaryUser?.id) return;
@@ -1088,100 +1053,99 @@ const MainDetail = () => {
                   const afterBalance = currentBalance - amount;
                   if (afterBalance < 0) {
                     Modal.confirm({
-                      title: <span className="text-bp-text">Diqqat!</span>,
-                      content: <span className="text-bp-muted">{`Bu to'lovdan keyin ${salaryUser.name} ${afterBalance.toLocaleString()} so'm qarzga tushadi. Davom etasizmi?`}</span>,
+                      title: <span className="text-gray-800 dark:text-white">Diqqat!</span>,
+                      content: <span className="text-gray-600 dark:text-gray-300">{`Bu to'lovdan keyin ${salaryUser.name} ${afterBalance.toLocaleString()} so'm qarzga tushadi. Davom etasizmi?`}</span>,
                       okText: "Ha, to'lash",
                       cancelText: "Bekor qilish",
                       okButtonProps: { danger: true },
                       onOk: doPayment,
-                      className: "dark:[&_.ant-modal-content]:bg-bp-card dark:[&_.ant-modal-confirm-title]:text-bp-text dark:[&_.ant-modal-confirm-content]:text-bp-muted dark:[&_.ant-btn-default]:border-bp-line dark:[&_.ant-btn-default]:bg-bp-sub dark:[&_.ant-btn-default]:text-bp-text",
+                      className: "dark:[&_.ant-modal-content]:bg-[#2A263D] dark:[&_.ant-modal-confirm-title]:text-white dark:[&_.ant-modal-confirm-content]:text-gray-300 dark:[&_.ant-btn-default]:bg-gray-700 dark:[&_.ant-btn-default]:text-white dark:[&_.ant-btn-default]:border-gray-600",
                     });
                   } else {
                     doPayment();
                   }
                 }}
                 disabled={!salaryAmount || paySalary.isPending}
-                variant="primary" size="lg" className="w-full"
+                className="w-full h-12 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-medium shadow-lg hover:shadow-amber-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2"
               >
                 {paySalary.isPending ? (
-                  <Loader2 className="size-[18px] animate-spin" />
+                  <Loader2 className="w-5 h-5 animate-spin" />
                 ) : (
-                  <><Wallet className="size-[18px]" /> Maosh to'lash</>
+                  <><Wallet className="w-5 h-5" /> Maosh to'lash</>
                 )}
-              </Button>
+              </button>
 
               {/* Oldingi maosh to'lovlari tarixi */}
               <SalaryHistory userId={salaryUser?.id} enabled={!!salaryUser?.id} />
             </div>
           )}
         </div>
-      </Popup>
+      </PaymentPopup>
 
       {/* === POPUP CURIER === */}
-      <Popup isShow={showCurier} onClose={() => handleClose()} sheetOnPhone>
-        <div className={cx(DLG.panel, "md:w-[650px]")}>
-          <span aria-hidden="true" className={DLG.grip} />
+      <PaymentPopup isShow={showCurier} onClose={() => handleClose()}>
+        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-[650px] max-w-[95vw] max-md:w-full overflow-hidden max-h-[85vh] sm:max-h-[90vh] flex flex-col">
           {/* Header */}
-          <div className={DLG.head}>
-            <div className={DLG.headRow}>
-              <div className={DLG.headMain}>
-                <div className={cx(DLG.tile, TONE_SOFT.emerald)}>
-                  <BanknoteArrowDown size={20} className="size-[18px] md:size-5" />
+          <div className="bg-gradient-to-r from-emerald-500 via-green-500 to-teal-500 px-4 py-4 sm:px-6 sm:py-5 flex-shrink-0">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center flex-shrink-0">
+                  <BanknoteArrowDown size={20} className="text-white sm:w-6 sm:h-6" />
                 </div>
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <h2 className={cx(DLG.title, "truncate")}>
+                <div className="min-w-0">
+                  <h2 className="text-base sm:text-xl font-bold text-white truncate">
                     {t("olinishiKerak") || "Kuryerdan olish"}
                   </h2>
-                  <p className={DLG.sub}>Kuryerni tanlang</p>
+                  <p className="text-xs sm:text-sm text-white/70">Kuryerni tanlang</p>
                 </div>
               </div>
               <button
                 onClick={() => handleClose()}
-                className={DLG.icon}
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center transition-all cursor-pointer flex-shrink-0"
               >
-                <X size={18} className="size-[18px] md:size-4" />
+                <X size={18} className="text-white" />
               </button>
             </div>
           </div>
 
           {/* Search */}
-          <div className="shrink-0 border-b border-bp-border px-4 py-3 md:px-6 md:py-3.5">
+          <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800 flex-shrink-0">
             <div className="relative">
-              <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-bp-faint" />
+              <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
               <input
                 defaultValue={form.search}
                 onChange={handleSearchChange}
                 type="text"
                 placeholder={`${t("search") || "Qidirish"}...`}
-                className={DLG.search}
+                className="w-full pl-11 pr-4 py-3 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#312D4B] focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100 dark:focus:ring-emerald-900/30 outline-none transition-all"
               />
             </div>
           </div>
 
           {/* List */}
-          <div className="min-h-0 flex-1 overflow-y-auto p-3">
-            <div className="flex flex-col gap-2">
+          <div className="flex-1 overflow-y-auto px-3 py-3">
+            <div className="space-y-2">
               {[...(courierData?.data || [])].sort((a: any, b: any) => Math.abs(b?.cashbox?.balance || 0) - Math.abs(a?.cashbox?.balance || 0)).map((item: any, inx: number) => (
                 <div
                   key={item?.id || inx}
                   onClick={() => setSelect(item?.id)}
-                  className={`cursor-pointer rounded-bp-in border-2 px-3 py-2.5 text-bp-text transition-colors md:px-3.5 md:py-3 ${
+                  className={`p-4 rounded-xl cursor-pointer transition-all duration-200 ${
                     item.id === select
-                      ? "border-emerald-600 bg-emerald-50 shadow-bp-ring dark:border-emerald-400 dark:bg-emerald-500/15"
-                      : "border-transparent bg-bp-card-2 hover:border-bp-line-hover"
+                      ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/30"
+                      : "bg-gray-50 dark:bg-[#312D4B] hover:bg-gray-100 dark:hover:bg-[#3d3759]"
                   }`}
                 >
-                  <div className="flex items-center gap-3 md:gap-3.5">
-                    <div className={`flex size-9 shrink-0 items-center justify-center rounded-[10px] font-bold md:size-10 ${
-                      item.id === select ? "bg-emerald-600 text-white dark:bg-emerald-400 dark:text-bp-card" : TONE_SOFT.emerald
+                  <div className="flex items-center gap-4">
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold ${
+                      item.id === select ? "bg-white/20" : "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400"
                     }`}>
                       {inx + 1}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="m-0 truncate font-semibold">{item?.name}</p>
-                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                        <span className={`inline-flex h-[22px] items-center rounded-bp-pill px-2 text-xs font-semibold md:h-5 ${
-                          item.id === select ? "bg-bp-card text-blue-700 dark:text-blue-300" : TONE_SOFT.blue
+                      <p className="font-semibold truncate">{item?.name}</p>
+                      <div className="flex items-center gap-2 mt-1">
+                        <span className={`px-2 py-0.5 rounded-md text-xs font-medium ${
+                          item.id === select ? "bg-white/20" : "bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400"
                         }`}>
                           {item?.serves_all_regions
                             ? "Barcha viloyatlar"
@@ -1189,21 +1153,21 @@ const MainDetail = () => {
                               (item?.is_super_courier ? "Super kuryer" : "—")}
                         </span>
                         {item?.is_super_courier && !item?.serves_all_regions && (
-                          <span className={`inline-flex h-[22px] items-center rounded-bp-pill px-2 text-xs font-semibold md:h-5 ${
-                            item.id === select ? "bg-bp-card text-amber-700 dark:text-amber-300" : TONE_SOFT.amber
+                          <span className={`px-2 py-0.5 rounded-md text-xs font-medium ${
+                            item.id === select ? "bg-white/20" : "bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400"
                           }`}>
                             Super
                           </span>
                         )}
                       </div>
                     </div>
-                    <div className={`shrink-0 text-right ${item.id === select ? "" : ""}`}>
-                      <p className={`bp-num m-0 text-[15px] font-bold md:text-[17px] ${
-                        item.id === select ? "text-emerald-800 dark:text-emerald-200" : "text-emerald-700 dark:text-emerald-300"
+                    <div className={`text-right ${item.id === select ? "" : ""}`}>
+                      <p className={`text-lg font-bold ${
+                        item.id === select ? "text-white" : "text-emerald-600 dark:text-emerald-400"
                       }`}>
                         {(item?.cashbox?.balance ?? 0).toLocaleString("uz-UZ")}
                       </p>
-                      <p className={`m-0 text-xs ${item.id === select ? "text-bp-muted" : "text-bp-faint"}`}>
+                      <p className={`text-xs ${item.id === select ? "text-white/70" : "text-gray-400"}`}>
                         UZS
                       </p>
                     </div>
@@ -1214,40 +1178,39 @@ const MainDetail = () => {
           </div>
 
           {/* Footer */}
-          <div className={DLG.foot}>
-            <Button
+          <div className="px-4 py-3 sm:px-6 sm:py-4 bg-gray-50 dark:bg-[#312D4B] border-t border-gray-100 dark:border-gray-800 flex gap-2 sm:gap-3 justify-end flex-shrink-0">
+            <button
               onClick={() => handleClose()}
-              variant="secondary" size="lg" className={DLG.btn}
+              className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 font-medium transition-all cursor-pointer text-sm sm:text-base"
             >
               {t("bekorQilish") || "Bekor qilish"}
-            </Button>
-            <Button
+            </button>
+            <button
               disabled={!select}
               onClick={() => handleNavigate()}
-              variant="primary" size="lg" className={DLG.btn}
+              className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-semibold shadow-lg shadow-emerald-500/30 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer text-sm sm:text-base"
             >
               {t("tanlash") || "Tanlash"}
-            </Button>
+            </button>
           </div>
         </div>
-      </Popup>
+      </PaymentPopup>
 
       {/* === SMENA BOSHLANMAGAN OGOHLANTIRISH POPUP === */}
-      <Popup isShow={showShiftWarning} onClose={() => setShowShiftWarning(false)} sheetOnPhone>
-        <div className={cx(DLG.panel, "md:w-[460px]")}>
-          <span aria-hidden="true" className={DLG.grip} />
+      <PaymentPopup isShow={showShiftWarning} onClose={() => setShowShiftWarning(false)}>
+        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-[480px] max-md:w-[95%] overflow-hidden">
           {/* Header */}
-          <div className={DLG.head}>
-            <div className={DLG.headRow}>
-              <div className={DLG.headMain}>
-                <div className={cx(DLG.tile, "bg-bp-warn-soft text-bp-warn")}>
-                  <Clock size={24} className="size-[18px] md:size-5" />
+          <div className="bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 px-6 py-5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                  <Clock size={24} className="text-white" />
                 </div>
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <h2 className={DLG.title}>
+                <div>
+                  <h2 className="text-xl font-bold text-white">
                     {t("shift.notStartedTitle") || "Smena boshlanmagan!"}
                   </h2>
-                  <p className={DLG.sub}>Ogohlantirish</p>
+                  <p className="text-sm text-white/70">Ogohlantirish</p>
                 </div>
               </div>
               <button
@@ -1255,34 +1218,34 @@ const MainDetail = () => {
                   setShowShiftWarning(false);
                   setPendingAction(null);
                 }}
-                className={DLG.icon}
+                className="w-10 h-10 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center transition-all cursor-pointer"
               >
-                <X size={20} className="size-[18px] md:size-4" />
+                <X size={20} className="text-white" />
               </button>
             </div>
           </div>
 
           {/* Body */}
-          <div className={DLG.body}>
-            <div className="rounded-bp-in bg-bp-warn-soft px-3.5 py-3">
-              <p className="m-0 text-[13px] leading-normal text-bp-warn">
+          <div className="p-6">
+            <div className="p-4 bg-orange-50 dark:bg-orange-900/20 rounded-xl border border-orange-200 dark:border-orange-800 mb-6">
+              <p className="text-sm text-orange-700 dark:text-orange-300 leading-relaxed">
                 {t("shift.notStartedWarning") || "Kassadan pul yechish yoki kiritish uchun avval smenani boshlashingiz kerak. Smena boshlangandan so'ng barcha operatsiyalar qayd etiladi."}
               </p>
             </div>
           </div>
 
           {/* Footer */}
-          <div className={cx(DLG.foot, "max-md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]")}>
-            <Button
+          <div className="px-6 py-4 bg-gray-50 dark:bg-[#312D4B] border-t border-gray-100 dark:border-gray-800 flex gap-3 justify-end">
+            <button
               onClick={() => {
                 setShowShiftWarning(false);
                 setPendingAction(null);
               }}
-              variant="secondary" size="lg" className={DLG.btn}
+              className="px-5 py-2.5 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 font-medium transition-all cursor-pointer"
             >
               {t("bekorQilish") || "Bekor qilish"}
-            </Button>
-            <Button
+            </button>
+            <button
               onClick={() => {
                 setShowShiftWarning(false);
                 openShift.mutate(undefined, {
@@ -1307,7 +1270,7 @@ const MainDetail = () => {
                 });
               }}
               disabled={openShift.isPending}
-              variant="primary" size="lg" className={DLG.btn}
+              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white font-semibold shadow-lg shadow-teal-500/30 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2 cursor-pointer"
             >
               {openShift.isPending ? (
                 <>
@@ -1320,48 +1283,47 @@ const MainDetail = () => {
                   <span>{t("shift.startAndContinue") || "Smenani boshlash"}</span>
                 </>
               )}
-            </Button>
+            </button>
           </div>
         </div>
-      </Popup>
+      </PaymentPopup>
 
       {/* === SMENA YOPISH POPUP === */}
-      <Popup isShow={showShiftConfirm} onClose={() => setShowShiftConfirm(false)} sheetOnPhone>
-        <div className={cx(DLG.panel, "md:w-[460px]")}>
-          <span aria-hidden="true" className={DLG.grip} />
+      <PaymentPopup isShow={showShiftConfirm} onClose={() => setShowShiftConfirm(false)}>
+        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-[500px] max-md:w-[95%] overflow-hidden">
           {/* Header */}
-          <div className={DLG.head}>
-            <div className={DLG.headRow}>
-              <div className={DLG.headMain}>
-                <div className={cx(DLG.tile, "bg-bp-warn-soft text-bp-warn")}>
-                  <Square size={24} className="size-[18px] md:size-5" />
+          <div className="bg-gradient-to-r from-red-500 via-orange-500 to-amber-500 px-6 py-5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                  <Square size={24} className="text-white" />
                 </div>
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <h2 className={DLG.title}>
+                <div>
+                  <h2 className="text-xl font-bold text-white">
                     {t("shift.closeTitle") || "Smenani yopish"}
                   </h2>
-                  <p className={DLG.sub}>Smena yakunlash</p>
+                  <p className="text-sm text-white/70">Smena yakunlash</p>
                 </div>
               </div>
               <button
                 onClick={() => setShowShiftConfirm(false)}
-                className={DLG.icon}
+                className="w-10 h-10 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center transition-all cursor-pointer"
               >
-                <X size={20} className="size-[18px] md:size-4" />
+                <X size={20} className="text-white" />
               </button>
             </div>
           </div>
 
           {/* Body */}
-          <div className={DLG.body}>
-            <div className="rounded-bp-in bg-bp-brand-soft px-3.5 py-3">
-              <p className="m-0 text-[13px] leading-normal text-bp-brand-ink">
+          <div className="p-6 space-y-4">
+            <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-xl border border-yellow-200 dark:border-yellow-800">
+              <p className="text-sm text-yellow-700 dark:text-yellow-300">
                 {t("shift.closeWarning") || "Smenani yopganingizda avtomatik ravishda Excel hisobot yuklab olinadi."}
               </p>
             </div>
 
             <div>
-              <label className={DLG.label}>
+              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                 {t("shift.comment") || "Izoh (ixtiyoriy)"}
               </label>
               <TextArea
@@ -1369,23 +1331,23 @@ const MainDetail = () => {
                 onChange={(e) => setShiftComment(e.target.value)}
                 placeholder={t("shift.commentPlaceholder") || "Smena haqida izoh..."}
                 autoSize={{ minRows: 2, maxRows: 4 }}
-                className={DLG.area}
+                className="!rounded-xl !border-2 !border-gray-200 dark:!border-gray-700 !bg-gray-50 dark:!bg-[#312D4B] dark:!text-white"
               />
             </div>
           </div>
 
           {/* Footer */}
-          <div className={DLG.foot}>
-            <Button
+          <div className="px-6 py-4 bg-gray-50 dark:bg-[#312D4B] border-t border-gray-100 dark:border-gray-800 flex gap-3 justify-end">
+            <button
               onClick={() => setShowShiftConfirm(false)}
-              variant="secondary" size="lg" className={DLG.btn}
+              className="px-5 py-2.5 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 font-medium transition-all cursor-pointer"
             >
               {t("bekorQilish") || "Bekor qilish"}
-            </Button>
-            <Button
+            </button>
+            <button
               onClick={handleCloseShift}
               disabled={isClosingShift}
-              variant="primary" size="lg" className={DLG.btn}
+              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-semibold shadow-lg shadow-orange-500/30 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2 cursor-pointer"
             >
               {isClosingShift ? (
                 <>
@@ -1398,44 +1360,43 @@ const MainDetail = () => {
                   <span>{t("shift.close") || "Smenani yopish"}</span>
                 </>
               )}
-            </Button>
+            </button>
           </div>
         </div>
-      </Popup>
+      </PaymentPopup>
 
       {/* === KASSADAN SARFLASH POPUP === */}
-      <Popup isShow={spand} onClose={() => hendleCloce()} sheetOnPhone>
-        <div className={cx(DLG.panel, "md:w-[480px]")}>
-          <span aria-hidden="true" className={DLG.grip} />
+      <PaymentPopup isShow={spand} onClose={() => hendleCloce()}>
+        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-[480px] max-md:w-[95%] overflow-hidden">
           {/* Header */}
-          <div className={DLG.head}>
-            <div className={DLG.headRow}>
-              <div className={DLG.headMain}>
-                <div className={cx(DLG.tile, "bg-bp-bad-soft text-bp-bad")}>
-                  <CircleMinus size={24} className="size-[18px] md:size-5" />
+          <div className="bg-gradient-to-r from-red-500 via-rose-500 to-pink-500 px-6 py-5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                  <CircleMinus size={24} className="text-white" />
                 </div>
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <h2 className={DLG.title}>
+                <div>
+                  <h2 className="text-xl font-bold text-white">
                     {t("kassadanSarflash") || "Kassadan sarflash"}
                   </h2>
-                  <p className={DLG.sub}>Chiqim operatsiyasi</p>
+                  <p className="text-sm text-white/70">Chiqim operatsiyasi</p>
                 </div>
               </div>
               <button
                 onClick={() => hendleCloce()}
-                className={DLG.icon}
+                className="w-10 h-10 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center transition-all cursor-pointer"
               >
-                <X size={20} className="size-[18px] md:size-4" />
+                <X size={20} className="text-white" />
               </button>
             </div>
           </div>
 
           {/* Body */}
-          <div className={DLG.body}>
+          <div className="p-6 space-y-5">
             {/* Summa Input */}
             <div>
-              <label className={DLG.label}>
-                {t("summa") || "Summa"} <span className="text-bp-danger">*</span>
+              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                {t("summa") || "Summa"} <span className="text-red-500">*</span>
               </label>
               <div className="relative">
                 <input
@@ -1450,9 +1411,9 @@ const MainDetail = () => {
                   }}
                   type="text"
                   placeholder="0"
-                  className={DLG.money}
+                  className="w-full px-4 py-3 pr-16 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#312D4B] focus:border-red-400 focus:ring-4 focus:ring-red-100 dark:focus:ring-red-900/30 outline-none transition-all text-lg font-semibold"
                 />
-                <span className={DLG.unit}>
+                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-medium text-gray-400">
                   UZS
                 </span>
               </div>
@@ -1460,8 +1421,8 @@ const MainDetail = () => {
 
             {/* Payment Type */}
             <div>
-              <label className={DLG.label}>
-                {t("paymentType") || "To'lov turi"} <span className="text-bp-danger">*</span>
+              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                {t("paymentType") || "To'lov turi"} <span className="text-red-500">*</span>
               </label>
               <Select
                 value={form.payment || undefined}
@@ -1474,7 +1435,7 @@ const MainDetail = () => {
                   }))
                 }
                 placeholder={t("paymentType") || "To'lov turini tanlang"}
-                className={FIELD_SELECT} popupClassName={SELECT_POPUP_CLS}
+                className={SELECT_CLS} popupClassName={SELECT_POPUP_CLS}
                 size="large"
                 options={[
                   { value: "cash", label: `💵 ${t("cash") || "Naqd"}` },
@@ -1483,9 +1444,9 @@ const MainDetail = () => {
               />
               {form.payment === "click" && (
                 <div className="mt-3">
-                  <label className={DLG.label}>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                     {t("karta") || "Karta"}{" "}
-                    <span className="text-bp-danger">*</span>
+                    <span className="text-red-500">*</span>
                   </label>
                   <Select
                     value={form.card_id || defaultCardId}
@@ -1493,7 +1454,7 @@ const MainDetail = () => {
                       setForm((prev) => ({ ...prev, card_id: value }))
                     }
                     placeholder={t("karta") || "Kartani tanlang"}
-                    className={FIELD_SELECT} popupClassName={SELECT_POPUP_CLS}
+                    className={SELECT_CLS} popupClassName={SELECT_POPUP_CLS}
                     size="large"
                     options={activeCards.map((c: any) => ({
                       value: c.id,
@@ -1508,7 +1469,7 @@ const MainDetail = () => {
 
             {/* Comment */}
             <div>
-              <label className={DLG.label}>
+              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                 {t("comment") || "Izoh"}
               </label>
               <TextArea
@@ -1516,20 +1477,20 @@ const MainDetail = () => {
                 onChange={(e) => setForm((prev) => ({ ...prev, comment: e.target.value }))}
                 placeholder={`${t("comment") || "Izoh"}...`}
                 autoSize={{ minRows: 2, maxRows: 4 }}
-                className={DLG.area}
+                className="!rounded-xl !border-2 !border-gray-200 dark:!border-gray-700 !bg-gray-50 dark:!bg-[#312D4B] dark:!text-white"
               />
             </div>
           </div>
 
           {/* Footer */}
-          <div className={DLG.foot}>
-            <Button
+          <div className="px-6 py-4 bg-gray-50 dark:bg-[#312D4B] border-t border-gray-100 dark:border-gray-800 flex gap-3 justify-end">
+            <button
               onClick={() => hendleCloce()}
-              variant="secondary" size="lg" className={DLG.btn}
+              className="px-5 py-2.5 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 font-medium transition-all cursor-pointer"
             >
               {t("bekorQilish") || "Bekor qilish"}
-            </Button>
-            <Button
+            </button>
+            <button
               onClick={() => handleSubmit()}
               disabled={
                 cashboxSpand.isPending ||
@@ -1537,7 +1498,7 @@ const MainDetail = () => {
                 !form.summa ||
                 Number(form.summa.replace(/\s/g, "")) <= 0
               }
-              variant="primary" size="lg" className={DLG.btn}
+              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-red-500 to-rose-500 hover:from-red-600 hover:to-rose-600 text-white font-semibold shadow-lg shadow-red-500/30 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2 cursor-pointer"
             >
               {cashboxSpand.isPending ? (
                 <>
@@ -1550,44 +1511,43 @@ const MainDetail = () => {
                   <span>{t("qabulQilish") || "Tasdiqlash"}</span>
                 </>
               )}
-            </Button>
+            </button>
           </div>
         </div>
-      </Popup>
+      </PaymentPopup>
 
       {/* === KASSAGA QO'SHISH POPUP === */}
-      <Popup isShow={kassa} onClose={() => hendleCloce()} sheetOnPhone>
-        <div className={cx(DLG.panel, "md:w-[480px]")}>
-          <span aria-hidden="true" className={DLG.grip} />
+      <PaymentPopup isShow={kassa} onClose={() => hendleCloce()}>
+        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-[480px] max-md:w-[95%] overflow-hidden">
           {/* Header */}
-          <div className={DLG.head}>
-            <div className={DLG.headRow}>
-              <div className={DLG.headMain}>
-                <div className={cx(DLG.tile, "bg-bp-ok-soft text-bp-ok")}>
-                  <CirclePlus size={24} className="size-[18px] md:size-5" />
+          <div className="bg-gradient-to-r from-emerald-500 via-green-500 to-teal-500 px-6 py-5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                  <CirclePlus size={24} className="text-white" />
                 </div>
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <h2 className={DLG.title}>
+                <div>
+                  <h2 className="text-xl font-bold text-white">
                     {t("kassagaQo'shish") || "Kassaga qo'shish"}
                   </h2>
-                  <p className={DLG.sub}>Kirim operatsiyasi</p>
+                  <p className="text-sm text-white/70">Kirim operatsiyasi</p>
                 </div>
               </div>
               <button
                 onClick={() => hendleCloce()}
-                className={DLG.icon}
+                className="w-10 h-10 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center transition-all cursor-pointer"
               >
-                <X size={20} className="size-[18px] md:size-4" />
+                <X size={20} className="text-white" />
               </button>
             </div>
           </div>
 
           {/* Body */}
-          <div className={DLG.body}>
+          <div className="p-6 space-y-5">
             {/* Summa Input */}
             <div>
-              <label className={DLG.label}>
-                {t("summa") || "Summa"} <span className="text-bp-danger">*</span>
+              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                {t("summa") || "Summa"} <span className="text-emerald-500">*</span>
               </label>
               <div className="relative">
                 <input
@@ -1602,9 +1562,9 @@ const MainDetail = () => {
                   }}
                   type="text"
                   placeholder="0"
-                  className={DLG.money}
+                  className="w-full px-4 py-3 pr-16 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#312D4B] focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100 dark:focus:ring-emerald-900/30 outline-none transition-all text-lg font-semibold"
                 />
-                <span className={DLG.unit}>
+                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-medium text-gray-400">
                   UZS
                 </span>
               </div>
@@ -1612,8 +1572,8 @@ const MainDetail = () => {
 
             {/* Payment Type */}
             <div>
-              <label className={DLG.label}>
-                {t("paymentType") || "To'lov turi"} <span className="text-bp-danger">*</span>
+              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                {t("paymentType") || "To'lov turi"} <span className="text-emerald-500">*</span>
               </label>
               <Select
                 value={form.payment || undefined}
@@ -1626,7 +1586,7 @@ const MainDetail = () => {
                   }))
                 }
                 placeholder={t("paymentType") || "To'lov turini tanlang"}
-                className={FIELD_SELECT} popupClassName={SELECT_POPUP_CLS}
+                className={SELECT_CLS} popupClassName={SELECT_POPUP_CLS}
                 size="large"
                 options={[
                   { value: "cash", label: `💵 ${t("cash") || "Naqd"}` },
@@ -1635,9 +1595,9 @@ const MainDetail = () => {
               />
               {form.payment === "click" && (
                 <div className="mt-3">
-                  <label className={DLG.label}>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                     {t("karta") || "Karta"}{" "}
-                    <span className="text-bp-danger">*</span>
+                    <span className="text-red-500">*</span>
                   </label>
                   <Select
                     value={form.card_id || defaultCardId}
@@ -1645,7 +1605,7 @@ const MainDetail = () => {
                       setForm((prev) => ({ ...prev, card_id: value }))
                     }
                     placeholder={t("karta") || "Kartani tanlang"}
-                    className={FIELD_SELECT} popupClassName={SELECT_POPUP_CLS}
+                    className={SELECT_CLS} popupClassName={SELECT_POPUP_CLS}
                     size="large"
                     options={activeCards.map((c: any) => ({
                       value: c.id,
@@ -1660,7 +1620,7 @@ const MainDetail = () => {
 
             {/* Comment */}
             <div>
-              <label className={DLG.label}>
+              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                 {t("comment") || "Izoh"}
               </label>
               <TextArea
@@ -1668,20 +1628,20 @@ const MainDetail = () => {
                 onChange={(e) => setForm((prev) => ({ ...prev, comment: e.target.value }))}
                 placeholder={`${t("comment") || "Izoh"}...`}
                 autoSize={{ minRows: 2, maxRows: 4 }}
-                className={DLG.area}
+                className="!rounded-xl !border-2 !border-gray-200 dark:!border-gray-700 !bg-gray-50 dark:!bg-[#312D4B] dark:!text-white"
               />
             </div>
           </div>
 
           {/* Footer */}
-          <div className={DLG.foot}>
-            <Button
+          <div className="px-6 py-4 bg-gray-50 dark:bg-[#312D4B] border-t border-gray-100 dark:border-gray-800 flex gap-3 justify-end">
+            <button
               onClick={() => hendleCloce()}
-              variant="secondary" size="lg" className={DLG.btn}
+              className="px-5 py-2.5 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 font-medium transition-all cursor-pointer"
             >
               {t("bekorQilish") || "Bekor qilish"}
-            </Button>
-            <Button
+            </button>
+            <button
               onClick={() => handleSalarySubmit()}
               disabled={
                 cashboxFill.isPending ||
@@ -1689,7 +1649,7 @@ const MainDetail = () => {
                 !form.summa ||
                 Number(form.summa.replace(/\s/g, "")) <= 0
               }
-              variant="primary" size="lg" className={DLG.btn}
+              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-semibold shadow-lg shadow-emerald-500/30 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2 cursor-pointer"
             >
               {cashboxFill.isPending ? (
                 <>
@@ -1702,10 +1662,10 @@ const MainDetail = () => {
                   <span>{t("qabulQilish") || "Tasdiqlash"}</span>
                 </>
               )}
-            </Button>
+            </button>
           </div>
         </div>
-      </Popup>
+      </PaymentPopup>
 
       {/* Virtual kartalar boshqaruvi */}
       <CardsManager

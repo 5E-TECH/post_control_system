@@ -10,6 +10,7 @@ import {
   MaxLength,
 } from 'class-validator';
 import { IP_ALLOWLIST_MAX_ENTRIES } from '../utils/ip-allowlist';
+import { BRAND_NAME } from 'src/config/brand';
 
 /**
  * Carrier akkauntlarini boshqarish (admin, JWT) — `/api/v1/carrier-accounts`.
@@ -86,7 +87,7 @@ export class UpdateCarrierAccountDto {
     description:
       'Kompaniya yuborgan rollback (sold/cancelled natijani bekor qilish) qabul qilinadimi. ' +
       'Sukut false: kompaniyaning rollback so‘rovi noma’lum status kabi 400 oladi, xato ' +
-      'natijani Rizo operatori tuzatadi. Kompaniyaga hujjatlarda ko‘rsatilmaydi. ' +
+      'natijani ' + BRAND_NAME + ' operatori tuzatadi. Kompaniyaga hujjatlarda ko‘rsatilmaydi. ' +
       'Yolg‘iz yoki name/ip_allowlist bilan birga yuborish mumkin.',
   })
   @IsOptional()

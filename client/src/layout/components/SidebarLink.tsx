@@ -1,8 +1,8 @@
 import { NavLink } from "react-router-dom";
-import { cx } from "../../shared/ui/bp";
-import { badgeText } from "./navSlots";
+import type { RootState } from "../../app/store";
+import { useSelector } from "react-redux";
 
-export interface SidebarLinkProps {
+interface SidebarLinkProps {
   to: string;
   icon: React.ReactNode;
   label: string;
@@ -17,63 +17,43 @@ export interface SidebarLinkProps {
   badge?: number;
 }
 
-/**
- * To'q dengiz menyu kartasidagi band (kompyuter menyusi va planshet paneli).
- * Tanlangani qahrabo fon, qolganlari och kulrang-ko'k yozuv.
- */
-const SidebarLink = ({
+const SidebarLink: React.FC<SidebarLinkProps> = ({
   to,
   icon,
   label,
   badge = 0,
-  collapsed = false,
-  onNavigate,
-}: SidebarLinkProps & { collapsed?: boolean; onNavigate?: () => void }) => {
+}) => {
+  const sidebarRedux = useSelector((state: RootState) => state.sidebar);
   const show = badge > 0;
-  const text = badgeText(badge);
+  const text = badge > 99 ? "99+" : String(badge);
 
   return (
     <NavLink
       to={to}
-      onClick={onNavigate}
-      // Yopiq menyuda yozuv yo'q — nom sichqoncha ustida va ekran
-      // o'quvchida baribir eshitilsin.
-      title={collapsed ? label : undefined}
-      aria-label={collapsed ? label : undefined}
+      // end={end}
       className={({ isActive }) =>
-        cx(
-          "relative flex h-[42px] items-center gap-3 rounded-[10px] text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/90",
-          collapsed ? "justify-center px-0" : "px-3",
+        `relative flex items-center gap-2 pl-5.5 py-2 ${
           isActive
-            ? "bg-bp-nav-active font-semibold text-bp-nav-active-ink"
-            : "font-medium text-bp-nav hover:bg-bp-nav-hover hover:text-white",
-        )
+            ? "bg-gradient-to-r from-[#ccb5ff] to-[#8247ff] rounded-r-[50px]"
+            : "hover:bg-gray-300 dark:hover:bg-gray-700 rounded-r-full"
+        }`
       }
     >
-      {({ isActive }) => (
-        <>
-          <span className="relative shrink-0 [&_svg]:size-5">
-            {icon}
-            {show && collapsed && (
-              <span
-                className={cx(
-                  "absolute -right-2.5 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-bp-badge px-1 text-xs font-bold leading-none text-white tabular-nums ring-2",
-                  isActive ? "ring-bp-nav-active" : "ring-bp-nav-bg",
-                )}
-              >
-                {text}
-              </span>
-            )}
+      <span className="relative shrink-0">
+        {icon}
+        {show && !sidebarRedux.isOpen && (
+          <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold leading-none text-white">
+            {text}
           </span>
-          {!collapsed && (
-            <>
-              <span className="truncate">{label}</span>
-              {show && (
-                <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-bp-badge px-1.5 text-xs font-bold leading-none text-white tabular-nums">
-                  {text}
-                </span>
-              )}
-            </>
+        )}
+      </span>
+      {sidebarRedux.isOpen && (
+        <>
+          <span>{label}</span>
+          {show && (
+            <span className="ml-auto mr-4 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-semibold leading-none text-white">
+              {text}
+            </span>
           )}
         </>
       )}

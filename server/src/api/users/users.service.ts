@@ -2117,6 +2117,16 @@ export class UserService implements OnModuleInit {
       const myProfile = await this.userRepo.findOne({ where: { id: user.id } });
       if (!myProfile) throw new NotFoundException('Your infos not found');
       /**
+       * ⚠️ Carrier kuryerining qonuniy UI sessiyasi YO'Q. Bog'lashdan oldin
+       * ochilib qolgan access token bilan bu yerda eski parolsiz yangi parol
+       * qo'yib, doimiy login olish mumkin edi (kalit, IP ro'yxati va
+       * akkaunt o'chirgichini chetlab o'tadigan yo'l). Joriy parol
+       * tekshiruvidan OLDIN: carrier kuryeri har qanday holatda 403 oladi.
+       */
+      if (myProfile.external_provider === CARRIER_EXTERNAL_PROVIDER) {
+        throw new ForbiddenException(CARRIER_COURIER_LOGIN_MESSAGE);
+      }
+      /**
        * ⚠️ PAROL YOKI KIRISH TELEFONI — FAQAT JORIY PAROL BILAN
        * (2026-12-03 audit, security-10). Avval ochiq qolgan kompyuter yoki
        * o'g'irlangan token bilan parol va telefonni almashtirib, egasini
@@ -2145,15 +2155,6 @@ export class UserService implements OnModuleInit {
         if (!matches) {
           throw new BadRequestException("Joriy parol noto'g'ri");
         }
-      }
-      /**
-       * ⚠️ Carrier kuryerining qonuniy UI sessiyasi YO'Q. Bog'lashdan oldin
-       * ochilib qolgan access token bilan bu yerda eski parolsiz yangi parol
-       * qo'yib, doimiy login olish mumkin edi (kalit, IP ro'yxati va
-       * akkaunt o'chirgichini chetlab o'tadigan yo'l).
-       */
-      if (myProfile.external_provider === CARRIER_EXTERNAL_PROVIDER) {
-        throw new ForbiddenException(CARRIER_COURIER_LOGIN_MESSAGE);
       }
       if (otherFields.phone_number) {
         const phoneNumber = await this.userRepo.findOne({

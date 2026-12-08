@@ -13,9 +13,8 @@ import {
   Home,
   CheckSquare,
   Square,
-} from "../../../../../shared/ui/icons";
+} from "lucide-react";
 import ConfirmPopup from "../../../../../shared/components/confirmPopup";
-import { Button, IconTile, TONE_SOFT } from "../../../../../shared/ui/bp";
 
 const ReturnRequests = () => {
   const { getReturnRequests, approveReturnRequests, rejectReturnRequests } =
@@ -115,21 +114,19 @@ const ReturnRequests = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="size-9 animate-spin text-bp-brand-ink" />
+        <Loader2 className="w-10 h-10 animate-spin text-amber-500" />
       </div>
     );
   }
 
   if (total === 0) {
     return (
-      <div className="flex flex-col items-center gap-2.5 rounded-bp-card border border-bp-border bg-bp-card px-5 py-10 text-center shadow-bp-card md:px-6 md:py-14">
-        <span className="flex size-16 items-center justify-center rounded-full bg-bp-sub text-bp-faint">
-          <RotateCcw className="size-7" />
-        </span>
-        <h3 className="m-0 text-base font-bold text-bp-text">
+      <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-12 text-center">
+        <RotateCcw className="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
+        <h3 className="text-lg font-semibold text-gray-800 dark:text-white mb-2">
           Qaytarish so'rovlari yo'q
         </h3>
-        <p className="m-0 max-w-md leading-normal text-bp-muted">
+        <p className="text-sm text-gray-500 dark:text-gray-400">
           Hozircha kurierlardan qaytarish so'rovi kelmagan
         </p>
       </div>
@@ -137,15 +134,17 @@ const ReturnRequests = () => {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="space-y-4 overflow-y-auto h-full pb-4">
       {/* Umumiy statistika */}
-      <div className="flex items-center gap-3.5 rounded-bp-card border border-bp-border bg-bp-card px-4 py-3.5 text-bp-text shadow-bp-card md:px-5 md:py-4">
-        <IconTile icon={<RotateCcw />} tone="amber" />
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <h3 className="m-0 text-[15px] font-bold tracking-[-0.01em] text-bp-text">
+      <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-4 flex items-center gap-3 flex-shrink-0">
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center">
+          <RotateCcw className="w-5 h-5 text-white" />
+        </div>
+        <div>
+          <h3 className="font-semibold text-gray-800 dark:text-white text-sm">
             Jami qaytarish so'rovlari
           </h3>
-          <p className="m-0 text-[13px] text-bp-muted tabular-nums">
+          <p className="text-xs text-gray-500 dark:text-gray-400">
             {groups.length} ta kuryer, {total} ta buyurtma
           </p>
         </div>
@@ -159,17 +158,19 @@ const ReturnRequests = () => {
         return (
           <div
             key={gIdx}
-            className="overflow-hidden rounded-bp-card border border-bp-border bg-bp-card text-bp-text shadow-bp-card"
+            className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden"
           >
             {/* Courier Header */}
-            <div className="flex items-center justify-between border-b border-bp-border bg-bp-strip px-4 py-3.5 md:px-5 md:py-4">
-              <div className="flex min-w-0 items-center gap-3">
-                <IconTile icon={<Truck />} tone="amber" />
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <h3 className="m-0 truncate text-[15px] font-bold tracking-[-0.01em] text-bp-text">
+            <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-700/50 bg-amber-50 dark:bg-amber-900/10 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center">
+                  <Truck className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-gray-800 dark:text-white text-sm">
                     {group.courier?.name || "Noma'lum kuryer"}
                   </h3>
-                  <p className="m-0 text-xs text-bp-muted">
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
                     {group.orders.length} ta buyurtma qaytarish so'rovi
                   </p>
                 </div>
@@ -177,66 +178,65 @@ const ReturnRequests = () => {
             </div>
 
             {/* Orders */}
-            <div className="flex flex-col gap-2 px-3 py-3 md:px-4">
+            <div className="p-3 space-y-2">
               {group.orders.map((order: any) => {
                 const isSelected = selected.includes(order.id);
                 return (
                   <div
                     key={order.id}
                     onClick={() => toggleSelect(gIdx, order.id)}
-                    className={`cursor-pointer rounded-bp-in border px-3 py-3 transition-colors md:px-3.5 ${
+                    className={`p-3 rounded-xl transition-all border cursor-pointer ${
                       isSelected
-                        ? "border-amber-600 bg-amber-100 dark:border-amber-300 dark:bg-amber-500/15"
-                        : "border-bp-border bg-bp-card-2 hover:border-bp-line-hover"
+                        ? "bg-amber-50 dark:bg-amber-900/10 border-amber-200 dark:border-amber-800/50"
+                        : "bg-gray-50 dark:bg-gray-800/30 border-gray-100 dark:border-gray-700/30 hover:bg-amber-50/50 dark:hover:bg-amber-900/5"
                     }`}
                   >
                     <div className="flex items-start gap-3">
                       {/* Checkbox */}
-                      <div className="flex-shrink-0">
+                      <div className="flex-shrink-0 mt-0.5">
                         {isSelected ? (
-                          <CheckSquare className="size-5 text-amber-600 dark:text-amber-300" />
+                          <CheckSquare className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                         ) : (
-                          <Square className="size-5 text-bp-faint" />
+                          <Square className="w-5 h-5 text-gray-400" />
                         )}
                       </div>
 
-                      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                      <div className="flex-1 min-w-0">
                         {/* Customer + Price */}
-                        <div className="flex items-center justify-between gap-2.5">
-                          <div className="flex min-w-0 items-center gap-2">
-                            <User className="size-4 flex-shrink-0 text-bp-faint" />
-                            <span className="truncate font-semibold text-bp-text">
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <User className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                            <span className="font-semibold text-gray-800 dark:text-white text-sm truncate">
                               {order.customer?.name || "Noma'lum"}
                             </span>
                           </div>
-                          <span className="whitespace-nowrap font-bold text-bp-text tabular-nums">
-                            {(order.total_price || 0).toLocaleString()}{" "}
-                            <span className="text-xs font-medium text-bp-muted">so'm</span>
+                          <span className="text-sm font-bold text-gray-800 dark:text-white whitespace-nowrap">
+                            {(order.total_price || 0).toLocaleString()} so'm
                           </span>
                         </div>
 
                         {/* Info Row */}
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-bp-muted">
-                          <span className="flex items-center gap-1.5 tabular-nums">
-                            <Phone className="size-3 shrink-0" />
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                          <span className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
+                            <Phone className="w-3 h-3" />
                             {formatPhone(order.customer?.phone_number)}
                           </span>
-                          <span className="flex items-center gap-1.5">
-                            <MapPin className="size-3 shrink-0" />
+                          <span className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
+                            <MapPin className="w-3 h-3" />
                             {order.district?.region?.name || "-"},{" "}
                             {order.district?.name || "-"}
                           </span>
                           <span
-                            className={`inline-flex h-[22px] items-center gap-1 whitespace-nowrap rounded-bp-pill px-2 text-xs font-semibold ${
+                            className={`flex items-center gap-1 px-2 py-0.5 rounded-md ${
                               order.where_deliver === "address"
-                                ? TONE_SOFT.orange
-                                : TONE_SOFT.blue
+                                ? "bg-orange-100 dark:bg-orange-900/20 text-orange-700 dark:text-orange-400"
+                                : "bg-blue-100 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400"
                             }`}
                           >
                             {order.where_deliver === "address" ? (
-                              <Home className="size-3" />
+                              <Home className="w-3 h-3" />
                             ) : (
-                              <Truck className="size-3" />
+                              <Truck className="w-3 h-3" />
                             )}
                             {order.where_deliver === "address"
                               ? "Uyga"
@@ -250,46 +250,52 @@ const ReturnRequests = () => {
               })}
             </div>
 
-            {/* Per-courier actions — telefonda tugmalar 2 ustun, to'liq eni */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-bp-border px-4 py-3">
+            {/* Per-courier actions */}
+            <div className="px-4 py-3 border-t border-gray-100 dark:border-gray-700/50 flex items-center justify-between">
               <button
                 onClick={() => toggleSelectAllInGroup(gIdx, groupOrderIds)}
-                className="bp-focus flex min-h-11 cursor-pointer items-center gap-2.5 rounded-bp-seg text-[13px] text-bp-muted transition-colors hover:text-bp-text md:min-h-8"
+                className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 hover:text-amber-600 dark:hover:text-amber-400 transition-colors cursor-pointer"
               >
                 {selected.length === groupOrderIds.length ? (
-                  <CheckSquare className="size-5 text-amber-600 dark:text-amber-300" />
+                  <CheckSquare className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                 ) : (
-                  <Square className="size-5 text-bp-faint" />
+                  <Square className="w-5 h-5" />
                 )}
                 {selected.length > 0
                   ? `${selected.length} / ${groupOrderIds.length} tanlangan`
                   : "Barchasini tanlash"}
               </button>
-              <div className="grid flex-[1_1_100%] grid-cols-2 gap-2 md:flex md:flex-none md:items-center">
-                <Button
-                  variant="primary"
+              <div className="flex items-center gap-2">
+                <button
                   onClick={() =>
                     selected.length > 0 &&
                     setConfirmAction({ type: "approve", groupIdx: gIdx })
                   }
                   disabled={selected.length === 0}
-                  className="h-11! md:h-9!"
+                  className={`h-9 px-4 rounded-xl flex items-center gap-2 text-sm font-medium transition-all ${
+                    selected.length === 0
+                      ? "opacity-50 cursor-not-allowed bg-gray-200 dark:bg-gray-700 text-gray-500"
+                      : "bg-emerald-500 text-white hover:bg-emerald-600 cursor-pointer shadow-lg shadow-emerald-500/25"
+                  }`}
                 >
                   <Check className="w-4 h-4" />
                   Tasdiqlash
-                </Button>
-                <Button
-                  variant="danger"
+                </button>
+                <button
                   onClick={() =>
                     selected.length > 0 &&
                     setConfirmAction({ type: "reject", groupIdx: gIdx })
                   }
                   disabled={selected.length === 0}
-                  className="h-11! md:h-9!"
+                  className={`h-9 px-4 rounded-xl flex items-center gap-2 text-sm font-medium transition-all ${
+                    selected.length === 0
+                      ? "opacity-50 cursor-not-allowed bg-gray-200 dark:bg-gray-700 text-gray-500"
+                      : "bg-red-500 text-white hover:bg-red-600 cursor-pointer shadow-lg shadow-red-500/25"
+                  }`}
                 >
                   <X className="w-4 h-4" />
                   Rad etish
-                </Button>
+                </button>
               </div>
             </div>
           </div>
@@ -303,7 +309,7 @@ const ReturnRequests = () => {
         description="Tanlangan buyurtmalar kuryer hisobidan olinib pochtaga qaytariladi."
         confirmText="Ha, tasdiqlash"
         cancelText="Bekor qilish"
-        confirmClassName="bp-primary shadow-bp-brand hover:bg-bp-primary-hover"
+        confirmClassName="bg-emerald-500 text-white px-4 py-2 rounded-lg hover:bg-emerald-600"
         onConfirm={handleApprove}
         onCancel={() => setConfirmAction(null)}
       />
@@ -314,7 +320,7 @@ const ReturnRequests = () => {
         description="Buyurtmalar kuryerda qolib ketadi va oddiy buyurtma sifatida ko'rinadi."
         confirmText="Ha, rad etish"
         cancelText="Bekor qilish"
-        confirmClassName="bg-bp-danger-fill text-white hover:bg-bp-danger-hover"
+        confirmClassName="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600"
         onConfirm={handleReject}
         onCancel={() => setConfirmAction(null)}
       />

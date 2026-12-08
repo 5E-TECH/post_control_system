@@ -14,21 +14,20 @@ import {
   HeadphonesIcon,
   Bot,
   Check,
-} from "../../ui/icons";
-import { Button, IconTile } from "../../ui/bp";
+} from "lucide-react";
 
 // Avatar variantlari - har biri unikal ID va icon bilan
 export const avatarVariants = [
   { id: "user-1", icon: User, bg: "from-blue-500 to-cyan-500" },
-  { id: "user-2", icon: UserCircle, bg: "from-indigo-500 to-indigo-700" },
+  { id: "user-2", icon: UserCircle, bg: "from-purple-500 to-indigo-500" },
   { id: "user-3", icon: Users, bg: "from-green-500 to-emerald-500" },
   { id: "crown", icon: Crown, bg: "from-amber-500 to-orange-500" },
   { id: "briefcase", icon: Briefcase, bg: "from-slate-600 to-slate-800" },
   { id: "building", icon: Building2, bg: "from-teal-500 to-cyan-600" },
   { id: "package", icon: Package, bg: "from-rose-500 to-pink-500" },
-  { id: "headphones", icon: HeadphonesIcon, bg: "from-indigo-500 to-indigo-700" },
+  { id: "headphones", icon: HeadphonesIcon, bg: "from-violet-500 to-purple-600" },
   { id: "bot", icon: Bot, bg: "from-sky-500 to-blue-600" },
-  { id: "shield", icon: ShieldCheck, bg: "from-[#0E7490] to-[#0B3B5C]" },
+  { id: "shield", icon: ShieldCheck, bg: "from-red-500 to-rose-600" },
   { id: "store", icon: Store, bg: "from-emerald-500 to-green-600" },
   { id: "truck", icon: Truck, bg: "from-orange-500 to-amber-600" },
 ];
@@ -80,28 +79,22 @@ export const AvatarDisplay = memo(
       xl: "w-20 h-20",
     };
 
-    // Okean: avatar doira, ichida oq ikonka. Kichik (header, menyu) —
-    // chegarasiz; katta (profil) — karta rangidagi chegara bilan.
-    const frame =
-      size === "sm"
-        ? ""
-        : "border-4 border-bp-card shadow-bp-hover";
-
     return (
       <div
         onClick={onClick}
         className={`
           ${sizeClasses[size]}
-          rounded-full
+          rounded-2xl
           bg-gradient-to-br ${avatar.bg}
-          flex shrink-0 items-center justify-center
-          ${frame}
+          flex items-center justify-center
+          shadow-xl
+          border-4 border-white dark:border-[#1e1e2d]
           ${editable ? "cursor-pointer hover:scale-105 transition-transform relative group" : ""}
         `}
       >
         <Icon className={`${iconSizes[size]} text-white`} />
         {editable && (
-          <div className="absolute inset-0 bg-black/40 rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/40 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
             <span className="text-white text-xs font-medium">O'zgartirish</span>
           </div>
         )}
@@ -141,13 +134,15 @@ const AvatarSelectorModal = ({
       open={open}
       onCancel={onClose}
       title={
-        <div className="-mx-6 flex items-start gap-3 border-b border-bp-border px-6 pb-4 pr-14 max-md:-mx-4 max-md:px-4 max-md:pr-14">
-          <IconTile icon={<User />} tone="brand" />
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <h3 className="m-0 text-lg font-bold leading-snug tracking-[-0.01em] text-bp-text max-md:text-[17px]">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-[#8C57FF] to-[#6366F1] flex items-center justify-center">
+            <UserCircle className="w-5 h-5 text-white" />
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold text-gray-800 dark:text-white m-0">
               Avatar tanlash
             </h3>
-            <p className="m-0 text-[13px] font-normal text-bp-muted">
+            <p className="text-xs text-gray-500 dark:text-gray-400 m-0">
               O'zingizga yoqqan avatarni tanlang
             </p>
           </div>
@@ -157,9 +152,8 @@ const AvatarSelectorModal = ({
       centered
       width={480}
     >
-      <div className="pt-4">
-        {/* Okean: avatar doira, ichida oq ikonka; tanlangani halqa + ✓ belgisi */}
-        <div className="grid grid-cols-4 gap-3 md:gap-4">
+      <div className="mt-6">
+        <div className="grid grid-cols-4 gap-4">
           {avatarVariants.map((avatar) => {
             const Icon = avatar.icon;
             const isSelected = selectedId === avatar.id;
@@ -171,18 +165,18 @@ const AvatarSelectorModal = ({
                 className={`
                   relative
                   aspect-square
-                  rounded-full
+                  rounded-2xl
                   bg-gradient-to-br ${avatar.bg}
                   flex items-center justify-center
                   cursor-pointer
-                  transition-shadow duration-200
-                  ${isSelected ? "ring-[3px] ring-bp-focus ring-offset-[3px] ring-offset-bp-card" : "hover:ring-2 hover:ring-bp-line-hover hover:ring-offset-2 hover:ring-offset-bp-card"}
+                  transition-all duration-200
+                  ${isSelected ? "ring-4 ring-[#8C57FF] ring-offset-2 scale-105" : "hover:scale-105"}
                 `}
               >
-                <Icon className="size-7 text-white md:size-9" />
+                <Icon className="w-10 h-10 text-white" />
                 {isSelected && (
-                  <div className="bp-primary absolute right-0 top-0 flex size-6 items-center justify-center rounded-full border-2 border-bp-card">
-                    <Check className="size-3.5 text-white" />
+                  <div className="absolute -top-2 -right-2 w-6 h-6 bg-[#8C57FF] rounded-full flex items-center justify-center">
+                    <Check className="w-4 h-4 text-white" />
                   </div>
                 )}
               </div>
@@ -190,23 +184,20 @@ const AvatarSelectorModal = ({
           })}
         </div>
 
-        {/* Pastki qator: kompyuterda o'ngda, och fonda; telefonda 2 ta teng tugma (48) */}
-        <div className="-mx-6 mt-5 flex justify-end gap-2.5 border-t border-bp-border px-6 max-md:-mx-4 max-md:grid max-md:grid-cols-2 max-md:px-4 max-md:pt-3 md:-mb-5 md:rounded-b-xl md:bg-bp-strip md:py-4">
-          <Button
-            variant="secondary"
+        <div className="flex gap-3 mt-6 pt-4 border-t border-gray-100 dark:border-gray-700">
+          <button
             onClick={onClose}
-            className="max-md:h-12 max-md:w-full max-md:text-[15px]"
+            className="flex-1 h-11 rounded-lg border border-gray-200 dark:border-gray-700 font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
           >
             Bekor qilish
-          </Button>
-          <Button
-            variant="primary"
+          </button>
+          <button
             onClick={handleSelect}
             disabled={!selectedId || loading}
-            className="max-md:h-12 max-md:w-full max-md:text-[15px]"
+            className="flex-1 h-11 rounded-lg bg-[#8C57FF] hover:bg-[#7C3AED] text-white font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? "Saqlanmoqda..." : "Saqlash"}
-          </Button>
+          </button>
         </div>
       </div>
     </Modal>

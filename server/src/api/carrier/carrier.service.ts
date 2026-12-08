@@ -50,6 +50,7 @@ import {
   CarrierOrderStatusRequestDto,
   CarrierPartlySoldItemDto,
 } from './dto/carrier-public.dto';
+import { BRAND_NAME } from 'src/config/brand';
 
 /**
  * Buyurtma topilmadi YOKI shu kompaniyaga tegishli emas — BIR XIL javob
@@ -1070,7 +1071,7 @@ export class CarrierService {
       // PCS qatorni `product_id` bo'yicha birinchi moslik bilan topadi —
       // ikki qatorli mahsulotda dona noto'g'ri qatordan ayiriladi.
       throw new BadRequestException(
-        "Bu buyurtmada bitta mahsulot bir necha qatorda — qisman sotuvni API orqali bajarib bo'lmaydi, Rizo operatoriga murojaat qiling",
+        "Bu buyurtmada bitta mahsulot bir necha qatorda — qisman sotuvni API orqali bajarib bo'lmaydi, " + BRAND_NAME + " operatoriga murojaat qiling",
       );
     }
 
@@ -1234,7 +1235,7 @@ export class CarrierService {
     if (!allowed.includes(before.status)) {
       throw new BadRequestException(
         `Rollback mumkin emas (holat: ${before.status}) — faqat "sold" yoki "cancelled" ` +
-          'buyurtma qaytariladi; "paid" / "partly_paid" ni Rizo operatori tuzatadi',
+          'buyurtma qaytariladi; "paid" / "partly_paid" ni ' + BRAND_NAME + ' operatori tuzatadi',
       );
     }
     if (before.parent_order_id) {
@@ -1252,7 +1253,7 @@ export class CarrierService {
     );
     if (blocked.length) {
       throw new BadRequestException(
-        "Rollback mumkin emas: qisman sotuvning sotilmagan qismi allaqachon qaytarilgan yoki holati o'zgargan — Rizo operatoriga murojaat qiling",
+        "Rollback mumkin emas: qisman sotuvning sotilmagan qismi allaqachon qaytarilgan yoki holati o'zgargan — " + BRAND_NAME + " operatoriga murojaat qiling",
       );
     }
     return {

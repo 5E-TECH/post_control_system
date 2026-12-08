@@ -11,7 +11,7 @@ import {
   RefreshCw,
   Store,
   User,
-} from "../../shared/ui/icons";
+} from "lucide-react";
 import {
   useMarketHandover,
   type HandoverBatch,
@@ -19,7 +19,6 @@ import {
 import { formatPhone } from "../../shared/helpers/formatPhone";
 import SearchInput from "../../shared/components/search-input";
 import { useDebouncedValue } from "../../shared/hooks/useDebouncedValue";
-import { EmptyState } from "../../shared/ui/bp";
 
 const PAGE_SIZE = 12;
 
@@ -36,15 +35,12 @@ const momentOf = (ts: number) =>
   });
 
 const CardSkeleton = () => (
-  <div className="flex animate-pulse flex-col gap-2.5 rounded-bp-card border border-bp-border bg-bp-card p-4 shadow-bp-card">
-    <div className="flex items-center gap-2.5">
-      <div className="size-8 shrink-0 rounded-[10px] bg-bp-skel" />
-      <div className="h-3.5 w-32 rounded-md bg-bp-skel" />
-    </div>
-    <div className="h-3 w-24 rounded-md bg-bp-skel" />
-    <div className="grid grid-cols-2 gap-2 rounded-bp-in border border-bp-border bg-bp-card-2 px-3 py-2.5">
+  <div className="animate-pulse rounded-2xl border border-gray-100 bg-white p-4 dark:border-gray-800 dark:bg-[#2A263D]">
+    <div className="mb-3 h-5 w-32 rounded bg-gray-200 dark:bg-gray-700" />
+    <div className="mb-2 h-4 w-24 rounded bg-gray-200 dark:bg-gray-700" />
+    <div className="grid grid-cols-2 gap-2">
       {[...Array(4)].map((_, i) => (
-        <div key={i} className="h-3 rounded-md bg-bp-skel" />
+        <div key={i} className="h-4 rounded bg-gray-200 dark:bg-gray-700" />
       ))}
     </div>
   </div>
@@ -134,9 +130,9 @@ function BatchList({ mode }: Props) {
   }, [batches]);
 
   return (
-    <div className="flex flex-col gap-4 text-bp-text">
+    <div>
       {/* Partiya tushunchasi ravshan emas — bir qatorlik izoh qoladi. */}
-      <p className="m-0 text-[13px] text-bp-muted">
+      <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">
         {t("historySubtitle")}
       </p>
 
@@ -148,13 +144,10 @@ function BatchList({ mode }: Props) {
         tushib qolardi. Endi `min-w` bor: joy yetmasa qator O'RALADI
         va sana tanlagich pastga tushadi, qidiruv esa o'qiladigan
         kenglikda qoladi.
-
-        Telefonda (dizayn): qidiruv + yangilash bir qatorda, sana
-        oralig'i keyingi qatorda to'liq enida (`order` bilan).
       */}
-      <div className="flex flex-wrap items-center gap-2.5">
+      <div className="mb-4 flex flex-wrap items-center gap-2">
         <SearchInput
-          className="min-w-[220px] flex-1 md:max-w-[340px]"
+          className="w-full min-w-[220px] flex-1 sm:w-auto sm:max-w-sm"
           value={search}
           onChange={(next) => {
             setSearch(next);
@@ -172,7 +165,7 @@ function BatchList({ mode }: Props) {
           format="DD.MM.YYYY"
           placeholder={[t("filterFrom"), t("filterTo")]}
           // Telefonda butun qatorni egallaydi — siqilib ketmasin.
-          className="h-10 w-full min-w-[250px] max-md:order-2 md:w-auto"
+          className="h-10 w-full min-w-[250px] sm:w-auto"
           // Kelajakdagi kun tanlab bo'lmaydi — partiya hali yo'q.
           disabledDate={(d) => d && d.isAfter(dayjs(), "day")}
         />
@@ -185,7 +178,7 @@ function BatchList({ mode }: Props) {
               setRange(null);
               setPage(1);
             }}
-            className="bp-focus flex h-10 shrink-0 cursor-pointer items-center rounded-bp-ctl border border-bp-line bg-bp-card px-4 text-sm font-semibold text-bp-text transition-colors hover:border-bp-line-hover hover:bg-bp-strip max-md:order-2"
+            className="flex h-10 shrink-0 items-center rounded-xl border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-700 dark:bg-[#2A263D] dark:text-gray-300 dark:hover:bg-[#352F4A]"
           >
             {t("filterReset")}
           </button>
@@ -195,66 +188,68 @@ function BatchList({ mode }: Props) {
           aria-label={t("refresh")}
           title={t("refresh")}
           onClick={() => void query.refetch()}
-          className="bp-focus flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl border border-bp-line bg-bp-card text-bp-text transition-colors hover:border-bp-line-hover hover:bg-bp-strip max-md:order-1"
+          className="flex h-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-700 dark:bg-[#2A263D] dark:text-gray-300 dark:hover:bg-[#352F4A]"
         >
           <RefreshCw
-            className={`size-4 ${query.isFetching ? "animate-spin" : ""}`}
+            className={`h-4 w-4 ${query.isFetching ? "animate-spin" : ""}`}
           />
         </button>
       </div>
 
       {/* ─────── Partiyalar ─────── */}
       {query.isLoading ? (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {[...Array(8)].map((_, i) => (
             <CardSkeleton key={i} />
           ))}
         </div>
       ) : batches.length === 0 ? (
-        <div className="rounded-bp-card border border-bp-border bg-bp-card shadow-bp-card">
-          <EmptyState
-            icon={<Package />}
-            title={t("emptyHistory")}
-            description={t("emptyHistoryHint")}
-          />
+        <div className="rounded-2xl border border-gray-100 bg-white p-8 text-center sm:p-12 dark:border-gray-800 dark:bg-[#2A263D]">
+          <Package className="mx-auto h-12 w-12 text-gray-300 sm:h-16 sm:w-16" />
+          <h3 className="mt-3 font-semibold text-gray-800 dark:text-white">
+            {t("emptyHistory")}
+          </h3>
+          <p className="m-0 text-sm text-gray-500 dark:text-gray-400">
+            {t("emptyHistoryHint")}
+          </p>
         </div>
       ) : (
         days.map((group) => (
-          <div key={group.day} className="flex flex-col gap-2.5">
+          <div key={group.day} className="mb-5">
             {/* Kun sarlavhasi — «istagan kuni» talabi aynan shu. */}
-            <div className="flex items-center gap-2">
-              <CalendarDays className="size-4 shrink-0 text-bp-brand-ink" />
-              <span className="text-sm font-bold tabular-nums text-bp-text">
+            <div className="mb-2 flex items-center gap-2">
+              <CalendarDays className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+              <span className="text-sm font-semibold text-gray-800 dark:text-white">
                 {dayjs(group.day).format("DD.MM.YYYY")}
               </span>
-              <span className="text-xs text-bp-muted">
+              <span className="text-xs text-gray-500 dark:text-gray-400">
                 {t("parcelsCount", {
                   count: group.items.reduce((s, b) => s + b.parcel_count, 0),
                 })}
               </span>
-              <span className="h-px flex-1 bg-bp-border" />
+              <span className="h-px flex-1 bg-gray-200 dark:bg-gray-700" />
             </div>
 
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {group.items.map((b) => (
                 <button
                   key={b.session_id}
                   type="button"
                   onClick={() => navigate(`/handovers/${b.session_id}`)}
-                  className="bp-focus flex cursor-pointer flex-col gap-2.5 rounded-bp-card border border-bp-border bg-bp-card p-4 text-left text-bp-text shadow-bp-card transition hover:border-bp-focus hover:shadow-bp-hover active:scale-[0.99]"
+                  className="rounded-2xl border border-gray-100 bg-white p-4 text-left shadow-sm transition-all hover:border-purple-300 hover:shadow-md active:scale-[0.99] dark:border-gray-800 dark:bg-[#2A263D] dark:hover:border-purple-700"
                 >
                   {/* Xodim ekranida MARKET nomi birinchi; market o'z
                       ekranida uni bilmaydi — vaqt birinchi bo'ladi. */}
                   {!isMarket && (
-                    <div className="flex items-center gap-2.5">
-                      <div className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-sky-100 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300">
-                        <Store className="size-4" />
+                    <div className="mb-2 flex items-center gap-2">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500 to-indigo-500">
+                        <Store className="h-4 w-4 text-white" />
                       </div>
-                      <div className="flex min-w-0 flex-col">
-                        <div className="truncate font-semibold text-bp-text">
+                      <div className="min-w-0">
+                        <div className="truncate font-semibold text-gray-800 dark:text-white">
                           {b.market_name || "—"}
                         </div>
-                        <div className="truncate text-xs tabular-nums text-bp-muted">
+                        <div className="truncate text-xs text-gray-500 dark:text-gray-400">
                           {formatPhone(b.market_phone)}
                         </div>
                       </div>
@@ -262,24 +257,24 @@ function BatchList({ mode }: Props) {
                   )}
 
                   <div
-                    className="text-[13px] tabular-nums text-bp-muted"
+                    className="mb-2 text-sm tabular-nums text-gray-600 dark:text-gray-300"
                     title={t("handedAt")}
                   >
                     {momentOf(b.handed_at)}
                   </div>
 
-                  <div className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 rounded-bp-in border border-bp-border bg-bp-card-2 px-3 py-2.5 text-[13px]">
-                    <span className="font-semibold text-bp-text">
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-1 border-t border-gray-100 pt-2 text-sm dark:border-gray-700">
+                    <span className="font-semibold text-gray-800 dark:text-white">
                       {t("parcelsCount", { count: b.parcel_count })}
                     </span>
-                    <span className="text-right font-semibold tabular-nums text-bp-text">
+                    <span className="text-right font-semibold tabular-nums text-gray-800 dark:text-white">
                       {money(b.total_price)}
                     </span>
-                    <span className="text-xs text-bp-muted">
+                    <span className="text-xs text-gray-500 dark:text-gray-400">
                       {t("pcs", { count: b.item_count })}
                     </span>
                     {b.replacement_count > 0 && (
-                      <span className="text-right text-xs font-semibold text-amber-800 dark:text-amber-300">
+                      <span className="text-right text-xs font-semibold text-amber-700 dark:text-amber-300">
                         {t("replacementReturns", {
                           count: b.replacement_count,
                         })}
@@ -287,29 +282,29 @@ function BatchList({ mode }: Props) {
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
                     {/* Offline akt — market tasdig'isiz topshirilgan;
                         hisobotda ham AJRATIB ko'rsatiladi. */}
                     {b.channel === "offline" ? (
                       <span
-                        className="inline-flex h-[22px] items-center gap-1 whitespace-nowrap rounded-bp-pill bg-amber-100 px-2 text-xs font-semibold text-amber-800 md:text-xs dark:bg-amber-500/15 dark:text-amber-300"
+                        className="inline-flex items-center gap-1 rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
                         title={b.override_reason ?? undefined}
                       >
-                        <FileSignature className="size-3 shrink-0" />
+                        <FileSignature className="h-3 w-3" />
                         {t("channelOffline")}
                       </span>
                     ) : (
-                      <span className="inline-flex h-[22px] items-center gap-1 whitespace-nowrap rounded-bp-pill bg-green-100 px-2 text-xs font-semibold text-green-700 md:text-xs dark:bg-green-500/15 dark:text-green-300">
-                        <QrCode className="size-3 shrink-0" />
+                      <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
+                        <QrCode className="h-3 w-3" />
                         {t("channelWeb")}
                       </span>
                     )}
                     {b.staff_name && (
                       <span
-                        className="inline-flex items-center gap-1 text-xs text-bp-muted"
+                        className="inline-flex items-center gap-1 text-[11px] text-gray-500 dark:text-gray-400"
                         title={t("batchStaff")}
                       >
-                        <User className="size-3 shrink-0" />
+                        <User className="h-3 w-3" />
                         {b.staff_name}
                       </span>
                     )}
@@ -322,7 +317,7 @@ function BatchList({ mode }: Props) {
       )}
 
       {total > 0 && (
-        <div className="flex justify-center py-1.5">
+        <div className="flex justify-center py-4">
           <Pagination
             current={page}
             pageSize={limit}
@@ -330,7 +325,7 @@ function BatchList({ mode }: Props) {
             onChange={onChange}
             showSizeChanger
             pageSizeOptions={["12", "24", "48"]}
-            className="tabular-nums max-md:flex-wrap max-md:justify-center max-md:gap-y-2.5 [&_.ant-pagination-item]:rounded-bp-seg! [&_.ant-pagination-item]:border-bp-line! [&_.ant-pagination-item]:font-semibold [&_.ant-pagination-item-link]:rounded-bp-seg! [&_.ant-pagination-item-link]:border-bp-line! [&_.ant-pagination-item.ant-pagination-item-active]:border-transparent! [&_.ant-pagination-item-active]:bp-primary! [&_.ant-pagination-item-active_a]:text-white! max-sm:[&_.ant-pagination-options]:block! max-md:[&_.ant-pagination-options]:ms-0! max-md:[&_.ant-pagination-options]:basis-full max-md:[&_.ant-pagination-options]:text-center"
+            className="[&_.ant-pagination-item-active]:border-purple-600 [&_.ant-pagination-item-active]:bg-purple-600 [&_.ant-pagination-item-active_a]:text-white"
           />
         </div>
       )}

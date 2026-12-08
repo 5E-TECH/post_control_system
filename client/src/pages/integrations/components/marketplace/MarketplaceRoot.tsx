@@ -5,13 +5,12 @@ import {
   RefreshCcwDot,
   Settings as SettingsIcon,
   ShieldAlert,
-} from "../../../../shared/ui/icons";
+} from "lucide-react";
 import ProviderSubNav, { type SubNavItem } from "../providers/ProviderSubNav";
 import { MarketplaceSettingsTab } from "./MarketplaceSettingsTab";
 import { MarketplaceSettlementTab } from "./MarketplaceSettlementTab";
 import { MarketplaceReconcileTab } from "./MarketplaceReconcileTab";
 import { useMarketplaceConfig } from "../../../../shared/api/hooks/useMarketplaceConfig";
-import { OkeanAntd } from "../carrier/CarrierParts";
 
 /**
  * Marketplace paneli.
@@ -93,53 +92,47 @@ export const MarketplaceRoot = () => {
    */
   if (list.isError) {
     return (
-      <OkeanAntd>
-        <Alert
-          type="error"
-          showIcon
-          message="Marketplace ulanishlarini olib bo'lmadi"
-          description={
-            <div className="space-y-2">
-              <div>
-                {(list.error as { response?: { data?: { message?: string } } })
-                  ?.response?.data?.message ??
-                  "Server javob bermadi. Bu ro'yxat bo'sh degani EMAS — mavjud ulanishlar ham ko'rinmayapti."}
-              </div>
-              <div className="text-xs text-bp-muted">
-                Tez-tez uchraydigan sabab: serverda `SECRET_ENC_KEY` o'rnatilmagan
-                yoki almashgan — u holda sekretlar deshifrlanmaydi.
-              </div>
-              <Button
-                size="small"
-                icon={<RefreshCcwDot className="w-4 h-4" />}
-                loading={list.isFetching}
-                onClick={() => list.refetch()}
-              >
-                Qayta urinish
-              </Button>
+      <Alert
+        type="error"
+        showIcon
+        message="Marketplace ulanishlarini olib bo'lmadi"
+        description={
+          <div className="space-y-2">
+            <div>
+              {(list.error as { response?: { data?: { message?: string } } })
+                ?.response?.data?.message ??
+                "Server javob bermadi. Bu ro'yxat bo'sh degani EMAS — mavjud ulanishlar ham ko'rinmayapti."}
             </div>
-          }
-        />
-      </OkeanAntd>
+            <div className="text-xs text-gray-500">
+              Tez-tez uchraydigan sabab: serverda `SECRET_ENC_KEY` o'rnatilmagan
+              yoki almashgan — u holda sekretlar deshifrlanmaydi.
+            </div>
+            <Button
+              size="small"
+              icon={<RefreshCcwDot className="w-4 h-4" />}
+              loading={list.isFetching}
+              onClick={() => list.refetch()}
+            >
+              Qayta urinish
+            </Button>
+          </div>
+        }
+      />
     );
   }
 
   return (
-    <OkeanAntd>
-      <div className="flex flex-col gap-3.5">
-        {rows.length > 1 && (
-          <div className="max-w-full overflow-x-auto">
-            <Segmented
-              value={slug}
-              onChange={(v) => setSlug(String(v))}
-              options={rows.map((r) => ({ label: r.name, value: r.slug }))}
-            />
-          </div>
-        )}
-        <ProviderSubNav items={items} active={active} onChange={setActive} />
-        <div>{activeItem.content}</div>
-      </div>
-    </OkeanAntd>
+    <div className="space-y-4">
+      {rows.length > 1 && (
+        <Segmented
+          value={slug}
+          onChange={(v) => setSlug(String(v))}
+          options={rows.map((r) => ({ label: r.name, value: r.slug }))}
+        />
+      )}
+      <ProviderSubNav items={items} active={active} onChange={setActive} />
+      <div>{activeItem.content}</div>
+    </div>
   );
 };
 
