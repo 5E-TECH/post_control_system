@@ -25,6 +25,12 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: "uz" } }),
 }));
 
+// Sahifa rolni redux'dan o'qiydi («Hammasini topshirish» — superadmin).
+vi.mock("react-redux", () => ({
+  useSelector: (sel: (s: unknown) => unknown) =>
+    sel({ roleSlice: { role: "registrator" } }),
+}));
+
 vi.mock("../../../../../shared/helpers/scanSound", () => ({
   playScanSuccess: m.playScanSuccess,
   playScanError: m.playScanError,
@@ -57,7 +63,7 @@ vi.mock("../../../../../shared/api/hooks/useMarketHandover", async (orig) => {
     ...(await orig<object>()),
     releaseHandoverBeacon: vi.fn(),
     useMarketHandover: () => ({
-      getAwaitingOrders: () => ({
+      getAllAwaitingOrders: () => ({
         data: { orders: [], total: 0 },
         isLoading: false,
         refetch: vi.fn(),
@@ -68,6 +74,7 @@ vi.mock("../../../../../shared/api/hooks/useMarketHandover", async (orig) => {
       complete: idle(),
       finish: idle(),
       offlineHandover: idle(),
+      adminHandoverAll: idle(),
     }),
   };
 });

@@ -24,6 +24,7 @@ import { Roles } from 'src/common/enums';
 import { JwtPayload } from 'src/common/utils/types/user.type';
 import { MarketHandoverService } from './market-handover.service';
 import {
+  AdminHandoverAllDto,
   AwaitingQueryDto,
   CompleteHandoverDto,
   HandoverHistoryQueryDto,
@@ -286,6 +287,25 @@ export class MarketHandoverController {
   @Post('offline')
   offline(@Body() dto: OfflineHandoverDto, @CurrentUser() user: JwtPayload) {
     return this.service.offlineHandover(dto, user);
+  }
+
+  @ApiOperation({
+    summary: 'Superadmin: marketning BARCHA kutayotgan posilkasini topshirish',
+    description:
+      'Bir martada, bitta tranzaksiyada. Sabab yopiq ro‘yxatdan va hamma ' +
+      'posilkaga bir xil yoziladi. `expected_count` server sanagan son ' +
+      'bilan mos kelmasa yoki xodim shu marketga ochiq oynada ishlayotgan ' +
+      'bo‘lsa — 409.',
+  })
+  @ApiBody({ type: AdminHandoverAllDto })
+  @UseGuards(JwtGuard, RolesGuard)
+  @AcceptRoles(Roles.SUPERADMIN)
+  @Post('admin/handover-all')
+  adminHandoverAll(
+    @Body() dto: AdminHandoverAllDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.adminHandoverAll(dto, user);
   }
 
   @ApiOperation({

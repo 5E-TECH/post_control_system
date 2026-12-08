@@ -9,6 +9,7 @@ import {
   type SetStateAction,
 } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useSelector } from "react-redux";
 import { Button, Checkbox, Modal, Select } from "antd";
 import { useTranslation } from "react-i18next";
 import {
@@ -30,6 +31,10 @@ import {
   User,
 } from "../../../../../shared/ui/icons";
 import {
+  ADMIN_BULK_REASON_KEYS,
+  ADMIN_BULK_REASON_OTHER,
+  ADMIN_BULK_REASONS,
+  type AdminBulkReason,
   MANUAL_OVERRIDE_REASON_KEYS,
   MANUAL_OVERRIDE_REASONS,
   type AwaitingOrder,
@@ -56,6 +61,7 @@ import {
   playScanSuccess,
 } from "../../../../../shared/helpers/scanSound";
 import { BASE_URL } from "../../../../../shared/const";
+import type { RootState } from "../../../../../app/store";
 import {
   formatMmSs,
   useSecondsCountdown,
@@ -96,14 +102,13 @@ const OFF_ICON =
   "pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-bp-faint";
 
 /**
- * Bir sahifada ko'rsatiladigan maksimal posilka.
+ * Manifest — marketning BUTUN navbati (`getAllAwaitingOrders`, 1000 gacha).
  *
- * ⚠️ Market bir kelganda 100–200 posilka olib ketadi, shuning uchun manifest
- * BIR MARTA to'liq yuklanadi — skaner har skanni xotiradan ~0ms da
- * tekshiradi (sahifalash bo'lsa skaner yarim ro'yxatni "topilmadi" deb rad
- * etardi).
+ * ⚠️ Skaner har skanni xotiradagi ro'yxatdan ~0ms da tekshiradi, shuning
+ * uchun navbat BIR MARTA to'liq yuklanadi. Avval bitta 200 talik sahifa
+ * edi: 422 ta posilkali marketda 222 tasi ko'rinmas va offline aktga
+ * tanlab bo'lmas edi (production, 2026-12-08).
  */
-const MANIFEST_LIMIT = 200;
 /** Market PIN uzunligi — server `createConsent` bilan AYNI. */
 const PIN_LENGTH = 6;
 
@@ -163,14 +168,22 @@ function HandoverSession() {
   const { t } = useTranslation("marketReturns");
   const { handleApiError, handleSuccess, handleWarning } = useApiNotification();
   const {
-    getAwaitingOrders,
+    getAllAwaitingOrders,
     resolveAwaitingByToken,
     scan,
     heartbeat,
     complete,
     finish,
     offlineHandover,
+    adminHandoverAll,
   } = useMarketHandover();
+  /**
+   * «Hammasini topshirish» FAQAT superadmin uchun — server ham
+   * `@AcceptRoles(SUPERADMIN)` bilan tekshiradi, bu yerda faqat tugma
+   * yashiriladi.
+   */
+  const isSuperadmin =
+    useSelector((s: RootState) => s.roleSlice.role) === "superadmin";
 
   const [auth, setAuth] = useState<HandoverAuthorization | null>(null);
   const [pin, setPin] = useState("");
@@ -192,10 +205,17 @@ function HandoverSession() {
     representative_phone: "",
     reason: "",
   });
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkForm, setBulkForm] = useState<{
+    reason: AdminBulkReason | null;
+    comment: string;
+  }>({ reason: null, comment: "" });
+  const bulkCommentRequired = bulkForm.reason === ADMIN_BULK_REASON_OTHER;
+  const bulkValid =
+    bulkForm.reason !== null &&
+    (!bulkCommentRequired || bulkForm.comment.trim().length >= 5);
 
-  const { data, isLoading, refetch } = getAwaitingOrders(marketId, {
-    limit: MANIFEST_LIMIT,
-  });
+  const { data, isLoading, refetch } = getAllAwaitingOrders(marketId);
   // ⚠️ `useMemo` SHART: `data?.orders ?? []` har renderda YANGI massiv beradi
   // va pastdagi `manifest` useMemo'sini har renderda qayta hisoblashga
   // majburlardi (200 posilkada sezilarli).
@@ -586,6 +606,39 @@ function HandoverSession() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [marketId, selectedIds, offlineForm]);
 
+  /**
+   * SUPERADMIN: butun navbatni bitta sabab bilan yopish.
+   *
+   * `expected_count` — ekrandagi `total`. Shu orada boshqa xodim nimanidir
+   * topshirgan bo'lsa server 409 qaytaradi, mutation esa ro'yxatni
+   * yangilaydi — superadmin yangi sonni ko'rib qayta tasdiqlaydi.
+   */
+  const submitBulk = useCallback(() => {
+    if (!bulkForm.reason || total === 0) return;
+    const comment = bulkForm.comment.trim();
+    adminHandoverAll.mutate(
+      {
+        market_id: marketId,
+        reason: bulkForm.reason,
+        ...(comment ? { comment } : {}),
+        expected_count: total,
+      },
+      {
+        onSuccess: (res) => {
+          handleSuccess(
+            t("toastBulkTitle"),
+            t("parcelsCount", { count: res.handed_over }),
+          );
+          setBulkOpen(false);
+          clearSelection();
+          setBulkForm({ reason: null, comment: "" });
+        },
+        onError: (err) => handleApiError(err, t("toastBulkFailed")),
+      },
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [marketId, bulkForm, total]);
+
   const toggle = (id: string) =>
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
@@ -611,8 +664,8 @@ function HandoverSession() {
           </h1>
           <p className="m-0 text-[13px] text-bp-muted">
             {t("atCenterParcels", { count: total })}
-            {total > MANIFEST_LIMIT
-              ? ` · ${t("onScreenLimit", { count: MANIFEST_LIMIT })}`
+            {total > orders.length && !isLoading
+              ? ` · ${t("onScreenLimit", { count: orders.length })}`
               : ""}
             {handedInSession > 0
               ? ` · ${t("handedThisSession", { count: handedInSession })}`
@@ -632,6 +685,18 @@ function HandoverSession() {
         >
           {t("offlineAct")}
         </Button>
+        {isSuperadmin && (
+          <Button
+            size="large"
+            danger
+            icon={<ShieldCheck className="size-4" />}
+            disabled={total === 0 || Boolean(auth)}
+            onClick={() => setBulkOpen(true)}
+            title={auth ? t("offlineActDisabledHint") : t("bulkHandoverHint")}
+          >
+            {t("bulkHandover", { count: total })}
+          </Button>
+        )}
       </div>
 
       {/* ─────── Ruxsat holati — INGICHKA chiziq ─────── */}
@@ -1453,6 +1518,75 @@ function HandoverSession() {
 
           <div className="rounded-bp-in bg-bp-warn-soft px-3 py-2.5 text-xs font-medium text-bp-warn">
             {t("offlineWillHand", { count: selectedIds.length })}
+          </div>
+        </div>
+      </Modal>
+
+      {/* ─────── Superadmin: hammasini bitta sabab bilan topshirish ─────── */}
+      <Modal
+        open={bulkOpen}
+        onCancel={() => setBulkOpen(false)}
+        onOk={submitBulk}
+        okText={t("bulkSubmit", { count: total })}
+        confirmLoading={adminHandoverAll.isPending}
+        okButtonProps={{ danger: true, disabled: !bulkValid || total === 0 }}
+        title={
+          <span className="flex items-center gap-3 pr-6">
+            <IconTile icon={<ShieldCheck />} tone="red" />
+            {t("bulkModalTitle")}
+          </span>
+        }
+        className="[&_.ant-modal-footer_.ant-btn]:h-10! [&_.ant-modal-footer_.ant-btn]:px-4! [&_.ant-modal-footer_.ant-btn]:font-semibold! max-md:[&_.ant-modal-footer]:flex max-md:[&_.ant-modal-footer]:flex-col-reverse max-md:[&_.ant-modal-footer]:gap-2.5 max-md:[&_.ant-modal-footer_.ant-btn]:ms-0! max-md:[&_.ant-modal-footer_.ant-btn]:h-12! max-md:[&_.ant-modal-footer_.ant-btn]:w-full!"
+      >
+        <p className="mb-4 mt-1 text-[13px] leading-normal text-bp-muted">
+          {t("bulkModalHint")}
+        </p>
+        <div className="flex flex-col gap-3.5">
+          <div>
+            <label htmlFor="bulk-reason" className={OFF_LABEL}>
+              {t("bulkReason")} <span className="text-bp-danger">*</span>
+            </label>
+            <Select
+              id="bulk-reason"
+              size="large"
+              className="w-full"
+              placeholder={t("bulkReasonPlaceholder")}
+              value={bulkForm.reason ?? undefined}
+              onChange={(v: AdminBulkReason) =>
+                setBulkForm((f) => ({ ...f, reason: v }))
+              }
+              options={ADMIN_BULK_REASONS.map((r) => ({
+                // ⚠️ `value` TARJIMA QILINMAYDI — server `@IsIn`.
+                value: r,
+                label: t(ADMIN_BULK_REASON_KEYS[r]),
+              }))}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="bulk-comment" className={OFF_LABEL}>
+              {t("bulkComment")}{" "}
+              {bulkCommentRequired && <span className="text-bp-danger">*</span>}
+            </label>
+            <textarea
+              id="bulk-comment"
+              rows={2}
+              maxLength={150}
+              placeholder={
+                bulkCommentRequired
+                  ? t("bulkCommentRequired")
+                  : t("bulkCommentOptional")
+              }
+              value={bulkForm.comment}
+              onChange={(e) =>
+                setBulkForm((f) => ({ ...f, comment: e.target.value }))
+              }
+              className="min-h-[64px] w-full resize-y rounded-bp-ctl border border-bp-line bg-bp-card px-3.5 py-2 text-sm text-bp-text outline-none transition placeholder:text-bp-faint hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring max-md:min-h-[72px] max-md:py-3 max-md:text-base"
+            />
+          </div>
+
+          <div className="rounded-bp-in bg-bp-bad-soft px-3 py-2.5 text-xs font-medium text-bp-bad">
+            {t("bulkWillHand", { count: total })}
           </div>
         </div>
       </Modal>

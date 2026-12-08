@@ -44,6 +44,8 @@ export enum MarketHandoverCloseReason {
   PIN_BLOCKED = 'pin_blocked',
   /** Offline akt bilan bir martalik yopilgan sessiya. */
   OFFLINE_ACT = 'offline_act',
+  /** Superadmin marketning BARCHA kutayotgan posilkasini bir martada yopdi. */
+  ADMIN_BULK = 'admin_bulk',
 }
 
 /**
@@ -146,3 +148,30 @@ export const MARKET_HANDOVER_MANUAL_REASONS = [
 ] as const;
 
 export const MARKET_HANDOVER_MANUAL_REASON_MAX_LENGTH = 80;
+
+/**
+ * SUPERADMIN: marketning HAMMA kutayotgan posilkasini bir martada topshirish
+ * sababi — YOPIQ ro'yxat, hamma posilkaga BIR XIL yoziladi.
+ *
+ * ⚠️ NEGA KERAK. 2026-10-05 dan beri markaz qabul qilgan bekor posilka
+ * avtomatik yopilmaydi — market ruxsati yoki offline akt bilan topshirilishi
+ * shart. O'tish davrida ombordan marketga QO'LDA berilgan, lekin tizimga
+ * yozilmagan yuzlab posilka «Markazda» qolib ketdi (prod, 2026-12-08: bitta
+ * marketda 422 ta, 40 kunlik). Ularni bittalab skanerlash imkonsiz.
+ *
+ * Qiymatlar `order.market_handover_override_reason` (varchar 64) ga AYNAN
+ * shu holda yoziladi — klient faqat ko'rinadigan yorlig'ini tarjima qiladi
+ * (`MANUAL_OVERRIDE_REASONS` dagi naqsh).
+ */
+export const ADMIN_BULK_HANDOVER_REASONS = [
+  'Avval qaytarilgan, tizimga yozilmagan',
+  "Market vakili olib ketdi, QR/PIN yo'q",
+  'Market bilan kelishuv (dalolatnoma)',
+  'Boshqa sabab',
+] as const;
+
+export type AdminBulkHandoverReason =
+  (typeof ADMIN_BULK_HANDOVER_REASONS)[number];
+
+/** «Boshqa sabab» tanlansa izoh MAJBURIY. */
+export const ADMIN_BULK_REASON_OTHER: AdminBulkHandoverReason = 'Boshqa sabab';
