@@ -17,7 +17,8 @@ import {
   Status,
 } from 'src/common/enums';
 import {
-  MARKET_HANDOVER_AUTH_TTL_MS,
+  MARKET_HANDOVER_AUTH_MIN_MS,
+  handoverAuthTtlMs,
   MARKET_HANDOVER_HEARTBEAT_GRACE_MS,
   MARKET_HANDOVER_PIN_MAX_ATTEMPTS,
   MARKET_HANDOVER_QR_TTL_MS,
@@ -45,7 +46,7 @@ const activeSession = (over: Record<string, any> = {}) => ({
   market_id: MARKET_ID,
   status: MarketHandoverSessionStatus.ACTIVE,
   scanned_by_user_id: STAFF_ID,
-  authorization_expires_at: Date.now() + MARKET_HANDOVER_AUTH_TTL_MS,
+  authorization_expires_at: Date.now() + MARKET_HANDOVER_AUTH_MIN_MS,
   last_seen_at: Date.now(),
   handed_over_count: 0,
   ...over,
@@ -162,6 +163,8 @@ describe('MarketHandoverService', () => {
 
       expect(res.data.pin).toMatch(/^\d{6}$/);
       expect(res.data.ttl_seconds).toBe(MARKET_HANDOVER_QR_TTL_MS / 1000);
+      // Market modalida «skanerlagach N daqiqa» — soniga qarab (0 ta → 10).
+      expect(res.data.handover_minutes).toBe(10);
       expect(res.data.expires_at).toBeGreaterThanOrEqual(
         before + MARKET_HANDOVER_QR_TTL_MS,
       );
@@ -286,7 +289,7 @@ describe('MarketHandoverService', () => {
   });
 
   describe('scan', () => {
-    it('PENDING ruxsatni ACTIVE qiladi va 10 daqiqalik oyna beradi', async () => {
+    it('PENDING ruxsatni ACTIVE qiladi; kam posilkada 10 daqiqalik oyna', async () => {
       sessionRepo.findOne.mockResolvedValue({
         id: uuid(10),
         market_id: MARKET_ID,
@@ -297,8 +300,9 @@ describe('MarketHandoverService', () => {
       const res: any = await service.scan({ qr_token: 'mrc-abc' }, staff());
 
       expect(res.data.authorization_token).toMatch(/^MRA-/);
+      // count() mock'i 0 qaytaradi → eng qisqa oyna.
       expect(res.data.remaining_seconds).toBe(
-        MARKET_HANDOVER_AUTH_TTL_MS / 1000,
+        MARKET_HANDOVER_AUTH_MIN_MS / 1000,
       );
       const patch = updated.find((u) => u.repo === 'session')?.partial;
       expect(patch.status).toBe(MarketHandoverSessionStatus.ACTIVE);
@@ -307,6 +311,32 @@ describe('MarketHandoverService', () => {
       // Hash saqlanadi, xom token emas.
       expect(patch.authorization_token_hash).toMatch(/^[0-9a-f]{64}$/);
       expect(patch.last_seen_at).toBeGreaterThan(0);
+    });
+
+    it('oyna marketning kutayotgan posilkalari SONIGA qarab uzayadi', async () => {
+      sessionRepo.findOne.mockResolvedValue({
+        id: uuid(10),
+        market_id: MARKET_ID,
+        status: MarketHandoverSessionStatus.PENDING,
+        qr_expires_at: Date.now() + 60_000,
+      });
+      orderRepo.count.mockResolvedValue(100);
+
+      const before = Date.now();
+      const res: any = await service.scan({ qr_token: 'mrc-abc' }, staff());
+
+      // 5 daqiqa + 100 × 15 s = 30 daqiqa.
+      expect(res.data.remaining_seconds).toBe(30 * 60);
+      expect(res.data.awaiting_count).toBe(100);
+      // Sanash AYNAN shu marketning kutayotgan posilkalari bo'yicha.
+      expect(orderRepo.count.mock.calls[0][0].where.user_id).toBe(MARKET_ID);
+      const patch = updated.find((u) => u.repo === 'session')?.partial;
+      expect(patch.authorization_expires_at).toBeGreaterThanOrEqual(
+        before + 30 * 60_000,
+      );
+      expect(patch.authorization_expires_at).toBeLessThanOrEqual(
+        Date.now() + 30 * 60_000,
+      );
     });
 
     it('muddati o‘tgan QR rad etiladi va sessiya YOPILADI', async () => {
@@ -352,12 +382,18 @@ describe('MarketHandoverService', () => {
         qr_expires_at: Date.now() + 60_000,
       });
 
-      const res: any = await service.scan({ qr_token: '  MRC-AbC12  ' }, staff());
+      const res: any = await service.scan(
+        { qr_token: '  MRC-AbC12  ' },
+        staff(),
+      );
       expect(res.data.authorization_token).toMatch(/^MRA-/);
       // Qidiruv KICHIK harfli tokenning hashi bilan ketgan.
       const lookedUp = sessionRepo.findOne.mock.calls[0][0].where.qr_token_hash;
       expect(lookedUp).toBe(
-        require('crypto').createHash('sha256').update('mrc-abc12').digest('hex'),
+        require('crypto')
+          .createHash('sha256')
+          .update('mrc-abc12')
+          .digest('hex'),
       );
     });
 
@@ -833,5 +869,31 @@ describe('MarketHandoverService', () => {
       expect(res.data.market_id).toBe(OTHER_MARKET);
     });
   });
+});
 
+describe('handoverAuthTtlMs', () => {
+  const min = (n: number) => handoverAuthTtlMs(n) / 60_000;
+
+  it('kam posilkada avvalgi 10 daqiqadan qisqarmaydi', () => {
+    expect(min(0)).toBe(10);
+    expect(min(1)).toBe(10);
+    expect(min(20)).toBe(10);
+  });
+
+  it('har posilkaga 15 s, butun daqiqaga yuqoriga yaxlitlanadi', () => {
+    expect(min(21)).toBe(11);
+    expect(min(40)).toBe(15);
+    expect(min(100)).toBe(30);
+    expect(min(200)).toBe(55);
+  });
+
+  it('60 daqiqadan oshmaydi', () => {
+    expect(min(220)).toBe(60);
+    expect(min(5000)).toBe(60);
+  });
+
+  it('noto‘g‘ri son — eng qisqa oyna', () => {
+    expect(min(-5)).toBe(10);
+    expect(min(Number.NaN)).toBe(10);
+  });
 });

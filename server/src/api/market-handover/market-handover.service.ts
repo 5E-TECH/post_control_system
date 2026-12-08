@@ -32,7 +32,6 @@ import { toUzbekistanTimestamp } from 'src/common/utils/date.util';
 import { generateCustomToken } from 'src/infrastructure/lib/qr-token/qr.token';
 import { ActivityLogService } from '../activity-log/activity-log.service';
 import {
-  MARKET_HANDOVER_AUTH_TTL_MS,
   MARKET_HANDOVER_HEARTBEAT_GRACE_MS,
   MARKET_HANDOVER_HEARTBEAT_INTERVAL_MS,
   MARKET_HANDOVER_PIN_MAX_ATTEMPTS,
@@ -41,6 +40,7 @@ import {
   MarketHandoverCloseReason,
   MarketHandoverMode,
   MarketHandoverSessionStatus,
+  handoverAuthTtlMs,
 } from './market-handover.enums';
 import {
   AwaitingQueryDto,
@@ -160,7 +160,7 @@ export class MarketHandoverService {
         now,
       );
       throw new ForbiddenException(
-        '10 daqiqalik topshirish oynasi tugadi — market yangi QR ko‘rsatsin',
+        'Topshirish oynasi tugadi — market yangi QR ko‘rsatsin',
       );
     }
     // Ruxsat SAHIFAGA bog'langan: `release` kelmasa ham (brauzer qulashi,
@@ -278,6 +278,8 @@ export class MarketHandoverService {
         expires_at: expiresAt,
         ttl_seconds: Math.floor(MARKET_HANDOVER_QR_TTL_MS / 1000),
         awaiting_count: awaiting,
+        /** Skanerlangach xodimga beriladigan oyna (daqiqa) — soniga qarab. */
+        handover_minutes: Math.round(handoverAuthTtlMs(awaiting) / 60_000),
       },
       201,
       'Topshirishga ruxsat ochildi — xodimga QR yoki PIN ko‘rsating',
@@ -370,7 +372,9 @@ export class MarketHandoverService {
   /**
    * Xodim market QR'ini skanerladi yoki PIN'ni kiritdi.
    *
-   * Natija — 10 daqiqalik ruxsat (`MRA-…`), AYNAN shu xodimga tegishli.
+   * Natija — ruxsat (`MRA-…`), AYNAN shu xodimga tegishli. Oyna uzunligi
+   * marketning kutayotgan posilkalari soniga qarab (10–60 daqiqa,
+   * `handoverAuthTtlMs`).
    */
   async scan(dto: ScanHandoverDto, user: JwtPayload) {
     const qr = this.dataSource.createQueryRunner();
@@ -452,7 +456,10 @@ export class MarketHandoverService {
        * Bu yerda istisno otilsa tranzaksiya ROLLBACK bo'ladi va sessiya
        * ISTE'MOL QILINMAYDI — B ning QR'i tirik qoladi.
        */
-      if (dto.market_id && String(session.market_id) !== String(dto.market_id)) {
+      if (
+        dto.market_id &&
+        String(session.market_id) !== String(dto.market_id)
+      ) {
         throw new ForbiddenException(
           'Bu QR boshqa marketga tegishli — shu market sahifasini ochib skanerlang',
         );
@@ -479,8 +486,15 @@ export class MarketHandoverService {
         );
       }
 
+      // Oyna posilkalar SONIGA qarab: 150 ta posilkaga 10 daqiqa yetmaydi.
+      // Sanash tranzaksiya ichida — skan paytidagi aniq holat.
+      const awaiting = await qr.manager.getRepository(OrderEntity).count({
+        where: { user_id: session.market_id, ...awaitingMarketWhere() },
+      });
+      const ttlMs = handoverAuthTtlMs(awaiting);
+
       const authToken = `MRA-${generateCustomToken(16)}`;
-      const authExpiresAt = now + MARKET_HANDOVER_AUTH_TTL_MS;
+      const authExpiresAt = now + ttlMs;
       await repo.update(
         { id: session.id, status: MarketHandoverSessionStatus.PENDING },
         {
@@ -503,8 +517,9 @@ export class MarketHandoverService {
           market_id: session.market_id,
           via: rawQr ? 'qr' : 'pin',
           expires_at: authExpiresAt,
+          awaiting_count: awaiting,
         },
-        description: `Market ruxsati ochildi — ${Math.floor(MARKET_HANDOVER_AUTH_TTL_MS / 60000)} daqiqa`,
+        description: `Market ruxsati ochildi — ${Math.floor(ttlMs / 60000)} daqiqa (${awaiting} ta posilka)`,
         user,
       });
 
@@ -514,7 +529,8 @@ export class MarketHandoverService {
           market_id: String(session.market_id),
           authorization_token: authToken,
           expires_at: authExpiresAt,
-          remaining_seconds: Math.floor(MARKET_HANDOVER_AUTH_TTL_MS / 1000),
+          remaining_seconds: Math.floor(ttlMs / 1000),
+          awaiting_count: awaiting,
           heartbeat_interval_seconds: Math.floor(
             MARKET_HANDOVER_HEARTBEAT_INTERVAL_MS / 1000,
           ),
@@ -1048,10 +1064,7 @@ export class MarketHandoverService {
         'COUNT(*) FILTER (WHERE o.is_replacement_return = true)::int',
         'replacement_count',
       )
-      .addSelect(
-        "STRING_AGG(DISTINCT r.name, ', ' ORDER BY r.name)",
-        'regions',
-      )
+      .addSelect("STRING_AGG(DISTINCT r.name, ', ' ORDER BY r.name)", 'regions')
       .addSelect('COUNT(DISTINCT o.district_id)::int', 'district_count')
       .groupBy('o.user_id')
       .addGroupBy('m.name')
@@ -1335,9 +1348,7 @@ export class MarketHandoverService {
       .where('o.market_handover_at IS NOT NULL')
       .andWhere('o.deleted_at IS NULL')
       .andWhere(
-        marketId || query.market_id
-          ? 'o.user_id = :mid'
-          : 'TRUE',
+        marketId || query.market_id ? 'o.user_id = :mid' : 'TRUE',
         marketId || query.market_id
           ? { mid: marketId ?? String(query.market_id) }
           : {},
@@ -1532,7 +1543,11 @@ export class MarketHandoverService {
       .addSelect('oi.quantity', 'quantity')
       .where('oi.orderId IN (:...ids)', { ids: orderIds })
       .orderBy('p.name', 'ASC')
-      .getRawMany<{ order_id: string; name: string | null; quantity: number }>();
+      .getRawMany<{
+        order_id: string;
+        name: string | null;
+        quantity: number;
+      }>();
 
     for (const r of rows) {
       const list = map.get(String(r.order_id)) ?? [];
