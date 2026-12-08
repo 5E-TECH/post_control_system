@@ -24,7 +24,7 @@ import {
  * qo'llandi» savoli hech qachon bahsli bo'lmaydi.
  *
  * ⚠️ HAMKORLIK KOMISSIYASI BU YERDA YO'Q. Qaror P12: tarif TO'LIQ yoziladi
- * (50 000 / 70 000), komissiya BeePost va marketplace o'rtasida ALOHIDA
+ * (50 000 / 70 000), komissiya Rizo va marketplace o'rtasida ALOHIDA
  * to'lanadi va tizimga umuman kirmaydi.
  */
 @Entity('marketplace_tariff')

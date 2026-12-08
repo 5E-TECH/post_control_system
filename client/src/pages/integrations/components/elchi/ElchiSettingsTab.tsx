@@ -366,7 +366,7 @@ export const ElchiSettingsTab = () => {
             <Form.Item
               name="elchi_market_id"
               label={
-                <Tooltip title="Elchi tomonidagi BeePost market akkaunti id'si. POST /partner/markets javobidan olinadi.">
+                <Tooltip title="Elchi tomonidagi Rizo market akkaunti id'si. POST /partner/markets javobidan olinadi.">
                   <span className="cursor-help">Elchi market ID</span>
                 </Tooltip>
               }
@@ -511,7 +511,7 @@ export const ElchiSettingsTab = () => {
           />
         )}
         <p className="m-0 mt-3.5 text-xs leading-normal text-bp-muted">
-          ⚠️ Kuryer tarifi Elchi tomonidagi BeePost market tarifi bilan{" "}
+          ⚠️ Kuryer tarifi Elchi tomonidagi Rizo market tarifi bilan{" "}
           <b>teng</b> bo'lishi shart. Aks holda PCS bir summani, Elchi
           boshqasini ushlab qoladi va ikki daftar ajraladi. Tenglikni "Umumiy
           holat" ekrani avtomatik tekshiradi.
@@ -533,7 +533,7 @@ export const ElchiSettingsTab = () => {
           className="!mb-3.5"
           type="info"
           showIcon
-          message="Elchi — BeePost uchun super kuryer"
+          message="Elchi — Rizo uchun super kuryer"
           description={
             "Bu yerdan BUTUN viloyat pochtasini bir tugma bilan ochasiz — tumanlarni bittalab yoqish shart emas. " +
             "Lekin darvoza \u201channasi yoki hech biri\u201d ishlaydi: viloyatda moslanmagan tuman qolsa, " +
@@ -662,12 +662,12 @@ export const ElchiSettingsTab = () => {
               SOATO bo'yicha moslash
             </Button>
             {/*
-              ⚠️ MARKET AKKAUNTI — QATTIQ DARVOZA. Elchi'da BeePost market
+              ⚠️ MARKET AKKAUNTI — QATTIQ DARVOZA. Elchi'da Rizo market
               yozuvi bo'lmasa `elchi_market_id` yo'q va posilka UMUMAN
               yaratilmaydi. Backend endpointi bor edi, tugma yo'q edi.
               Idempotent: qayta bosish mavjudini qaytaradi.
             */}
-            <Tooltip title="Elchi'da BeePost market akkaunti. Busiz posilka yaratilmaydi. Qayta bosish xavfsiz.">
+            <Tooltip title="Elchi'da Rizo market akkaunti. Busiz posilka yaratilmaydi. Qayta bosish xavfsiz.">
               <Button
                 loading={provisionMarket.isPending}
                 onClick={handleProvisionMarket}

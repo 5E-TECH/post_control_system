@@ -242,7 +242,7 @@ export class MarketplaceSyncService {
    * YETKAZISH TURI O'ZGARDI → tarifni QAYTA MUZLATADI va hodisa yuboradi.
    *
    * ⚠️ NEGA BLOKLAMAYMIZ. Mijoz «uyga olib keling» deyishi normal operatsion
-   * holat — uni taqiqlash operatorni ishdan to'xtatardi. Lekin u BeePost
+   * holat — uni taqiqlash operatorni ishdan to'xtatardi. Lekin u Rizo
    * haqqini 50 000 dan 70 000 ga ko'taradi, ya'ni marketplace DARHOL
    * xabardor bo'lishi kerak. Aks holda ular eski tarif bo'yicha hisoblab
    * yuradi va daftar jimgina ajraladi.

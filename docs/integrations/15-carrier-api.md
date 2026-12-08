@@ -1,10 +1,10 @@
-# 15 — Carrier API: tashqi yetkazuvchi BeePost'da bitta kuryer bo'lib ishlaydi
+# 15 — Carrier API: tashqi yetkazuvchi Rizoda bitta kuryer bo'lib ishlaydi
 
 > Hujjat turi: **arxitektura va joriy etish hujjati (ichki)**
 > Sana: 2026-11-10 · Til: O'zbek · Holat: **KOD YOZILMOQDA** — branch `feat/carrier-api`
 > (`dev` dan `9c3d1906` da ajratilgan), deploy qilinmagan.
 > Tashqi kontrakt: [`CARRIER_API.md`](../../CARRIER_API.md) (Elchi Carrier API'ning
-> BeePost nashri, Ilova A — profil farqlari) · Statik spec: [`../carrier-openapi.json`](../carrier-openapi.json)
+> Rizo nashri, Ilova A — profil farqlari) · Statik spec: [`../carrier-openapi.json`](../carrier-openapi.json)
 > Tayanch: Elchi-Backend `feat/carrier-api` @ `affbd7b4` — `docs/public/CARRIER_API.md`,
 > `apps/api-gateway/src/carrier-*.ts`, `apps/integration-service/src/carrier/`.
 > **2026-11-14:** `rollback` endi **yashirin** va akkaunt bo'yicha yoqiladi
@@ -16,11 +16,11 @@
 ## 0. Xulosa (30 soniyada)
 
 **Nima:** tashqi yetkazuvchi kompaniya bir marta Elchi'ning Carrier API'siga
-integratsiya yozadi va BeePost bilan ham **faqat baza manzili va kalitni
+integratsiya yozadi va Rizo bilan ham **faqat baza manzili va kalitni
 almashtirib** ishlaydi. Yo'llar, maydonlar, javob shakllari, `code` satrlari va
 HTTP statuslari bir xil; farqlar `CARRIER_API.md` Ilova A da.
 
-**Qanday:** kompaniya BeePost'da **bitta COURIER user**
+**Qanday:** kompaniya Rizoda **bitta COURIER user**
 (`users.external_provider = 'carrier'`). Har `/api/v1/carrier/*` so'rovi mavjud
 kuryer amaliga aylanadi va o'sha kuryer nomidan bajariladi (`carrierActor` —
 LDG/Elchi webhooklaridagi `elchiActor` naqshi, `order.service.ts:7843-7849`):
@@ -54,7 +54,7 @@ ochiq `GET order/qr-code/:token` ni yopish (alohida vazifa).
 | # | Qaror | Nega |
 |---|---|---|
 | D1 | Bog'langan kuryer: `users.external_provider = 'carrier'` (aynan shu satr). `'ldg'`/`'elchi'` hech qachon qayta ishlatilmaydi | `assertCourierOwnsOrder` faqat `'ldg'`/`'elchi'` uchun egalik tekshiruvini O'TKAZIB YUBORADI (`order.service.ts:2675-2694`). `'carrier'` bilan egalik tekshiruvi ishlaydi, push-dispatch esa ishga tushmaydi (`post.service.ts:964`, `:1104`, `:1111` aniq qiymat bilan solishtiradi) |
-| D2 | Baza manzili global prefiks bilan: `https://<beepost-domain>/api/v1` → `/api/v1/carrier/*` | nginx faqat `/api/` ni backendga uzatadi; prefiksdan istisno qilish yangi nginx/SPA to'qnashuvi xavfini beradi |
+| D2 | Baza manzili global prefiks bilan: `https://<rizo-domain>/api/v1` → `/api/v1/carrier/*` | nginx faqat `/api/` ni backendga uzatadi; prefiksdan istisno qilish yangi nginx/SPA to'qnashuvi xavfini beradi |
 | D3 | Kalit prefiksi `bpc_` (`CARRIER_KEY_PREFIX`) | Elchi `elc_` dan ajralib tursin — operator va loglarda qaysi tizim kaliti ekani ko'rinadi |
 | Q2 | Shtrafdan ozodlik — avtomatik, `external_provider='carrier'` orqali | Mavjud PCS xulqi: har qanday `external_provider` kechikish shtrafini o'chiradi (`courier-penalty.service.ts:138`) |
 | Q4 | Naqd topshirilgandan keyin ham rollback ruxsat | PCS'da per-buyurtma kuryer hisob-kitobi yo'q; FIFO bu fazada qilinmaydi. Ilova A15 da hujjatlangan edi — 2026-11-14 dan rollback yashirin, A15 ochiq hujjatdan olib tashlangan (§12) |
@@ -294,7 +294,7 @@ kalit xeshi prefiksi, `reason`), best-effort.
 
 | Amal | Kassa | Manba |
 |---|---|---|
-| `sold` | Kuryer kassasi **+(narx − kuryer tarifi)** (kompaniya BeePost'ga qarzdor); market kassasi +(narx − market tarifi). Narx tarifdan kam/0 bo'lsa kuryer `expense` (`:3036-3077`) | `order.service.ts:3100-3122` |
+| `sold` | Kuryer kassasi **+(narx − kuryer tarifi)** (kompaniya Rizoga qarzdor); market kassasi +(narx − market tarifi). Narx tarifdan kam/0 bo'lsa kuryer `expense` (`:3036-3077`) | `order.service.ts:3100-3122` |
 | `partly_sold` | Xuddi shu, yangi narx bilan; sotilmagan qism — o'sha pochtadagi `CANCELLED` bola buyurtma, kassasiz | `:4178-4255`, `:4553-4575` |
 | `cancelled` | Pul harakati yo'q (v1 da `extraCost` taqiqlangan) | `:3684-3689` |
 | `rollback` | `rollback_correction` qatorlari muzlatilgan tariflar bilan; API'da `correction` bo'lib ko'rinadi | `:5019-5115` |
@@ -336,7 +336,7 @@ Elchi topshirilgan naqdni eng eski sotuvlarga bog'laydi va "yopilgan" sotuvni
 rollback qilmaydi. PCS'da kuryer tomonida per-buyurtma hisob-kitob ustuni
 yo'q, kuryer rollback'i faqat holatga qaraydi (`order.service.ts:4899-4906`).
 Natija: naqd topshirilgandan keyingi rollback kuryer kassasini **manfiyga**
-tushirishi mumkin (BeePost provayderga qarzdor). Q4 bo'yicha qabul qilingan.
+tushirishi mumkin (Rizo provayderga qarzdor). Q4 bo'yicha qabul qilingan.
 `CARRIER_API.md` da endi faqat "operator tuzatishi" sifatida (§7) — rollback
 yashirin (§12), Ilova A15 olib tashlangan. Parity kerak bo'lsa — alohida faza
 (kuryer settlement ustuni + `paymentsFromCourier` da FIFO; ~5–7 kun, pul
@@ -360,7 +360,7 @@ yadrosi va deploy invariantlariga tegadi).
 | R1 | **Ochiq QR route** `GET /api/v1/order/qr-code/:token` (guard izohda, `order.controller.ts:356-367`) | Yorliqni bilgan har kim buyurtma va mijoz ma'lumotini oladi; carrier'ning 404 siyosatini chetlab o'tadi | Alohida vazifa (egasi qarori). Provayder hujjatida aytilmaydi |
 | R2 | `reassignCourier` va tarif | Carrier'ga ko'chirilgan pochta noto'g'ri tarif bilan sotilardi; rollback pochta kuryeridan yechadi (`:4928-4943`) | Carrier uchun guard + tarifni qayta muzlatish; qayta muzlatib bo'lmaydigan begona tarif — rad (§6.2). Teskari yo'nalish (carrier → ichki kuryer) ochiq savol (§11) |
 | R3 | FIFO yo'q | Rollback naqd topshirilgandan keyin kassani manfiy qiladi | Q4 qabul qilingan; hujjatlangan; kassa tarixi bo'yicha solishtirish |
-| R4 | **QR Elchi bilan umumiy.** BeePost Elchi'ga jo'natganda `label_token = order.qr_code_token` (`elchi-shipment.service.ts:556-569`) | Bitta yorliq ikkala tizimda ham topiladi | Ikki marta pul YO'Q: BeePost'da `control_owner='elchi'` → 404; Elchi'da faqat provayderga biriktirilgan bo'lsa. Ilova A.4 da yo'naltirish qoidasi |
+| R4 | **QR Elchi bilan umumiy.** Rizo Elchi'ga jo'natganda `label_token = order.qr_code_token` (`elchi-shipment.service.ts:556-569`) | Bitta yorliq ikkala tizimda ham topiladi | Ikki marta pul YO'Q: Rizoda `control_owner='elchi'` → 404; Elchi'da faqat provayderga biriktirilgan bo'lsa. Ilova A.4 da yo'naltirish qoidasi |
 | R5 | `qr_code_token` noyob emas; marketplace/tashqi buyurtmada hamkor yorlig'i | Boshqa kuryerning qatori olinishi | Egalik filtri bilan qidiruv + id bo'yicha receive (token metodi egasiz `findOne` qiladi, `post.service.ts:1408-1411`) |
 | R6 | Throttler xotirada | Bir nechta instans bo'lsa limit instanslar soniga ko'payadi | Hozir bitta systemd unit (`deploy.yml:392`); cluster rejimi tekshirilmagan |
 | R7 | IP ro'yxati nginx'ga bog'liq | (a) carrier blokida `X-Forwarded-For` uzatilmasa hamma so'rov `127.0.0.1` dan ko'rinadi → ro'yxatli akkaunt 403. (b) Express yo'llari registrga sezgir emas: `/api/v1/CARRIER/…` nginx carrier blokini chetlab umumiy `/api/` blokiga tushadi; u blok XFF ni qayta yozmasa mijoz yuborgan XFF `req.ip` bo'ladi — bu **ochiq** (soxta IP ro'yxatdan o'tadi), yopiq emas | (b) ilovada yopilgan: kanonik bo'lmagan yo'l 404 (`isCanonicalCarrierPath`, ikkala guard). `DEPLOY-CHECKLIST.md` §3.5 (XFF ni `server{}` darajasida ham) va smoke #16, #19 |
@@ -399,7 +399,7 @@ yadrosi va deploy invariantlariga tegadi).
    (`sendPost`; kerak bo'lsa `orderIds` bilan qisman). Qaytarish pochtasini
    markaz `POST /api/v1/post/cancel/receive/:id` bilan qabul qiladi.
 6. **Naqd.** `POST /api/v1/cashbox/payment/courier` (smena ochiq). Balans
-   manfiy bo'lsa — BeePost provayderga qarzdor (§6.3).
+   manfiy bo'lsa — Rizo provayderga qarzdor (§6.3).
 7. **To'xtatish.** Vaqtincha: `POST /api/v1/carrier-accounts/:id/status`
    `{ is_active: false }`. Kalit sizdi: `POST /api/v1/carrier-accounts/:id/rotate-key`.
    Butunlay: `DELETE /api/v1/carrier-accounts/:id` (soft delete,
@@ -416,7 +416,7 @@ yadrosi va deploy invariantlariga tegadi).
 | Yo'nalish | **Push**: PCS provayderga jo'natadi, provayder webhook yuboradi | **Pull**: provayder bizning API'ni chaqiradi |
 | Kuryer | `external_provider` = `'elchi'` / `'ldg'` — egalik tekshiruvi O'TKAZIB YUBORILADI | `'carrier'` — egalik tekshiruvi ishlaydi |
 | Dispatch | `sendPost` aniq qiymat bilan ishga tushiradi (`:1104`, `:1111`) | Hech narsa ishga tushmaydi |
-| Nazorat | Elchi: `control_owner='elchi'`, BeePost UI amallari 409 | `control_owner` ishlatilmaydi (NULL bo'lishi shart) |
+| Nazorat | Elchi: `control_owner='elchi'`, Rizo UI amallari 409 | `control_owner` ishlatilmaydi (NULL bo'lishi shart) |
 | Pul | Virtual kuryer kassasi (webhook nomidan) | Xuddi shu kuryer-kassa, API nomidan |
 
 - Ikkalasi ham **saqlanadi** — qarama-qarshi yo'nalishlar.
@@ -426,10 +426,10 @@ yadrosi va deploy invariantlariga tegadi).
   qiymatni tekshirmasdan qayta yozsa ham (`elchi-config.service.ts:236-245`,
   `ldg-config.service.ts:136-149`) kalit darhol 403 bo'ladi.
 - **Provayder ikkala tizimda:** ikki akkaunt, ikki kalit, bitta kod. Elchi
-  orqali jo'natilgan posilka BeePost kaliti bilan 404 (`control_owner`),
+  orqali jo'natilgan posilka Rizo kaliti bilan 404 (`control_owner`),
   Elchi kaliti bilan — Elchi uni provayderga biriktirgan bo'lsa topiladi. Ikki
   marta pul yo'q.
-- **0-variant (kodsiz):** yangi cargo Elchi orqali ulanadi (BeePost → Elchi →
+- **0-variant (kodsiz):** yangi cargo Elchi orqali ulanadi (Rizo → Elchi →
   provayder; `06-platforma.md` §5). Ikki bo'g'in va ikki tomonlama hisob-kitob;
   to'g'ridan-to'g'ri Carrier API — bitta bo'g'in. Operator pochta yoki buyurtma
   bo'yicha tanlaydi.
@@ -488,14 +488,14 @@ farq faqat `servers`, matnli tavsiflar va misollarda bo'lishi kerak. Yo'llar
 teg (`Carrier`) va `operationId` lar (`CarrierGatewayController_scan`, …)
 **bir xil** bo'lishi shart: kod generatorlari klass va metod nomlarini
 aynan shulardan yasaydi — farq qilsa provayderning generatsiya qilingan
-klienti BeePost uchun boshqacha nomlanib, "bitta kod" buziladi.
+klienti Rizo uchun boshqacha nomlanib, "bitta kod" buziladi.
 
 2026-11-10 holati: tavsif/misol/`servers` dan tashqari hujjat Elchi fayli
 bilan **tuzilma darajasida aynan bir xil** (yo'llar, metodlar, `operationId`,
 parametrlar, tanalar, javoblar, 25 ta sxema va ularning maydonlari, kalit
 tartibi ham). Ikki texnik moslash `carrier-swagger.ts` da: (1)
 `operationIdFactory` — `CarrierPublicController_*` o'rniga Elchi'dagi
-`CarrierGatewayController_*`; (2) `normalizeNullableRefs` — BeePost'dagi
+`CarrierGatewayController_*`; (2) `normalizeNullableRefs` — Rizodagi
 `@nestjs/swagger` 11.2.0 `nullable` + `allOf` maydonlarga `type: object`
 yozmaydi (Elchi'dagi 11.4.7 yozadi). OAS 3.0.3 bo'yicha `type` siz
 `nullable` kuchga kirmaydi va kod generatorlari `customer`, `region`,
@@ -541,7 +541,7 @@ kalitlariga qarshi tekshiradi.
 
 **Qaror (ega, 2026-11-14).** Kompaniya bilan endi ishlay boshlayapmiz.
 Ishonch hosil bo'lguncha kompaniya o'zi yuborgan `sold`/`cancelled` ni
-bekor qila olmaydi — xato natijani BeePost operatori tuzatadi. Keyinchalik
+bekor qila olmaydi — xato natijani Rizo operatori tuzatadi. Keyinchalik
 ehtiyoj bo'lsa admin akkaunt uchun bitta tugma bilan yoqadi. Elchi bilan
 **umumiy kontrakt** — Elchi'da ham xuddi shunday (`PATCH /admin/carriers/:id`).
 

@@ -25,7 +25,7 @@ export class BotUpdate {
   async start(@Ctx() ctx: Context) {
     try {
       await ctx.reply(
-        `👋 Salom men Beepost botman. Ushbu guruhga xabar jo'natishim uchun platformadagi telegram tokenni shu yerga jo'nating`,
+        `👋 Salom men Rizo botman. Ushbu guruhga xabar jo'natishim uchun platformadagi telegram tokenni shu yerga jo'nating`,
       );
     } catch (error) {
       console.log(

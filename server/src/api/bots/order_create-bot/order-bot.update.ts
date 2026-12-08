@@ -161,7 +161,7 @@ export class OrderBotUpdate {
 
       ctx.session.step = 'waiting_for_token';
       await ctx.reply(
-        '👋 Salom! Men Beepost buyurtma boti.\n\n' +
+        '👋 Salom! Men Rizo buyurtma boti.\n\n' +
           'Boshlash uchun platformadagi *market tokenini* yuboring ' +
           '(format: `group_token-...`).',
         { parse_mode: 'Markdown' },
@@ -171,7 +171,7 @@ export class OrderBotUpdate {
 
     if (ctx.chat?.type === 'group' || ctx.chat?.type === 'supergroup') {
       await ctx.reply(
-        '👋 Salom! Men Beepost buyurtma boti.\n\n' +
+        '👋 Salom! Men Rizo buyurtma boti.\n\n' +
           'Ushbu guruhni buyurtmalar uchun ulash uchun platformadagi tokenni yuboring ' +
           '(format: `group_token-...`).',
         { parse_mode: 'Markdown' },
@@ -182,7 +182,7 @@ export class OrderBotUpdate {
   @Help()
   async help(@Ctx() ctx: MyContext) {
     await ctx.reply(
-      '🤖 *Beepost Buyurtma Boti*\n\n' +
+      '🤖 *Rizo Buyurtma Boti*\n\n' +
         '*Komandalar:*\n' +
         '/start — botni ishga tushirish\n' +
         '/help — yordam\n\n' +

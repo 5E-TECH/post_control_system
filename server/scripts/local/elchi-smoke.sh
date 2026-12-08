@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ELCHI HAMKOR API — LOKAL SINOV (BeePost tomonidan).
+# ELCHI HAMKOR API — LOKAL SINOV (Rizo tomonidan).
 #
 # Nima qiladi: lokal PCS bazasidagi Elchi kalitini olib, PRODUKSIYA Elchi
 # Partner API sini tekshiradi. Ya'ni "bizdagi sozlama haqiqatan ishlaydimi"

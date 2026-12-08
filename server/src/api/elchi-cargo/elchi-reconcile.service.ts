@@ -313,7 +313,7 @@ export class ElchiReconcileService {
       /**
        * HAQIQIY PUL MAYDONLARI (audit M2) — WEBHOOK BILAN AYNI.
        *
-       * ⚠️ BU YERDA UZATILMASA TUZATISH YARIM QOLARDI. Hozir BeePost
+       * ⚠️ BU YERDA UZATILMASA TUZATISH YARIM QOLARDI. Hozir Rizo
        * hamkorida `webhook_url` bo'sh, ya'ni status ma'lumoti FAQAT shu
        * CRON orqali keladi. Agar maydonlar faqat webhook yo'lida
        * saqlangan bo'lsa, hisob-kitob paneli abadiy bo'sh qolardi va

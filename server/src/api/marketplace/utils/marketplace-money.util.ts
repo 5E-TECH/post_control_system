@@ -11,7 +11,7 @@ import { EventMoney } from './marketplace-event.util';
  */
 
 /**
- * Buyurtmaga QO'LLANGAN BeePost haqqi.
+ * Buyurtmaga QO'LLANGAN Rizo haqqi.
  *
  * ⚠️ `order.market_tariff` QABULDA MUZLATILGAN (blokerlar B7–B9). Shu bois
  * bu yerda joriy tarif jadvalidan qayta o'qilmaydi — muzlatilgan qiymat

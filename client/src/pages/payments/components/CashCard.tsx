@@ -48,7 +48,7 @@ export const CashboxCard = ({
                 <img src={logo} alt="logo" className="size-6" />
               </div>
               <div className="flex min-w-0 flex-col gap-0.5">
-                <h1 className="m-0 text-[17px] font-bold leading-tight tracking-[0.08em] text-white">BEEPOST</h1>
+                <h1 className="m-0 text-[17px] font-bold leading-tight tracking-[0.08em] text-white">RIZO</h1>
                 {name && (
                   <p className="m-0 max-w-[180px] truncate text-xs text-white/70">
                     {name}

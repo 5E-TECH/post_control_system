@@ -219,7 +219,7 @@ kontraktini yozishdan oldin bittasi tanlanishi shart.
 > Qaror faqat **yangi carrier kontrakti** uchun.
 
 > **2026-11 yangilanish.** Yangi carrier kontrakti uchun **PCS modeli
-> (kuryer-kassa)** tanlandi (Q12): tashqi yetkazuvchi BeePost'da bitta kuryer,
+> (kuryer-kassa)** tanlandi (Q12): tashqi yetkazuvchi Rizoda bitta kuryer,
 > sotuv puli uning `FOR_COURIER` kassasiga yoziladi va naqd topshirilganda
 > chiqim bo'ladi. Elchi'ning o'zi chiqargan Carrier API ham aynan shu modelda
 > ishlaydi, shuning uchun provayder ikkala tizimga bitta kod bilan ulanadi.
@@ -251,7 +251,7 @@ kontraktini yozishdan oldin bittasi tanlanishi shart.
 
 > **2026-11 yangilanish.** E bosqichidagi carrier e'loni PCS'da ham
 > qilindi: alohida `PCS_CARRIER_API.md` yozilmadi — uning o'rniga Elchi
-> Carrier API'ning BeePost nashri [`CARRIER_API.md`](../../CARRIER_API.md)
+> Carrier API'ning Rizo nashri [`CARRIER_API.md`](../../CARRIER_API.md)
 > (SPEC rejimi, pull: provayder bizning `/api/v1/carrier/*` ni chaqiradi).
 > Push yo'nalishidagi Elchi/LDG ko'prigiga tegilmadi. Reja va arxitektura:
 > [`15-carrier-api.md`](15-carrier-api.md).

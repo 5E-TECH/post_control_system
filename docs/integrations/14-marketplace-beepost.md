@@ -1,4 +1,4 @@
-# 14 — Yangi Marketplace'ni BeePost'ga ulash (PCS tomoni)
+# 14 — Yangi Marketplace'ni Rizoga ulash (PCS tomoni)
 
 > Hujjat turi: **implementatsiyadan oldingi to'liq reja**
 > Sana: 2026-09-15 · Til: O'zbek · Holat: **REJA — kod yozilmagan, tasdiq kutilmoqda**
@@ -222,7 +222,7 @@ paytida** ularning API'sidan topiladi.
 | Oqibat | Yumshatish |
 |---|---|
 | **Ularning API'si o'lsa qabul TO'XTAYDI** — zaxira yo'l yo'q | §5.2 dagi qat'iy xato tasnifi + circuit breaker: operator aniq xabar ko'radi va **bo'sh buyurtma yaratilmaydi**. Kontraktda `parcels/lookup` uchun SLA talab qilinadi |
-| **Yo'qolgan posilkani aniqlab bo'lmaydi** — «45 tadan 43 keldi» tekshiruvi yo'q | Solishtiruv CRON ularning `updated_since` ro'yxatini davriy oladi va bizda yo'q, lekin ularda «BeePost'ga berilgan» deb turgan posilkalarni panelda ko'rsatadi |
+| **Yo'qolgan posilkani aniqlab bo'lmaydi** — «45 tadan 43 keldi» tekshiruvi yo'q | Solishtiruv CRON ularning `updated_since` ro'yxatini davriy oladi va bizda yo'q, lekin ularda «Rizoga berilgan» deb turgan posilkalarni panelda ko'rsatadi |
 | Ular API'si sekin bo'lsa skan sekinlashadi | Timeout 15s, p95 < 800ms talabi kontraktda |
 
 ⚠️ Kelajakda kerak bo'lsa manifest **qo'shimcha** sifatida ulanadi — `marketplace_parcel`
@@ -376,7 +376,7 @@ chunki kontraktda rollback majburiy va rad etish kamdan-kam holat bo'ladi.
 
 ### 7.1 Ikki bosqichli tarif — farq chiqadimi? **YO'Q**
 
-Kelishuv: BeePost ↔ Marketplace = **50 000 markazga, 70 000 uygacha**.
+Kelishuv: Rizo ↔ Marketplace = **50 000 markazga, 70 000 uygacha**.
 Marketplace o'z sotuvchilariga **xohlagan narxini** qo'yadi (masalan 65 000 / 90 000).
 
 Savol: shunda ikki kassa farq qilib qolmaydimi?
@@ -387,7 +387,7 @@ Savol: shunda ikki kassa farq qilib qolmaydimi?
    MIJOZ
      │  COD = 300 000
      ▼
-  BEEPOST  ──── bizning daftar ────▶  bizning tarif 50 000 yechiladi
+  RIZO  ──── bizning daftar ────▶  bizning tarif 50 000 yechiladi
      │                                 biz marketplace'ga 250 000 qarzdormiz
      ▼
  MARKETPLACE ── ularning daftari ──▶  o'z tarifi 65 000 yechiladi
@@ -400,7 +400,7 @@ Savol: shunda ikki kassa farq qilib qolmaydimi?
 
 | Kim | Formula | Natija |
 |---|---|---|
-| **Bizning daftar** (BeePost ↔ Marketplace) | `COD − beepost_fee − extra_cost` | 300 000 − 50 000 = **250 000** |
+| **Bizning daftar** (Rizo ↔ Marketplace) | `COD − beepost_fee − extra_cost` | 300 000 − 50 000 = **250 000** |
 | **Ularning daftari** (Marketplace ↔ Sotuvchi) | `COD − ularning tarifi − ...` | 300 000 − 65 000 = **235 000** |
 | **Marja** | `ularning tarifi − bizning tarif` | **15 000** — ularniki, biz bilmaymiz |
 
@@ -636,7 +636,7 @@ Komissiya kodga, kontraktga va daftarga **umuman kirmaydi**.
 | `beepost_fee` hodisada | **50 000** — kelishilgan to'liq tarif |
 | `gross_delivery_fee` / `partner_commission` maydonlari | ⛔ **YO'Q** — kontraktdan olib tashlandi |
 | `marketplace_tariff`ga qo'shimcha ustun | ⛔ **kerak emas** |
-| Komissiya to'lovi | BeePost va marketplace o'rtasida **alohida kelishiladi va to'lanadi** |
+| Komissiya to'lovi | Rizo va marketplace o'rtasida **alohida kelishiladi va to'lanadi** |
 
 **Arxitekturaga ta'siri: YO'Q.** Bu variant sof tarif (40k/60k) variantidan ham
 **soddaroq** — bitta ustun va ikkita hodisa maydoni kam.
@@ -779,11 +779,11 @@ Qaror (2026-09-15): **marketplace bizning tizimga hech narsa yoza olmaydi.**
 |---|---|---|
 | Posilka yaratish | **Marketplace** | O'z tizimida |
 | Qabuldan OLDIN bekor qilish (`VOIDED`) | **Marketplace** | O'z tizimida. Biz skan paytida `lookup` orqali ko'ramiz va **qabul qilmaymiz** |
-| **Qabul qilish** | **BeePost** | Faqat o'qiydi |
-| Jo'natish · yetkazish · **bekor** · rollback · ortiqcha xarajat | **BeePost** | **Hech narsa** — telefon/Telegram orqali so'raydi, operator hal qiladi |
-| Mijoz ma'lumotini tuzatish | **BeePost operatori** | Biz bilan bog'lanadi |
+| **Qabul qilish** | **Rizo** | Faqat o'qiydi |
+| Jo'natish · yetkazish · **bekor** · rollback · ortiqcha xarajat | **Rizo** | **Hech narsa** — telefon/Telegram orqali so'raydi, operator hal qiladi |
+| Mijoz ma'lumotini tuzatish | **Rizo operatori** | Biz bilan bog'lanadi |
 | Sotuvchi reestri | **Marketplace** | Biz `GET /sellers` bilan tortib olamiz |
-| **Pul / kassa** | **BeePost** | `GET /ledger` bilan **o'qiydi**, nomuvofiqlikni aytadi |
+| **Pul / kassa** | **Rizo** | `GET /ledger` bilan **o'qiydi**, nomuvofiqlikni aytadi |
 
 **Kodga tushishi:**
 
@@ -1269,7 +1269,7 @@ hodisasida va kunlik `ledger.snapshot` da. Kontrakt §7.8 yangilandi —
 | **Manifest** (qop ro'yxati) | Qaror: qurilmaydi. Oqibatlari §5.1 da yozilgan va qabul qilingan |
 | **Hudud darvozasi** | Qaror: butun O'zbekiston. Xizmat ko'rsatilmaydigan tumanga posilka tushishi xavfi qabul qilingan |
 | **Yo'qolgan/buzilgan posilka mexanizmi** | Qaror: tizimga aralashtirilmaydi. Yo bekor deb topshiriladi, yo alohida kelishiladi. Qoplash puli bo'lsa — umumiy `adjustment` yo'lidan o'tadi va daftarda ko'rinadi |
-| **Qabuldan keyin marketplace bekor qilishi** | Qaror: faqat BeePost. `cancel_request` qurilmaydi |
+| **Qabuldan keyin marketplace bekor qilishi** | Qaror: faqat Rizo. `cancel_request` qurilmaydi |
 
 ---
 
@@ -1283,7 +1283,7 @@ hodisasida va kunlik `ledger.snapshot` da. Kontrakt §7.8 yangilandi —
 | # | Shart | QAROR | Kodga ta'siri |
 |---|---|---|---|
 | **P1** | Har-sotuvchi pul modeli | **Bitta market + yordamchi daftar** | `marketplace_ledger_entry`; invariant `SUM(daftar) == cash_box.balance` |
-| **P2** | BeePost haqqi | **Har buyurtmada kelishilgan tarif** (50k markaz / 70k uy), barcha sotuvchiga bir xil | Mavjud `market_tariff` kodi; **qabulda muzlatiladi** |
+| **P2** | Rizo haqqi | **Har buyurtmada kelishilgan tarif** (50k markaz / 70k uy), barcha sotuvchiga bir xil | Mavjud `market_tariff` kodi; **qabulda muzlatiladi** |
 | **P3** | Ikki bosqichli tarif farq beradimi | **YO'Q** — ikki daraja, ikki daftar; farq = ularning marjasi | `payable_to_seller` olib tashlandi → **`net_to_marketplace`** |
 | **P4** | Bekorda yetkazish haqqi | **OLINMAYDI** | ✅ hozirgi kod o'zgarmaydi |
 | **P5** | Bekorda ortiqcha xarajat | **Hisobga olinadi** (kuryer mijoz yonigacha borib rad javobini olsa) | ✅ hozirgi kod; chegara = kuryer tarifi |
@@ -1293,7 +1293,7 @@ hodisasida va kunlik `ledger.snapshot` da. Kontrakt §7.8 yangilandi —
 | **P9** | Hisob-kitob davri | **Qo'lda + panel eslatmasi** | `marketplace_settlement` + davr sozlamasi + «muddat o'tdi» kartasi |
 | **P10** | Yo'qolgan/buzilgan posilka | **Tizimga KIRITILMAYDI** — yo bekor deb topshiriladi, yo alohida kelishiladi | Qoplash puli bo'lsa umumiy `adjustment` yo'lidan o'tadi va daftarda ko'rinadi |
 | **P11** | Kassa sinxroni chuqurligi | **L2+ gibrid** — pul posilka hodisalari ichida; **push funneli qurilmaydi** | R3 xavfi yo'qoldi, −2 kun |
-| **P12** | **Hamkorlik komissiyasi** (kelishilgan tarifdan bir qism marketplace'ga) | **Tizimdan TASHQARIDA** — tarif **to'liq 50k / 70k** deb belgilanadi, komissiya BeePost va marketplace o'rtasida **alohida to'lanadi** | Arxitekturaga ta'sir **yo'q** va qo'shimcha kod **kerak emas** (§7.11). Yagona shart: davriy to'lov kassaga **xarajat** sifatida kiritilsin |
+| **P12** | **Hamkorlik komissiyasi** (kelishilgan tarifdan bir qism marketplace'ga) | **Tizimdan TASHQARIDA** — tarif **to'liq 50k / 70k** deb belgilanadi, komissiya Rizo va marketplace o'rtasida **alohida to'lanadi** | Arxitekturaga ta'sir **yo'q** va qo'shimcha kod **kerak emas** (§7.11). Yagona shart: davriy to'lov kassaga **xarajat** sifatida kiritilsin |
 
 ### Operatsion shartlar
 
@@ -1301,7 +1301,7 @@ hodisasida va kunlik `ledger.snapshot` da. Kontrakt §7.8 yangilandi —
 |---|---|---|---|
 | **O1** | Ko'p qutili posilka | **HA — boshidan** | `parcel_id` ≠ `order_id`; pul faqat bir marta; barcha quti skanerlanmaguncha qabul tugallanmaydi |
 | **O2** | Qisman sotuv | **Bitta o'zgartirilgan buyurtma** | `parcel.partly_delivered` + delta; `items[]` kontraktda MUST |
-| **O3** | Qabuldan keyin bekor qilish | **Faqat BeePost** | `cancel_request` **qurilmaydi** |
+| **O3** | Qabuldan keyin bekor qilish | **Faqat Rizo** | `cancel_request` **qurilmaydi** |
 | **O4** | Manifest | **QURILMAYDI** | −1 kun; oqibatlari §5.1 da qabul qilingan |
 | **O5** | Kiruvchi kanal (webhook) | **YO'Q — faqat o'qish API** | Butun HMAC/raw-body/`webhook_log` qatlami **qurilmaydi**; −2/3 kun |
 | **O6** | Yorliq | **Ularning QR'i butun zanjirda** | `qr_code_token` = ularning tokeni (normalizatsiya bilan) |

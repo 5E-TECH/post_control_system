@@ -64,7 +64,7 @@ export class ElchiShipmentService {
    *
    * ⚠️ NEGA KERAK (E2E integratsiya P0). `dispatchOrdersToElchi` fire-and-forget:
    * Elchi 502 qaytarsa yoki tarmoq uzilsa, posilka `elchi_shipment_id IS NULL`
-   * bilan qoladi va HECH KIM qayta urinmaydi — buyurtma BeePostda "yo'lda",
+   * bilan qoladi va HECH KIM qayta urinmaydi — buyurtma Rizoda "yo'lda",
    * Elchida umuman yo'q, hech qaysi tizim yetkazmaydi. reconcile ham yordam
    * bermaydi: u `elchi_shipment_id IS NOT NULL` shartiga tayanadi, ya'ni
    * umuman yaratilmagan posilkani KO'RMAYDI. LDG'da aynan shu maqsadda
@@ -350,7 +350,7 @@ export class ElchiShipmentService {
    *      chaqiruv yangi posilka ochmaydi, mavjudini qaytaradi.
    *
    * Muvaffaqiyatda `order.control_owner = 'elchi'` qo'yiladi — shundan keyin
-   * BeePost UI'dan sotish/bekor BLOKLANADI (pul ikki daftarda paydo
+   * Rizo UI'dan sotish/bekor BLOKLANADI (pul ikki daftarda paydo
    * bo'lishining oldini oladi).
    */
   /**
@@ -608,7 +608,7 @@ export class ElchiShipmentService {
       shipment.send_attempts = (shipment.send_attempts ?? 0) + 1;
       await this.shipmentRepo.save(shipment);
 
-      // BOSHQARUV EGASI — shundan keyin BeePostda sotish/bekor bloklanadi.
+      // BOSHQARUV EGASI — shundan keyin Rizoda sotish/bekor bloklanadi.
       await this.orderRepo.update(
         { id: order.id },
         { control_owner: ELCHI_PROVIDER },
@@ -649,7 +649,7 @@ export class ElchiShipmentService {
    * ZAXIRA YO'LI — buyurtma boshqaruvini Elchi'dan qaytarib olish.
    *
    * Qachon kerak: integratsiya buzildi, Elchi posilkani qaytardi, yoki
-   * operator buyurtmani BeePostda o'zi yakunlashi kerak.
+   * operator buyurtmani Rizoda o'zi yakunlashi kerak.
    *
    * TARTIB MUHIM: avval Elchi tomonidagi posilka BEKOR qilinadi, keyin
    * `control_owner` bo'shatiladi. Aks holda ikki tomon bir vaqtda faol bo'lib
@@ -676,7 +676,7 @@ export class ElchiShipmentService {
       return {
         reclaimed: true,
         elchi_cancelled: false,
-        note: 'Buyurtma allaqachon BeePost nazoratida',
+        note: 'Buyurtma allaqachon Rizo nazoratida',
       };
     }
 

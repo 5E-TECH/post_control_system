@@ -1500,7 +1500,7 @@ const MailDetail = () => {
                     Elchi'ga yetmagan buyurtmalar
                   </div>
                   <p className="m-0 text-xs leading-normal text-bp-bad">
-                    Ular BeePostda qoladi — Elchi ularni ko'rmaydi. Sababi
+                    Ular Rizoda qoladi — Elchi ularni ko'rmaydi. Sababi
                     tuzatilgach qayta jo'nating.
                   </p>
                   <ul className="flex max-h-40 flex-col gap-2 overflow-y-auto">

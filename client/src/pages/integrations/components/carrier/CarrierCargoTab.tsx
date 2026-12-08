@@ -282,7 +282,7 @@ const CarrierPanel = () => {
 };
 
 /**
- * CARRIER API — tashqi yetkazuvchi kompaniya BeePost'da bitta kuryer
+ * CARRIER API — tashqi yetkazuvchi kompaniya Rizoda bitta kuryer
  * bo'lib ishlaydi va `/api/v1/carrier/*` ga `X-Api-Key` bilan kiradi.
  * 4 bo'lim: Akkauntlar · Sozlamalar · Kalit · Faollik.
  *

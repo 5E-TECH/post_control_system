@@ -178,7 +178,7 @@ export class LdgAdminService {
         active: LDG_DISPATCHABLE_STATUSES,
       })
       .getCount();
-    // LDG ↔ Beepost status to'qnashishi (real biznes muammosi).
+    // LDG ↔ Rizo status to'qnashishi (real biznes muammosi).
     // `> 0` sharti MAJBURIY: eski yozuvlarda transformer tuzog'i tufayli
     // mismatch_at=0 (null o'rniga) saqlangan bo'lishi mumkin — 0 haqiqiy mismatch
     // emas (Date.now() hech qachon 0 bermaydi). Bu shart ularni chetlab o'tadi.

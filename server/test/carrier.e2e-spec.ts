@@ -607,7 +607,7 @@ describe('1. Autentifikatsiya', () => {
     expectCarrierError(denied, 403);
     expect(denied.body.message).toContain('198.51.100.9');
 
-    // CF-Connecting-IP ISHONILMAYDI (BeePost oldida Cloudflare yo'q).
+    // CF-Connecting-IP ISHONILMAYDI (Rizo oldida Cloudflare yo'q).
     const spoof = await ping().set('CF-Connecting-IP', '203.0.113.7');
     expectCarrierError(spoof, 403);
 
@@ -2058,7 +2058,7 @@ describe("13. parallel so'rovlar", () => {
 
   /**
    * sold va partly_sold bir vaqtda (turli kalit): yutqazgan 200 OLMASLIGI
-   * kerak — aks holda kompaniya qisman summani yig'ib, BeePost to'liq
+   * kerak — aks holda kompaniya qisman summani yig'ib, Rizo to'liq
    * sotuv yozgan (yoki aksincha) bo'lardi.
    */
   it("parallel sold va partly_sold — faqat bittasi 200, pul g'olibniki", async () => {

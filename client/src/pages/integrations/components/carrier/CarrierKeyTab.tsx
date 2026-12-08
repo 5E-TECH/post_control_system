@@ -144,7 +144,7 @@ const DeveloperCard = () => {
           <b className="font-semibold text-bp-text">API manzili</b>,{" "}
           <b className="font-semibold text-bp-text">kalit</b> (
           <Code>elc_</Code> → <Code>bpc_</Code>) va{" "}
-          <b className="font-semibold text-bp-text">BeePost profili</b>{" "}
+          <b className="font-semibold text-bp-text">Rizo profili</b>{" "}
           (CARRIER_API.md, Ilova A).
         </p>
         <dl className="m-0 overflow-hidden rounded-bp-in border border-bp-border">
@@ -218,7 +218,7 @@ export const CarrierKeyTab = ({ account, rotatePending, onRotate }: Props) => {
           // to'xtatilgan akkaunt kompaniyaga boshqa 403 xabarini beradi.
           description={`Server ikkalasini rad etadi: «${BLOCK_REASON}». ${
             account.is_active
-              ? "Hozir kompaniyaning barcha so'rovlari 403 «Bog'langan kuryer faol emas — BeePost operatoriga murojaat qiling» oladi."
+              ? "Hozir kompaniyaning barcha so'rovlari 403 «Bog'langan kuryer faol emas — Rizo operatoriga murojaat qiling» oladi."
               : "Akkaunt to'xtatilgan — kompaniyaning barcha so'rovlari 403 «Carrier akkaunt faol emas» oladi."
           }`}
         />

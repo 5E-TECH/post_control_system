@@ -19,7 +19,7 @@ const view = (over: Partial<TelegramBotView>): TelegramBotView => ({
   status: "running",
   username: "beepost_test_bot",
   bot_id: 7000000001,
-  first_name: "Beepost",
+  first_name: "Rizo",
   started_at: 1_764_000_000_000,
   error_kind: null,
   error_status: null,

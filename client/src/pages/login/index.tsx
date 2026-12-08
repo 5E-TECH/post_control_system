@@ -71,7 +71,7 @@ const Postmark = ({ className }: { className: string }) => {
               style={{ letterSpacing: "0.02em" }}
             >
               <textPath href="#login-pm-ring" textLength={2 * Math.PI * PM_TEXT_R - 8} lengthAdjust="spacing">
-                BEEPOST · BEEPOST · BEEPOST · BEEPOST ·
+                RIZO · RIZO · RIZO · RIZO · RIZO · RIZO ·
               </textPath>
             </text>
             <path
@@ -98,7 +98,7 @@ const Postmark = ({ className }: { className: string }) => {
             >
               UZ
             </text>
-            {/* Beepost qutisi — logodagi belgi, muhr ichida. */}
+            {/* Rizo qutisi — logodagi belgi, muhr ichida. */}
             <path
               transform={`translate(${PM_C} 108) scale(2) translate(-16 -16)`}
               d="M9.5 12.2 16 8.5l6.5 3.7v7.6L16 23.5l-6.5-3.7z M9.5 12.2 16 16l6.5-3.8 M16 16v7.5"
@@ -237,7 +237,7 @@ const Login: FC = () => {
 
         <div className="relative flex items-center gap-2.5 px-1 md:gap-3 md:px-0 lg:self-start">
           <img src={logo} alt="" className="size-9 shrink-0 md:size-10 lg:size-11" />
-          <strong className="text-[22px] font-extrabold tracking-[-0.01em] md:text-2xl lg:text-[26px]">Beepost</strong>
+          <strong className="text-[22px] font-extrabold tracking-[-0.01em] md:text-2xl lg:text-[26px]">Rizo</strong>
         </div>
 
         <div

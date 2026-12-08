@@ -1,4 +1,4 @@
-# 08 — BeePost posilkalarini SKANER bilan qabul qilish
+# 08 — Rizo posilkalarini SKANER bilan qabul qilish
 
 > Holat: **REJA — 3 qaror qabul qilingan, ishga ruxsat KUTILMOQDA.** Kod yozilmagan.
 > Sana: 2026-09-12. Tayanch: 05-elchi.md, 07-pilot.md.
@@ -7,7 +7,7 @@
 
 ## 1. Muammo
 
-Hozir BeePost'dan Elchi kuryerga buyurtma jo'natilsa, u **darhol** Elchi
+Hozir Rizodan Elchi kuryerga buyurtma jo'natilsa, u **darhol** Elchi
 tizimida paydo bo'ladi:
 
 ```
@@ -22,7 +22,7 @@ PCS "Elchi kuryerga jo'nat"
 ```
 
 Bu shunchaki UI bezovtaligi emas. **Javobgarlik (custody) buzilgan:**
-posilka hali BeePost omborida turganda, Elchi xodimi uni skanerlamasdan
+posilka hali Rizo omborida turganda, Elchi xodimi uni skanerlamasdan
 "qabul qildim" deb belgilay oladi. Ya'ni Elchi **qo'lida bo'lmagan**
 posilka uchun javobgarlikni oladi. Yo'qolsa — kim aybdor, aniqlanmaydi.
 
@@ -40,7 +40,7 @@ PCS jo'natadi
               └─ Faqat "Kutilayotgan posilkalar"da ko'rinadi (ma'lumot uchun)
    │
    ▼
-Operator → Skanerlash sahifasi → BeePost tanlaydi → chekni skanerlaydi
+Operator → Skanerlash sahifasi → Rizo tanlaydi → chekni skanerlaydi
    │
    └─ HAR SKAN DARHOL:
         CREATED → RECEIVED
@@ -75,7 +75,7 @@ bilan birga aniqlanadi, ustiga aniq belgi qo'yiladi.
 
 ## 4. ⚠️ TOKEN MUAMMOSI — bu topilmasa butun ish behuda ketardi
 
-Operator **BeePost chekini** skanerlaydi. O'sha chekdagi QR qiymati —
+Operator **Rizo chekini** skanerlaydi. O'sha chekdagi QR qiymati —
 **PCS'ning** `qr_code_token`i (`order-details/index.tsx:519` → `value={token}`).
 
 Elchi esa `order.create`da **o'zining** tokenini yaratadi
@@ -83,7 +83,7 @@ Elchi esa `order.create`da **o'zining** tokenini yaratadi
 Hozirgi "Kiruvchi posilkalar" sahifasi esa aynan Elchi tokeni bilan
 solishtiradi (`incoming-orders/index.tsx:99` → `order.qr_code_token`).
 
-> **Xulosa:** hozirgi sahifada BeePost chekini skanerlash **hech qachon
+> **Xulosa:** hozirgi sahifada Rizo chekini skanerlash **hech qachon
 > mos kelmaydi.** U sahifa Elchi'ning o'z tokeniga qarab yozilgan va
 > haqiqiy posilka bilan ishlay olmaydi.
 
@@ -193,7 +193,7 @@ ochilib ketardi. Pochtadan chiqarish ham shu amalda bajariladi
 
 | # | Xavf | Nima qilamiz |
 |---|------|--------------|
-| 1 | **Yo'ldagi posilkalar.** Deploy vaqtida Elchi'da allaqachon NEW holatda, Elchi tokeni bilan turgan posilkalar bor. Ularning yorlig'i BeePost tokeni — mos kelmaydi | ✅ **QAROR: backfill.** Migratsiya `partner_shipment_ref` join bilan topadi va PCS tokenini yozadi → bitta oqim, ikkilanish yo'q. ⚠️ PCS tokenini migratsiya BILMAYDI (boshqa bazada) — shu bois backfill PCS'dan boshlanadi: PCS har bir yo'ldagi posilka uchun `label_token`ni qayta yuboradi (idempotent yo'l token yangilaydi) |
+| 1 | **Yo'ldagi posilkalar.** Deploy vaqtida Elchi'da allaqachon NEW holatda, Elchi tokeni bilan turgan posilkalar bor. Ularning yorlig'i Rizo tokeni — mos kelmaydi | ✅ **QAROR: backfill.** Migratsiya `partner_shipment_ref` join bilan topadi va PCS tokenini yozadi → bitta oqim, ikkilanish yo'q. ⚠️ PCS tokenini migratsiya BILMAYDI (boshqa bazada) — shu bois backfill PCS'dan boshlanadi: PCS har bir yo'ldagi posilka uchun `label_token`ni qayta yuboradi (idempotent yo'l token yangilaydi) |
 | 2 | **Noyoblik migratsiyasi yiqilishi mumkin** — mavjud `qr_code_token` dublikatlari bo'lsa (masalan `CANCEL-${Date.now()}` bir ms ichida ikki marta) | Haqiqiy ma'lumotda **oldindan** sanash; dublikat bo'lsa avval tozalash |
 | 3 | **`whitelist: true` `label_token`ni jimgina o'chiradi** — DTO'ga yozilmasa. Natija: skan hech qachon mos kelmaydi va xato **skaner buzuq** kabi ko'rinadi | DTO + shu maydon uchun alohida test (bu tuzoqqa avval tushganmiz) |
 | 4 | `POST /partner/shipments` `(partner, external_order_id)` bo'yicha idempotent — qayta jo'natishda **eski yozuv** qaytadi | Idempotent yo'lda token yangilanishini alohida ishlash |
@@ -208,7 +208,7 @@ ochilib ketardi. Pochtadan chiqarish ham shu amalda bajariladi
   qabul oqimi **o'zgarmaydi**.
 - Ulanishlar, xavfsizlik, webhook, imzo, IP ro'yxati — **tegilmaydi**
   (siz shunday aytdingiz).
-- Har hamkor uchun sozlama: `require_scan_on_arrival` (BeePost = true).
+- Har hamkor uchun sozlama: `require_scan_on_arrival` (Rizo = true).
   Keyinchalik skan talab qilmaydigan hamkor kerak bo'lsa, migratsiya
   qayta yozilmasin.
 

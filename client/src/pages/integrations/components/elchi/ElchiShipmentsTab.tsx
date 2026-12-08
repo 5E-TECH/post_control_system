@@ -73,7 +73,7 @@ export const ElchiShipmentsTab = () => {
    * Boshqaruvni qaytarib olish — ZAXIRA yo'li.
    *
    * Tasdiq oynasi ataylab: bu amal Elchi'dagi posilkani BEKOR qiladi va
-   * buyurtmani BeePostga qaytaradi. Tasodifan bosilsa jonli yetkazish
+   * buyurtmani Rizoga qaytaradi. Tasodifan bosilsa jonli yetkazish
    * to'xtardi.
    */
   const handleReclaim = (row: ElchiShipmentRow) => {
@@ -100,7 +100,7 @@ export const ElchiShipmentsTab = () => {
       onOk: () =>
         act(
           () => reclaimControl.mutateAsync({ orderId: row.order_id }),
-          "Boshqaruv BeePostga qaytarildi",
+          "Boshqaruv Rizoga qaytarildi",
         ),
     });
   };
@@ -231,7 +231,7 @@ export const ElchiShipmentsTab = () => {
                     <Pill tone="neutral">navbatda</Pill>
                   )}
                   {r.control_owner === "elchi" && (
-                    <Tooltip title="Buyurtma Elchi boshqaruvida — BeePostda sotish/bekor bloklangan">
+                    <Tooltip title="Buyurtma Elchi boshqaruvida — Rizoda sotish/bekor bloklangan">
                       <span className="inline-flex">
                         <Pill tone="violet">boshqaruv: Elchi</Pill>
                       </span>
@@ -345,7 +345,7 @@ export const ElchiShipmentsTab = () => {
                     </Tooltip>
                   )}
                   {r.control_owner === "elchi" && (
-                    <Tooltip title="Boshqaruvni BeePostga qaytarib olish">
+                    <Tooltip title="Boshqaruvni Rizoga qaytarib olish">
                       <Button
                         size="small"
                         danger

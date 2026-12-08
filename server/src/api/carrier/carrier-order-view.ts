@@ -7,14 +7,14 @@ import { Replacement_state } from 'src/common/enums';
  * bor: tariflar (`market_tariff`, `courier_tariff`), market hisob-kitobi
  * (`market_net`, `to_be_paid`), operator, `control_owner`, Telegram xabar
  * id'lari va h.k. Ular (a) tashqi kompaniyaga tegishli emas — masalan
- * market tarifi BeePost marjasini ochib beradi — va (b) ichki refaktorda
+ * market tarifi Rizo marjasini ochib beradi — va (b) ichki refaktorda
  * o'zgaradi, tashqi integratsiya esa barqaror kontraktga muhtoj. Shu sababli
  * bu yerda ANIQ ro'yxat (allowlist): yangi ichki maydon o'z-o'zidan
  * tashqariga chiqmaydi.
  *
  * Maydonlar Elchi `apps/api-gateway/src/carrier-order-view.ts`
  * (`CarrierOrderView`) bilan AYNAN bir xil — kompaniya ikkala tizimga bitta
- * kod yozadi. BeePost farqlari (`CARRIER_API.md`, "BeePost profili"):
+ * kod yozadi. Rizo farqlari (`CARRIER_API.md`, "Rizo profili"):
  *   - id'lar UUID;
  *   - oldindan onlayn to'lov yo'q → `paid_online_amount` doim 0,
  *     `cod_amount = total_price`;
@@ -31,7 +31,7 @@ export type CarrierOrderView = {
   status: string;
   /** Buyurtma summasi (so'm). */
   total_price: number;
-  /** Oldindan onlayn to'langan qism — BeePost'da doim 0. */
+  /** Oldindan onlayn to'langan qism — Rizoda doim 0. */
   paid_online_amount: number;
   /** Mijozdan naqd olinadigan summa = total_price − paid_online_amount. */
   cod_amount: number;
@@ -61,7 +61,7 @@ export type CarrierOrderView = {
   created_at: string | null;
 };
 
-/** Viloyat/tuman: BeePost id va rasmiy SOATO kodi (`sato_code` ustuni). */
+/** Viloyat/tuman: Rizo id va rasmiy SOATO kodi (`sato_code` ustuni). */
 export type CarrierGeoRef = { id: string; soato_code: string | null };
 
 export type CarrierReplacement = {
@@ -203,7 +203,7 @@ const replacementOf = (
 export function toCarrierOrderView(
   order: CarrierOrderSource,
 ): CarrierOrderView {
-  // ⚠️ BeePost'da oldindan onlayn to'lov tushunchasi yo'q: kuryer yig'adigan
+  // ⚠️ Rizoda oldindan onlayn to'lov tushunchasi yo'q: kuryer yig'adigan
   // naqd = buyurtma summasi (marketplace intake ham shu ma'noda yozadi).
   const total = num(order.total_price);
   const customer =

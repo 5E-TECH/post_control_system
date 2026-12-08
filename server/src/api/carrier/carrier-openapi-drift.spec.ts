@@ -73,7 +73,7 @@ describe('docs/carrier-openapi.json — koddan ajralmagan', () => {
 
   it('statik server — CARRIER_API.md dagi baza manzili', () => {
     expect(committed.servers).toEqual([
-      { url: 'https://<beepost-domain>/api/v1' },
+      { url: 'https://<rizo-domain>/api/v1' },
     ]);
   });
 });

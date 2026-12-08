@@ -21,7 +21,7 @@ import { CarrierIpThrottlerGuard } from './guards/carrier-ip-throttler.guard';
 import { CarrierThrottlerGuard } from './guards/carrier-throttler.guard';
 
 /**
- * CARRIER API — tashqi yetkazuvchi kompaniya BeePost'ga Elchi bilan BIR XIL
+ * CARRIER API — tashqi yetkazuvchi kompaniya Rizoga Elchi bilan BIR XIL
  * kontrakt orqali ulanadi (`/api/v1/carrier/*`, `X-Api-Key`).
  *
  * Arxitektura: kompaniya = bitta kuryer user. Har so'rov o'sha kuryer

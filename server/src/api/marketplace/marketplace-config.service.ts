@@ -711,7 +711,7 @@ export class MarketplaceConfigService {
       sent_at: Date.now(),
       integration: integration.slug,
       actor: { type: 'system' },
-      note: "BeePost sozlash ekranidan yuborilgan imzo sinovi",
+      note: "Rizo sozlash ekranidan yuborilgan imzo sinovi",
     };
 
     try {

@@ -59,7 +59,7 @@ export function assertMarketplaceTariffNotOverridden(
  * `where_deliver` o'zgaryaptimi — va bu tarifni o'zgartiradimi.
  *
  * ⚠️ Bu BLOKLANMAYDI: mijoz «uyga olib keling» deyishi normal operatsion
- * holat. Lekin u BeePost haqqini 50 000 dan 70 000 ga ko'taradi, ya'ni
+ * holat. Lekin u Rizo haqqini 50 000 dan 70 000 ga ko'taradi, ya'ni
  * marketplace darhol xabardor bo'lishi kerak (`parcel.fee_changed`).
  * Aks holda ular eski tarif bo'yicha hisoblab, daftar ajralardi.
  */

@@ -6,7 +6,7 @@ import { bigintTransformer } from 'src/common/database/bigint.transformer';
 /**
  * TASHQI YETKAZUVCHI (CARRIER) AKKAUNTI — bitta kompaniya = bitta qator.
  *
- * Tashqi yetkazuvchi BeePost'da BITTA kuryer user sifatida ishlaydi:
+ * Tashqi yetkazuvchi Rizoda BITTA kuryer user sifatida ishlaydi:
  * `X-Api-Key` shu kuryerga bog'langan va har bir `/api/v1/carrier/*` so'rovi
  * o'sha kuryer nomidan mavjud kuryer amallariga (`sellOrder`, `partlySold`,
  * `cancelOrder`, `rollbackOrderToWaiting`, `createCanceledPost`) yo'naltiriladi.
@@ -75,7 +75,7 @@ export class CarrierAccountEntity extends BaseEntity {
    * YASHIRIN SOZLAMA — kompaniya yuborgan `status: "rollback"` qabul
    * qilinadimi. SUKUT `false` (yangi akkaunt ham, migratsiyadan keyingi
    * eski qatorlar ham): yangi kompaniyaga ishonch hosil bo'lguncha xato
-   * natijani BeePost operatori tuzatadi. O'chiq bo'lsa `rollback` noma'lum
+   * natijani Rizo operatori tuzatadi. O'chiq bo'lsa `rollback` noma'lum
    * status qiymati kabi 400 oladi (`CarrierRollbackGateInterceptor`).
    *
    * ⚠️ Kompaniyaga ko'rinadigan hech qayerda (Swagger, `CARRIER_API.md`,

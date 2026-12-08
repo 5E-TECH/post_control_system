@@ -20,7 +20,7 @@ import { toCarrierCashboxView } from './carrier-cashbox-view';
  * qo'shilib hujjatga yozilmasa (yoki hujjatda bor-u kodda yo'q bo'lsa) —
  * bu test yiqiladi. Jadvallar Elchi hujjati bilan bir xil tuzilgan, shu
  * sabab test o'zgarishsiz ko'chdi (faqat fayl yo'li va kassa ko'rinishining
- * kirish shakli BeePost'niki).
+ * kirish shakli Rizoniki).
  */
 const SWAGGER_PROPS = 'swagger/apiModelPropertiesArray';
 

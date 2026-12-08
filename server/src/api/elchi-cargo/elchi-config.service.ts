@@ -204,7 +204,7 @@ export class ElchiConfigService {
    *   - `elchi_config.elchi_courier_user_id` ga yoziladi.
    *
    * ⚠️ TARIF — bu kuryerning `tariff_home`/`tariff_center` qiymati biz Elchi'ga
-   * to'laydigan yetkazish haqi. U Elchi tomonidagi "BeePost" market tarifiga
+   * to'laydigan yetkazish haqi. U Elchi tomonidagi "Rizo" market tarifiga
    * TENG bo'lishi shart, aks holda ikki daftar ajraladi (M4). Tarif oddiy
    * foydalanuvchi tahrirlash oqimidan belgilanadi.
    *
@@ -295,7 +295,7 @@ export class ElchiConfigService {
    *
    * "Elchi yetkazish haqi" bitta narsa, lekin IKKI joyda yozilgan:
    *   1. bizda — "Elchi" virtual kuryerining tarifi (biz Elchi'ga to'laymiz);
-   *   2. Elchi'da — "BeePost" market akkauntining tarifi (Elchi bizdan oladi).
+   *   2. Elchi'da — "Rizo" market akkauntining tarifi (Elchi bizdan oladi).
    *
    * Ular teng bo'lmasa HECH QANDAY XATO CHIQMAYDI — ikki tizim ham "to'g'ri"
    * ishlaydi, shunchaki boshqa raqam bilan. Farq har buyurtmada jimgina
@@ -755,7 +755,7 @@ export class ElchiConfigService {
   }
 
   /**
-   * ELCHI'DA "BeePost" MARKET AKKAUNTINI OCHISH.
+   * ELCHI'DA "Rizo" MARKET AKKAUNTINI OCHISH.
    *
    * ⚠️ TARIF KURYERDAN OLINADI, qo'lda kiritilmaydi. Sabab (M4): PCS'dagi
    * vakil-kuryer tarifi va Elchi'dagi market tarifi TENG bo'lishi shart —
@@ -812,7 +812,7 @@ export class ElchiConfigService {
       // Barqaror kalit: sozlama qatorining o'zi. Takroriy chaqiruv yangi
       // market ochmaydi.
       external_seller_id: config.id,
-      name: 'BeePost',
+      name: 'Rizo',
       phone: courier.phone_number,
       tariff_home: tariffHome,
       tariff_center: tariffCenter,
@@ -837,7 +837,7 @@ export class ElchiConfigService {
         tariff_home: tariffHome,
         tariff_center: tariffCenter,
       },
-      description: "Elchi'da BeePost market akkaunti ochildi",
+      description: "Elchi'da Rizo market akkaunti ochildi",
       user,
     });
 
@@ -923,7 +923,7 @@ export class ElchiConfigService {
   /**
    * DARVOZA — BUTUN VILOYAT uchun.
    *
-   * Elchi BeePost uchun "super kuryer": operator butun viloyat pochtasini
+   * Elchi Rizo uchun "super kuryer": operator butun viloyat pochtasini
    * jo'nata olishi kerak, tumanlarni bittalab yoqib chiqmasdan.
    *
    * Bu yerda viloyatning O'Z `is_enabled` ustuni ATAYLAB yaratilmadi. Aks

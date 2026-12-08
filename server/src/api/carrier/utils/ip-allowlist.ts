@@ -19,7 +19,7 @@ import { isIP } from 'node:net';
  * ── NEGA SO'ROVDA HAM KANONIKLASHTIRILADI (Elchi'dan farq) ───────────────
  *
  * Elchi mijoz IP'sini Cloudflare'ning `CF-Connecting-IP` sarlavhasidan oladi
- * (u allaqachon kanonik). BeePost'da Cloudflare yo'q — IP `req.ip` dan
+ * (u allaqachon kanonik). Rizoda Cloudflare yo'q — IP `req.ip` dan
  * olinadi (`trust proxy 'loopback'` + nginx `X-Forwarded-For`), u esa
  * nginx yozgan shaklda keladi. Shuning uchun IPv6 mijoz manzili ham qoidalar
  * bilan bir xil kanonik shaklga keltirilib solishtiriladi.

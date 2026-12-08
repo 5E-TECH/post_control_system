@@ -205,7 +205,7 @@ describe('CarrierApiKeyGuard', () => {
   });
 
   it('⭐ CF-Connecting-IP / X-Forwarded-For sarlavhasiga ISHONMAYDI — faqat req.ip', async () => {
-    // BeePost oldida Cloudflare yo'q: bu sarlavhalarni mijoz o'zi yozadi.
+    // Rizo oldida Cloudflare yo'q: bu sarlavhalarni mijoz o'zi yozadi.
     const { guard } = setup({
       account: account({ ip_allowlist: ['198.51.100.7'] }),
       courierActive: true,

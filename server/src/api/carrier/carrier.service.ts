@@ -62,14 +62,14 @@ export const NOT_YOURS_MESSAGE =
 
 /**
  * Har bir amaldan keyin kutiladigan holatlar (Elchi `STATUS_TARGETS` ning
- * BeePost varianti). Ikki joyda ishlatiladi:
+ * Rizo varianti). Ikki joyda ishlatiladi:
  *   - eski kalit (`CARRIER_IDEMPOTENCY_KEY_STALE`): qayta o'qilgan holat
  *     maqsadda emas va amaldan oldingi holatda qolgan — amal bajarilmagan;
  *   - xato xaritasi: PCS servisi xato bersa-yu buyurtma baribir maqsad
  *     holatda bo'lsa — amal bajarilgan (commit'dan keyingi yiqilish yoki
  *     parallel ayni amal), mijozga muvaffaqiyat.
  *
- * BeePost'da `returned_to_market` yo'q; o'rniga qaytarish oxiri `closed`.
+ * Rizoda `returned_to_market` yo'q; o'rniga qaytarish oxiri `closed`.
  */
 export const CARRIER_STATUS_TARGETS: Record<
   CarrierOrderStatus,
@@ -110,15 +110,15 @@ const FINAL_STATUSES: ReadonlySet<string> = new Set([
   Order_status.CLOSED,
 ]);
 
-/** BeePost `order.status` enumidagi qiymatlar (PG enum — begona qiymat SQL xatosi beradi). */
+/** Rizo `order.status` enumidagi qiymatlar (PG enum — begona qiymat SQL xatosi beradi). */
 const PCS_ORDER_STATUSES: ReadonlySet<string> = new Set(
   Object.values(Order_status),
 );
 
 /**
- * `control_owner` bo'sh — buyurtmani BeePost boshqaradi. `assertControlAllowed`
+ * `control_owner` bo'sh — buyurtmani Rizo boshqaradi. `assertControlAllowed`
  * bilan AYNI qoida (bo'sh satr ham "ega yo'q"). Elchi nazoratidagi posilka
- * (`'elchi'`) kompaniyaga ko'rinmaydi — aks holda u Elchi ham, BeePost ham
+ * (`'elchi'`) kompaniyaga ko'rinmaydi — aks holda u Elchi ham, Rizo ham
  * "sotildi" yozadigan posilkani skanerlab olardi (pul ikki daftarda).
  */
 const NOT_CONTROLLED_SQL = "COALESCE(TRIM(o.control_owner), '') = ''";
@@ -127,7 +127,7 @@ const NOT_CONTROLLED_SQL = "COALESCE(TRIM(o.control_owner), '') = ''";
 
 /**
  * Isbot fayli — Elchi `assertProofFile` bilan BIR XIL qoida (kontrakt):
- * rasm/pdf ≤10 MB, video ≤50 MB. BeePost'da isbot faqat qo'shimcha xarajat
+ * rasm/pdf ≤10 MB, video ≤50 MB. Rizoda isbot faqat qo'shimcha xarajat
  * yoki yashirin chegirmada kerak — v1 da ikkalasi ham yo'q. Shu bois fayl
  * TEKSHIRILADI (kompaniya kodi ikkala tizimda bir xil ishlasin), lekin
  * SAQLANMAYDI (ega qarori Q6).
@@ -309,7 +309,7 @@ const sameNullableNumber = (a: unknown, b: unknown): boolean =>
  * natijasimi? Faqat holatga qarash yetmaydi: `partly_sold` va `sold` ning
  * maqsad holatlari bir xil. Ikki xil kalit bilan bir vaqtda `sold` va
  * `partly_sold` kelsa, yutqazgan so'rov "muvaffaqiyat" olib, kompaniya
- * qisman summani yig'gan, BeePost esa to'liq sotuv yozgan bo'lardi.
+ * qisman summani yig'gan, Rizo esa to'liq sotuv yozgan bo'lardi.
  * Farq ma'lumotda bor: `partlySold` `total_price` ni yangi summaga
  * o'zgartiradi va `original_total_price` ni to'ldiradi, `sellOrder` esa
  * ikkalasiga ham tegmaydi.
@@ -425,7 +425,7 @@ export function buildCarrierOpIntent(
 /**
  * CARRIER API — asosiy xulq (`/api/v1/carrier/*`).
  *
- * Tashqi yetkazuvchi kompaniya BeePost'da BITTA kuryer user sifatida ishlaydi
+ * Tashqi yetkazuvchi kompaniya Rizoda BITTA kuryer user sifatida ishlaydi
  * (`carrier_account.courier_user_id`, `external_provider = 'carrier'`). Har bir
  * amal shu kuryer nomidan MAVJUD kuryer amallariga yo'naltiriladi
  * (`sellOrder`, `partlySold`, `cancelOrder`, `rollbackOrderToWaiting`,
@@ -1070,7 +1070,7 @@ export class CarrierService {
       // PCS qatorni `product_id` bo'yicha birinchi moslik bilan topadi —
       // ikki qatorli mahsulotda dona noto'g'ri qatordan ayiriladi.
       throw new BadRequestException(
-        "Bu buyurtmada bitta mahsulot bir necha qatorda — qisman sotuvni API orqali bajarib bo'lmaydi, BeePost operatoriga murojaat qiling",
+        "Bu buyurtmada bitta mahsulot bir necha qatorda — qisman sotuvni API orqali bajarib bo'lmaydi, Rizo operatoriga murojaat qiling",
       );
     }
 
@@ -1125,7 +1125,7 @@ export class CarrierService {
   /**
    * So'rov qatorlarini buyurtma qatorlariga moslash — Elchi
    * `matchPartlySellItems` porti (xabarlar ham aynan): avval `order_item_id`,
-   * keyin `product_id`. Qo'shimcha (BeePost): har bir so'rov qatori AYNAN
+   * keyin `product_id`. Qo'shimcha (Rizo): har bir so'rov qatori AYNAN
    * BITTA buyurtma qatoriga to'g'ri kelishi shart — bir qatorni ikki marta
    * berib, qaysi biri hisoblanishini tasodifga qoldirib bo'lmaydi.
    */
@@ -1202,7 +1202,7 @@ export class CarrierService {
       );
     }
     /**
-     * BeePost'da sabab ustuni yo'q (ega qarori Q5): sabab izoh boshiga
+     * Rizoda sabab ustuni yo'q (ega qarori Q5): sabab izoh boshiga
      * yoziladi — operator buyurtma izohida ko'radi — va activity-log
      * metadata'siga alohida maydon bo'lib tushadi (hisobot uchun).
      */
@@ -1218,7 +1218,7 @@ export class CarrierService {
 
   /**
    * ROLLBACK — faqat `sold` / `cancelled` (Elchi semantikasi; `paid` /
-   * `partly_paid` ni BeePost operatori tuzatadi). Qo'shimcha cheklovlar:
+   * `partly_paid` ni Rizo operatori tuzatadi). Qo'shimcha cheklovlar:
    *   - qisman sotuvdan ajralgan BOLA buyurtma qaytarilmaydi: PCS uni
    *     to'sib qo'ymaydi, lekin faqat ota rollback'i bolani birlashtiradi —
    *     bola alohida `waiting` ga tushsa bitta posilka ikki marta sotilishi
@@ -1234,7 +1234,7 @@ export class CarrierService {
     if (!allowed.includes(before.status)) {
       throw new BadRequestException(
         `Rollback mumkin emas (holat: ${before.status}) — faqat "sold" yoki "cancelled" ` +
-          'buyurtma qaytariladi; "paid" / "partly_paid" ni BeePost operatori tuzatadi',
+          'buyurtma qaytariladi; "paid" / "partly_paid" ni Rizo operatori tuzatadi',
       );
     }
     if (before.parent_order_id) {
@@ -1252,7 +1252,7 @@ export class CarrierService {
     );
     if (blocked.length) {
       throw new BadRequestException(
-        "Rollback mumkin emas: qisman sotuvning sotilmagan qismi allaqachon qaytarilgan yoki holati o'zgargan — BeePost operatoriga murojaat qiling",
+        "Rollback mumkin emas: qisman sotuvning sotilmagan qismi allaqachon qaytarilgan yoki holati o'zgargan — Rizo operatoriga murojaat qiling",
       );
     }
     return {
@@ -1584,7 +1584,7 @@ export class CarrierService {
     const page = query.page ?? 1;
     const limit = query.limit ?? 50;
 
-    // Elchi holati BeePost'da yo'q (`waiting_customer`, `returned_to_market`)
+    // Elchi holati Rizoda yo'q (`waiting_customer`, `returned_to_market`)
     // — 400 emas, bo'sh natija. PG enumiga begona qiymat yuborilmaydi (SQL xatosi).
     const pcsStatuses = [...new Set(statuses)].filter((s) =>
       PCS_ORDER_STATUSES.has(s),

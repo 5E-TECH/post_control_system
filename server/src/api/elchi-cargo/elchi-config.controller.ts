@@ -187,7 +187,7 @@ export class ElchiConfigController {
 
   @ApiOperation({
     summary:
-      "Elchi'da BeePost market akkauntini ochish. Tarif VAKIL-KURYERDAN " +
+      "Elchi'da Rizo market akkauntini ochish. Tarif VAKIL-KURYERDAN " +
       "olinadi (M4: ikki tomonda teng bo'lishi shart). Idempotent.",
   })
   @Post('config/provision-market')
@@ -294,7 +294,7 @@ export class ElchiConfigController {
   @ApiOperation({
     summary:
       "ZAXIRA YO'LI: buyurtma boshqaruvini Elchi'dan qaytarib olish. " +
-      'Avval Elchi posilkasi bekor qilinadi, keyin BeePostda amallar ochiladi — ' +
+      'Avval Elchi posilkasi bekor qilinadi, keyin Rizoda amallar ochiladi — ' +
       "ikki tomon bir vaqtda faol bo'lib qolmaydi.",
   })
   @Post('orders/:orderId/reclaim-control')

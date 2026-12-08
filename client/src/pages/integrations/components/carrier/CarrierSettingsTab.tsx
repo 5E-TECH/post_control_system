@@ -188,7 +188,7 @@ export const CarrierSettingsTab = ({
       >
         <p id={ROLLBACK_HELP_ID} className="m-0 text-[13px] leading-normal text-bp-muted">
           O'chiq bo'lsa kompaniya yuborgan rollback rad etiladi; xato natijani
-          BeePost operatori tuzatadi. Bu imkoniyat kompaniyaga hujjatlarda
+          Rizo operatori tuzatadi. Bu imkoniyat kompaniyaga hujjatlarda
           ko'rsatilmaydi.
         </p>
       </CarrierCard>
@@ -217,7 +217,7 @@ export const CarrierSettingsTab = ({
             Sotuvda kassaga <b className="font-semibold">narx − kompaniya tarifi</b>{" "}
             yoziladi; kechikish shtrafi bu kuryerga yozilmaydi. Naqdni kompaniya
             topshirganda To'lovlar → kuryer kassasi orqali qabul qiling (smena
-            ochiq bo'lishi shart). Balans manfiy bo'lsa — BeePost kompaniyaga
+            ochiq bo'lishi shart). Balans manfiy bo'lsa — Rizo kompaniyaga
             qarzdor.
           </Note>
         </div>

@@ -22,7 +22,7 @@ import {
  *      tugashi → CLOSED. Yopilgan sessiya qayta ishlatilmaydi.
  *
  * ⚠️ XOM TOKEN SAQLANMAYDI — faqat sha256 hex (`char(64)`). Sabab:
- * BeePost'da QR token avtorizatsiya SIRI EMAS — `GET order/qr-code/:token`
+ * Rizoda QR token avtorizatsiya SIRI EMAS — `GET order/qr-code/:token`
  * da `@UseGuards` kommentga olingan va global APP_GUARD yo'q. Shuning uchun
  * himoya tokenning sirligiga emas, TTL + egalik + sahifaga bog'lanishga
  * tayanadi.
