@@ -126,8 +126,9 @@ export class MarketHandoverController {
   @ApiOperation({
     summary: 'Xodim: market QR‘ini skanerlash yoki PIN kiritish',
     description:
-      'Natija — 10 daqiqalik topshirish ruxsati, AYNAN skanerlagan xodimga ' +
-      'tegishli. PIN yo‘lida `market_id` majburiy.',
+      'Natija — topshirish ruxsati, AYNAN skanerlagan xodimga tegishli. ' +
+      'Oyna marketning kutayotgan posilkalari soniga qarab: 5 daqiqa + ' +
+      'har posilkaga 15 s (10–60 daqiqa). PIN yo‘lida `market_id` majburiy.',
   })
   @ApiBody({ type: ScanHandoverDto })
   @UseGuards(JwtGuard, RolesGuard)

@@ -143,6 +143,8 @@ export interface ConsentSession {
   expires_at: number;
   ttl_seconds: number;
   awaiting_count: number;
+  /** Skanerlangach xodimga beriladigan oyna (daqiqa) — posilkalar soniga qarab. */
+  handover_minutes?: number;
 }
 
 /** Xodim skan qilgach ochiladigan topshirish oynasi. */

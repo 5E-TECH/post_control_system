@@ -47,6 +47,32 @@ describe("ConsentModal — market QR/PIN ruxsati", () => {
     ).toBeInTheDocument();
   });
 
+  it("xodim oynasi posilkalar soniga qarab — serverdagi daqiqa ko'rsatiladi", () => {
+    const { unmount } = render(
+      <ConsentModal
+        open
+        onClose={() => {}}
+        session={session({ awaiting_count: 100, handover_minutes: 30 })}
+        loading={false}
+        onRegenerate={() => {}}
+      />,
+    );
+    expect(screen.getByText(/unga 30 daqiqa beriladi/)).toBeInTheDocument();
+    unmount();
+
+    // Eski server javobi (maydon yo'q) — avvalgi 10 daqiqa.
+    render(
+      <ConsentModal
+        open
+        onClose={() => {}}
+        session={session()}
+        loading={false}
+        onRegenerate={() => {}}
+      />,
+    );
+    expect(screen.getByText(/unga 10 daqiqa beriladi/)).toBeInTheDocument();
+  });
+
   it("taymer sanab kamayadi", () => {
     render(
       <ConsentModal

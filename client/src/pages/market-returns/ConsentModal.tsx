@@ -511,7 +511,11 @@ function ConsentModal({
               showingQr ? "text-slate-500" : "text-bp-muted"
             }`}
           >
-            {t("consentValidFor", { count: session.awaiting_count })}
+            {t("consentValidFor", {
+              count: session.awaiting_count,
+              // Eski server javobida bo'lmasligi mumkin — avvalgi 10 daqiqa.
+              minutes: session.handover_minutes ?? 10,
+            })}
           </p>
           {/* Market QR'ni ikkinchi xodimga ham ko'rsatishga urinmasin. */}
           <p

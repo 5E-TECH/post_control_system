@@ -69,14 +69,47 @@ export enum MarketHandoverMode {
 export const MARKET_HANDOVER_QR_TTL_MS = 2 * 60 * 1000;
 
 /**
- * Skan qilingandan keyingi topshirish oynasi — 10 daqiqa.
+ * Skan qilingandan keyingi topshirish oynasi — posilkalar SONIGA qarab.
  *
  * Elchi'da bu 5 daqiqa va sessiya BIR MARTALIK. Rizo hajmida (market bir
  * kelganda 100–200 posilka olib ketadi) bu yetmaydi: xodim yarmini
- * topshirib qolib ketardi. Shuning uchun oyna uzaytirildi VA oyna ichida
- * partiya-partiya topshirishga ruxsat berildi.
+ * topshirib qolib ketardi. Shuning uchun oyna ichida partiya-partiya
+ * topshirishga ruxsat berildi.
+ *
+ * Avval oyna doim 10 daqiqa edi — 20 ta posilkaga yetardi, 150 tasiga esa
+ * yo'q: xodim yarmida to'xtab, marketdan yangi QR so'rardi. Endi oyna
+ * skan paytida marketning KUTAYOTGAN posilkalari soniga qarab hisoblanadi:
+ *
+ *   oyna = 5 daqiqa (tayyorgarlik) + har posilkaga 15 s,
+ *          butun daqiqagacha yuqoriga yaxlitlanadi, 10–60 daqiqa oralig'ida.
+ *
+ *   ≤ 20 ta → 10 daq · 40 ta → 15 daq · 100 ta → 30 daq · ≥ 220 ta → 60 daq
+ *
+ * Uzun oyna xavfsiz: ruxsat sahifaga bog'langan, sahifa yopilsa heartbeat
+ * to'xtaydi va sessiya 60 s da o'ladi (`MARKET_HANDOVER_HEARTBEAT_GRACE_MS`).
  */
-export const MARKET_HANDOVER_AUTH_TTL_MS = 10 * 60 * 1000;
+export const MARKET_HANDOVER_AUTH_BASE_MS = 5 * 60 * 1000;
+/** Har bir kutayotgan posilka uchun qo'shiladigan vaqt. */
+export const MARKET_HANDOVER_AUTH_PER_ORDER_MS = 15 * 1000;
+/** Eng qisqa oyna — avvalgi doimiy 10 daqiqa (kichik partiya qisqarmaydi). */
+export const MARKET_HANDOVER_AUTH_MIN_MS = 10 * 60 * 1000;
+/** Eng uzun oyna — 60 daqiqa. */
+export const MARKET_HANDOVER_AUTH_MAX_MS = 60 * 60 * 1000;
+
+/** Kutayotgan posilkalar soniga qarab topshirish oynasi (ms). */
+export function handoverAuthTtlMs(awaitingCount: number): number {
+  const count =
+    Number.isFinite(awaitingCount) && awaitingCount > 0
+      ? Math.floor(awaitingCount)
+      : 0;
+  const raw =
+    MARKET_HANDOVER_AUTH_BASE_MS + count * MARKET_HANDOVER_AUTH_PER_ORDER_MS;
+  const minutes = Math.ceil(raw / 60_000) * 60_000;
+  return Math.min(
+    MARKET_HANDOVER_AUTH_MAX_MS,
+    Math.max(MARKET_HANDOVER_AUTH_MIN_MS, minutes),
+  );
+}
 
 /**
  * Heartbeat yo'qolishiga beriladigan muhlat — 60 s.
