@@ -1,33 +1,24 @@
 import { useTranslation } from "react-i18next";
 import { RiInstagramFill, RiLinkedinBoxFill, RiTelegramFill } from "react-icons/ri";
-import logo from "../../shared/assets/logo.svg";
+import wordmark from "../../shared/assets/logo-wordmark.svg";
 import { cx } from "../../shared/ui/bp";
 
-/** Okean belgisi + «Rizo» yozuvi. */
-export const Brand = ({
-  size = 30,
-  textClass = "text-[19px]",
-  onNavy = false,
-  hideTextBelow400 = false,
-}: {
-  size?: number;
-  textClass?: string;
-  onNavy?: boolean;
-  hideTextBelow400?: boolean;
-}) => (
-  <span className="flex items-center gap-2.5">
-    <img src={logo} alt="" width={size} height={size} className="shrink-0" />
-    <span
-      className={cx(
-        "font-bold tracking-[-0.01em]",
-        textClass,
-        onNavy ? "text-white" : "text-bp-text",
-        hideTextBelow400 && "max-[400px]:hidden",
-      )}
-    >
-      Rizo
-    </span>
-  </span>
+/** Logo tasmasi (99×48) eni balandligiga nisbatan. */
+const WORDMARK_RATIO = 99 / 48;
+
+/**
+ * Rizo logotipi — «Marka bloki»: nom to'rtta pochta markasidan terilgan
+ * tasma (R · i · z · o), alohida yozuv kerak emas. Oq va to'q fonda bir
+ * xil fayl.
+ */
+export const Brand = ({ size = 30 }: { size?: number }) => (
+  <img
+    src={wordmark}
+    alt="Rizo"
+    height={size}
+    width={Math.round(size * WORDMARK_RATIO)}
+    className="block shrink-0"
+  />
 );
 
 const LANGS = [

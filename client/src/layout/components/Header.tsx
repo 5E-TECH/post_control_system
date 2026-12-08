@@ -62,13 +62,13 @@ const Header = () => {
 
       <NavLink to={buildAdminPath()} className="bp-focus shrink-0 rounded-bp-seg">
         <span className="md:hidden">
-          <Brand size={26} textClass="text-[17px]" />
+          <Brand size={30} />
         </span>
         <span className="hidden md:block lg:hidden">
-          <Brand size={28} textClass="text-lg" />
+          <Brand size={32} />
         </span>
         <span className="hidden lg:block">
-          <Brand size={30} />
+          <Brand size={34} />
         </span>
       </NavLink>
 
