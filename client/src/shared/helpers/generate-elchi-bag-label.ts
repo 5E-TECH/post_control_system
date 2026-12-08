@@ -118,7 +118,7 @@ export async function generateElchiBagLabel(
     </div>
     <div class="info">
       <div class="brand">ELCHI</div>
-      <div class="sub">RIZO qopi · ${date}</div>
+      <div class="sub">BEEPOST qopi · ${date}</div>
       <div class="divider"></div>
       <div class="row">
         <span class="row-label">Viloyat</span>
