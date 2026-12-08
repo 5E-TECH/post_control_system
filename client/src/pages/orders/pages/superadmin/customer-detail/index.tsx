@@ -321,7 +321,7 @@ const CustomerDetail = () => {
                     <Phone className="size-[18px]" />
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <p className="m-0 text-xs text-bp-muted md:text-[11px]">
+                    <p className="m-0 text-xs text-bp-muted">
                       Telefon raqam
                     </p>
                     <p className="bp-num m-0 truncate text-sm font-semibold text-bp-text">
@@ -339,7 +339,7 @@ const CustomerDetail = () => {
                       <Phone className="size-[18px]" />
                     </div>
                     <div className="flex min-w-0 flex-1 flex-col">
-                      <p className="m-0 text-xs text-bp-muted md:text-[11px]">
+                      <p className="m-0 text-xs text-bp-muted">
                         Qo'shimcha raqam
                       </p>
                       <p className="bp-num m-0 truncate text-sm font-semibold text-bp-text">
@@ -375,7 +375,7 @@ const CustomerDetail = () => {
                     <Building2 className="size-[18px]" />
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <p className="m-0 text-xs text-bp-muted md:text-[11px]">
+                    <p className="m-0 text-xs text-bp-muted">
                       Viloyat
                     </p>
                     <p className="m-0 text-sm font-semibold text-bp-text">
@@ -389,7 +389,7 @@ const CustomerDetail = () => {
                     <MapPin className="size-[18px]" />
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <p className="m-0 text-xs text-bp-muted md:text-[11px]">
+                    <p className="m-0 text-xs text-bp-muted">
                       Tuman
                     </p>
                     <p className="m-0 text-sm font-semibold text-bp-text">
@@ -404,7 +404,7 @@ const CustomerDetail = () => {
                       <Home className="size-[18px]" />
                     </div>
                     <div className="flex min-w-0 flex-1 flex-col">
-                      <p className="m-0 text-xs text-bp-muted md:text-[11px]">
+                      <p className="m-0 text-xs text-bp-muted">
                         To'liq manzil
                       </p>
                       <p className="m-0 break-words text-sm font-semibold text-bp-text">

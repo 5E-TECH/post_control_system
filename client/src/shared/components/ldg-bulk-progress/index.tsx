@@ -172,17 +172,17 @@ export const LdgBulkProgress = () => {
             <div className="text-lg font-bold text-green-600">
               {status.success}
             </div>
-            <div className="text-[11px] text-gray-500">Jo'natildi</div>
+            <div className="text-xs text-gray-500">Jo'natildi</div>
           </div>
           <div className="rounded-lg bg-red-50 dark:bg-red-900/20 py-2">
             <div className="text-lg font-bold text-red-500">{status.failed}</div>
-            <div className="text-[11px] text-gray-500">Xato</div>
+            <div className="text-xs text-gray-500">Xato</div>
           </div>
           <div className="rounded-lg bg-gray-50 dark:bg-gray-800 py-2">
             <div className="text-lg font-bold text-gray-600 dark:text-gray-300">
               {Math.max(0, status.total - status.done)}
             </div>
-            <div className="text-[11px] text-gray-500">Qoldi</div>
+            <div className="text-xs text-gray-500">Qoldi</div>
           </div>
         </div>
 
