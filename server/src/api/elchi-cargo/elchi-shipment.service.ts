@@ -15,7 +15,7 @@ import { UserEntity } from 'src/core/entity/users.entity';
 import { Order_status, Status, Where_deliver } from 'src/common/enums';
 import { JwtPayload } from 'src/common/utils/types/user.type';
 import { ActivityLogService } from '../activity-log/activity-log.service';
-import { ElchiApiService } from './elchi-api.service';
+import { ElchiApiException, ElchiApiService } from './elchi-api.service';
 import { ElchiConfigService } from './elchi-config.service';
 
 /** Bu provayderning slug'i — `order.control_owner` va `users.external_provider`da. */
@@ -38,6 +38,35 @@ const ELCHI_SKIP_ORDER_STATUSES: Order_status[] = [
 const ELCHI_AUTO_RETRY_MAX_ATTEMPTS = 6;
 const ELCHI_AUTO_RETRY_BATCH_LIMIT = 30;
 const ELCHI_REDISPATCH_DELAY_MS = 300;
+
+/**
+ * Elchi kunlik qabulni yopganda qaytaradigan kod (`409`).
+ *
+ * Posilka YARATILMAGAN, lekin bu xato emas: `reopens_at` dan keyin ayni
+ * `external_order_id` bilan qayta yuborish ishlaydi (kalit band qilinmaydi).
+ */
+export const ELCHI_INTAKE_CLOSED_CODE = 'ORDER_INTAKE_CLOSED';
+/** `reopens_at` kelmasa yoki o'qib bo'lmasa — shuncha kutamiz. */
+const ELCHI_INTAKE_FALLBACK_PAUSE_MS = 30 * 60_000;
+/** Buzilgan `reopens_at` bizni cheksiz to'xtatib qo'ymasin. */
+const ELCHI_INTAKE_MAX_PAUSE_MS = 72 * 60 * 60_000;
+const TASHKENT_OFFSET_MS = 5 * 60 * 60_000;
+
+/** `reopens_at` ni operator o'qiydigan Toshkent vaqtiga aylantiradi. */
+function formatTashkentTime(ms: number): string {
+  return `${new Date(ms + TASHKENT_OFFSET_MS)
+    .toISOString()
+    .slice(0, 16)
+    .replace('T', ' ')} (Toshkent)`;
+}
+
+/** Operator ko'radigan xabar (`last_error` va qo'lda qayta jo'natish javobi). */
+function intakeClosedMessage(untilMs: number): string {
+  return (
+    `Elchi bugungi qabulni yopgan — ${formatTashkentTime(untilMs)} dan ` +
+    `keyin avtomatik qayta yuboriladi`
+  );
+}
 
 @Injectable()
 export class ElchiShipmentService {
@@ -82,6 +111,11 @@ export class ElchiShipmentService {
   }> {
     const config = await this.configRepo.findOne({ where: {} });
     if (!config?.is_active) {
+      return { retried: 0, success: 0, failed: 0 };
+    }
+    // Elchi qabulni yopgan — ochilguncha so'rov yubormaymiz (urinishlar
+    // shu orada behuda sarflanib, posilka abadiy yaratilmay qolardi).
+    if (this.intakeClosedUntilMs() !== null) {
       return { retried: 0, success: 0, failed: 0 };
     }
 
@@ -503,6 +537,21 @@ export class ElchiShipmentService {
       : undefined;
 
     try {
+      /**
+       * Elchi qabulni yopgan bo'lsa, so'rov YUBORILMAYDI — javob ma'lum
+       * (409). Xato `catch` ga tushadi va urinish sanalmaydi; qator saqlanadi,
+       * ochilgach auto-retry uni o'zi yuboradi.
+       */
+      const closedUntil = this.intakeClosedUntilMs();
+      if (closedUntil !== null) {
+        throw new ElchiApiException(
+          intakeClosedMessage(closedUntil),
+          409,
+          ELCHI_INTAKE_CLOSED_CODE,
+          new Date(closedUntil).toISOString(),
+        );
+      }
+
       const response = await this.api.createShipment({
         external_order_id: order.id,
         elchi_market_id: String(config.elchi_market_id),
@@ -634,13 +683,71 @@ export class ElchiShipmentService {
 
       return shipment;
     } catch (error) {
-      const msg = error instanceof Error ? error.message : String(error);
+      const intakeNotice = this.noteIntakeClosed(error);
+      const msg =
+        intakeNotice ??
+        (error instanceof Error ? error.message : String(error));
       shipment.last_error = msg.slice(0, 1000);
-      shipment.send_attempts = (shipment.send_attempts ?? 0) + 1;
+      // Qabul yopiq — urinish emas: aks holda 6 urinish ~12 daqiqada
+      // tugab, posilka Elchi'da hech qachon yaratilmasdi.
+      if (!intakeNotice) {
+        shipment.send_attempts = (shipment.send_attempts ?? 0) + 1;
+      }
       await this.shipmentRepo.save(shipment);
       this.logger.warn(`Elchi'ga jo'natish xatosi (order=${orderId}): ${msg}`);
+      // Qo'lda qayta jo'natgan operator inglizcha Elchi matni o'rniga
+      // tushunarli xabarni ko'rsin.
+      if (intakeNotice && error instanceof ElchiApiException) {
+        throw new ElchiApiException(
+          intakeNotice,
+          error.getStatus(),
+          error.code,
+          error.reopensAt,
+        );
+      }
       throw error;
     }
+  }
+
+  // ===================== QABUL YOPIQ (ORDER_INTAKE_CLOSED) =====================
+
+  /**
+   * Elchi qabuli qachongacha yopiq (ms). Jarayon xotirasida — qayta ishga
+   * tushgandan keyin birinchi 409 javob uni yana o'rnatadi.
+   */
+  private intakeClosedUntil: number | null = null;
+
+  /** Qabul hali yopiq bo'lsa — ochilish vaqti (ms), aks holda `null`. */
+  private intakeClosedUntilMs(): number | null {
+    // `== null`: spec'larda servis `Object.create` bilan yasaladi va maydon
+    // initsializatori ishlamaydi (`undefined`).
+    if (this.intakeClosedUntil == null) return null;
+    if (Date.now() >= this.intakeClosedUntil) {
+      this.intakeClosedUntil = null;
+      return null;
+    }
+    return this.intakeClosedUntil;
+  }
+
+  /**
+   * Xato `ORDER_INTAKE_CLOSED` bo'lsa — kutish vaqtini eslab qoladi va
+   * operator uchun xabar qaytaradi; boshqa xatoda `null`.
+   */
+  private noteIntakeClosed(error: unknown): string | null {
+    if (
+      !(error instanceof ElchiApiException) ||
+      error.code !== ELCHI_INTAKE_CLOSED_CODE
+    ) {
+      return null;
+    }
+    const now = Date.now();
+    const parsed = error.reopensAt ? Date.parse(error.reopensAt) : NaN;
+    const until =
+      Number.isFinite(parsed) && parsed > now
+        ? Math.min(parsed, now + ELCHI_INTAKE_MAX_PAUSE_MS)
+        : now + ELCHI_INTAKE_FALLBACK_PAUSE_MS;
+    this.intakeClosedUntil = Math.max(this.intakeClosedUntil ?? 0, until);
+    return intakeClosedMessage(until);
   }
 
   // ===================== BOSHQARUVNI QAYTARIB OLISH =====================

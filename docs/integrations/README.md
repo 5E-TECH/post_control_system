@@ -28,6 +28,7 @@
 |---|---|---|
 | **[08-qabul-skaneri.md](08-qabul-skaneri.md)** | Rizo chekini skanerlab qabul qilish — buyurtma jo'natiladi, lekin skanergacha Elchi'ga tushmaydi | Qarorlar yozilgan; server darvozasi 2-bosqichda bajarildi |
 | **[09-marketplace.md](09-marketplace.md)** | Elchi Marketplace'ni hamkor sifatida ulash (Rizo bilan ayni yo'l) | Reja |
+| **[17-elchi-qop-topshirish.md](17-elchi-qop-topshirish.md)** | Rizo pochtasini Elchi'ga qop bilan topshirish — qop yorlig'i, bitta skan bilan qabul, Elchi tomoni vazifalari (2026-12-08) | Rizo tomoni bajarildi; Elchi tomoni — ro'yxat |
 | **[10-turlar-boyicha-yollar.md](10-turlar-boyicha-yollar.md)** | **Integratsiya turlari auditi — 91 topilma** va 0–7 bosqichli tuzatish rejasi. Ildiz sabab: turni farqlaydigan 9 ustun gateway DTO'da e'lon qilinmagan | 0–6 bosqich ✅ bajarildi |
 | **[11-crm-voronka.md](11-crm-voronka.md)** | **CRM voronkasidan buyurtma** (P5/P7/EI-10) — bitim kerakli bosqichga yetganda buyurtma tug'iladi | ✅ bajarildi |
 | **[12-tolov-tizimi.md](12-tolov-tizimi.md)** | **Onlayn to'lov** (P1/P2) — imzolangan to'lov hodisasi buyurtmaga yoziladi. Pul harakati (kassa, market qarzi, kuryer tarifi) ochiq | ✅ 1-qatlam |
