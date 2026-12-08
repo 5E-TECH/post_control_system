@@ -1,7 +1,8 @@
 import { Button, Input, message } from "antd";
 import React, { useEffect, useState, type FC } from "react";
 
-import logo from "../../shared/assets/logo.svg";
+import wordmark from "../../shared/assets/logo-wordmark.svg";
+import markInk from "../../shared/assets/logo-mono-white.svg";
 import { AlertCircle, Eye, EyeOff, Lock, Phone } from "../../shared/ui/icons";
 
 import { useNavigate } from "react-router-dom";
@@ -98,14 +99,8 @@ const Postmark = ({ className }: { className: string }) => {
             >
               UZ
             </text>
-            {/* Rizo qutisi — logodagi belgi, muhr ichida. */}
-            <path
-              transform={`translate(${PM_C} 108) scale(2) translate(-16 -16)`}
-              d="M9.5 12.2 16 8.5l6.5 3.7v7.6L16 23.5l-6.5-3.7z M9.5 12.2 16 16l6.5-3.8 M16 16v7.5"
-              strokeWidth={1.4}
-              strokeLinejoin="round"
-              strokeLinecap="round"
-            />
+            {/* Rizo belgisi (marka bloki) — muhr siyohi rangida. */}
+            <image href={markInk} x={PM_C - 17} y={91} width={34} height={34} />
           </g>
           <path d={WAVES} opacity={0.14} strokeWidth={2.5} strokeLinecap="round" />
         </g>
@@ -236,8 +231,7 @@ const Login: FC = () => {
         <Postmark className="bottom-6 -left-3 h-[198px] w-[640px] md:bottom-8 md:-left-6 md:h-[253px] md:w-[820px] lg:top-1/2 lg:bottom-auto lg:left-[calc(28%-195px)] lg:h-[391px] lg:w-[1265px] lg:-translate-y-1/2" />
 
         <div className="relative flex items-center gap-2.5 px-1 md:gap-3 md:px-0 lg:self-start">
-          <img src={logo} alt="" className="size-9 shrink-0 md:size-10 lg:size-11" />
-          <strong className="text-[22px] font-extrabold tracking-[-0.01em] md:text-2xl lg:text-[26px]">Rizo</strong>
+          <img src={wordmark} alt="Rizo" className="h-10 w-auto shrink-0 md:h-11 lg:h-12" />
         </div>
 
         <div

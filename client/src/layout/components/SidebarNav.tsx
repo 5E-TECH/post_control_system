@@ -114,7 +114,7 @@ const RailNav = ({ links }: { links: NavItem[] }) => {
             className="flex w-[280px] flex-col gap-1.5 overflow-y-auto bg-bp-nav-bg px-3 py-4 shadow-bp-pop"
           >
             <div className="flex items-center gap-2.5 px-1.5 pb-3">
-              <Brand size={28} textClass="text-lg" onNavy />
+              <Brand size={32} />
               <button
                 type="button"
                 onClick={closeMenu}
