@@ -126,6 +126,62 @@ const MAPPING: Record<string, ElchiStatusMapping> = {
 };
 
 /**
+ * `closed` — Elchi'da IKKI XIL MA'NODA keladi (Elchi status mashinasi:
+ * SOLD/PAID/PARTLY_PAID → CLOSED ham, CANCELLED/CANCELLED_SENT → CLOSED ham
+ * mumkin):
+ *
+ *   • sotilgan/to'langan buyurtma yopildi — hisob-kitob tugadi. Bizda
+ *     hech narsa qilinmaydi (buyurtma allaqachon SOLD);
+ *   • bekor qilingan posilka marketga topshirildi — bu QAYTISH. Elchi
+ *     webhookda `returned_to_market` yuboradi, lekin `GET` `closed`
+ *     qaytaradi. Ilgari mapper `closed`ni umuman tanimasdi: webhook
+ *     yo'qolsa reconcile buni ko'rib ham buyurtmani CANCELLED da
+ *     qoldirardi va posilka skanerdan o'tmasdi.
+ *
+ * Statusning o'zi ikkisini ajratmaydi, shuning uchun posilkaning OLDINGI
+ * Elchi statusiga qaraymiz: sotuv oilasidan kelgan bo'lsa — tegmaymiz,
+ * aks holda — qaytish (`markReturnedByElchi`; u sotilgan buyurtmani
+ * baribir qaytarmaydi, faqat nomuvofiqlik deb belgilaydi).
+ */
+const CLOSED_AS_RETURN: ElchiStatusMapping = {
+  order_status: Order_status.CANCELLED_SENT,
+  is_terminal: true,
+  terminal_action: 'return',
+};
+
+/** Sotuv oilasi — bulardan keyingi `closed` hisob-kitob yopilishi. */
+const SALE_STATUSES = new Set(['sold', 'paid', 'partly_paid']);
+
+/**
+ * SOTUV BO'LMAGAN statuslar — bularda Elchi'da mijozdan yig'ilgan pul ham,
+ * Elchi tarifi ham YO'Q.
+ *
+ * ⚠️ Pul maydonlari shu statuslarda NULL ga tozalanadi, payloadda nima
+ * kelishidan qat'i nazar. Sabab: Elchi rollback webhookida (sold → waiting)
+ * pul maydonlarini ESKI (sotuvdagi) qiymat bilan yuboradi. Ilgari bu
+ * qiymat yozilib qolardi va hisob-kitob paneli qaytarilgan posilkani
+ * "Elchi yig'gan" deb sanardi — soxta qarz.
+ *
+ * `closed` va noma'lum statuslar bu ro'yxatda YO'Q: ularda pul maydonlari
+ * odatdagidek (payload bo'yicha) yoziladi.
+ */
+const NO_SALE_STATUSES = new Set([
+  'created',
+  'new',
+  'received',
+  'on the road',
+  'waiting',
+  'waiting_customer',
+  'cancelled',
+  'cancelled (sent)',
+  'returned_to_market',
+]);
+
+export function elchiStatusHasNoSale(status: string): boolean {
+  return NO_SALE_STATUSES.has(normalizeElchiStatus(status));
+}
+
+/**
  * MODUL INVARIANTI — Elchi hech qachon buyurtmani `CLOSED` ("Yopilgan") qila
  * OLMAYDI. `CLOSED` faqat BIZNING skaner oqimimizdan qo'yiladi: posilka
  * jismonan qaytib kelib skanerdan o'tgandagina yopiladi.
@@ -136,7 +192,10 @@ const MAPPING: Record<string, ElchiStatusMapping> = {
  * mappingga `CLOSED` qo'shsa, ilova darhol yiqiladi va xato prodga yetib
  * bormaydi.
  */
-for (const [status, mapping] of Object.entries(MAPPING)) {
+for (const [status, mapping] of [
+  ...Object.entries(MAPPING),
+  ['closed', CLOSED_AS_RETURN] as const,
+]) {
   if (mapping.order_status === Order_status.CLOSED) {
     throw new Error(
       `Elchi status mapping xato: "${status}" → CLOSED taqiqlangan ` +
@@ -148,11 +207,23 @@ for (const [status, mapping] of Object.entries(MAPPING)) {
 /**
  * Elchi statusini bizning moslamaga o'giradi.
  *
- * `null` — noma'lum yoki ATAYLAB e'tiborga olinmaydigan status (`closed`).
- * Bunday holatda webhook `skipped` deb qayd etiladi va buyurtma TEGILMAYDI.
+ * `previousStatus` — posilkaning shu yangilanishdan OLDINGI Elchi statusi.
+ * Faqat `closed` uchun kerak (yuqoridagi izoh).
+ *
+ * `null` — noma'lum yoki ATAYLAB e'tiborga olinmaydigan status (masalan
+ * sotuvdan keyingi `closed`). Bunday holatda `skipped` deb qayd etiladi va
+ * buyurtma TEGILMAYDI.
  */
-export function mapElchiStatus(status: string): ElchiStatusMapping | null {
-  return MAPPING[normalizeElchiStatus(status)] ?? null;
+export function mapElchiStatus(
+  status: string,
+  previousStatus?: string | null,
+): ElchiStatusMapping | null {
+  const key = normalizeElchiStatus(status);
+  if (key === 'closed') {
+    const prev = normalizeElchiStatus(previousStatus ?? '');
+    return SALE_STATUSES.has(prev) ? null : CLOSED_AS_RETURN;
+  }
+  return MAPPING[key] ?? null;
 }
 
 /** Buyurtma tarixida ko'rsatish uchun o'zbekcha nom. */

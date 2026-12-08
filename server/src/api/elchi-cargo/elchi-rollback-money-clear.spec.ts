@@ -67,7 +67,7 @@ describe('applyStatusUpdate — rollback pul snapshoti', () => {
       event: 'shipment.status_changed',
       external_order_id: UUID,
       shipment_id: '40',
-      status: 'waiting',
+      status: 'paid',
       // collected_from_customer / elchi_fee berilmagan
     });
     const last = saved[saved.length - 1];
@@ -81,11 +81,62 @@ describe('applyStatusUpdate — rollback pul snapshoti', () => {
       event: 'shipment.status_changed',
       external_order_id: UUID,
       shipment_id: '40',
-      status: 'waiting',
+      status: 'sold',
       collected_from_customer: 0,
     });
     const last = saved[saved.length - 1];
     expect(last.collected_from_customer_reported).toBe('0.00');
+  });
+
+  /**
+   * ELCHI ROLLBACK WEBHOOKI ESKI SUMMANI YUBORADI (2026-12-08). Sotuv
+   * bo'lmagan statusda payloaddagi pulga ishonilmaydi — NULL yoziladi.
+   * Aks holda qaytarilgan posilka hisob-kitobda "Elchi yig'gan" bo'lib
+   * qolardi (soxta qarz).
+   */
+  it('waiting + payloadda ESKI summa (rollback) -> baribir NULL', async () => {
+    const { svc, saved } = buildSvc(shipment());
+    await svc.applyStatusUpdate(CFG, {
+      event: 'shipment.status_changed',
+      external_order_id: UUID,
+      shipment_id: '40',
+      status: 'waiting',
+      collected_from_customer: 25000,
+      elchi_fee: 15000,
+    });
+    const last = saved[saved.length - 1];
+    expect(last.collected_from_customer_reported).toBeNull();
+    expect(last.elchi_fee_reported).toBeNull();
+  });
+
+  it('waiting + pul maydoni YUBORILMADI -> ham NULL (sotuv yo‘q)', async () => {
+    const { svc, saved } = buildSvc(shipment());
+    await svc.applyStatusUpdate(CFG, {
+      event: 'shipment.status_changed',
+      external_order_id: UUID,
+      shipment_id: '40',
+      status: 'waiting',
+    });
+    const last = saved[saved.length - 1];
+    expect(last.collected_from_customer_reported).toBeNull();
+    expect(last.elchi_fee_reported).toBeNull();
+  });
+
+  it('cancelled -> pul NULL, lekin kuryer haqqi (extra_cost) SAQLANADI', async () => {
+    const { svc, saved } = buildSvc(shipment());
+    await svc.applyStatusUpdate(CFG, {
+      event: 'shipment.status_changed',
+      external_order_id: UUID,
+      shipment_id: '40',
+      status: 'cancelled',
+      collected_from_customer: 25000,
+      elchi_fee: 15000,
+      extra_cost: 5000,
+    });
+    const last = saved[saved.length - 1];
+    expect(last.collected_from_customer_reported).toBeNull();
+    expect(last.elchi_fee_reported).toBeNull();
+    expect(last.extra_cost_reported).toBe('5000.00');
   });
 
   it('occurred_at berilsa -> elchi_status_changed_at shu vaqtga yoziladi (jyU65k8v)', async () => {

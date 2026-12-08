@@ -2,6 +2,7 @@
 import { createHmac } from 'crypto';
 import { verifyElchiSignature } from './utils/elchi-signature.util';
 import {
+  elchiStatusHasNoSale,
   mapElchiStatus,
   normalizeElchiStatus,
 } from './utils/elchi-status.mapper';
@@ -128,8 +129,38 @@ describe('mapElchiStatus', () => {
     }
   });
 
-  it("`closed` ATAYLAB e'tiborga olinmaydi -> null", () => {
-    expect(mapElchiStatus('closed')).toBeNull();
+  /**
+   * `closed` IKKI MA'NOLI (2026-12-08): sotuvdan keyin — hisob-kitob
+   * yopildi (tegilmaydi); bekor qilingandan keyin — marketga qaytarildi
+   * (QAYTISH). Ilgari doim `null` edi va webhook yo'qolsa bekor buyurtma
+   * CANCELLED da qotib qolardi.
+   */
+  it("`closed` sotuvdan keyin -> null (hisob-kitob yopildi, tegilmaydi)", () => {
+    for (const prev of ['sold', 'paid', 'partly_paid', 'PAID']) {
+      expect(mapElchiStatus('closed', prev)).toBeNull();
+    }
+  });
+
+  it("`closed` bekor qilingandan keyin -> CANCELLED_SENT, 'return'", () => {
+    for (const prev of ['cancelled', 'cancelled (sent)', 'returned_to_market']) {
+      const m = mapElchiStatus('closed', prev)!;
+      expect(m.order_status).toBe(Order_status.CANCELLED_SENT);
+      expect(m.terminal_action).toBe('return');
+    }
+  });
+
+  it("`closed` oldingi status noma'lum -> 'return' (sotilganni baribir qaytarmaydi)", () => {
+    expect(mapElchiStatus('closed')!.terminal_action).toBe('return');
+    expect(mapElchiStatus('closed', 'waiting')!.terminal_action).toBe('return');
+  });
+
+  it("elchiStatusHasNoSale: sotuv bo'lmagan statuslar", () => {
+    for (const s of ['waiting', 'on the road', 'cancelled', 'returned_to_market', 'NEW']) {
+      expect(elchiStatusHasNoSale(s)).toBe(true);
+    }
+    for (const s of ['sold', 'paid', 'partly_paid', 'closed', 'some_new_status']) {
+      expect(elchiStatusHasNoSale(s)).toBe(false);
+    }
   });
 
   it("noma'lum status -> null (buyurtma tegilmaydi)", () => {
@@ -160,8 +191,10 @@ describe('mapElchiStatus', () => {
       'closed',
     ];
     for (const s of all) {
-      const m = mapElchiStatus(s);
-      if (m) expect(m.order_status).not.toBe(Order_status.CLOSED);
+      for (const prev of [undefined, ...all]) {
+        const m = mapElchiStatus(s, prev);
+        if (m) expect(m.order_status).not.toBe(Order_status.CLOSED);
+      }
     }
   });
 });

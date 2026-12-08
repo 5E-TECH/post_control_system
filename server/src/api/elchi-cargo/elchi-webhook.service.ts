@@ -10,7 +10,11 @@ import { ElchiWebhookLogEntity } from 'src/core/entity/elchi-webhook-log.entity'
 import { ElchiSettlementPaymentEntity } from 'src/core/entity/elchi-settlement-payment.entity';
 import { OrderService } from '../order/order.service';
 import { verifyElchiSignature } from './utils/elchi-signature.util';
-import { elchiStatusLabel, mapElchiStatus } from './utils/elchi-status.mapper';
+import {
+  elchiStatusHasNoSale,
+  elchiStatusLabel,
+  mapElchiStatus,
+} from './utils/elchi-status.mapper';
 import {
   ElchiWebhookPayload,
   ElchiWebhookStatus,
@@ -427,6 +431,9 @@ export class ElchiWebhookService {
     }
 
     const rawStatus = String(payload.status ?? '');
+    // `closed` ma'nosi OLDINGI statusga bog'liq (mapper izohi) — ustidan
+    // yozishdan oldin eslab qolamiz.
+    const previousStatus = shipment.elchi_status;
     shipment.elchi_status = rawStatus || shipment.elchi_status;
     /**
      * `occurred_at` — Elchi tomonidagi HAQIQIY o'zgarish vaqti. Webhook
@@ -463,23 +470,33 @@ export class ElchiWebhookService {
      *                soxta qarz shishardi);
      *   • `undefined` -> Elchi maydonni umuman YUBORMADI, tegilmaydi.
      */
-    if (payload.collected_from_customer === null) {
+    if (elchiStatusHasNoSale(rawStatus)) {
+      /**
+       * SOTUV YO'Q — pul NULL (mapper: `NO_SALE_STATUSES`). Payloaddagi
+       * qiymatga ISHONMAYMIZ: Elchi rollback webhookida sotuvdagi eski
+       * summalarni yuboradi.
+       */
       shipment.collected_from_customer_reported = null;
-    } else if (
-      payload.collected_from_customer !== undefined &&
-      Number.isFinite(Number(payload.collected_from_customer))
-    ) {
-      shipment.collected_from_customer_reported = Number(
-        payload.collected_from_customer,
-      ).toFixed(2);
-    }
-    if (payload.elchi_fee === null) {
       shipment.elchi_fee_reported = null;
-    } else if (
-      payload.elchi_fee !== undefined &&
-      Number.isFinite(Number(payload.elchi_fee))
-    ) {
-      shipment.elchi_fee_reported = Number(payload.elchi_fee).toFixed(2);
+    } else {
+      if (payload.collected_from_customer === null) {
+        shipment.collected_from_customer_reported = null;
+      } else if (
+        payload.collected_from_customer !== undefined &&
+        Number.isFinite(Number(payload.collected_from_customer))
+      ) {
+        shipment.collected_from_customer_reported = Number(
+          payload.collected_from_customer,
+        ).toFixed(2);
+      }
+      if (payload.elchi_fee === null) {
+        shipment.elchi_fee_reported = null;
+      } else if (
+        payload.elchi_fee !== undefined &&
+        Number.isFinite(Number(payload.elchi_fee))
+      ) {
+        shipment.elchi_fee_reported = Number(payload.elchi_fee).toFixed(2);
+      }
     }
     // KURYER HAQQI (extra_cost) — hisob-kitobda qarzdan ayiriladi (ShM3oBjJ).
     // Ayni uch holat: null->tozala, undefined->tegilmaydi, son->yoz.
@@ -493,7 +510,7 @@ export class ElchiWebhookService {
     }
     await this.shipmentRepo.save(shipment);
 
-    const mapping = mapElchiStatus(rawStatus);
+    const mapping = mapElchiStatus(rawStatus, previousStatus);
     if (!mapping) {
       return {
         status: 'skipped',

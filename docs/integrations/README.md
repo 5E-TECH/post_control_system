@@ -33,6 +33,7 @@
 | **[12-tolov-tizimi.md](12-tolov-tizimi.md)** | **Onlayn to'lov** (P1/P2) — imzolangan to'lov hodisasi buyurtmaga yoziladi. Pul harakati (kassa, market qarzi, kuryer tarifi) ochiq | ✅ 1-qatlam |
 | **[14-marketplace-beepost.md](14-marketplace-beepost.md)** | **Yangi marketplace'ni Rizoga ulash** (2026-09-15) — SOURCE roli: skan bilan qabul · status sinxroni · **kassa sinxroni** · **ko'p sotuvchi** attributsiyasi. 116 topilma asosida. Kontrakt: [`MARKETPLACE_PARTNER_API.md`](../../MARKETPLACE_PARTNER_API.md) | **REJA — tasdiq kutilmoqda** |
 | **[15-carrier-api.md](15-carrier-api.md)** | **Carrier API** (2026-11-10) — tashqi yetkazuvchi Rizoda **bitta kuryer** bo'lib ulanadi va `/api/v1/carrier/*` ni o'zi chaqiradi (pull). Elchi Carrier API bilan **bir xil kontrakt**: provayder bitta kod yozadi, faqat baza manzili va kalit almashadi. Kuryer-kassa pul modeli. Kontrakt: [`CARRIER_API.md`](../../CARRIER_API.md) | **Kod yozilmoqda** (`feat/carrier-api`) — deploy qilinmagan. Admin UI: Integratsiyalar → Yetkazuvchilar → «Carrier API» |
+| **[16-elchi-oqim.md](16-elchi-oqim.md)** | **Rizo ↔ Elchi — ishlab turgan oqim** (2026-12-08): jo'natish, statuslar, pul maydonlari, reconcile, SOATO moslamasi va ma'lum muammolar | Kod hujjati |
 
 Har bir tizim rejasi bir xil 13-bo'limli tuzilishga ega: maqsad/yo'nalish · ma'lumot oqimi · auth · arxitekturaga ulanish · field/status mapping · API chaqiruvlari · kod hook nuqtalari · ishonchlilik · xavfsizlik · bosqichma-bosqich joriy etish · sinov · xavflar/savollar · ish hajmi bahosi.
 

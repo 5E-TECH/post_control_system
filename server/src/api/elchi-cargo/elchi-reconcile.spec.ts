@@ -1,6 +1,9 @@
 /// <reference types="jest" />
 /* eslint-disable @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-argument, @typescript-eslint/require-await */
-import { ElchiReconcileService } from './elchi-reconcile.service';
+import {
+  ElchiReconcileService,
+  moneyDiffers,
+} from './elchi-reconcile.service';
 
 /**
  * P5 — solishtiruvchi (reconcile) CRON.
@@ -273,6 +276,79 @@ describe('ElchiReconcileService — solishtirish', () => {
 
     expect(applyCalls).toHaveLength(0); // pul bor -> qayta yozilmaydi
     expect(touched).toContain('s-1');
+  });
+
+  /**
+   * ESKI SUMMA TOZALANADI (2026-12-08). Rollback webhooki sotuvdagi summani
+   * yozib qoldirgan; Elchi'da endi `waiting`, summa yo'q. Status bir xil,
+   * lekin bizdagi pul KUTILGANdan (null) farq qiladi -> qo'llanadi.
+   */
+  it("status o'zgarmagan, bizda ESKI summa, Elchi'da sotuv yo'q -> TOZALASH uchun qo'llanadi", async () => {
+    const { svc, applyCalls } = buildSvc({
+      shipments: [
+        shipment({
+          elchi_status: 'waiting',
+          collected_from_customer_reported: '25000.00',
+          elchi_fee_reported: '15000.00',
+        }),
+      ],
+      getShipmentImpl: jest.fn().mockResolvedValue({
+        shipment_id: '9001',
+        status: 'waiting',
+        collected_from_customer: null,
+        elchi_fee: null,
+      }),
+    });
+
+    const res = await svc.reconcileBatch();
+
+    expect(applyCalls).toHaveLength(1);
+    expect(res.applied).toBe(1);
+  });
+
+  it("sotuv yo'q statusda Elchi GET ham eski summa bersa -> bizda null, QAYTA-QAYTA qo'llanmaydi", async () => {
+    const { svc, applyCalls } = buildSvc({
+      shipments: [
+        shipment({
+          elchi_status: 'waiting',
+          collected_from_customer_reported: null,
+          elchi_fee_reported: null,
+        }),
+      ],
+      getShipmentImpl: jest.fn().mockResolvedValue({
+        shipment_id: '9001',
+        status: 'waiting',
+        collected_from_customer: 25000,
+        elchi_fee: 15000,
+      }),
+    });
+
+    await svc.reconcileBatch();
+
+    expect(applyCalls).toHaveLength(0);
+  });
+
+  it("sotilgan posilkada Elchi summani O'ZGARTIRGAN -> yangilanadi", async () => {
+    const { svc, applyCalls } = buildSvc({
+      shipments: [
+        shipment({
+          elchi_status: 'sold',
+          collected_from_customer_reported: '25000.00',
+          elchi_fee_reported: '15000.00',
+        }),
+      ],
+      getShipmentImpl: jest.fn().mockResolvedValue({
+        shipment_id: '9001',
+        status: 'sold',
+        collected_from_customer: 25000,
+        elchi_fee: 18000,
+      }),
+    });
+
+    await svc.reconcileBatch();
+
+    expect(applyCalls).toHaveLength(1);
+    expect(applyCalls[0].elchi_fee).toBe(18000);
   });
 
   /**
@@ -682,5 +758,20 @@ describe('⭐ ElchiReconcileService — pul maydonlari CRON orqali ham uzatiladi
     await svc.reconcileBatch();
 
     expect(applyCalls[0].collected_from_customer).toBeUndefined();
+  });
+});
+
+
+describe('moneyDiffers', () => {
+  it("undefined -> solishtirilmaydi; null/son -> tiyingacha", () => {
+    expect(moneyDiffers('25000.00', undefined)).toBe(false);
+    expect(moneyDiffers(null, null)).toBe(false);
+    expect(moneyDiffers('25000.00', null)).toBe(true);
+    expect(moneyDiffers(null, 0)).toBe(true);
+    expect(moneyDiffers('0.00', 0)).toBe(false);
+    expect(moneyDiffers('25000.00', 25000)).toBe(false);
+    expect(moneyDiffers('25000.00', '25000.004')).toBe(false);
+    expect(moneyDiffers('25000.00', 25001)).toBe(true);
+    expect(moneyDiffers('25000.00', 'axlat')).toBe(false);
   });
 });

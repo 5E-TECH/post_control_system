@@ -9,7 +9,10 @@ import { UserEntity } from 'src/core/entity/users.entity';
 import { Where_deliver } from 'src/common/enums';
 import { ElchiApiService } from './elchi-api.service';
 import { ElchiWebhookService } from './elchi-webhook.service';
-import { normalizeElchiStatus } from './utils/elchi-status.mapper';
+import {
+  elchiStatusHasNoSale,
+  normalizeElchiStatus,
+} from './utils/elchi-status.mapper';
 import { ElchiShipmentStatusResponse } from './dto/elchi-api.dto';
 
 /**
@@ -29,11 +32,22 @@ import { ElchiShipmentStatusResponse } from './dto/elchi-api.dto';
  */
 export const TERMINAL_ELCHI_STATUSES = [
   'paid',
-  'cancelled',
   'cancelled (sent)',
   'returned_to_market',
   'closed',
 ];
+
+/**
+ * ⚠️ `cancelled` ATAYLAB TERMINAL EMAS (2026-12-08).
+ *
+ * Elchi bekor qilingan posilkani keyin marketga topshiradi: holat
+ * `cancelled` → `closed` (yoki `returned_to_market`). Bu QAYTISH — bizda
+ * buyurtma CANCELLED → CANCELLED_SENT bo'lishi kerak, aks holda posilka
+ * skanerdan o'tmaydi (`receiveWithScaner` faqat NEW/CANCELLED_SENT ni
+ * qabul qiladi). Webhook yo'qolsa bu o'tishni FAQAT reconcile ko'radi —
+ * `cancelled` terminal bo'lsa, u posilkani boshqa so'ramasdi va buyurtma
+ * CANCELLED da abadiy qotib qolardi.
+ */
 
 /**
  * Elchi tomonda "yetkazilgan/sotilgan" deb hisoblanadigan statuslar.
@@ -50,6 +64,32 @@ const SOLD_ELCHI_STATUSES = ['sold', 'paid', 'partly_paid'];
  * oladi. 15 daqiqalik tik uchun bu xavfsiz va Elchi rate-limitidan oshmaydi.
  */
 const RECONCILE_BATCH = 40;
+
+/**
+ * Bizdagi pul snapshoti Elchi'dagi KUTILGAN qiymatdan farq qiladimi.
+ *
+ * `expected`:
+ *   • `undefined` → Elchi maydonni bermadi, solishtirilmaydi;
+ *   • `null`      → Elchi'da summa yo'q (bizda ham bo'sh bo'lishi kerak);
+ *   • son         → tiyingacha teng bo'lishi kerak (DB'da `numeric(…,2)`).
+ * Son bo'lmagan axlat qiymat solishtirilmaydi.
+ */
+export function moneyDiffers(
+  local: string | number | null | undefined,
+  expected: unknown,
+): boolean {
+  if (expected === undefined) return false;
+  let want: string | null;
+  if (expected === null) {
+    want = null;
+  } else {
+    const n = Number(expected);
+    if (!Number.isFinite(n)) return false;
+    want = n.toFixed(2);
+  }
+  const have = local == null ? null : Number(local).toFixed(2);
+  return have !== want;
+}
 
 export interface ElchiReconcileResult {
   checked: number;
@@ -261,15 +301,22 @@ export class ElchiReconcileService {
     // BO'SH, remote esa BERGAN bo'lsa — early-return QILMAYMIZ, quyidagi
     // `applyStatusUpdate` orqali faqat pul maydonlarini backfill qilamiz
     // (status va terminal amal idempotent — allaqachon sotilgan bo'lsa skip).
-    const remoteCollected = remote?.collected_from_customer;
-    const remoteFee = remote?.elchi_fee;
+    //
+    // ⚠️ TESKARISI HAM (2026-12-08): bizda summa BOR, Elchi'da esa yo'q yoki
+    // boshqa — masalan rollback webhooki sotuvdagi eski summani yozib
+    // qoldirgan. Ilgari faqat "bizda bo'sh → Elchi'da bor" holati ko'rilardi,
+    // ya'ni eski summa abadiy qolib, soxta qarz ko'rsatardi. Endi KUTILGAN
+    // qiymat (sotuv bo'lmagan statusda — null) bilan solishtiriladi.
+    const noSale = elchiStatusHasNoSale(remoteStatus);
     const needsMoneyBackfill =
-      (shipment.collected_from_customer_reported == null &&
-        remoteCollected != null &&
-        Number.isFinite(Number(remoteCollected))) ||
-      (shipment.elchi_fee_reported == null &&
-        remoteFee != null &&
-        Number.isFinite(Number(remoteFee)));
+      moneyDiffers(
+        shipment.collected_from_customer_reported,
+        noSale ? null : remote?.collected_from_customer,
+      ) ||
+      moneyDiffers(
+        shipment.elchi_fee_reported,
+        noSale ? null : remote?.elchi_fee,
+      );
 
     if (
       normalizeElchiStatus(remoteStatus) ===
