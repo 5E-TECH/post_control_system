@@ -872,6 +872,42 @@ export class PostService {
         );
       }
 
+      /**
+       * ⚠️ ELCHI ISHTIROKIDAGI O'TKAZISH (2026-12-08).
+       *
+       * Elchi'ga jo'natish faqat «Jo'natish» (`sendPost`) orqali bo'ladi:
+       * u yerda hudud darvozasi tekshiriladi va har buyurtma uchun Elchi
+       * posilkasi yaratiladi. Kuryerni shunchaki almashtirish bularning
+       * hech birini qilmaydi:
+       *   • Elchi'GA o'tkazilsa — Elchi'da posilka yo'q, Rizo'da esa pochta
+       *     "Elchi'da" ko'rinadi: hech kim yetkazmaydi;
+       *   • Elchi'DAN o'tkazilsa — Elchi posilkalari faol qoladi va ular
+       *     Elchi boshqaruvida: ikki kuryer bitta buyurtmani yetkazadi.
+       * Elchi boshqaruvida buyurtma bo'lmasa (masalan jo'natish
+       * muvaffaqiyatsiz bo'lgan) — o'tkazishga ruxsat; auto-retry esa endi
+       * pochta kuryeri Elchi bo'lmagan buyurtmani jo'natmaydi.
+       */
+      if (newCourier.external_provider === ELCHI_PROVIDER) {
+        throw new BadRequestException(
+          "Pochtani Elchi kuryeriga o'tkazib bo'lmaydi — Elchi'ga faqat " +
+            "«Jo'natish» orqali yuboriladi (hudud tekshiruvi va Elchi " +
+            'posilkasi shu yerda yaratiladi).',
+        );
+      }
+      if (oldCourier?.external_provider === ELCHI_PROVIDER) {
+        const underElchi = await queryRunner.manager.count(OrderEntity, {
+          where: { post_id: postId, control_owner: ELCHI_PROVIDER },
+        });
+        if (underElchi > 0) {
+          throw new BadRequestException(
+            `Pochtadagi ${underElchi} ta buyurtma Elchi boshqaruvida — ` +
+              `boshqa kuryerga o'tkazib bo'lmaydi. Avval har biri uchun ` +
+              `«Boshqaruvni qaytarib olish»ni bajaring (Elchi posilkasi ` +
+              `bekor qilinadi).`,
+          );
+        }
+      }
+
       // Carrier (tashqi yetkazuvchi) ishtirok etsa — qo'shimcha qoidalar.
       // Oddiy kuryerlar orasidagi o'tkazishda bu shox UMUMAN ishlamaydi.
       const carrierReassign =

@@ -799,3 +799,65 @@ describe('PostService.sendPost — super kuryer tarif muzlatishi (refaktor qulfi
     ).toBe(false);
   });
 });
+
+/**
+ * ELCHI ISHTIROKIDAGI O'TKAZISH (2026-12-08). Kuryerni almashtirish Elchi
+ * posilkasini yaratmaydi ham, bekor qilmaydi ham — shu bois Elchi'ga
+ * o'tkazish yopiq, Elchi'dan o'tkazish esa faqat Elchi boshqaruvida
+ * buyurtma qolmaganda mumkin.
+ */
+describe('PostService.reassignCourier — Elchi qoidasi', () => {
+  it("Elchi kuryeriga o'tkazib bo'lmaydi — 400, hech narsa yozilmaydi", async () => {
+    const { service, manager, qr } = setup();
+    mockReassign(manager, {
+      oldCourier: OLD(),
+      newCourier: NEW({ external_provider: 'elchi' }),
+      orders: [order(1)],
+    });
+
+    expect(
+      await httpStatusOf(
+        service.reassignCourier(POST_ID, id(62), { id: id(1) } as any),
+      ),
+    ).toBe(400);
+    expect(manager.update).not.toHaveBeenCalled();
+    expect(qr.commitTransaction).not.toHaveBeenCalled();
+  });
+
+  it("Elchi'DAN: buyurtma Elchi boshqaruvida — 400", async () => {
+    const { service, manager } = setup();
+    mockReassign(manager, {
+      oldCourier: OLD({ external_provider: 'elchi' }),
+      newCourier: NEW(),
+      orders: [order(1)],
+    });
+    manager.count.mockResolvedValueOnce(2);
+
+    expect(
+      await httpStatusOf(
+        service.reassignCourier(POST_ID, id(62), { id: id(1) } as any),
+      ),
+    ).toBe(400);
+    expect(manager.count).toHaveBeenCalledWith(OrderEntity, {
+      where: { post_id: POST_ID, control_owner: 'elchi' },
+    });
+    expect(manager.update).not.toHaveBeenCalled();
+  });
+
+  it("Elchi'DAN: Elchi boshqaruvida buyurtma yo'q (jo'natish o'tmagan) — o'tadi", async () => {
+    const { service, manager, qr } = setup();
+    mockReassign(manager, {
+      oldCourier: OLD({ external_provider: 'elchi' }),
+      newCourier: NEW(),
+      orders: [order(1)],
+    });
+    manager.count.mockResolvedValueOnce(0);
+
+    const res: any = await service.reassignCourier(POST_ID, id(62), {
+      id: id(1),
+    } as any);
+
+    expect(res.statusCode).toBe(200);
+    expect(qr.commitTransaction).toHaveBeenCalled();
+  });
+});

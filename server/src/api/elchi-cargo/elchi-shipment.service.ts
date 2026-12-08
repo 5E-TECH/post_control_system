@@ -81,14 +81,24 @@ export class ElchiShipmentService {
     failed: number;
   }> {
     const config = await this.configRepo.findOne({ where: {} });
-    if (!config?.is_active) {
+    if (!config?.is_active || !config.elchi_courier_user_id) {
       return { retried: 0, success: 0, failed: 0 };
     }
 
     const shipments = await this.shipmentRepo
       .createQueryBuilder('s')
       .leftJoin('s.order', 'o')
+      .leftJoin('o.post', 'p')
       .where('s.elchi_shipment_id IS NULL')
+      /**
+       * ⚠️ Faqat pochtasi HALI Elchi kuryerida turgan buyurtmalar. Pochta
+       * boshqa kuryerga o'tkazilgan bo'lsa (jo'natish muvaffaqiyatsiz
+       * bo'lgandan keyin), uni Elchi'ga qayta yuborish ikki kuryer bitta
+       * buyurtmani yetkazishiga olib kelardi.
+       */
+      .andWhere('p.courier_id = :elchiCourier', {
+        elchiCourier: config.elchi_courier_user_id,
+      })
       .andWhere('s.send_attempts < :max', {
         max: ELCHI_AUTO_RETRY_MAX_ATTEMPTS,
       })
@@ -422,6 +432,22 @@ export class ElchiShipmentService {
     // ===== KILL SWITCH =====
     const config = await this.assertElchiDispatchEnabled();
 
+    /**
+     * Pochta boshqa kuryerga o'tkazilgan bo'lsa — Elchi'ga jo'natilmaydi
+     * (qo'lda qayta jo'natish yoki auto-retry). Aks holda buyurtmani ikki
+     * kuryer yetkazardi.
+     */
+    if (
+      config.elchi_courier_user_id &&
+      order.post &&
+      order.post.courier_id !== config.elchi_courier_user_id
+    ) {
+      if (shipment?.elchi_shipment_id) return shipment;
+      throw new BadRequestException(
+        "Buyurtma pochtasi Elchi kuryerida emas — Elchi'ga jo'natilmaydi",
+      );
+    }
+
     // Yakunlangan buyurtma jo'natilmaydi (nomuvofiqlik oldini olish).
     if (ELCHI_SKIP_ORDER_STATUSES.includes(order.status)) {
       if (shipment) return shipment;
@@ -511,7 +537,17 @@ export class ElchiShipmentService {
           phone: order.customer.phone_number,
         },
         address: order.address ?? null,
-        region_id: geo.elchi_region_id,
+        /**
+         * ⚠️ `region_id` ATAYLAB YUBORILMAYDI (2026-12-08).
+         *
+         * Bizdagi `elchi_region_id` — tumanning GEOGRAFIK viloyati. Elchi
+         * esa posilkani tumanning XIZMAT viloyatiga (`assigned_region`)
+         * yo'naltiradi — ba'zi tumanlarni qo'shni viloyat filiali xizmat
+         * qiladi. Elchi raqamli `region_id` kelsa uni so'zsiz ishlatadi va
+         * `assigned_region` ni chetlab o'tadi: posilka noto'g'ri filialga
+         * tushardi. Berilmasa Elchi viloyatni `district_id` dan o'zi
+         * aniqlaydi (`assigned_region`, bo'lmasa geografik).
+         */
         district_id: geo.elchi_district_id,
         where_deliver:
           order.where_deliver === Where_deliver.CENTER ? 'center' : 'address',
