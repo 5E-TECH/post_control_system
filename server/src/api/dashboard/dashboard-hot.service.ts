@@ -62,8 +62,11 @@ export interface MarketHot {
   role: 'market';
   /** Yo'ldagi mahsulot: markazda, yo'lda va kuryerda kutayotganlar (yetkazish haqisiz). */
   inTransit: HotAmount;
-  /** Bugun markaz qabul qilgan buyurtmalar. */
-  receivedToday: number;
+  /**
+   * Bugun qabul qilingan va hali sotilmagan buyurtmalar (yetkazish haqisiz).
+   * «Bugun» — `created_at` bo'yicha, marketStat dagi «Jami» bilan bir xil.
+   */
+  handedToday: HotAmount;
   /** Bugun sotildi: marketga to'lanadigan summa. */
   soldToday: HotAmount;
   /** Olishingiz mumkin: kassa balansi (manfiy bo'lsa 0). */
@@ -233,9 +236,16 @@ export class DashboardHotService {
         `COALESCE(SUM(${net}) FILTER (WHERE o.status IN (:...circ)), 0)`,
         'transit_sum',
       )
+      // ⚠️ `center_received_at` EMAS — u bekor qaytarishning «markazga
+      // qaytib keldi» belgisi. Oldinga oqimda qabul vaqti alohida
+      // saqlanmaydi; marketStat ham «Jami» ni `created_at` bilan sanaydi.
       .addSelect(
-        'COUNT(*) FILTER (WHERE o.center_received_at BETWEEN :ts AND :te)',
-        'received_today',
+        'COUNT(*) FILTER (WHERE o.status IN (:...circ) AND o.created_at BETWEEN :ts AND :te AND o.parent_order_id IS NULL)',
+        'handed_count',
+      )
+      .addSelect(
+        `COALESCE(SUM(${net}) FILTER (WHERE o.status IN (:...circ) AND o.created_at BETWEEN :ts AND :te AND o.parent_order_id IS NULL), 0)`,
+        'handed_sum',
       )
       .addSelect(
         'COUNT(*) FILTER (WHERE o.status IN (:...sold) AND o.sold_at BETWEEN :ts AND :te)',
@@ -268,7 +278,10 @@ export class DashboardHotService {
         count: num(row?.transit_count),
         amount: num(row?.transit_sum),
       },
-      receivedToday: num(row?.received_today),
+      handedToday: {
+        count: num(row?.handed_count),
+        amount: num(row?.handed_sum),
+      },
       soldToday: { count: num(row?.sold_count), amount: num(row?.sold_sum) },
       available: Math.max(balance, 0),
       debt: Math.max(-balance, 0),

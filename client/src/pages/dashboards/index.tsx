@@ -23,6 +23,7 @@ import CustomCalendar from "../../shared/components/customDate";
 import Leaderboard from "../../shared/components/Leaderboard";
 import SalesChart from "../../shared/components/SalesChart";
 import AdvancedStatsChart from "../../shared/components/AdvancedStatsChart";
+import HotBalance from "./HotBalance";
 import { Card, IconTile, PageHeader, Pill, type Tone } from "../../shared/ui/bp";
 
 const { RangePicker } = DatePicker;
@@ -102,8 +103,6 @@ const Dashboards = () => {
       sotilgan: courier?.soldOrders,
     })) ?? [];
 
-  const couriers = data?.data?.topCouriers?.data ?? [];
-  const markets = data?.data?.topMarkets?.data ?? [];
   const operators = data?.data?.topOperators?.data ?? [];
 
   const visibleMarkets = showAllMarkets ? ordersData : ordersData.slice(0, 10);
@@ -202,6 +201,9 @@ const Dashboards = () => {
           )}
         </div>
       </div>
+
+      {/* Hot balans — sana filtriga bo'ysunmaydi: doim «hozir» va «bugun». */}
+      <HotBalance role={role ?? ""} />
 
       {/* Stat Cards */}
       <div className={`grid grid-cols-2 ${role === "registrator" || role === "logist" || role === "operator" ? "lg:grid-cols-3" : "lg:grid-cols-4"} gap-3 sm:gap-4`}>
@@ -340,100 +342,32 @@ const Dashboards = () => {
               setShowAll={setShowAllCouriers}
             />
           </div>
-
-          {/* Leaderboards Grid */}
-          <div className={PAIR_GRID}>
-            <Leaderboard
-              title={t("topMarkets")}
-              data={markets}
-              type="markets"
-              currentUserId={currentUserId}
-            />
-            <Leaderboard
-              title={t("topCouriers")}
-              data={couriers}
-              type="couriers"
-              currentUserId={currentUserId}
-            />
-          </div>
         </>
       )}
 
-      {/* Logist - kurierlar statistikasi va top 10 */}
+      {/* Logist — kuryerlar statistikasi */}
       {role === "logist" && (
-        <>
-          <div>
-            <SalesChart
-              title={t("courierStatistics")}
-              data={visibleCouriers}
-              type="couriers"
-              showAll={showAllCouriers}
-              setShowAll={setShowAllCouriers}
-            />
-          </div>
-
-          <div className={PAIR_GRID}>
-            <Leaderboard
-              title={t("topCouriers")}
-              data={couriers}
-              type="couriers"
-              currentUserId={currentUserId}
-            />
-            <Leaderboard
-              title={t("topMarkets")}
-              data={markets}
-              type="markets"
-              currentUserId={currentUserId}
-            />
-          </div>
-        </>
-      )}
-
-      {/* Market faqat marketlar reytingi va o'z statistikasini ko'radi */}
-      {role === "market" && (
-        <div className={PAIR_GRID}>
-          <Leaderboard
-            title={t("topMarkets")}
-            data={markets}
-            type="markets"
-            currentUserId={currentUserId}
+        <div>
+          <SalesChart
+            title={t("courierStatistics")}
+            data={visibleCouriers}
+            type="couriers"
+            showAll={showAllCouriers}
+            setShowAll={setShowAllCouriers}
           />
-          {operators.length > 0 && (
-            <Leaderboard
-              title={t("topOperators", "Top operatorlar")}
-              data={operators}
-              type="operators"
-              currentUserId={currentUserId}
-            />
-          )}
         </div>
       )}
 
-      {/* Operator - top marketlar va shu marketning top operatorlarini ko'radi */}
-      {role === "operator" && (
+      {/*
+        «Top 10 Marketlar / Kuryerlar» olib tashlandi (ega, 2026-12-06).
+        Market va operator o'z jamoasining operatorlar reytingini ko'radi.
+      */}
+      {(role === "market" || role === "operator") && operators.length > 0 && (
         <div className={PAIR_GRID}>
-          <Leaderboard
-            title={t("topMarkets")}
-            data={markets}
-            type="markets"
-            currentUserId={currentUserId}
-          />
           <Leaderboard
             title={t("topOperators", "Top operatorlar")}
             data={operators}
             type="operators"
-            currentUserId={currentUserId}
-          />
-        </div>
-      )}
-
-      {/* Courier faqat kuryerlar reytingi va o'z statistikasini ko'radi */}
-      {role === "courier" && (
-        <div className="flex flex-col gap-4">
-          <Leaderboard
-            title={t("topCouriers")}
-            data={couriers}
-            type="couriers"
             currentUserId={currentUserId}
           />
         </div>

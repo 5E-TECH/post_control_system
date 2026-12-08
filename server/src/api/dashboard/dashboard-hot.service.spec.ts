@@ -142,7 +142,8 @@ describe('DashboardHotService.marketHot', () => {
       orderRaw: {
         transit_count: '4',
         transit_sum: '900000',
-        received_today: '2',
+        handed_count: '2',
+        handed_sum: '410000',
         sold_count: '3',
         sold_sum: '540000',
       },
@@ -154,7 +155,7 @@ describe('DashboardHotService.marketHot', () => {
     expect(res).toEqual({
       role: 'market',
       inTransit: { count: 4, amount: 900000 },
-      receivedToday: 2,
+      handedToday: { count: 2, amount: 410000 },
       soldToday: { count: 3, amount: 540000 },
       available: 1200000,
       debt: 0,
