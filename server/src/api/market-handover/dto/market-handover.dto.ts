@@ -17,6 +17,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import {
+  ADMIN_BULK_HANDOVER_REASONS,
   MARKET_HANDOVER_MANUAL_REASONS,
   MARKET_HANDOVER_MANUAL_REASON_MAX_LENGTH,
 } from '../market-handover.enums';
@@ -139,6 +140,39 @@ export class OfflineHandoverDto {
   reason!: string;
 }
 
+/**
+ * SUPERADMIN: marketning BARCHA kutayotgan posilkasini bir martada topshirish.
+ *
+ * `expected_count` — superadmin ekranda ko'rgan son. Server sanagan son
+ * boshqacha bo'lsa (oradan yangi posilka keldi yoki kimdir topshirdi) amal
+ * RAD ETILADI: superadmin ko'rmagan posilkani yopib yubormasin.
+ */
+export class AdminHandoverAllDto {
+  @ApiProperty()
+  @IsUUID()
+  market_id!: string;
+
+  @ApiProperty({ enum: ADMIN_BULK_HANDOVER_REASONS })
+  @IsIn(ADMIN_BULK_HANDOVER_REASONS as unknown as string[], {
+    message: 'reason yopiq ro‘yxatdan bo‘lishi kerak',
+  })
+  reason!: string;
+
+  @ApiPropertyOptional({
+    description: 'Izoh («Boshqa sabab» tanlansa majburiy, 5–150 belgi)',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(150)
+  comment?: string;
+
+  @ApiProperty({ description: 'Superadmin ekranda ko‘rgan posilkalar soni' })
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  expected_count!: number;
+}
+
 /** Navbat/ro'yxat so'rovlari uchun umumiy sahifalash. */
 export class AwaitingQueryDto {
   @ApiPropertyOptional({ default: 1 })
@@ -212,7 +246,9 @@ export class HandoverHistoryQueryDto {
   @IsString()
   search?: string;
 
-  @ApiPropertyOptional({ description: 'Faqat XODIM uchun: market bo‘yicha filtr' })
+  @ApiPropertyOptional({
+    description: 'Faqat XODIM uchun: market bo‘yicha filtr',
+  })
   @IsOptional()
   @IsUUID()
   market_id?: string;

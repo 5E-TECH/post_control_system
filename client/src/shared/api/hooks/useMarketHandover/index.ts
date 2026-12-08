@@ -279,6 +279,42 @@ export const MANUAL_OVERRIDE_REASON_KEYS: Record<
   "QR namlangan yoki xiralashgan": "reasonQrWet",
 };
 
+/**
+ * SUPERADMIN «HAMMASINI TOPSHIRISH» — yopiq sabab ro'yxati.
+ *
+ * ⚠️ Qiymatlar backend `ADMIN_BULK_HANDOVER_REASONS` bilan AYNAN bir xil
+ * bo'lishi shart (`@IsIn`). Ko'rinadigan yorliq — `ADMIN_BULK_REASON_KEYS`
+ * orqali tarjima qilinadi (yuqoridagi `MANUAL_OVERRIDE_*` naqshi).
+ */
+export const ADMIN_BULK_REASONS = [
+  "Avval qaytarilgan, tizimga yozilmagan",
+  "Market vakili olib ketdi, QR/PIN yo'q",
+  "Market bilan kelishuv (dalolatnoma)",
+  "Boshqa sabab",
+] as const;
+export type AdminBulkReason = (typeof ADMIN_BULK_REASONS)[number];
+/** Shu sabab tanlansa izoh MAJBURIY (server ham tekshiradi). */
+export const ADMIN_BULK_REASON_OTHER: AdminBulkReason = "Boshqa sabab";
+export const ADMIN_BULK_REASON_KEYS: Record<AdminBulkReason, string> = {
+  "Avval qaytarilgan, tizimga yozilmagan": "bulkReasonBackfill",
+  "Market vakili olib ketdi, QR/PIN yo'q": "bulkReasonPickedUp",
+  "Market bilan kelishuv (dalolatnoma)": "bulkReasonAgreement",
+  "Boshqa sabab": "bulkReasonOther",
+};
+
+/** Server bitta so'rovda beradigan eng ko'p qator (`limit` ≤ 200). */
+export const AWAITING_PAGE_SIZE = 200;
+/**
+ * Topshirish ekraniga yuklanadigan eng ko'p posilka.
+ *
+ * ⚠️ NEGA CHEKLOV BOR. Ro'yxat ikki marta chiziladi (telefon + kompyuter)
+ * va har skan xotiradagi manifestdan tekshiriladi; 1000 dan oshsa sahifa
+ * sekinlashadi. Undan ortig'i ham YO'QOLMAYDI: skaner manifestdan tashqari
+ * yorliqni serverdan topadi, superadmin esa «Hammasini topshirish» bilan
+ * butun navbatni (ekrandagisini emas) yopadi.
+ */
+export const AWAITING_MAX_LOADED = 1000;
+
 export const useMarketHandover = () => {
   const client = useQueryClient();
   const invalidate = () =>
@@ -411,6 +447,56 @@ export const useMarketHandover = () => {
     });
 
   /**
+   * MARKETNING BUTUN NAVBATI — sahifama-sahifa, `AWAITING_MAX_LOADED` gacha.
+   *
+   * ⚠️ PRODUCTION NUQSONI (2026-12-08). Ekran `limit: 200` bilan BITTA
+   * sahifa so'rardi: 422 ta posilkali marketda «422 ta · ekranda 200 tasi»
+   * chiqib, qolgan 222 tasi ko'rinmas va offline aktga TANLAB BO'LMAS edi.
+   * Server `limit` ni 200 dan oshirmaydi, shuning uchun sahifalar ketma-ket
+   * yig'iladi (tartib server tomonda barqaror: `center_received_at, id`).
+   *
+   * `total` — server bergan HAQIQIY navbat soni; `orders.length` undan kam
+   * bo'lsa ekran buni ochiq aytadi.
+   */
+  const getAllAwaitingOrders = (marketId: string, enabled = true) =>
+    useQuery<AwaitingOrdersPage>({
+      queryKey: [marketHandoverKey, "awaiting", marketId, "all"],
+      queryFn: async () => {
+        const seen = new Set<string>();
+        const orders: AwaitingOrder[] = [];
+        let total = 0;
+        for (let page = 1; ; page++) {
+          const res = await api.get(`market-handover/awaiting/${marketId}`, {
+            params: { page, limit: AWAITING_PAGE_SIZE },
+          });
+          const chunk: AwaitingOrdersPage | undefined = res.data?.data;
+          const rows = chunk?.orders ?? [];
+          total = Number(chunk?.total ?? 0);
+          // Sahifalar orasida navbat o'zgarsa (boshqa xodim topshirdi) bir
+          // qator ikki sahifaga tushishi mumkin — takror qo'shilmaydi.
+          for (const o of rows) {
+            if (seen.has(o.id)) continue;
+            seen.add(o.id);
+            orders.push(o);
+          }
+          if (
+            rows.length < AWAITING_PAGE_SIZE ||
+            orders.length >= Math.min(total, AWAITING_MAX_LOADED)
+          ) {
+            break;
+          }
+        }
+        return {
+          orders: orders.slice(0, AWAITING_MAX_LOADED),
+          page: 1,
+          limit: AWAITING_MAX_LOADED,
+          total,
+        };
+      },
+      enabled: enabled && Boolean(marketId),
+    });
+
+  /**
    * SKANERLANGAN YORLIQ sahifadagi ro'yxatda YO'Q bo'lsa — uni qidiradi.
    *
    * ⚠️ NEGA KERAK. Navbatda 450+ posilka bo'lishi mumkin, ekranda esa bir
@@ -490,6 +576,30 @@ export const useMarketHandover = () => {
     onSuccess: invalidate,
   });
 
+  /**
+   * SUPERADMIN: marketning BUTUN navbatini bitta sabab bilan topshirish.
+   *
+   * `expected_count` — superadmin ekranda KO'RGAN son. Shu orada navbat
+   * o'zgargan bo'lsa server 409 qaytaradi va hech narsa yopilmaydi
+   * (ko'rmagan posilkasini yopib qo'ymasin).
+   */
+  const adminHandoverAll = useMutation<
+    { handed_over: number; order_ids: string[]; session_id: string },
+    unknown,
+    {
+      market_id: string;
+      reason: AdminBulkReason;
+      comment?: string;
+      expected_count: number;
+    }
+  >({
+    mutationFn: (body) =>
+      api
+        .post("market-handover/admin/handover-all", body)
+        .then((res) => res.data?.data),
+    onSettled: invalidate,
+  });
+
   const setConsentRequired = useMutation<
     unknown,
     unknown,
@@ -514,12 +624,14 @@ export const useMarketHandover = () => {
     createConsent,
     getAwaitingMarkets,
     getAwaitingOrders,
+    getAllAwaitingOrders,
     resolveAwaitingByToken,
     scan,
     heartbeat,
     complete,
     finish,
     offlineHandover,
+    adminHandoverAll,
     setConsentRequired,
   };
 };

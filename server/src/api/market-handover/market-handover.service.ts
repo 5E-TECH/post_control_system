@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   Logger,
@@ -32,6 +33,7 @@ import { toUzbekistanTimestamp } from 'src/common/utils/date.util';
 import { generateCustomToken } from 'src/infrastructure/lib/qr-token/qr.token';
 import { ActivityLogService } from '../activity-log/activity-log.service';
 import {
+  ADMIN_BULK_REASON_OTHER,
   MARKET_HANDOVER_HEARTBEAT_GRACE_MS,
   MARKET_HANDOVER_HEARTBEAT_INTERVAL_MS,
   MARKET_HANDOVER_PIN_MAX_ATTEMPTS,
@@ -43,6 +45,7 @@ import {
   handoverAuthTtlMs,
 } from './market-handover.enums';
 import {
+  AdminHandoverAllDto,
   AwaitingQueryDto,
   CompleteHandoverDto,
   HandoverHistoryQueryDto,
@@ -908,6 +911,152 @@ export class MarketHandoverService {
   }
 
   /**
+   * SUPERADMIN: marketning BARCHA kutayotgan posilkasini BIR MARTADA topshirish.
+   *
+   * ⚠️ NEGA KERAK. 2026-10-05 dan beri markaz qabul qilgan bekor posilka
+   * avtomatik yopilmaydi. O'tish davrida ombordan marketga qo'lda berilgan,
+   * lekin tizimga yozilmagan yuzlab posilka «Markazda» qolib ketdi; ularni
+   * bittalab skanerlash yoki 200 talik ro'yxatdan belgilash imkonsiz.
+   *
+   * Xavfsizlik:
+   *   · faqat SUPERADMIN (controller), sabab YOPIQ ro'yxatdan va hamma
+   *     posilkaga BIR XIL yoziladi; «Boshqa sabab» da izoh majburiy;
+   *   · `expected_count` — superadmin ko'rgan son; server sanagan son
+   *     boshqacha bo'lsa rad etiladi (u ko'rmagan posilka yopilmasin);
+   *   · xodim shu marketga ochiq topshirish oynasida ishlayotgan bo'lsa
+   *     rad etiladi — ikki oqim bir-birini buzmasin;
+   *   · hammasi BITTA tranzaksiyada: yo hammasi topshiriladi, yo hech biri.
+   *
+   * Pulga tegmaydi — oddiy topshirish (`applyHandover`) kabi.
+   */
+  async adminHandoverAll(dto: AdminHandoverAllDto, user: JwtPayload) {
+    const marketId = String(dto.market_id);
+    const reason = String(dto.reason).trim();
+    const comment = String(dto.comment ?? '').trim();
+    if (reason === ADMIN_BULK_REASON_OTHER && comment.length < 5) {
+      throw new BadRequestException(
+        '«Boshqa sabab» tanlansa izoh yozilishi shart (kamida 5 belgi)',
+      );
+    }
+    // Sessiyada to'liq matn (varchar 200), buyurtmada qisqa sabab (varchar 64).
+    const sessionReason = (comment ? `${reason}: ${comment}` : reason).slice(
+      0,
+      200,
+    );
+
+    await this.requireMarket(marketId);
+
+    const qr = this.dataSource.createQueryRunner();
+    await qr.connect();
+    await qr.startTransaction();
+    let handed: OrderEntity[] = [];
+    const now = Date.now();
+    let sessionId = '';
+    try {
+      const sessionRepo = qr.manager.getRepository(
+        MarketReturnHandoverSessionEntity,
+      );
+      const openWindow = await sessionRepo
+        .createQueryBuilder('s')
+        .where('s.market_id = :marketId', { marketId })
+        .andWhere('s.status = :active', {
+          active: MarketHandoverSessionStatus.ACTIVE,
+        })
+        .andWhere('s.authorization_expires_at > :now', { now })
+        .getCount();
+      if (openWindow > 0) {
+        throw new ConflictException(
+          'Hozir xodim shu marketga topshirish oynasini ochgan — u yakunlagach qayta urinib ko‘ring',
+        );
+      }
+
+      const orderRepo = qr.manager.getRepository(OrderEntity);
+      handed = await orderRepo.find({
+        where: { user_id: marketId, ...awaitingMarketWhere() },
+        order: { center_received_at: 'ASC' },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (handed.length === 0) {
+        throw new BadRequestException(
+          'Bu marketda topshirishni kutayotgan posilka yo‘q',
+        );
+      }
+      if (handed.length !== Number(dto.expected_count)) {
+        throw new ConflictException(
+          `Ro‘yxat o‘zgardi: hozir ${handed.length} ta posilka kutmoqda (siz ${dto.expected_count} tasini ko‘rgansiz). Sahifani yangilab, qayta urinib ko‘ring`,
+        );
+      }
+
+      const session = await sessionRepo.save(
+        sessionRepo.create({
+          market_id: marketId,
+          status: MarketHandoverSessionStatus.CLOSED,
+          channel: MarketHandoverChannel.OFFLINE,
+          scanned_at: now,
+          scanned_by_user_id: String(user.id),
+          closed_at: now,
+          close_reason: MarketHandoverCloseReason.ADMIN_BULK,
+          override_reason: sessionReason,
+          pin_attempts: 0,
+          handed_over_count: handed.length,
+        }),
+      );
+      sessionId = session.id;
+
+      for (const order of handed) {
+        await this.applyHandover(orderRepo, order, {
+          now,
+          mode: MarketHandoverMode.ADMIN_OVERRIDE,
+          sessionId: session.id,
+          actorId: String(user.id),
+          // Yorliq skanerlanmadi — sabab buyurtmaning o'zida ham qoladi.
+          overrideReason: reason,
+        });
+      }
+
+      await qr.commitTransaction();
+    } catch (error) {
+      if (qr.isTransactionActive) await qr.rollbackTransaction();
+      throw error;
+    } finally {
+      await qr.release();
+    }
+
+    this.logHandover(handed, {
+      user,
+      now,
+      mode: MarketHandoverMode.ADMIN_OVERRIDE,
+      sessionId,
+      overrides: new Map(),
+      adminBulk: { reason, comment: comment || null },
+    });
+    void this.activityLog.log({
+      entity_type: 'market_handover_session',
+      entity_id: sessionId,
+      action: 'handover_admin_bulk',
+      new_value: {
+        market_id: marketId,
+        handed_over: handed.length,
+        reason,
+        comment: comment || null,
+      },
+      description: `Superadmin ${handed.length} ta posilkani bir martada marketga topshirdi — ${sessionReason}`,
+      user,
+    });
+
+    return successRes(
+      {
+        handed_over: handed.length,
+        order_ids: handed.map((o) => o.id),
+        mode: MarketHandoverMode.ADMIN_OVERRIDE,
+        session_id: sessionId,
+      },
+      200,
+      `${handed.length} ta posilka superadmin qarori bilan topshirildi`,
+    );
+  }
+
+  /**
    * Bitta buyurtmaga topshirish dalilini yozadi.
    *
    * ⚠️ Nishonli `update` — to'liq-entity `save()` EMAS. `save()` butun qatorni
@@ -986,6 +1135,8 @@ export class MarketHandoverService {
         representative_phone: string;
         reason: string;
       };
+      /** Superadmin hamma posilkani bir martada topshirdi. */
+      adminBulk?: { reason: string; comment: string | null };
     },
   ): void {
     for (const order of orders) {
@@ -1006,9 +1157,11 @@ export class MarketHandoverService {
           market_handover_mode: ctx.mode,
           return_stage: CancelReturnStage.WITH_MARKET,
         },
-        description: manualReason
-          ? `Buyurtma #${order.order_number} marketga topshirildi — yorliq o‘qilmagani uchun qo‘lda tasdiqlandi: ${manualReason}`
-          : `Buyurtma #${order.order_number} market ruxsati bilan marketga topshirildi (${ctx.mode})`,
+        description: ctx.adminBulk
+          ? `Buyurtma #${order.order_number} marketga topshirildi — superadmin qarori (ommaviy): ${ctx.adminBulk.reason}`
+          : manualReason
+            ? `Buyurtma #${order.order_number} marketga topshirildi — yorliq o‘qilmagani uchun qo‘lda tasdiqlandi: ${manualReason}`
+            : `Buyurtma #${order.order_number} market ruxsati bilan marketga topshirildi (${ctx.mode})`,
         user: ctx.user,
         metadata: {
           session_id: ctx.sessionId,
@@ -1016,6 +1169,7 @@ export class MarketHandoverService {
           manual_override: Boolean(manualReason),
           manual_reason: manualReason ?? null,
           ...(ctx.offline ? { offline: ctx.offline } : {}),
+          ...(ctx.adminBulk ? { admin_bulk: ctx.adminBulk } : {}),
         },
       });
     }
@@ -1593,7 +1747,12 @@ export class MarketHandoverService {
       .addSelect(['replacementOf.id', 'replacementOf.order_number'])
       .where('o.user_id = :marketId', { marketId })
       .andWhere(awaitingMarketSql('o'))
-      .orderBy('o.center_received_at', 'ASC');
+      .orderBy('o.center_received_at', 'ASC')
+      // ⚠️ IKKINCHI KALIT SHART: klient navbatni sahifama-sahifa yig'adi,
+      // bir vaqtda qabul qilingan posilkalar esa bir xil `center_received_at`
+      // ga ega — tartib barqaror bo'lmasa qator ikki sahifaga tushib, boshqasi
+      // umuman tushmay qolardi.
+      .addOrderBy('o.id', 'ASC');
 
     if (query.search) {
       const raw = query.search.trim();

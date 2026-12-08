@@ -2,7 +2,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
-import { BadRequestException, ForbiddenException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+} from '@nestjs/common';
 
 import { MarketHandoverService } from './market-handover.service';
 import { MarketReturnHandoverSessionEntity } from 'src/core/entity/market-return-handover-session.entity';
@@ -17,6 +21,7 @@ import {
   Status,
 } from 'src/common/enums';
 import {
+  ADMIN_BULK_HANDOVER_REASONS,
   MARKET_HANDOVER_AUTH_MIN_MS,
   handoverAuthTtlMs,
   MARKET_HANDOVER_HEARTBEAT_GRACE_MS,
@@ -767,6 +772,143 @@ describe('MarketHandoverService', () => {
         service.offlineHandover(offlineDto(), staff()),
       ).rejects.toThrow(BadRequestException);
       expect(qr.rollbackTransaction).toHaveBeenCalled();
+    });
+  });
+
+  // ══════════════════ SUPERADMIN: HAMMASINI TOPSHIRISH ══════════════════
+
+  describe('adminHandoverAll', () => {
+    const SUPERADMIN = {
+      id: STAFF_ID,
+      role: Roles.SUPERADMIN,
+      status: Status.ACTIVE,
+    } as JwtPayload;
+    const REASON = ADMIN_BULK_HANDOVER_REASONS[0];
+
+    /** Ochiq topshirish oynalari soni (`getCount`). */
+    const openWindows = (n: number) => {
+      const chain: any = {
+        where: jest.fn(() => chain),
+        andWhere: jest.fn(() => chain),
+        getCount: jest.fn().mockResolvedValue(n),
+      };
+      sessionRepo.createQueryBuilder.mockReturnValue(chain);
+      return chain;
+    };
+
+    const dto = (over: Record<string, any> = {}) => ({
+      market_id: MARKET_ID,
+      reason: REASON,
+      expected_count: 3,
+      ...over,
+    });
+
+    beforeEach(() => {
+      userRepo.findOne.mockResolvedValue({ id: MARKET_ID, name: 'Market' });
+      openWindows(0);
+      orderRepo.find.mockResolvedValue([
+        awaitingOrder({ id: uuid(21), order_number: 1 }),
+        awaitingOrder({ id: uuid(22), order_number: 2 }),
+        awaitingOrder({ id: uuid(23), order_number: 3 }),
+      ]);
+    });
+
+    it('marketning HAMMA kutayotgan posilkasini bir xil sabab bilan yopadi', async () => {
+      const res: any = await service.adminHandoverAll(dto(), SUPERADMIN);
+
+      expect(res.data.handed_over).toBe(3);
+      expect(res.data.mode).toBe(MarketHandoverMode.ADMIN_OVERRIDE);
+      // Faqat SHU marketning kutayotganlari qulflab olinadi.
+      const where = orderRepo.find.mock.calls[0][0].where;
+      expect(where.user_id).toBe(MARKET_ID);
+      expect(orderRepo.find.mock.calls[0][0].lock).toEqual({
+        mode: 'pessimistic_write',
+      });
+
+      const patches = updated.filter((u) => u.repo === 'order');
+      expect(patches).toHaveLength(3);
+      for (const p of patches) {
+        expect(p.partial.status).toBe(Order_status.CLOSED);
+        expect(p.partial.market_handover_mode).toBe(
+          MarketHandoverMode.ADMIN_OVERRIDE,
+        );
+        // Har posilkada AYNI sabab — yorliq skanerlanmagani ko'rinib tursin.
+        expect(p.partial.market_handover_override_reason).toBe(REASON);
+        // Poyga himoyasi: allaqachon topshirilgan qatorga tegmaydi.
+        expect(p.criteria.market_handover_at).toBeDefined();
+      }
+      expect(saved[0]).toEqual(
+        expect.objectContaining({
+          market_id: MARKET_ID,
+          close_reason: MarketHandoverCloseReason.ADMIN_BULK,
+          override_reason: REASON,
+          handed_over_count: 3,
+          scanned_by_user_id: STAFF_ID,
+        }),
+      );
+      expect(qr.commitTransaction).toHaveBeenCalled();
+    });
+
+    it('superadmin ko‘rgan son o‘zgargan bo‘lsa — RAD, hech narsa yopilmaydi', async () => {
+      await expect(
+        service.adminHandoverAll(dto({ expected_count: 2 }), SUPERADMIN),
+      ).rejects.toThrow(ConflictException);
+
+      expect(updated.filter((u) => u.repo === 'order')).toHaveLength(0);
+      expect(saved).toHaveLength(0);
+      expect(qr.commitTransaction).not.toHaveBeenCalled();
+      expect(qr.rollbackTransaction).toHaveBeenCalled();
+    });
+
+    it('xodim shu marketga ochiq oynada ishlayotgan bo‘lsa — RAD', async () => {
+      openWindows(1);
+      await expect(service.adminHandoverAll(dto(), SUPERADMIN)).rejects.toThrow(
+        ConflictException,
+      );
+      expect(orderRepo.find).not.toHaveBeenCalled();
+    });
+
+    it('«Boshqa sabab» izohsiz — RAD; izoh bilan sessiyaga to‘liq yoziladi', async () => {
+      await expect(
+        service.adminHandoverAll(dto({ reason: 'Boshqa sabab' }), SUPERADMIN),
+      ).rejects.toThrow(BadRequestException);
+
+      await service.adminHandoverAll(
+        dto({
+          reason: 'Boshqa sabab',
+          comment: '  Ombor inventarizatsiyasi  ',
+        }),
+        SUPERADMIN,
+      );
+      expect(saved[0].override_reason).toBe(
+        'Boshqa sabab: Ombor inventarizatsiyasi',
+      );
+      // Buyurtmada qisqa sabab (varchar 64).
+      const p = updated.find((u) => u.repo === 'order');
+      expect(p?.partial.market_handover_override_reason).toBe('Boshqa sabab');
+    });
+
+    it('kutayotgan posilka yo‘q bo‘lsa — RAD', async () => {
+      orderRepo.find.mockResolvedValue([]);
+      await expect(
+        service.adminHandoverAll(dto({ expected_count: 1 }), SUPERADMIN),
+      ).rejects.toThrow(BadRequestException);
+    });
+
+    it('almashtirish qatori SOTILGAN qoladi, faqat OLD_RETURNED belgisi', async () => {
+      orderRepo.find.mockResolvedValue([
+        awaitingOrder({
+          id: uuid(24),
+          is_replacement_return: true,
+          status: Order_status.SOLD,
+        }),
+      ]);
+      await service.adminHandoverAll(dto({ expected_count: 1 }), SUPERADMIN);
+      const p = updated.find(
+        (u) => u.repo === 'order' && u.criteria.id === uuid(24),
+      );
+      expect(p?.partial.status).toBeUndefined();
+      expect(p?.partial.replacement_state).toBe(Replacement_state.OLD_RETURNED);
     });
   });
 
