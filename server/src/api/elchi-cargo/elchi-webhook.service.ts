@@ -13,8 +13,12 @@ import { verifyElchiSignature } from './utils/elchi-signature.util';
 import {
   elchiStatusHasNoSale,
   elchiStatusLabel,
+  isElchiSaleRollback,
   mapElchiStatus,
+  normalizeElchiStatus,
 } from './utils/elchi-status.mapper';
+import { ElchiApiService } from './elchi-api.service';
+import { OrderEntity } from 'src/core/entity/order.entity';
 import {
   ElchiWebhookPayload,
   ElchiWebhookStatus,
@@ -43,7 +47,10 @@ export class ElchiWebhookService {
     private readonly logRepo: Repository<ElchiWebhookLogEntity>,
     @InjectRepository(ElchiSettlementPaymentEntity)
     private readonly settlementRepo: Repository<ElchiSettlementPaymentEntity>,
+    @InjectRepository(OrderEntity)
+    private readonly orderRepo: Repository<OrderEntity>,
     private readonly orderService: OrderService,
+    private readonly api: ElchiApiService,
   ) {}
 
   /**
@@ -329,6 +336,15 @@ export class ElchiWebhookService {
    * Yaroqsiz yoki kelajakdagi (soat farqi oynasidan tashqari) sana rad
    * etiladi — `null` qaytariladi (chaqiruvchi hozirgi vaqtga tushadi).
    */
+  /** Buyurtma boshqaruvi Elchi'dan qaytarib olinganmi (`control_owner` bo'sh). */
+  private async isControlReclaimed(orderId: string): Promise<boolean> {
+    const order = await this.orderRepo.findOne({
+      where: { id: orderId },
+      select: ['id', 'control_owner'],
+    });
+    return !!order && !String(order.control_owner ?? '').trim();
+  }
+
   private parseOccurredAt(raw?: string): number | null {
     if (!raw) return null;
     const ms = Date.parse(raw);
@@ -361,6 +377,11 @@ export class ElchiWebhookService {
   async applyStatusUpdate(
     config: ElchiConfigEntity,
     payload: ElchiWebhookPayload,
+    /**
+     * `confirmedByElchi` — status hozirgina Elchi'ning O'ZIDAN (`GET`)
+     * olingan (reconcile). Bunday holatda rollback qayta tasdiqlanmaydi.
+     */
+    options: { confirmedByElchi?: boolean } = {},
   ): Promise<{
     status: ElchiWebhookStatus;
     message: string;
@@ -425,6 +446,10 @@ export class ElchiWebhookService {
       };
     }
 
+    // Jo'natishda Elchi id'si bog'langanmi (backfilldan OLDIN) — pastdagi
+    // "boshqaruv qaytarib olingan" tekshiruvi uchun.
+    const wasLinked = !!shipment.elchi_shipment_id;
+
     // Backfill: jo'natishda javob yo'qolgan bo'lsa Elchi id'sini endi bog'laymiz.
     if (!shipment.elchi_shipment_id && remoteId) {
       shipment.elchi_shipment_id = remoteId;
@@ -434,6 +459,59 @@ export class ElchiWebhookService {
     // `closed` ma'nosi OLDINGI statusga bog'liq (mapper izohi) — ustidan
     // yozishdan oldin eslab qolamiz.
     const previousStatus = shipment.elchi_status;
+
+    /**
+     * ⚠️ ESKIRGAN HODISA — QO'LLANMAYDI (2026-12-08).
+     *
+     * Elchi webhooklari tartibni kafolatlamaydi (qayta urinish 1/5/15 daq).
+     * Masalan `waiting` (kuryer qabul qildi) kechikib, `sold` dan KEYIN
+     * kelsa, ilgari u rollback deb qo'llanib, sotilgan buyurtma kassadan
+     * qaytarilardi. Endi hodisa vaqti (`occurred_at`) posilkadagi oxirgi
+     * o'zgarishdan ESKI bo'lsa — faqat jurnalda qoladi.
+     *
+     * `occurred_at` bo'lmasa (reconcile, qo'lda qayta ishlash) tekshiruv
+     * o'tkazib yuboriladi; reconcile baribir Elchi'ning joriy holatini oladi.
+     */
+    const occurredAt = this.parseOccurredAt(payload.occurred_at);
+    const lastChangedAt = Number(shipment.elchi_status_changed_at ?? NaN);
+    if (
+      occurredAt != null &&
+      Number.isFinite(lastChangedAt) &&
+      occurredAt < lastChangedAt
+    ) {
+      return {
+        status: 'skipped',
+        message: "Eskirgan hodisa — qo'llanmadi (keyinroq o'zgarish bor)",
+        note:
+          `status=${rawStatus || '-'} occurred_at=${new Date(occurredAt).toISOString()} ` +
+          `< oxirgi=${new Date(lastChangedAt).toISOString()} (${previousStatus ?? '-'})`,
+      };
+    }
+
+    /**
+     * ⚠️ SOTUV ROLLBACKI ELCHI'DAN TASDIQLANADI.
+     *
+     * `waiting` sotilgan posilkaga kelsa, bu kassadan pul chiqaradi
+     * (`markRolledBackByElchi`). `occurred_at` yo'q yoki noto'g'ri bo'lsa
+     * yuqoridagi tekshiruv ushlamaydi — shu bois Elchi'dan joriy holat
+     * so'raladi va faqat u ham `waiting` bo'lsa qo'llanadi. So'rov xato
+     * bersa — xato tashlanadi (webhook 500 → Elchi qayta yuboradi).
+     */
+    if (
+      !options.confirmedByElchi &&
+      shipment.elchi_shipment_id &&
+      isElchiSaleRollback(rawStatus, previousStatus)
+    ) {
+      const remote = await this.api.getShipment(shipment.elchi_shipment_id);
+      const current = normalizeElchiStatus(String(remote?.status ?? ''));
+      if (current !== 'waiting') {
+        return {
+          status: 'skipped',
+          message: `Rollback tasdiqlanmadi — Elchi'da hozir: ${current || "noma'lum"}`,
+          note: `webhook=${rawStatus} oldingi=${previousStatus ?? '-'} elchi_hozir=${current || '-'}`,
+        };
+      }
+    }
     shipment.elchi_status = rawStatus || shipment.elchi_status;
     /**
      * `occurred_at` — Elchi tomonidagi HAQIQIY o'zgarish vaqti. Webhook
@@ -537,6 +615,27 @@ export class ElchiWebhookService {
         status: 'failed',
         message: 'Elchi vakil-kuryeri biriktirilmagan',
         note: "terminal amal bajarilmadi — kuryer yo'q",
+      };
+    }
+
+    /**
+     * ⚠️ BOSHQARUV RIZO'GA QAYTARILGAN — ELCHI AMALI QO'LLANMAYDI.
+     *
+     * Operator "Boshqaruvni qaytarib olish"ni bosganda Elchi posilkasi bekor
+     * qilinadi va `control_owner` bo'shatiladi. Elchi esa o'z bekorini
+     * `cancelled` bo'lib qaytaradi — ilgari bu Rizo buyurtmasini ham bekor
+     * qilib yuborardi, holbuki operator uni endi Rizo'da o'zi yetkazmoqchi.
+     *
+     * Faqat jo'natishda bog'langan posilkaga qo'llanadi: Elchi id'si webhook
+     * orqali endi bog'lanayotgan (javob yo'qolgan) holatda `control_owner`
+     * hali qo'yilmagan bo'ladi va bu tekshiruv uni to'smasligi kerak.
+     */
+    if (wasLinked && (await this.isControlReclaimed(shipment.order_id))) {
+      return {
+        status: 'skipped',
+        message:
+          "Buyurtma boshqaruvi Rizo'ga qaytarilgan — Elchi amali qo'llanmadi",
+        note: `status=${rawStatus} amal=${mapping.terminal_action}`,
       };
     }
 

@@ -25,6 +25,9 @@ function buildSvc(
     existingLog?: Record<string, unknown> | null;
     logSaveError?: unknown;
     terminal?: Record<string, jest.Mock>;
+    controlOwner?: string | null;
+    elchiNow?: string;
+    getShipment?: jest.Mock;
   } = {},
 ) {
   const savedLogs: any[] = [];
@@ -89,6 +92,19 @@ function buildSvc(
     markRolledBackByElchi:
       over.terminal?.markRolledBackByElchi ??
       jest.fn().mockResolvedValue({ kind: 'applied' }),
+  };
+  svc.orderRepo = {
+    findOne: jest
+      .fn()
+      .mockResolvedValue({
+        id: 'o-1',
+        control_owner: 'controlOwner' in over ? over.controlOwner : 'elchi',
+      }),
+  };
+  svc.api = {
+    getShipment:
+      over.getShipment ??
+      jest.fn().mockResolvedValue({ status: over.elchiNow ?? 'waiting' }),
   };
   svc.logger = { log: jest.fn(), warn: jest.fn(), error: jest.fn() };
 
@@ -584,5 +600,160 @@ describe('⭐ Elchi ROLLBACK webhooki (mezon №5)', () => {
     const flagged = savedShipments.find((x: any) => x.mismatch_at);
     expect(flagged).toBeDefined();
     expect(String(flagged?.mismatch_reason)).toMatch(/rollback/i);
+  });
+});
+
+/**
+ * TARTIB VA BOSHQARUV HIMOYALARI (2026-12-08).
+ *
+ * Elchi webhooklari tartibni kafolatlamaydi va rollback alohida belgisiz
+ * `waiting` bilan keladi. Kechikkan `waiting` sotilgan buyurtmani kassadan
+ * qaytarib yubormasligi, boshqaruvi Rizo'ga qaytarilgan buyurtmani esa
+ * Elchi'ning bekor xabari bekor qilmasligi kerak.
+ */
+describe('ElchiWebhookService — eskirgan hodisa va rollback tasdig‘i', () => {
+  const T_SOLD = Date.parse('2026-12-08T10:00:00.000Z');
+  const soldShipment = (over: Record<string, unknown> = {}) => ({
+    id: 's-1',
+    order_id: 'o-1',
+    elchi_shipment_id: '9001',
+    elchi_status: 'sold',
+    elchi_status_changed_at: T_SOLD,
+    ...over,
+  });
+
+  it('sotuvdan ESKI `waiting` kechikib keldi -> qo‘llanmaydi, posilka tegilmaydi', async () => {
+    const { svc, logUpdates, savedShipments } = buildSvc({
+      shipment: soldShipment(),
+    });
+    const body = payload({
+      status: 'waiting',
+      occurred_at: '2026-12-08T09:55:00.000Z',
+    });
+
+    const res = await svc.process({ rawBody: body, signatureHeader: sign(body) });
+
+    expect(res.http_status).toBe(200);
+    expect(svc.orderService.markRolledBackByElchi).not.toHaveBeenCalled();
+    expect(savedShipments).toHaveLength(0);
+    expect(logUpdates[0].patch.status).toBe('skipped');
+    expect(logUpdates[0].patch.error_message).toMatch(/occurred_at/);
+  });
+
+  it('sotuvdan KEYINGI `waiting` + Elchi ham `waiting` -> rollback qo‘llanadi', async () => {
+    const { svc } = buildSvc({ shipment: soldShipment(), elchiNow: 'waiting' });
+    const body = payload({
+      status: 'waiting',
+      occurred_at: '2026-12-08T10:30:00.000Z',
+    });
+
+    await svc.process({ rawBody: body, signatureHeader: sign(body) });
+
+    expect(svc.api.getShipment).toHaveBeenCalledWith('9001');
+    expect(svc.orderService.markRolledBackByElchi).toHaveBeenCalledWith(
+      'o-1',
+      'c-elchi',
+    );
+  });
+
+  it('`waiting` sotuvdan keyin, lekin Elchi’da hozir `sold` -> rollback YO‘Q', async () => {
+    const { svc, logUpdates, savedShipments } = buildSvc({
+      shipment: soldShipment(),
+      elchiNow: 'sold',
+    });
+    // occurred_at yo'q — eskirganlik tekshiruvi ishlamaydi, tasdiq ushlaydi.
+    const body = payload({ status: 'waiting' });
+
+    await svc.process({ rawBody: body, signatureHeader: sign(body) });
+
+    expect(svc.orderService.markRolledBackByElchi).not.toHaveBeenCalled();
+    expect(savedShipments).toHaveLength(0);
+    expect(logUpdates[0].patch.status).toBe('skipped');
+  });
+
+  it('tasdiq so‘rovi xato bersa -> 500 (Elchi qayta yuboradi), rollback YO‘Q', async () => {
+    const { svc, logUpdates } = buildSvc({
+      shipment: soldShipment(),
+      getShipment: jest.fn().mockRejectedValue(new Error('timeout')),
+    });
+    const body = payload({ status: 'waiting' });
+
+    const res = await svc.process({ rawBody: body, signatureHeader: sign(body) });
+
+    expect(res.http_status).toBe(500);
+    expect(svc.orderService.markRolledBackByElchi).not.toHaveBeenCalled();
+    expect(logUpdates[0].patch.status).toBe('failed');
+  });
+
+  it('oddiy oldinga `waiting` (on the road dan) -> Elchi’dan so‘ralmaydi', async () => {
+    const { svc } = buildSvc({
+      shipment: soldShipment({ elchi_status: 'on the road' }),
+    });
+    const body = payload({ status: 'waiting' });
+
+    await svc.process({ rawBody: body, signatureHeader: sign(body) });
+
+    expect(svc.api.getShipment).not.toHaveBeenCalled();
+  });
+
+  it('reconcile (confirmedByElchi) -> rollback qayta so‘ralmaydi', async () => {
+    const { svc } = buildSvc({ shipment: soldShipment() });
+
+    await svc.applyStatusUpdate(
+      { elchi_courier_user_id: 'c-elchi' },
+      {
+        event: 'shipment.status_changed',
+        external_order_id: 'o-1',
+        shipment_id: '9001',
+        status: 'waiting',
+      },
+      { confirmedByElchi: true },
+    );
+
+    expect(svc.api.getShipment).not.toHaveBeenCalled();
+    expect(svc.orderService.markRolledBackByElchi).toHaveBeenCalled();
+  });
+});
+
+describe('ElchiWebhookService — boshqaruv Rizo’ga qaytarilgan', () => {
+  it('reclaim qilingan buyurtmaga Elchi `cancelled` -> buyurtma BEKOR QILINMAYDI', async () => {
+    const { svc, logUpdates, savedShipments } = buildSvc({
+      shipment: {
+        id: 's-1',
+        order_id: 'o-1',
+        elchi_shipment_id: '9001',
+        elchi_status: 'on the road',
+      },
+      controlOwner: null,
+    });
+    const body = payload({ status: 'cancelled' });
+
+    await svc.process({ rawBody: body, signatureHeader: sign(body) });
+
+    expect(svc.orderService.markCancelledByElchi).not.toHaveBeenCalled();
+    expect(logUpdates[0].patch.status).toBe('skipped');
+    // Posilkada Elchi holati baribir qayd etiladi (ma'lumot uchun).
+    expect(savedShipments[0].elchi_status).toBe('cancelled');
+  });
+
+  it('Elchi id’si webhook orqali endi bog‘lanmoqda (backfill) -> amal QO‘LLANADI', async () => {
+    const { svc } = buildSvc({
+      shipment: { id: 's-1', order_id: 'o-1', elchi_shipment_id: null },
+      controlOwner: null,
+    });
+    const body = payload({ status: 'sold' });
+
+    await svc.process({ rawBody: body, signatureHeader: sign(body) });
+
+    expect(svc.orderService.markDeliveredByElchi).toHaveBeenCalled();
+  });
+
+  it('Elchi boshqaruvidagi buyurtma -> odatdagidek qo‘llanadi', async () => {
+    const { svc } = buildSvc({ controlOwner: 'elchi' });
+    const body = payload({ status: 'cancelled' });
+
+    await svc.process({ rawBody: body, signatureHeader: sign(body) });
+
+    expect(svc.orderService.markCancelledByElchi).toHaveBeenCalled();
   });
 });
