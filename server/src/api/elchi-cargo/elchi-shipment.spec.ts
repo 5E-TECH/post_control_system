@@ -793,3 +793,62 @@ describe('⭐ createShipmentForOrder — qop (batch) ma`lumoti', () => {
     expect(callBody(createShipment).batch_size).toBeUndefined();
   });
 });
+
+/**
+ * POCHTA KURYERI VA VILOYAT (2026-12-08).
+ */
+describe('createShipmentForOrder — pochta kuryeri va region_id', () => {
+  const ELCHI_CONFIG = {
+    id: 'cfg',
+    is_active: true,
+    elchi_market_id: '500',
+    elchi_courier_user_id: 'elchi-courier',
+  };
+
+  it("pochta boshqa kuryerga o'tkazilgan -> Elchi'ga jo'natilMAYDI", async () => {
+    const { svc } = buildSvc({
+      config: ELCHI_CONFIG,
+      courier: { id: 'elchi-courier', status: Status.ACTIVE },
+      order: {
+        id: 'o-1',
+        status: Order_status.ON_THE_ROAD,
+        post_id: 'p-1',
+        post: { id: 'p-1', courier_id: 'oddiy-kuryer' },
+        district_id: 'd-1',
+        customer: { name: 'Vali', phone_number: '+998901234567' },
+        items: [],
+      },
+    });
+
+    await expect(svc.createShipmentForOrder('o-1')).rejects.toThrow(
+      /Elchi kuryerida emas/,
+    );
+    expect(svc.api.createShipment).not.toHaveBeenCalled();
+  });
+
+  it('pochta Elchi kuryerida -> jo‘natiladi', async () => {
+    const { svc } = buildSvc({
+      config: ELCHI_CONFIG,
+      courier: { id: 'elchi-courier', status: Status.ACTIVE },
+    });
+
+    await svc.createShipmentForOrder('o-1');
+
+    expect(svc.api.createShipment).toHaveBeenCalled();
+  });
+
+  /**
+   * Bizdagi `elchi_region_id` — GEOGRAFIK viloyat. Elchi raqamli
+   * `region_id` ni so'zsiz ishlatadi va tumanning xizmat viloyatini
+   * (`assigned_region`) chetlab o'tadi. Shu bois yuborilmaydi.
+   */
+  it('`region_id` Elchi’ga YUBORILMAYDI (viloyatni Elchi tumandan aniqlaydi)', async () => {
+    const { svc } = buildSvc();
+
+    await svc.createShipmentForOrder('o-1');
+
+    const body = (svc.api.createShipment as jest.Mock).mock.calls[0][0];
+    expect(body).not.toHaveProperty('region_id');
+    expect(body.district_id).toBe('482');
+  });
+});

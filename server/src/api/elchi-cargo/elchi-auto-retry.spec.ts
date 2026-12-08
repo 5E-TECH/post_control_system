@@ -18,14 +18,14 @@ function buildSvc(over: {
       .fn()
       .mockResolvedValue(
         over.config === undefined
-          ? { id: 'cfg', is_active: true }
+          ? { id: 'cfg', is_active: true, elchi_courier_user_id: 'c-elchi' }
           : over.config,
       ),
   };
   const qb: any = {
-    leftJoin: () => qb,
+    leftJoin: jest.fn(() => qb),
     where: () => qb,
-    andWhere: () => qb,
+    andWhere: jest.fn(() => qb),
     orderBy: () => qb,
     addOrderBy: () => qb,
     take: () => qb,
@@ -35,6 +35,7 @@ function buildSvc(over: {
   svc.createShipmentForOrder =
     over.createImpl ?? jest.fn().mockResolvedValue({ id: 's' });
   svc.logger = { log: jest.fn(), warn: jest.fn(), error: jest.fn() };
+  svc.qb = qb;
   return svc;
 }
 
@@ -70,5 +71,28 @@ describe('ElchiShipmentService — autoRetryUnsentShipments', () => {
     const res = await svc.autoRetryUnsentShipments();
     expect(res).toMatchObject({ retried: 2, success: 1, failed: 1 });
     expect(create).toHaveBeenCalledTimes(2); // ikkinchisi ham urinildi
+  });
+
+  /**
+   * POCHTA BOSHQA KURYERGA O'TKAZILGAN (2026-12-08). Jo'natish
+   * muvaffaqiyatsiz bo'lib, pochta oddiy kuryerga berilgan bo'lsa, auto-retry
+   * uni Elchi'ga qayta yubormasligi kerak — aks holda ikki kuryer bitta
+   * buyurtmani yetkazadi.
+   */
+  it("faqat pochtasi HALI Elchi kuryerida turgan buyurtmalar olinadi", async () => {
+    const svc = buildSvc({ shipments: [] });
+    await svc.autoRetryUnsentShipments();
+    expect(svc.qb.leftJoin).toHaveBeenCalledWith('o.post', 'p');
+    expect(svc.qb.andWhere).toHaveBeenCalledWith(
+      'p.courier_id = :elchiCourier',
+      { elchiCourier: 'c-elchi' },
+    );
+  });
+
+  it('vakil-kuryer biriktirilmagan -> hech narsa qilinmaydi', async () => {
+    const svc = buildSvc({ config: { is_active: true } });
+    const res = await svc.autoRetryUnsentShipments();
+    expect(res.retried).toBe(0);
+    expect(svc.createShipmentForOrder).not.toHaveBeenCalled();
   });
 });
