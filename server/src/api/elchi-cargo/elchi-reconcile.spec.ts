@@ -28,6 +28,8 @@ function buildSvc(
     shipments?: Array<Record<string, unknown>>;
     remoteStatus?: string | ((id: string) => string);
     getShipmentImpl?: jest.Mock;
+    /** `POST /partner/shipments/status` — berilmasa batch "ishlamaydi" (eski yo'l). */
+    batchImpl?: jest.Mock;
     applyImpl?: jest.Mock;
     order?: Record<string, unknown> | null;
     courier?: Record<string, unknown> | null;
@@ -89,6 +91,9 @@ function buildSvc(
       ),
   };
   svc.api = {
+    getShipmentsStatus:
+      over.batchImpl ??
+      jest.fn().mockRejectedValue(new Error('batch mavjud emas (test)')),
     getShipment:
       over.getShipmentImpl ??
       jest.fn((id: string) =>
@@ -800,5 +805,75 @@ describe('ElchiReconcileService — boshqaruv va tasdiq (2026-12-08)', () => {
     const call = (svc.webhookService.applyStatusUpdate as jest.Mock).mock
       .calls[0];
     expect(call[2]).toEqual({ confirmedByElchi: true });
+  });
+});
+
+
+/**
+ * BATCH SO'ROV (2026-12-08). Ilgari har posilka alohida `GET` edi va tikda
+ * faqat 40 tasi sig'ardi. Endi 100 tadan bitta so'rovda; batch ishlamasa —
+ * eski yo'l (bittalab, tikda 40 tagacha).
+ */
+describe('ElchiReconcileService — batch holat so‘rovi', () => {
+  const many = (n: number) =>
+    Array.from({ length: n }, (_, i) =>
+      shipment({
+        id: `s-${i}`,
+        order_id: `o-${i}`,
+        elchi_shipment_id: String(9000 + i),
+        elchi_status: 'on the road',
+      }),
+    );
+
+  it('bitta so‘rovda olinadi, alohida GET yuborilmaydi; topilmagani xato sanaladi', async () => {
+    const batch = jest.fn().mockResolvedValue({
+      items: [
+        { shipment_id: '9000', status: 'sold' },
+        { shipment_id: '9001', status: 'on the road' },
+      ],
+      not_found: ['9002'],
+      failed: [],
+    });
+    const { svc, applyCalls, touched } = buildSvc({
+      shipments: many(3),
+      batchImpl: batch,
+    });
+
+    const res = await svc.reconcileBatch();
+
+    expect(batch).toHaveBeenCalledTimes(1);
+    expect(batch).toHaveBeenCalledWith(['9000', '9001', '9002']);
+    expect(svc.api.getShipment).not.toHaveBeenCalled();
+    expect(res).toMatchObject({ checked: 3, applied: 1, unchanged: 1, failed: 1 });
+    expect(applyCalls[0]).toMatchObject({ status: 'sold' });
+    // Topilmagani ham belgilanadi — navbatni to'smaydi.
+    expect(touched).toContain('s-2');
+  });
+
+  it('100 tadan bo‘linadi (150 ta -> 2 so‘rov)', async () => {
+    const batch = jest.fn((ids: string[]) =>
+      Promise.resolve({
+        items: ids.map((id) => ({ shipment_id: id, status: 'on the road' })),
+        not_found: [],
+        failed: [],
+      }),
+    );
+    const { svc } = buildSvc({ shipments: many(150), batchImpl: batch });
+
+    const res = await svc.reconcileBatch();
+
+    expect(batch).toHaveBeenCalledTimes(2);
+    expect(batch.mock.calls[0][0]).toHaveLength(100);
+    expect(batch.mock.calls[1][0]).toHaveLength(50);
+    expect(res.checked).toBe(150);
+  });
+
+  it('batch ishlamasa -> bittalab, lekin tikda 40 tadan oshmaydi', async () => {
+    const { svc } = buildSvc({ shipments: many(45) });
+
+    const res = await svc.reconcileBatch();
+
+    expect(svc.api.getShipment).toHaveBeenCalledTimes(40);
+    expect(res.checked).toBe(40);
   });
 });

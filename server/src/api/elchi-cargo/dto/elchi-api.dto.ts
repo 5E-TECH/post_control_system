@@ -172,6 +172,18 @@ export interface ElchiShipmentStatusResponse {
 }
 
 /**
+ * `POST /partner/shipments/status` — 100 tagacha posilka holati bitta
+ * so'rovda. `items` elementi `GET /partner/shipments/:id` bilan AYNI shakl.
+ * Topilmagan (yoki boshqa hamkorniki) — `not_found`, vaqtinchalik xato —
+ * `failed`.
+ */
+export interface ElchiShipmentsStatusBatch {
+  items: ElchiShipmentStatusResponse[];
+  not_found: string[];
+  failed: Array<{ shipment_id: string; error: string }>;
+}
+
+/**
  * `GET /partner/tariff?elchi_market_id=&where_deliver=` — Elchi tomonidagi
  * market tarifi. Bu bizga TEKSHIRUV uchun kerak: PCS'dagi virtual kuryer
  * tarifi bilan TENG bo'lishi shart, aks holda ikki daftar ajraladi (M4).

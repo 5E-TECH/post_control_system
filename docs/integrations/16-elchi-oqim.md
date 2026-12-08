@@ -102,8 +102,10 @@ faqat Rizo skaneridan qo'yiladi (mapper modul yuklanishida tekshiradi).
 
 ## 5. Reconcile (`elchi-reconcile.service.ts`)
 
-- Har 15 daqiqada, bir tikda 40 ta posilka, `last_synced_at ASC NULLS FIRST`
-  (aylanish kafolati). Faqat `control_owner = 'elchi'` buyurtmalar.
+- Har 15 daqiqada, bir tikda 300 tagacha posilka, `last_synced_at ASC NULLS
+  FIRST` (aylanish kafolati). Faqat `control_owner = 'elchi'` buyurtmalar.
+- Holatlar `POST /partner/shipments/status` orqali 100 tadan bitta so'rovda
+  olinadi. Batch ishlamasa — eski yo'l: bittalab `GET`, tikda 40 tagacha.
 - So'ralmaydigan (terminal) Elchi statuslari: `paid`, `cancelled (sent)`,
   `returned_to_market`, `closed`.
 - `sold`, `partly_paid` va **`cancelled`** ataylab terminal emas: keyin `paid`
@@ -149,11 +151,11 @@ Rizo tomoni:
 | 1 | Elchi bekor qilib marketga qaytargan posilka Rizoda CANCELLED da qotib qolardi va skanerdan o'tmasdi | ✅ shu hujjat bilan birga tuzatildi (`cancelled` terminal emas, `closed` → qaytish) |
 | 2 | Kechikib kelgan `waiting` webhooki sotilgan buyurtmani orqaga qaytarishi mumkin | ✅ tuzatildi: eskirgan hodisa qo'llanmaydi, rollback Elchi'dan tasdiqlanadi |
 | 3 | Boshqaruv qaytarib olingandan keyin Elchi'ning `cancelled` xabari buyurtmani bekor qiladi | ✅ tuzatildi: boshqaruv Rizo'da bo'lsa Elchi amali qo'llanmaydi |
-| 4 | Pochtani Elchi kuryeridan boshqasiga (yoki aksincha) o'tkazish himoyasiz | tuzatish rejada |
-| 5 | Jo'natishda Elchi'ga tumanning geografik viloyati yuboriladi (xizmat viloyati emas) | tuzatish rejada |
+| 4 | Pochtani Elchi kuryeridan boshqasiga (yoki aksincha) o'tkazish himoyasiz | ✅ #1139: Elchi'ga o'tkazish yopiq; Elchi'dan — faqat Elchi boshqaruvida buyurtma qolmaganda; auto-retry pochta kuryerini tekshiradi |
+| 5 | Jo'natishda Elchi'ga tumanning geografik viloyati yuboriladi (xizmat viloyati emas) | ✅ #1139: `region_id` yuborilmaydi, Elchi tumandan aniqlaydi |
 | 6 | Rollbackdan keyin eski summa qolib, soxta qarz ko'rsatardi | ✅ shu hujjat bilan birga tuzatildi |
-| 7 | Reconcile 15 daqiqada faqat 40 ta posilkani tekshiradi | tuzatish rejada |
-| 8 | Admin "yetkazilgan" filtri `paid`/`partly_paid` ni ko'rmaydi | tuzatish rejada |
+| 7 | Reconcile 15 daqiqada faqat 40 ta posilkani tekshiradi | ✅ batch so'rov: tikda 300 ta (3 so'rov) |
+| 8 | Admin "yetkazilgan" filtri `paid`/`partly_paid` ni ko'rmaydi | ✅ tuzatildi |
 | — | SOATO kodlari jimgina ajralib ketishi | ✅ SOATO tekshiruvi + himoyalar |
 
 Elchi tomoni (Elchi jamoasi bilan kelishiladi):

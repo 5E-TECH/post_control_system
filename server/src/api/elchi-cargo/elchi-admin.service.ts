@@ -24,6 +24,9 @@ export interface PaginatedResult<T> {
   totalPages: number;
 }
 
+/** Elchi'da "yetkazildi/sotildi" oilasi (`elchi-status.mapper` bilan bir xil). */
+const ELCHI_SOLD_STATUSES = ['sold', 'paid', 'partly_paid'];
+
 export type ShipmentFilter =
   'all' | 'pending' | 'error' | 'delivered' | 'mismatch';
 
@@ -218,8 +221,11 @@ export class ElchiAdminService {
         );
         break;
       case 'delivered':
+        // Elchi'ning sotuv oilasi. Ilgari ro'yxatda Elchi'da UMUMAN YO'Q
+        // `delivered`/`partly_sold` turar, `paid`/`partly_paid` esa yo'q edi —
+        // pul to'langan (eng yakuniy) posilkalar filtrdan tushib qolardi.
         qb.andWhere('LOWER(s.elchi_status) IN (:...done)', {
-          done: ['sold', 'delivered', 'partly_sold'],
+          done: ELCHI_SOLD_STATUSES,
         });
         break;
       case 'mismatch':
