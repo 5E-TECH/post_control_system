@@ -177,6 +177,24 @@ const NO_SALE_STATUSES = new Set([
   'returned_to_market',
 ]);
 
+/**
+ * SOTUV ROLLBACKI — sotuv oilasidagi posilkaga `waiting` keldi.
+ *
+ * Elchi rollback'ni alohida belgisiz, oddiy `waiting` bilan yuboradi va
+ * webhooklar tartibi kafolatlanmagan. Shuning uchun bunday o'tish pul
+ * kassadan chiqishidan OLDIN Elchi'dan qayta tasdiqlanadi
+ * (`ElchiWebhookService.applyStatusUpdate`).
+ */
+export function isElchiSaleRollback(
+  status: string,
+  previousStatus?: string | null,
+): boolean {
+  return (
+    normalizeElchiStatus(status) === 'waiting' &&
+    SALE_STATUSES.has(normalizeElchiStatus(previousStatus ?? ''))
+  );
+}
+
 export function elchiStatusHasNoSale(status: string): boolean {
   return NO_SALE_STATUSES.has(normalizeElchiStatus(status));
 }

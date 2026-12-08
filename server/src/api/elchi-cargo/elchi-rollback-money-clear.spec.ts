@@ -22,6 +22,11 @@ function buildSvc(shipment: any) {
     }),
   };
   svc.logger = { log: jest.fn(), warn: jest.fn(), error: jest.fn() };
+  svc.orderRepo = {
+    findOne: jest.fn().mockResolvedValue({ id: UUID, control_owner: 'elchi' }),
+  };
+  // Rollback Elchi'dan tasdiqlanadi — Elchi'da ham `waiting`.
+  svc.api = { getShipment: jest.fn().mockResolvedValue({ status: 'waiting' }) };
   svc.orderService = {
     markRolledBackByElchi: jest.fn().mockResolvedValue({ kind: 'skipped' }),
     markDeliveredByElchi: jest.fn().mockResolvedValue({ kind: 'skipped' }),

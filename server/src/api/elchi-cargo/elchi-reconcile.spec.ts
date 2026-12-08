@@ -38,6 +38,7 @@ function buildSvc(
   const svc: any = Object.create(ElchiReconcileService.prototype);
 
   const qb: any = {
+    innerJoin: jest.fn(() => qb),
     where: jest.fn(() => qb),
     andWhere: jest.fn(() => qb),
     orderBy: jest.fn(() => qb),
@@ -773,5 +774,31 @@ describe('moneyDiffers', () => {
     expect(moneyDiffers('25000.00', '25000.004')).toBe(false);
     expect(moneyDiffers('25000.00', 25001)).toBe(true);
     expect(moneyDiffers('25000.00', 'axlat')).toBe(false);
+  });
+});
+
+describe('ElchiReconcileService — boshqaruv va tasdiq (2026-12-08)', () => {
+  it('faqat Elchi BOSHQARAYOTGAN buyurtmalar so‘raladi (reclaim qilinganlar emas)', async () => {
+    const { svc, qb } = buildSvc({ shipments: [] });
+
+    await svc.reconcileBatch();
+
+    expect(qb.innerJoin).toHaveBeenCalledWith('s.order', 'o');
+    expect(qb.andWhere).toHaveBeenCalledWith('o.control_owner = :owner', {
+      owner: 'elchi',
+    });
+  });
+
+  it('status Elchi’ning o‘zidan olingan -> applyStatusUpdate ga confirmedByElchi beriladi', async () => {
+    const { svc } = buildSvc({
+      shipments: [shipment({ elchi_status: 'sold' })],
+      remoteStatus: 'waiting',
+    });
+
+    await svc.reconcileBatch();
+
+    const call = (svc.webhookService.applyStatusUpdate as jest.Mock).mock
+      .calls[0];
+    expect(call[2]).toEqual({ confirmedByElchi: true });
   });
 });

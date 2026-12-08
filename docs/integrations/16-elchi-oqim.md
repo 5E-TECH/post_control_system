@@ -74,6 +74,14 @@ Elchi status → Rizo amali (`utils/elchi-status.mapper.ts`):
 | `cancelled (sent)`, `returned_to_market` | `markReturnedByElchi` | CANCELLED → **CANCELLED_SENT**: posilka qaytish yo'lida, skaner qabul qiladi |
 | `closed` | oldingi statusga qarab | sotuvdan keyin — tegilmaydi (hisob yopildi); bekor qilingandan keyin — **qaytish** (`markReturnedByElchi`) |
 
+**Tartib himoyasi.** Elchi webhooklari tartibni kafolatlamaydi.
+- Hodisa vaqti (`occurred_at`) posilkadagi oxirgi o'zgarishdan eski bo'lsa,
+  hodisa faqat jurnalda qoladi.
+- Sotilgan posilkaga `waiting` (rollback) kelsa, pul kassadan chiqishidan oldin
+  Elchi'dan joriy holat so'raladi. Faqat u ham `waiting` bo'lsa qo'llanadi;
+  so'rov xato bersa webhook 500 qaytaradi va Elchi qayta yuboradi.
+- Reconcile statusni Elchi'ning o'zidan olgani uchun qayta so'ramaydi.
+
 **Invariant:** hech bir Elchi statusi Rizo buyurtmasini `CLOSED` qilmaydi. `CLOSED`
 faqat Rizo skaneridan qo'yiladi (mapper modul yuklanishida tekshiradi).
 
@@ -95,7 +103,7 @@ faqat Rizo skaneridan qo'yiladi (mapper modul yuklanishida tekshiradi).
 ## 5. Reconcile (`elchi-reconcile.service.ts`)
 
 - Har 15 daqiqada, bir tikda 40 ta posilka, `last_synced_at ASC NULLS FIRST`
-  (aylanish kafolati).
+  (aylanish kafolati). Faqat `control_owner = 'elchi'` buyurtmalar.
 - So'ralmaydigan (terminal) Elchi statuslari: `paid`, `cancelled (sent)`,
   `returned_to_market`, `closed`.
 - `sold`, `partly_paid` va **`cancelled`** ataylab terminal emas: keyin `paid`
@@ -125,7 +133,12 @@ faqat Rizo skaneridan qo'yiladi (mapper modul yuklanishida tekshiradi).
 ## 7. Boshqaruvni qaytarib olish
 
 `reclaimControl` — operator Elchi'dagi buyurtmani Rizo boshqaruviga qaytaradi:
-`control_owner = null`. Elchi posilkasi bekor qilinishi alohida.
+Elchi posilkasi bekor qilinadi va `control_owner = null` bo'ladi.
+
+Shundan keyin:
+- Elchi'dan kelgan holat (masalan o'z bekorining aks-sadosi `cancelled`)
+  posilkada **qayd etiladi**, lekin buyurtmaga **qo'llanmaydi**;
+- reconcile bu posilkani so'ramaydi (faqat `control_owner = 'elchi'`).
 
 ## 8. Ma'lum muammolar va holati
 
@@ -134,8 +147,8 @@ Rizo tomoni:
 | # | Muammo (foydalanuvchi ko'zi bilan) | Holat |
 |---|---|---|
 | 1 | Elchi bekor qilib marketga qaytargan posilka Rizoda CANCELLED da qotib qolardi va skanerdan o'tmasdi | ✅ shu hujjat bilan birga tuzatildi (`cancelled` terminal emas, `closed` → qaytish) |
-| 2 | Kechikib kelgan `waiting` webhooki sotilgan buyurtmani orqaga qaytarishi mumkin | tuzatish rejada |
-| 3 | Boshqaruv qaytarib olingandan keyin Elchi'ning `cancelled` xabari buyurtmani bekor qiladi | tuzatish rejada |
+| 2 | Kechikib kelgan `waiting` webhooki sotilgan buyurtmani orqaga qaytarishi mumkin | ✅ tuzatildi: eskirgan hodisa qo'llanmaydi, rollback Elchi'dan tasdiqlanadi |
+| 3 | Boshqaruv qaytarib olingandan keyin Elchi'ning `cancelled` xabari buyurtmani bekor qiladi | ✅ tuzatildi: boshqaruv Rizo'da bo'lsa Elchi amali qo'llanmaydi |
 | 4 | Pochtani Elchi kuryeridan boshqasiga (yoki aksincha) o'tkazish himoyasiz | tuzatish rejada |
 | 5 | Jo'natishda Elchi'ga tumanning geografik viloyati yuboriladi (xizmat viloyati emas) | tuzatish rejada |
 | 6 | Rollbackdan keyin eski summa qolib, soxta qarz ko'rsatardi | ✅ shu hujjat bilan birga tuzatildi |

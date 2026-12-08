@@ -14,6 +14,7 @@ import {
   normalizeElchiStatus,
 } from './utils/elchi-status.mapper';
 import { ElchiShipmentStatusResponse } from './dto/elchi-api.dto';
+import { ElchiWebhookPayload } from './dto/elchi-webhook.dto';
 
 /**
  * Elchi tomonda BOSHQA O'ZGARMAYDIGAN statuslar — bunday posilkalar
@@ -261,7 +262,12 @@ export class ElchiReconcileService {
     return (
       this.shipmentRepo
         .createQueryBuilder('s')
+        // Faqat Elchi BOSHQARAYOTGAN buyurtmalar: boshqaruv Rizo'ga
+        // qaytarilgan bo'lsa (`reclaimControl`), Elchi holati endi
+        // buyurtmaga qo'llanmaydi va so'rash ham shart emas.
+        .innerJoin('s.order', 'o')
         .where('s.elchi_shipment_id IS NOT NULL')
+        .andWhere('o.control_owner = :owner', { owner: 'elchi' })
         // NULL statusni ham olamiz: jo'natilgan-u, hali hech qanday xabar
         // kelmagan posilka — aynan eng shubhali holat.
         .andWhere(
@@ -349,7 +355,7 @@ export class ElchiReconcileService {
      * deydi, lekin haqiqatda unday emas. Pul solishtiruvi shu maydonga
      * tayanmaydi, `verifyMoney` boshqa mantiqda ishlaydi (pastda).
      */
-    const outcome = await this.webhookService.applyStatusUpdate(config, {
+    const update: ElchiWebhookPayload = {
       event: 'shipment.status_changed',
       external_order_id: shipment.order_id,
       shipment_id: shipment.elchi_shipment_id ?? undefined,
@@ -389,7 +395,13 @@ export class ElchiReconcileService {
       extra_cost: Number.isFinite(Number(remote?.extra_cost))
         ? Number(remote?.extra_cost)
         : undefined,
-    });
+    };
+    const outcome = await this.webhookService.applyStatusUpdate(
+      config,
+      update,
+      // Status hozirgina Elchi'ning o'zidan olindi — rollback qayta so'ralmaydi.
+      { confirmedByElchi: true },
+    );
 
     await this.touchSynced(shipment.id);
 
