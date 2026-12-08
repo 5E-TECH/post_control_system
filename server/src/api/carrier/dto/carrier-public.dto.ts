@@ -27,7 +27,7 @@ import { plainToInstance, Transform, Type } from 'class-transformer';
  * Kompaniya ikkala tizimga BITTA integratsiya yozadi va ko'pincha klientni
  * OpenAPI'dan generatsiya qiladi — sxema nomi (`CarrierOrderDto` va h.k.)
  * yoki maydon nomi farq qilsa, generatsiya qilingan kod ikki xil bo'lib
- * qoladi. Farq faqat tavsiflarda va misollarda (BeePost id'lari — UUID).
+ * qoladi. Farq faqat tavsiflarda va misollarda (Rizo id'lari — UUID).
  *
  * Global `ValidationPipe` (`app.service.ts`) — `whitelist` +
  * `forbidNonWhitelisted`: ro'yxatda yo'q maydon (masalan `extraCost`,
@@ -69,7 +69,7 @@ const toBooleanFlag = ({ value }: { value: unknown }): unknown => {
 };
 
 /**
- * BeePost buyurtma id — UUID (Elchi'da bigint). Har qanday UUID versiyasi:
+ * Rizo buyurtma id — UUID (Elchi'da bigint). Har qanday UUID versiyasi:
  * maqsad — Postgres `uuid` ustuniga yaroqsiz satr yetib borib 500
  * (`22P02`) bermasligi, versiyani tekshirish emas.
  */
@@ -135,7 +135,7 @@ export const CARRIER_STATUS_INVALID_MESSAGE = `status must be one of the followi
 
 /**
  * Bekor qilish sababi — Elchi `CancelReason` bilan AYNAN bir xil qiymatlar
- * (kontrakt). BeePost'da alohida ustun yo'q: sabab izoh boshiga
+ * (kontrakt). Rizoda alohida ustun yo'q: sabab izoh boshiga
  * `[REASON]` bo'lib yoziladi va activity-log metadata'siga tushadi (Q5).
  */
 export enum CancelReason {
@@ -224,7 +224,7 @@ export class CarrierOrderStatusRequestDto {
     minimum: 0,
     description:
       '`partly_sold` uchun majburiy: mijoz OLGAN tovarlarning to‘liq qiymati (so‘m, butun ' +
-      'son). Buyurtma summasidan oshmaydi. BeePost’da oldindan onlayn to‘lov yo‘q ' +
+      'son). Buyurtma summasidan oshmaydi. Rizoda oldindan onlayn to‘lov yo‘q ' +
       '(paid_online_amount = 0), ya’ni siz yig‘adigan naqd = total_price.',
   })
   @ValidateIf(
@@ -314,7 +314,7 @@ export class CarrierOrderStatusRequestDto {
  * `POST /carrier/orders/{id}/status` — Swagger "Try it out" dagi NOMLI
  * misollar (OpenAPI `examples`, faqat `application/json`; multipart'da
  * Swagger UI ularni yaxshi ko'rsatmaydi — `splitMultipartProofBodies`).
- * Kalitlar, tartib va sarlavhalar Elchi bilan bir xil; id'lar BeePost'niki
+ * Kalitlar, tartib va sarlavhalar Elchi bilan bir xil; id'lar Rizoniki
  * (UUID). `partly_sold` — 2 qatorli buyurtma: har bir qator va undan
  * sotilgan dona (0 — bu qatordan hech narsa sotilmadi).
  *
@@ -370,7 +370,7 @@ export const CARRIER_ORDER_STATUS_EXAMPLES: Record<
 /**
  * `GET /carrier/orders?status=` uchun ruxsat etilgan qiymatlar — Elchi
  * holatlari ro'yxati AYNAN Elchi tartibida (OpenAPI tavsifi ham bir xil
- * chiqsin). BeePost'da bo'lmagan holat (`waiting_customer`,
+ * chiqsin). Rizoda bo'lmagan holat (`waiting_customer`,
  * `returned_to_market`) 400 EMAS — shunchaki hech narsa topmaydi: kompaniya
  * kodi ikkala tizimda bir xil so'rov yuborishi mumkin bo'lsin.
  */
@@ -457,7 +457,7 @@ export class CarrierReturnRequestDto {
     type: [String],
     example: [EXAMPLE_ORDER_ID, EXAMPLE_ORDER_ID_2],
     description:
-      'BeePost’ga qaytariladigan BEKOR QILINGAN posilkalar id’lari (UUID; sizda turgan, ' +
+      'Rizoga qaytariladigan BEKOR QILINGAN posilkalar id’lari (UUID; sizda turgan, ' +
       'holati `cancelled`; qisman sotuvdan ajralgan qism ham). 1–50 ta.',
   })
   @IsArray()
@@ -481,7 +481,7 @@ export class CarrierReturnRequestDto {
 export class CarrierGeoRefDto {
   @ApiProperty({
     example: '9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d',
-    description: 'BeePost ichki id (UUID)',
+    description: 'Rizo ichki id (UUID)',
   })
   id!: string;
 
@@ -491,7 +491,7 @@ export class CarrierGeoRefDto {
     example: '1726294',
     description:
       'Rasmiy SOATO kodi (viloyat — 4 xona, tuman — 7 xona). null — bu hudud uchun kod ' +
-      'BeePost’da yo‘q (id dan foydalaning).',
+      'Rizoda yo‘q (id dan foydalaning).',
   })
   soato_code!: string | null;
 }
@@ -573,7 +573,7 @@ export class CarrierOrderDto {
   })
   parent_order_id!: string | null;
 
-  @ApiProperty({ example: 'waiting', description: 'BeePost’dagi holat' })
+  @ApiProperty({ example: 'waiting', description: 'Rizodagi holat' })
   status!: string;
 
   @ApiProperty({ example: 200000, description: 'Buyurtma summasi, so‘m' })
@@ -581,7 +581,7 @@ export class CarrierOrderDto {
 
   @ApiProperty({
     example: 0,
-    description: 'Oldindan onlayn to‘langan (BeePost’da doim 0)',
+    description: 'Oldindan onlayn to‘langan (Rizoda doim 0)',
   })
   paid_online_amount!: number;
 
@@ -716,7 +716,7 @@ export class CarrierReturnDataDto {
   @ApiProperty({
     example: '2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f',
     description:
-      'Qaytarish pochtasi id — posilkalarni BeePost’ga shu bilan topshirasiz',
+      'Qaytarish pochtasi id — posilkalarni Rizoga shu bilan topshirasiz',
   })
   post_id!: string;
 
@@ -770,8 +770,8 @@ export class CarrierCashboxEntryDto {
   @ApiProperty({
     example: 'sell',
     description:
-      'Manba: sell — sotuv, correction — tuzatish (BeePost operatori natijani tuzatganda), ' +
-      'courier_payment — BeePost’ga ' +
+      'Manba: sell — sotuv, correction — tuzatish (Rizo operatori natijani tuzatganda), ' +
+      'courier_payment — Rizoga ' +
       'topshirilgan naqd, extra_cost, courier_penalty — kechikish shtrafi/bonusi. ' +
       'Ro‘yxat OCHIQ — yangi qiymat paydo bo‘lishi mumkin.',
   })
@@ -781,7 +781,7 @@ export class CarrierCashboxEntryDto {
     example: 125000,
     description:
       'Doim musbat; yo‘nalish `type` da. `sell` qatori ham `expense` bo‘lishi mumkin ' +
-      '(tarifdan arzon sotuv — BeePost sizga qarzdor).',
+      '(tarifdan arzon sotuv — Rizo sizga qarzdor).',
   })
   amount!: number;
 
@@ -828,7 +828,7 @@ export class CarrierCashboxDataDto {
 
   @ApiProperty({
     example: 125000,
-    description: 'Joriy balans — BeePost’ga topshirilishi kerak bo‘lgan summa',
+    description: 'Joriy balans — Rizoga topshirilishi kerak bo‘lgan summa',
   })
   balance!: number;
 
@@ -868,7 +868,7 @@ export class CarrierErrorResponseDto {
 
   @ApiPropertyOptional({
     example: 'eaff465b-4c89-4721-b7c8-30cf22fb403e',
-    description: 'Muammo bo‘lganda BeePost jamoasiga yuboring',
+    description: 'Muammo bo‘lganda Rizo jamoasiga yuboring',
   })
   trace_id?: string;
 }

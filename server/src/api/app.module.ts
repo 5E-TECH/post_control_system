@@ -1,4 +1,4 @@
-// Beepost - Server App Module v3
+// Rizo - Server App Module v3
 import { HealthController } from './health/health.controller';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';

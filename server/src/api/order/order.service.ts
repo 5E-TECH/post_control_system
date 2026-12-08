@@ -2879,7 +2879,7 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
   }
 
   /**
-   * BOSHQARUV EGASI GUARDI — buyurtma tashqi tizim nazoratida bo'lsa, BeePost
+   * BOSHQARUV EGASI GUARDI — buyurtma tashqi tizim nazoratida bo'lsa, Rizo
    * tomonidan holat o'zgartirishni to'sadi.
    *
    * NEGA. Tashqi provayderga (Elchi) jo'natilgan buyurtma IKKI tizimda ham
@@ -2982,7 +2982,7 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
     sellDto: SellCancelOrderDto,
     options?: { bypassControlGuard?: boolean },
   ) {
-    // Tashqi tizim nazoratidagi buyurtmani BeePostdan sotib bo'lmaydi (pul ikki
+    // Tashqi tizim nazoratidagi buyurtmani Rizodan sotib bo'lmaydi (pul ikki
     // daftarda paydo bo'lishining oldini oladi). Batafsil: assertControlAllowed.
     await this.assertControlAllowed(id, 'sotish', options);
 
@@ -4976,7 +4976,7 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
     dto?: RollbackOrderDto,
     options?: { bypassControlGuard?: boolean },
   ) {
-    // Tashqi tizim nazoratidagi buyurtmani BeePostdan orqaga qaytarib bo'lmaydi —
+    // Tashqi tizim nazoratidagi buyurtmani Rizodan orqaga qaytarib bo'lmaydi —
     // holatni provayder boshqaradi. Avval boshqaruvni qaytarib olish kerak.
     await this.assertControlAllowed(id, 'orqaga qaytarish', options);
 

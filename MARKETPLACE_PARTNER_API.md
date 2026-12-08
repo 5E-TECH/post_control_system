@@ -1,10 +1,10 @@
-# BeePost ↔ Marketplace Integratsiya Kontrakti
+# Rizo ↔ Marketplace Integratsiya Kontrakti
 
 > **v1.1** · Sana: 2026-09-18
 > Bu hujjat **marketplace dasturchilari** uchun. Unda: siz qanday API chiqarishingiz,
 > bizdan nima qabul qilishingiz va pulni qanday hisoblashingiz yozilgan.
 >
-> ⚠️ Bu **SPEC rejimi**: kontraktni BeePost belgilaydi, marketplace uni bajaradi.
+> ⚠️ Bu **SPEC rejimi**: kontraktni Rizo belgilaydi, marketplace uni bajaradi.
 > Shuning uchun maydon nomlari, status nomlari va summa birliklari **aynan** shu yerdagidek
 > bo'lishi shart — moslashtirish qatlami yo'q.
 
@@ -24,7 +24,7 @@ Shuningdek: `cod_amount: 0` ↔ `prepaid` ziddiyati, status lug'ati bo'yicha
 §6.1 ↔ §7.9 ziddiyati, bo'lim raqamlaridagi takror, circuit breaker (§9.1),
 `qr_token` registri va yangi 6 ta qabul testi (§11).
 
-**Ilova A qo'shildi** — BeePost qabul qiladigan SOATO kodlarining to'liq
+**Ilova A qo'shildi** — Rizo qabul qiladigan SOATO kodlarining to'liq
 ro'yxati (14 viloyat, 207 tuman/shahar). Ma'lumotnoma rasmiy SOATO tasnifi
 bilan solishtirilib **to'ldirildi**: avval yetishmayotgan 26 ta yozuv,
 jumladan Namangan, Termiz, Urganch, Nukus, Guliston va Farg'ona
@@ -40,10 +40,10 @@ Bu shartlar kontraktni **yakunlaydi**. Quyidagi barcha bo'limlar shularga muvofi
 
 | # | Shart | Siz uchun ma'nosi |
 |---|---|---|
-| 1 | **Siz bizga so'rov YUBORMAYSIZ** | Kiruvchi webhook yo'q. Siz faqat **o'qiy olasiz** (§5). Hamma yozuv BeePost'dan sizga boradi |
-| 2 | **Qabuldan keyin bekor qilish faqat BeePost'da** | Posilka bizning qo'limizda — bekor qilishni bizning operator yoki kuryer hal qiladi |
+| 1 | **Siz bizga so'rov YUBORMAYSIZ** | Kiruvchi webhook yo'q. Siz faqat **o'qiy olasiz** (§5). Hamma yozuv Rizodan sizga boradi |
+| 2 | **Qabuldan keyin bekor qilish faqat Rizoda** | Posilka bizning qo'limizda — bekor qilishni bizning operator yoki kuryer hal qiladi |
 | 3 | **Manifest yo'q** | Qopni oldindan e'lon qilmaysiz. Har posilka **skan paytida** `parcels/lookup` orqali topiladi — shu bois bu endpoint **ishonchli bo'lishi shart** (§4.2) |
-| 4 | **Yorliq — sizniki** | Sizning QR'ingiz BeePost zanjirining hammasida ishlaydi. Biz qo'shimcha yorliq chop etmaymiz |
+| 4 | **Yorliq — sizniki** | Sizning QR'ingiz Rizo zanjirining hammasida ishlaydi. Biz qo'shimcha yorliq chop etmaymiz |
 
 ### Posilka va buyurtma
 
@@ -59,21 +59,21 @@ Bu shartlar kontraktni **yakunlaydi**. Quyidagi barcha bo'limlar shularga muvofi
 
 | # | Shart | Siz uchun ma'nosi |
 |---|---|---|
-| 10 | **BeePost haqqi — kelishilgan qat'iy tarif** | `beepost_fee` **qabulda muzlatiladi**. Barcha sotuvchilar uchun bir xil. Siz o'z sotuvchilaringizga **xohlagan narxni** qo'yasiz — bizga ko'rinmaydi (§7.1) |
+| 10 | **Rizo haqqi — kelishilgan qat'iy tarif** | `beepost_fee` **qabulda muzlatiladi**. Barcha sotuvchilar uchun bir xil. Siz o'z sotuvchilaringizga **xohlagan narxni** qo'yasiz — bizga ko'rinmaydi (§7.1) |
 | 10a | **Hamkorlik komissiyasi bu kontraktdan TASHQARIDA** | Agar tomonlar o'zaro komissiya kelishgan bo'lsa, u **alohida to'lov** sifatida hal qilinadi. Bu API'da unga tegishli maydon **yo'q** — `beepost_fee` har doim kelishilgan **to'liq** tarif |
 | 11 | **Bekorda yetkazish haqqi OLINMAYDI** | Sotilmagan buyurtma uchun tarif yo'q. **Faqat ortiqcha xarajat** hisobga olinadi (§7.4) |
 | 12 | **Ortiqcha xarajatni marketplace ko'taradi** | Kuryer mijoz yonigacha borib rad javobini olsa — sarflangan pul `extra_cost` sifatida hisobingizdan yechiladi. `seller_id` bilan birga keladi |
 | 13 | **Qaytarish BEPUL** | Bekor qilingan posilkani sizga qaytarish uchun alohida pul olinmaydi |
 | 14 | **Oldindan to'langan (prepaid) buyurtma bo'ladi** | `cod_amount` kam yoki `0` bo'lishi mumkin. **Tarif baribir hisoblanadi** → `net_to_marketplace` **MANFIY** bo'ladi (§7.5). Bu sizning hisobingizdan yechiladi va **qaysi sotuvchi** ekani ko'rsatiladi |
 | 15 | **`seller_id` — attributsiya uchun, balans uchun emas** | Biz **bizning tarifimizdagi** summani beramiz; sotuvchiga qancha to'lashni siz hisoblaysiz |
-| 16 | **Daftar solishtiruvi — faqat BITTA son** | «BeePost marketplace'ga qancha qarzdor». Sizning sotuvchi balanslaringiz hech qachon bizniki bilan teng bo'lmaydi va bu **to'g'ri** (§7.1) |
+| 16 | **Daftar solishtiruvi — faqat BITTA son** | «Rizo marketplace'ga qancha qarzdor». Sizning sotuvchi balanslaringiz hech qachon bizniki bilan teng bo'lmaydi va bu **to'g'ri** (§7.1) |
 | 17 | **Kassaga o'zaro dostup yo'q** | `GET /ledger` orqali **faqat o'z hisobingizni** ko'rasiz |
 
 ### Tizimga KIRITILMAYDIGAN holatlar
 
 | Holat | Qanday hal qilinadi |
 |---|---|
-| Posilka yo'qoldi yoki buzildi | **Tizimda alohida mexanizm yo'q.** Yo bekor qilingan deb topshiriladi, yo BeePost bilan alohida kelishilib qoplanadi. Qoplash pul harakati bo'lsa — u umumiy `ledger.entry` (korreksiya) sifatida sizga ko'rinadi |
+| Posilka yo'qoldi yoki buzildi | **Tizimda alohida mexanizm yo'q.** Yo bekor qilingan deb topshiriladi, yo Rizo bilan alohida kelishilib qoplanadi. Qoplash pul harakati bo'lsa — u umumiy `ledger.entry` (korreksiya) sifatida sizga ko'rinadi |
 
 ---
 
@@ -81,11 +81,11 @@ Bu shartlar kontraktni **yakunlaydi**. Quyidagi barcha bo'limlar shularga muvofi
 
 ```
 ┌─────────────────────────────┐                      ┌─────────────────────────────┐
-│        MARKETPLACE          │                      │         BEEPOST (PCS)       │
+│        MARKETPLACE          │                      │         RIZO (PCS)       │
 │   (ko'p sotuvchi ichida)    │                      │   yetkazish + pul avtoriteti│
 │                             │                      │                             │
 │  1. Posilka yaratadi        │                      │                             │
-│  2. Jismonan BeePost'ga     │                      │                             │
+│  2. Jismonan Rizoga     │                      │                             │
 │     olib keladi ───────────────── qop ───────────▶ │  3. Operator QR skanerlaydi │
 │                             │ ◀─── lookup ──────── │                             │
 │  4. Posilka ma'lumoti ──────────────────────────▶  │                             │
@@ -94,7 +94,7 @@ Bu shartlar kontraktni **yakunlaydi**. Quyidagi barcha bo'limlar shularga muvofi
 │                             │ ◀─── events ──────── │  7. Yetkazish · sotuv ·     │
 │  8. Status + PUL daftari    │                      │     bekor · rollback        │
 │     yangilanadi             │ ◀─── ledger ──────── │  9. Kassa o'zgarishlari     │
-│                             │ ◀─── settlement ──── │ 10. BeePost pul to'ladi     │
+│                             │ ◀─── settlement ──── │ 10. Rizo pul to'ladi     │
 │ 11. Sotuvchilarga taqsimlaydi│                     │                             │
 │                             │ ──── GET (o'qish) ──▶ │ 12. Holat va daftarni       │
 │                             │ ◀────────────────────  │     istalgan vaqtda o'qiysiz│
@@ -106,14 +106,14 @@ Bu shartlar kontraktni **yakunlaydi**. Quyidagi barcha bo'limlar shularga muvofi
 | Nima | Kim haqiqat manbai |
 |---|---|
 | Posilka mavjudligi, mijoz ma'lumoti, sotuvchi kimligi | **Marketplace** |
-| Qabuldan keyingi yetkazish holati (yo'lda/sotildi/bekor) | **BeePost** |
-| **Pul** — qancha yig'ildi, qancha xarajat, qancha qarzdormiz | **BeePost** |
+| Qabuldan keyingi yetkazish holati (yo'lda/sotildi/bekor) | **Rizo** |
+| **Pul** — qancha yig'ildi, qancha xarajat, qancha qarzdormiz | **Rizo** |
 | Sotuvchiga qancha to'lash va qachon to'lash | **Marketplace** (bizning ma'lumot asosida) |
 
 > **Muhim qoida:** marketplace bizning tizimimizga **hech narsa yoza olmaydi**.
-> Qabuldan keyin posilkaning holati ham, puli ham faqat BeePost tomonidan o'zgaradi.
+> Qabuldan keyin posilkaning holati ham, puli ham faqat Rizo tomonidan o'zgaradi.
 > Siz `GET` endpointlari orqali istalgan vaqtda **o'qiy olasiz** (§5), lekin yoza olmaysiz.
-> O'zgarish kerak bo'lsa — BeePost operatoriga murojaat qilinadi.
+> O'zgarish kerak bo'lsa — Rizo operatoriga murojaat qilinadi.
 
 ---
 
@@ -125,9 +125,9 @@ Bu shartlar kontraktni **yakunlaydi**. Quyidagi barcha bo'limlar shularga muvofi
 | **parcel** (posilka) | Jismoniy quti/paket. **Bitta buyurtma bir nechta posilkadan iborat bo'lishi mumkin** |
 | **seller** (sotuvchi) | Marketplace ichidagi sotuvchi. Har buyurtma aniq bitta sotuvchiniki |
 | **COD** | Mijozdan yetkazishda olinadigan naqd summa |
-| **event** (hodisa) | BeePost'dan sizga keladigan bitta o'zgarish xabari |
+| **event** (hodisa) | Rizodan sizga keladigan bitta o'zgarish xabari |
 | **seq** | Posilka bo'yicha monoton o'suvchi hodisa raqami |
-| **ledger** (daftar) | BeePost sizga qancha qarzdorligi yozilgan hisob |
+| **ledger** (daftar) | Rizo sizga qancha qarzdorligi yozilgan hisob |
 
 ### Pul birligi
 
@@ -145,8 +145,8 @@ Ikkala yo'nalishda ham bir xil sxema: **API kalit + HMAC imzo**.
 
 | Yo'nalish | Sarlavhalar | Nega shunday |
 |---|---|---|
-| **BeePost → siz** (yozuv) | `X-Api-Key: <siz bergan kalit>`<br>`X-BeePost-Signature: t=<unix_sec>,v1=<hex>`<br>`X-Request-Id: <uuid>` | Biz sizning tizimingizga **yozamiz** — imzo majburiy |
-| **Siz → BeePost** (faqat o'qish) | `X-Api-Key: <biz bergan kalit>` | Siz faqat **o'qiysiz** — imzo talab qilinmaydi. HTTPS + kalit yetarli |
+| **Rizo → siz** (yozuv) | `X-Api-Key: <siz bergan kalit>`<br>`X-BeePost-Signature: t=<unix_sec>,v1=<hex>`<br>`X-Request-Id: <uuid>` | Biz sizning tizimingizga **yozamiz** — imzo majburiy |
+| **Siz → Rizo** (faqat o'qish) | `X-Api-Key: <biz bergan kalit>` | Siz faqat **o'qiysiz** — imzo talab qilinmaydi. HTTPS + kalit yetarli |
 
 ⚠️ Imzo tekshirish mantig'i **faqat sizning tomonda** kerak (§3.3). Bizga yuboradigan
 `GET` so'rovlaringizda imzo shart emas.
@@ -205,7 +205,7 @@ solishtirib **rad etasiz** — va aylantirish har safar uzilish beradi.
 
 Narxi: ko'pi bilan 2 kalit × 2 maydon = 4 ta HMAC. E'tiborsiz.
 
-> ℹ️ Bu qoida BeePost tomonida lokal e2e sinovda topildi: dastlabki
+> ℹ️ Bu qoida Rizo tomonida lokal e2e sinovda topildi: dastlabki
 > implementatsiya aynan pozitsion edi va aylantirish ssenariysi yiqildi.
 > Sizda ham shu xato bo'lishi ehtimoli yuqori — mock server (§11) buni
 > tekshiradi.
@@ -244,7 +244,7 @@ function verify(secret, header, rawBody, toleranceSec = 300) {
 ## 4. SIZ QURADIGAN ENDPOINTLAR
 
 Barchasi: **HTTPS**, **JSON**, **UTF-8**. Bazaviy manzil: `{api_base_url}`.
-BeePost timeout: **15 soniya**. p95 javob vaqti: **800 ms dan kam**.
+Rizo timeout: **15 soniya**. p95 javob vaqti: **800 ms dan kam**.
 
 ---
 
@@ -422,7 +422,7 @@ qilingan bo'lsa — `errors` ga qo'shing, xato qaytarmang:
 ```
 
 **Sizda nima bo'lishi kerak:** `READY_FOR_PICKUP` → `ACCEPTED_BY_BEEPOST`.
-Shu daqiqadan boshlab posilka **BeePost javobgarligida**.
+Shu daqiqadan boshlab posilka **Rizo javobgarligida**.
 
 **Rad etish sabablari (`reason`):** `DAMAGED` · `NOT_OURS` · `OUT_OF_COVERAGE` ·
 `MISSING_DATA` · `DUPLICATE` · `OTHER`.
@@ -505,7 +505,7 @@ Shu daqiqadan boshlab posilka **BeePost javobgarligida**.
 | `parcel.fee_changed` | Tarif qayta hisoblandi | o'zgarmaydi | ✅ farq |
 | `ledger.entry` | Daftar yozuvi (§7.7) | — | ✅ |
 | `ledger.snapshot` | Kunlik daftar surati (§7.7) | — | — |
-| `settlement.paid` | BeePost sizga pul to'ladi (§7.8) | — | ✅ |
+| `settlement.paid` | Rizo sizga pul to'ladi (§7.8) | — | ✅ |
 | `webhook.test` | Sozlash paytidagi imzo sinovi | — | — |
 
 #### 🔴 To'rtta majburiy qoida
@@ -524,7 +524,7 @@ Shuning uchun §4.5 (solishtiruv) **majburiy**.
 
 ### 4.5 `GET /bp/v1/parcels/status` — solishtiruv ⭐
 
-> **Majburiy.** Yo'qolgan hodisalarni topish uchun BeePost buni **har 15 daqiqada** chaqiradi.
+> **Majburiy.** Yo'qolgan hodisalarni topish uchun Rizo buni **har 15 daqiqada** chaqiradi.
 
 **Variant A — ID ro'yxati bo'yicha:**
 ```
@@ -597,22 +597,22 @@ GET /bp/v1/ledger/balance                      // umumiy
 }
 ```
 
-`total_receivable` — **BeePost sizga qancha qarzdor** (sizning hisobingizcha).
+`total_receivable` — **Rizo sizga qancha qarzdor** (sizning hisobingizcha).
 Biz buni kunlik solishtiramiz. Farq chiqsa — ikkala tomonga ogohlantirish.
 
 ---
 
 ## 5. BIZ BERADIGAN ENDPOINTLAR — faqat O'QISH
 
-Bazaviy manzil: `https://<beepost-domain>/api/v1/marketplace/{slug}`
+Bazaviy manzil: `https://<rizo-domain>/api/v1/marketplace/{slug}`
 Autentifikatsiya: `X-Api-Key` (imzo shart emas).
 
-`{slug}` — BeePost sizga beradigan ulanish nomi (masalan `uzum`). U URL'da
+`{slug}` — Rizo sizga beradigan ulanish nomi (masalan `uzum`). U URL'da
 turadi, chunki kalitlar bazada shifrlangan saqlanadi va faqat kalit bo'yicha
 qidirib bo'lmaydi.
 
 > 🔴 **Yozuv endpointi yo'q.** Siz bizning tizimga posilka qo'sha olmaysiz, statusni
-> o'zgartira olmaysiz, bekor qila olmaysiz. Bu **ataylab** shunday: posilka BeePost
+> o'zgartira olmaysiz, bekor qila olmaysiz. Bu **ataylab** shunday: posilka Rizo
 > qo'lida bo'lganda uning holati uchun faqat bitta tomon javobgar bo'lishi kerak.
 
 ---
@@ -693,9 +693,9 @@ GET /uzum/ledger?from=1789400000000&to=1789500000000&limit=200&cursor=
 | `cancel` | Bekor qilindi (ortiqcha xarajat bo'lsa) | `−` yoki `0` |
 | `correction` | Rollback yoki tuzatish | `+` / `−` |
 | `adjustment` | Qo'lda kiritilgan tuzatish (kelishuv bo'yicha) | `+` / `−` |
-| `settlement` | BeePost sizga to'ladi | `−` |
+| `settlement` | Rizo sizga to'ladi | `−` |
 
-`balance` **manfiy** bo'lishi mumkin — u holda **siz BeePost'ga qarzdorsiz** (§7.5).
+`balance` **manfiy** bo'lishi mumkin — u holda **siz Rizoga qarzdorsiz** (§7.5).
 
 ---
 
@@ -725,7 +725,7 @@ Javob — §4.4 dagi konvertlarning massivi:
 
 ### 6.1 Kanonik statuslar
 
-> 🟡 **Bu nomlarni O'ZLASHTIRISHINGIZ SHART EMAS.** Quyidagilar — BeePost
+> 🟡 **Bu nomlarni O'ZLASHTIRISHINGIZ SHART EMAS.** Quyidagilar — Rizo
 > tomonidagi *kanonik* nomlar. Sizda ular raqam (`7`), so'z (`dostavleno`)
 > yoki kod (`ST-07`) bo'lishi mumkin: biz **sizning** qiymatlaringizni
 > panelga kiritamiz va ikki yo'nalishda o'giramiz. Batafsil — **§7.9**.
@@ -733,16 +733,16 @@ Javob — §4.4 dagi konvertlarning massivi:
 | Status | Ma'nosi | Kim qo'yadi |
 |---|---|---|
 | `CREATED` | Sotuvchi buyurtma yaratdi | Marketplace |
-| `READY_FOR_PICKUP` | Qopga solindi, BeePost'ga ketyapti | Marketplace |
-| `ACCEPTED_BY_BEEPOST` | BeePost qabul qildi | **BeePost hodisasi** |
-| `REJECTED_BY_BEEPOST` | BeePost qabul qilmadi | **BeePost hodisasi** |
-| `IN_TRANSIT` | Hududga yo'lda | **BeePost hodisasi** |
-| `OUT_FOR_DELIVERY` | Kuryerda | **BeePost hodisasi** |
-| `DELIVERED` | Yetkazildi, pul yig'ildi | **BeePost hodisasi** |
-| `PARTLY_DELIVERED` | Qisman yetkazildi | **BeePost hodisasi** |
-| `CANCELLED` | Bekor qilindi | **BeePost hodisasi** |
-| `RETURNING` | Qaytish yo'lida | **BeePost hodisasi** |
-| `RETURNED` | Sotuvchiga qaytarildi | **BeePost hodisasi** |
+| `READY_FOR_PICKUP` | Qopga solindi, Rizoga ketyapti | Marketplace |
+| `ACCEPTED_BY_BEEPOST` | Rizo qabul qildi | **Rizo hodisasi** |
+| `REJECTED_BY_BEEPOST` | Rizo qabul qilmadi | **Rizo hodisasi** |
+| `IN_TRANSIT` | Hududga yo'lda | **Rizo hodisasi** |
+| `OUT_FOR_DELIVERY` | Kuryerda | **Rizo hodisasi** |
+| `DELIVERED` | Yetkazildi, pul yig'ildi | **Rizo hodisasi** |
+| `PARTLY_DELIVERED` | Qisman yetkazildi | **Rizo hodisasi** |
+| `CANCELLED` | Bekor qilindi | **Rizo hodisasi** |
+| `RETURNING` | Qaytish yo'lida | **Rizo hodisasi** |
+| `RETURNED` | Sotuvchiga qaytarildi | **Rizo hodisasi** |
 | `VOIDED` | Qabul qilinmasdan bekor qilindi | Marketplace |
 
 ### 6.2 O'tishlar
@@ -755,12 +755,12 @@ CREATED ──▶ READY_FOR_PICKUP ──▶ ACCEPTED_BY_BEEPOST ──▶ IN_TR
                                                                                 └──▶ CANCELLED ──▶ RETURNING ──▶ RETURNED
 
 ⟲ ROLLBACK:  DELIVERED | PARTLY_DELIVERED | CANCELLED  ──▶  OUT_FOR_DELIVERY
-             (pul BeePost tomonida qaytariladi; siz ham qaytarasiz)
+             (pul Rizo tomonida qaytariladi; siz ham qaytarasiz)
 ```
 
 ### 6.3 🔴 Rollback — majburiy qo'llab-quvvatlash
 
-Operator xato qilsa (masalan noto'g'ri buyurtmani «sotildi» qilsa), BeePost uni **ortga
+Operator xato qilsa (masalan noto'g'ri buyurtmani «sotildi» qilsa), Rizo uni **ortga
 qaytaradi**. Siz `parcel.rolled_back` hodisasini olasiz va:
 
 1. Posilka statusini `OUT_FOR_DELIVERY` ga qaytarasiz;
@@ -769,7 +769,7 @@ qaytaradi**. Siz `parcel.rolled_back` hodisasini olasiz va:
 
 ⚠️ **Agar sotuvchiga allaqachon to'lagan bo'lsangiz** va qaytarib ololmasangiz —
 `applied: false` + `"reason": "ROLLBACK_REFUSED"` qaytaring. Bu **xato emas**, lekin
-BeePost'da **nomuvofiqlik kartasi** ochiladi va operator qo'lda hal qiladi.
+Rizoda **nomuvofiqlik kartasi** ochiladi va operator qo'lda hal qiladi.
 Jimgina `applied: true` qaytarish — **eng yomon variant**: ikki daftar abadiy ajraladi.
 
 ---
@@ -778,7 +778,7 @@ Jimgina `applied: true` qaytarish — **eng yomon variant**: ikki daftar abadiy 
 
 ### 7.1 🔴 AVVAL SHUNI O'QING — ikki daraja, ikki daftar
 
-BeePost bilan siz **yetkazish tarifini kelishasiz** (masalan 50 000 markazga,
+Rizo bilan siz **yetkazish tarifini kelishasiz** (masalan 50 000 markazga,
 70 000 uygacha). Siz esa **o'z sotuvchilaringizga xohlagan narxni** qo'yasiz.
 
 **Bu ikki daftar hech qachon teng bo'lmaydi — va bu XATO EMAS.**
@@ -787,8 +787,8 @@ BeePost bilan siz **yetkazish tarifini kelishasiz** (masalan 50 000 markazga,
    MIJOZ
      │  COD = 300 000
      ▼
-  BEEPOST      bizning tarif 50 000 yechiladi
-     │         ──▶  BeePost sizga 250 000 qarzdor      ◀── BIZ SOLISHTIRADIGAN SON
+  RIZO      bizning tarif 50 000 yechiladi
+     │         ──▶  Rizo sizga 250 000 qarzdor      ◀── BIZ SOLISHTIRADIGAN SON
      ▼
  MARKETPLACE   o'z tarifingiz 65 000 yechiladi
      │         ──▶  siz sotuvchiga 235 000 to'laysiz   ◀── BU SIZNING ISHINGIZ
@@ -800,13 +800,13 @@ BeePost bilan siz **yetkazish tarifini kelishasiz** (masalan 50 000 markazga,
 
 | Kim | Formula | Natija |
 |---|---|---|
-| **BeePost daftari** | `collected_from_customer − beepost_fee − extra_cost` | **250 000** |
+| **Rizo daftari** | `collected_from_customer − beepost_fee − extra_cost` | **250 000** |
 | **Sizning daftaringiz** | `collected − sizning tarifingiz − ...` | 235 000 |
 | **Marja** | `sizning tarifingiz − beepost_fee` | 15 000 |
 
 Yetkazishni mijoz to'laydimi yoki sotuvchi — **bizga farqi yo'q**:
 
-| Model | COD | BeePost daftari | Sizning daftaringiz | Marja |
+| Model | COD | Rizo daftari | Sizning daftaringiz | Marja |
 |---|---|---|---|---|
 | Yetkazishni **sotuvchi** to'laydi | 300 000 | 250 000 | 235 000 | 15 000 |
 | Yetkazishni **mijoz** to'laydi (+65 000) | 365 000 | 315 000 | 300 000 | 15 000 |
@@ -858,13 +858,13 @@ collected_from_customer = 200 000
 beepost_fee             =  50 000   (center, tariff_version 3)
 extra_cost              =   5 000
 ────────────────────────────────────
-net_to_marketplace      = 145 000   ← BeePost sizga shuncha qarzdor bo'ladi
+net_to_marketplace      = 145 000   ← Rizo sizga shuncha qarzdor bo'ladi
 seller_id               = "SLR-77"  ← qaysi sotuvchining posilkasi
 ```
 
 ### 7.4 Bekor qilinganda — yetkazish haqqi OLINMAYDI
 
-Sotilmagan buyurtma uchun BeePost tarif olmaydi. Faqat kuryerning **haqiqiy xarajati**
+Sotilmagan buyurtma uchun Rizo tarif olmaydi. Faqat kuryerning **haqiqiy xarajati**
 hisobga olinadi.
 
 ```
@@ -880,7 +880,7 @@ net_to_marketplace      = −5 000     ← faqat shu summa hisobingizdan yechila
 | Bekor, kuryer bormagan | 0 | 0 | **0** — hech qanday harakat yo'q |
 | Bekor, kuryer borib rad javobini oldi | 0 | 5 000 | **−5 000** |
 
-`extra_cost` cheksiz emas — u **kuryer tarifidan oshmaydi** (BeePost ichida qat'iy chegara).
+`extra_cost` cheksiz emas — u **kuryer tarifidan oshmaydi** (Rizo ichida qat'iy chegara).
 
 **Qaytarish bepul:** bekor qilingan posilkani sizga qaytarish uchun alohida pul olinmaydi.
 `parcel.returning` va `parcel.returned` hodisalari **pul harakatisiz** keladi.
@@ -934,7 +934,7 @@ bilasiz va o'sha sotuvchi hisobidan yechasiz.
 | # | Talab | Nega |
 |---|---|---|
 | 1 | `net_to_marketplace` **manfiy bo'lishi mumkin** deb qabul qiling | Aks holda prepaid posilkada daftaringiz noto'g'ri tomonga ketadi |
-| 2 | Umumiy `balance` ham **manfiy bo'lishi mumkin** | Ko'p prepaid bo'lsa **siz BeePost'ga qarzdor** bo'lasiz |
+| 2 | Umumiy `balance` ham **manfiy bo'lishi mumkin** | Ko'p prepaid bo'lsa **siz Rizoga qarzdor** bo'lasiz |
 | 3 | Manfiy summani **sotuvchi hisobidan** yeching | `seller_id` aynan shuning uchun yuboriladi |
 | 4 | Manfiy yozuvni «xato» deb rad etmang | U to'g'ri yozuv; `applied: true` qaytaring |
 
@@ -967,14 +967,14 @@ alohida qaytarish haqqi yo'q (§7.4).
 
 ### 7.7 Daftar — ikki tomon qanday teng yuradi
 
-Har pul hodisasida `ledger.balance_after` bo'ladi — **BeePost sizga qancha qarzdorligi**
+Har pul hodisasida `ledger.balance_after` bo'ladi — **Rizo sizga qancha qarzdorligi**
 o'sha yozuvdan keyin.
 
 ```
 Hodisa 143:  sale        +145 000    balance_after = 42 180 000
 Hodisa 144:  extra_cost    −5 000    balance_after = 42 175 000
 Hodisa 145:  sale        +175 000    balance_after = 42 350 000
-Hodisa 146:  settlement −40 000 000  balance_after =  2 350 000   ← BeePost to'ladi
+Hodisa 146:  settlement −40 000 000  balance_after =  2 350 000   ← Rizo to'ladi
 ```
 
 **Nega bu kuchli:** 144-hodisa yo'qolsa, 145 kelganda sizning balansingiz 42 355 000,
@@ -991,7 +991,7 @@ bizniki 42 350 000 bo'ladi — **darhol ko'rinadi**. Yo'qolganini
 > 🔴 **Solishtirish faqat `balance_after` bo'yicha.** Sizning **sotuvchi**
 > balanslaringizni bizniki bilan solishtirmang — ular boshqa darajadagi son (§7.1).
 
-### 7.8 Hisob-kitob (BeePost sizga pul to'laydi)
+### 7.8 Hisob-kitob (Rizo sizga pul to'laydi)
 
 `settlement.paid` — **YAXLIT summa**, taqsimotsiz:
 
@@ -1029,13 +1029,13 @@ hisobingizga yozildi» degani.
 ### 7.9 STATUS LUG'ATI — sizniki qanday bo'lsa, shunday
 
 Kontraktdagi status nomlari (`ACCEPTED_BY_BEEPOST`, `DELIVERED`, ...) —
-BeePost tomonidagi KANONIK nomlar. Sizning tizimingizda ular boshqacha
+Rizo tomonidagi KANONIK nomlar. Sizning tizimingizda ular boshqacha
 bo'lishi mumkin: raqam (`7`), so'z (`dostavleno`), kod (`ST-07`).
 
-**Siz hech narsani o'zgartirmaysiz.** BeePost admin panelida har kanonik
+**Siz hech narsani o'zgartirmaysiz.** Rizo admin panelida har kanonik
 status uchun SIZNING qiymatingiz qo'lda kiritiladi:
 
-| BeePost kanonik | Ma'nosi | Sizning qiymatingiz (misol) |
+| Rizo kanonik | Ma'nosi | Sizning qiymatingiz (misol) |
 |---|---|---|
 | `ACCEPTED_BY_BEEPOST` | Biz qabul qildik | `2` |
 | `IN_TRANSIT` | Yo'lda, omborda | `3` |
@@ -1078,7 +1078,7 @@ Har pul hodisasida `ledger` bloki keladi:
 | Maydon | Ma'nosi |
 |---|---|
 | `seq` | **Integratsiya bo'yicha GLOBAL** o'suvchi daftar raqami |
-| `balance_after` | Shu yozuvdan keyin BeePost'dagi umumiy qoldiq |
+| `balance_after` | Shu yozuvdan keyin Rizodagi umumiy qoldiq |
 
 > ⚠️ **`balance_after` ni faqat `seq` TARTIBIDA solishtiring.**
 >
@@ -1104,7 +1104,7 @@ Shubha bo'lsa — haqiqat manbai `GET /{slug}/ledger` (§5.2).
 
 ### Siz qaytaradigan HTTP kodlar
 
-| Kod | Ma'nosi | BeePost nima qiladi |
+| Kod | Ma'nosi | Rizo nima qiladi |
 |:---:|---|---|
 | `200` | Qabul qilindi (biznes rad etishi ham shu, tanada `applied:false`) | Muvaffaqiyat deb yozadi |
 | `400` | Payload buzuq | **Qayta urinmaydi** — panelda xato |
@@ -1128,7 +1128,7 @@ Shubha bo'lsa — haqiqat manbai `GET /{slug}/ledger` (§5.2).
 
 ---
 
-## 9. Qayta urinish siyosati (BeePost → siz)
+## 9. Qayta urinish siyosati (Rizo → siz)
 
 | Urinish | Kutish |
 |:---:|---|
@@ -1148,7 +1148,7 @@ yo'qolganlarni tiklaydi.
 ### 9.1 Skanerlash to'xtatilishi (circuit breaker)
 
 `parcels/lookup` **ketma-ket 3 marta** yiqilsa (timeout, `5xx`, ulanish
-xatosi), BeePost o'sha ulanish uchun skanerlashni **60 soniyaga to'xtatadi**
+xatosi), Rizo o'sha ulanish uchun skanerlashni **60 soniyaga to'xtatadi**
 va operatorga «Marketplace bilan aloqa uzilgan — N soniyadan keyin
 avtomatik tiklanadi» deb ko'rsatadi.
 
@@ -1188,9 +1188,9 @@ Birinchi sinov hech qachon prod'da bo'lmasin.
 | `webhook.test` turini qo'llab-quvvatlash | **Imzo tekshirilgandan KEYIN** ishlanishi shart |
 | Test posilkalari | Kamida 20 ta, turli holatlar bilan |
 
-### 🧪 Ishlaydigan namuna — BeePost mock serveri
+### 🧪 Ishlaydigan namuna — Rizo mock serveri
 
-BeePost sizning tomoningizni **taqlid qiluvchi mock server** yozdi. U ochiq va
+Rizo sizning tomoningizni **taqlid qiluvchi mock server** yozdi. U ochiq va
 bog'liqliksiz (faqat Node):
 
 ```
@@ -1232,7 +1232,7 @@ Uni o'z tilingizga ko'chirishingiz yoki mantiqni namuna sifatida olishingiz mumk
 | 18 | 🔴 **Ko'p qutili buyurtmada pul 1-qutida** | 1-quti `cod_amount > 0`, 2- va 3-quti `cod_amount = 0` |
 | 19 | 🔴 **`district_sato` ma'lumotnomaga mos** | 20 ta real kodni bizga bering — biz «topildi/topilmadi» ro'yxatini qaytaramiz |
 | 20 | `qr_token` katta-kichik harf aralash | Ayni posilka topiladi (registr ahamiyatsiz) |
-| 21 | `lookup` 3 marta ketma-ket 500 qaytarsa | BeePost 60 soniya so'rov yubormaydi (§9.1), keyin o'zi tiklanadi |
+| 21 | `lookup` 3 marta ketma-ket 500 qaytarsa | Rizo 60 soniya so'rov yubormaydi (§9.1), keyin o'zi tiklanadi |
 
 ---
 
@@ -1254,7 +1254,7 @@ Uni o'z tilingizga ko'chirishingiz yoki mantiqni namuna sifatida olishingiz mumk
 | 10 | `GET /bp/v1/ledger/balance` |
 | 11 | **Rollback qo'llab-quvvatlash** (§6.3) |
 | 12 | **`net_to_marketplace` MANFIY bo'lishini qabul qilish** — prepaid posilkada (§7.5) |
-| 13 | **Umumiy `balance` manfiy bo'lishini qabul qilish** — siz BeePost'ga qarzdor bo'lishingiz mumkin |
+| 13 | **Umumiy `balance` manfiy bo'lishini qabul qilish** — siz Rizoga qarzdor bo'lishingiz mumkin |
 | 14 | Butun sonli UZS summalar |
 | 15 | SOATO tuman kodlari |
 | 16 | `+998XXXXXXXXX` formatidagi **string** telefon |
@@ -1291,7 +1291,7 @@ Uni o'z tilingizga ko'chirishingiz yoki mantiqni namuna sifatida olishingiz mumk
 |---|---|
 | **Sizdan bizga webhook** | Siz bizga yoza olmaysiz — faqat `GET` (§5) |
 | **Manifest** (qopni oldindan e'lon qilish) | Kelishuv bo'yicha qurilmaydi |
-| **Qabuldan keyin bekor qilish** | Faqat BeePost hal qiladi |
+| **Qabuldan keyin bekor qilish** | Faqat Rizo hal qiladi |
 | **Yo'qolgan posilka mexanizmi** | Tizimga kiritilmaydi — alohida kelishiladi |
 | **Hudud cheklovi** | Butun O'zbekiston |
 | mTLS · OAuth · GraphQL · exactly-once kafolat | Qo'llab-quvvatlanmaydi |
@@ -1303,7 +1303,7 @@ Uni o'z tilingizga ko'chirishingiz yoki mantiqni namuna sifatida olishingiz mumk
 | 1 | Kontrakt tasdiqlanadi, savollar yopiladi | Ikkala tomon |
 | 2 | Sandbox kalitlari almashiladi | Ikkala tomon |
 | 3 | 7 ta endpoint yoziladi (§4) | Marketplace |
-| 4 | BeePost tomoni yoziladi (mock bilan) | BeePost |
+| 4 | Rizo tomoni yoziladi (mock bilan) | Rizo |
 | 5 | §11 dagi 15 ta test o'tkaziladi | Ikkala tomon |
 | 6 | Prod kalitlari, IP ro'yxati, endpoint manzillari | Ikkala tomon |
 | 7 | **Pilot: 1 hudud, 1 hafta, kunlik solishtiruv** | Ikkala tomon |
@@ -1315,12 +1315,12 @@ Uni o'z tilingizga ko'chirishingiz yoki mantiqni namuna sifatida olishingiz mumk
 
 ## 14. Savollar
 
-Kontrakt bo'yicha savollar: BeePost texnik jamoasi.
+Kontrakt bo'yicha savollar: Rizo texnik jamoasi.
 Har o'zgarish **versiyalanadi** (`v1`, `v1.1`, ...) va eski versiya kamida 3 oy ishlaydi.
 
 ---
 
-## Ilova A. SOATO ma'lumotnomasi — BeePost qabul qiladigan kodlar
+## Ilova A. SOATO ma'lumotnomasi — Rizo qabul qiladigan kodlar
 
 > 🔴 **Bu ro'yxat YAGONA haqiqat manbai.** `customer.district_sato` shu
 > yerdagi kodlardan biri bo'lishi shart. Ro'yxatda yo'q kod kelsa posilka

@@ -179,14 +179,14 @@ describe('Carrier API Swagger (/api/v1/carrier-docs)', () => {
       }
     });
 
-    it('tavsif — BeePost qo‘llanmasi; teglar faqat Carrier (Elchi bilan bir xil)', () => {
-      expect(doc.info.title).toBe('BeePost — Carrier API');
+    it('tavsif — Rizo qo‘llanmasi; teglar faqat Carrier (Elchi bilan bir xil)', () => {
+      expect(doc.info.title).toBe('Rizo — Carrier API');
       expect(doc.info.description).toBe(CARRIER_SWAGGER_GUIDE);
       expect((doc.tags ?? []).map((t) => t.name)).toEqual(['Carrier']);
-      // Qo'llanma BeePost profiliga mos: kalit prefiksi, baza manzili.
+      // Qo'llanma Rizo profiliga mos: kalit prefiksi, baza manzili.
       expect(CARRIER_SWAGGER_GUIDE).toContain('bpc_');
       expect(CARRIER_SWAGGER_GUIDE).toContain(
-        'https://<beepost-domain>/api/v1/carrier/ping',
+        'https://<rizo-domain>/api/v1/carrier/ping',
       );
       expect(CARRIER_SWAGGER_GUIDE).not.toContain('elc_');
       expect(CARRIER_SWAGGER_GUIDE).not.toContain('waiting_customer');
@@ -302,7 +302,7 @@ describe('Carrier API Swagger (/api/v1/carrier-docs)', () => {
     });
 
     it('statik spec’da baza manzili (CARRIER_API.md bilan bir xil); quantity — integer', () => {
-      expect(doc.servers).toEqual([{ url: 'https://<beepost-domain>/api/v1' }]);
+      expect(doc.servers).toEqual([{ url: 'https://<rizo-domain>/api/v1' }]);
       const md = fs.readFileSync(
         path.resolve(__dirname, '../../../../CARRIER_API.md'),
         'utf8',
@@ -492,7 +492,7 @@ describe('Carrier API Swagger (/api/v1/carrier-docs)', () => {
         password: 'secret-pass',
       });
       expect(ok.status).toBe(200);
-      expect(ok.body.info?.title).toBe('BeePost — Carrier API');
+      expect(ok.body.info?.title).toBe('Rizo — Carrier API');
       // Basic auth faqat hujjatga — API'ning o'zi X-Api-Key bilan.
       expect((await get(app, '/api/v1/carrier/ping')).status).toBe(200);
     });

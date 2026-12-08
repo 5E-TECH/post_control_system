@@ -73,7 +73,7 @@ export class UpdateElchiConfigDto {
 
   @ApiPropertyOptional({
     description:
-      "Elchi tomonidagi \"BeePost\" market akkaunti id'si " +
+      "Elchi tomonidagi \"Rizo\" market akkaunti id'si " +
       '(POST /partner/markets javobidan)',
   })
   @IsOptional()

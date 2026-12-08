@@ -71,7 +71,7 @@ export const MARKET_HANDOVER_QR_TTL_MS = 2 * 60 * 1000;
 /**
  * Skan qilingandan keyingi topshirish oynasi — 10 daqiqa.
  *
- * Elchi'da bu 5 daqiqa va sessiya BIR MARTALIK. BeePost hajmida (market bir
+ * Elchi'da bu 5 daqiqa va sessiya BIR MARTALIK. Rizo hajmida (market bir
  * kelganda 100–200 posilka olib ketadi) bu yetmaydi: xodim yarmini
  * topshirib qolib ketardi. Shuning uchun oyna uzaytirildi VA oyna ichida
  * partiya-partiya topshirishga ruxsat berildi.

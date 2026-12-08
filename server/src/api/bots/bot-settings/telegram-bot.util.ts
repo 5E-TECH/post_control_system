@@ -4,7 +4,7 @@
  * Elchi pochtadagi bot diagnostikasi (`bot-runtime.service.ts`,
  * `bot-transport.service.ts`) naqshi: getMe xatosi turga ajratiladi,
  * placeholder token ishlatilmaydi, xato matnidan token har doim
- * yashiriladi. Farqi: Elchi'da token faqat env'dan o'qiladi, BeePost'da
+ * yashiriladi. Farqi: Elchi'da token faqat env'dan o'qiladi, Rizoda
  * superadmin uni platformadan almashtiradi (`telegram_bot_settings`).
  */
 

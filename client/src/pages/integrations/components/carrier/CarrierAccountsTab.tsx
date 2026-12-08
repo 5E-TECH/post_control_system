@@ -111,7 +111,7 @@ export const CarrierAccountsTab = ({ accounts, onCreate, onOpen }: Props) => {
         <Alert
           type="info"
           showIcon
-          message="Tashqi kompaniya BeePost'da bitta kuryer bo'lib ishlaydi"
+          message="Tashqi kompaniya Rizoda bitta kuryer bo'lib ishlaydi"
           description={
             <>
               Pochtalar unga oddiy kuryerga jo'natilgandek jo'natiladi. Kompaniya

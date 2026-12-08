@@ -5,16 +5,16 @@ import { isoFromEpoch } from './carrier-order-view';
  * Carrier API kassa ko'rinishi (`GET /api/v1/carrier/cashbox`).
  *
  * ⚠️ NEGA `cashbox_history` QATORI QAYTARILMAYDI. Ichki `my-cashbox`
- * javobida `createdByUser` / `sourceUser` (BeePost xodimining ismi va
+ * javobida `createdByUser` / `sourceUser` (Rizo xodimining ismi va
  * TELEFONI), `created_by`, `source_user_id`, `card_id`, `payment_date`,
  * MAIN kassa naqd/karta ajratmasi bor. Ular tashqi kompaniyaga tegishli
  * emas. Bu yerda aniq ro'yxat (allowlist) — yangi ichki ustun tashqariga
  * o'z-o'zidan chiqmaydi.
  *
  * Maydonlar Elchi `apps/api-gateway/src/carrier-cashbox-view.ts` bilan AYNAN
- * bir xil. BeePost moslashuvi:
+ * bir xil. Rizo moslashuvi:
  *   - `rollback_correction` → `correction`: kontraktda rollback tuzatishi
- *     `correction` deb nomlangan (BeePost'da ichki sabab bilan ikki turga
+ *     `correction` deb nomlangan (Rizoda ichki sabab bilan ikki turga
  *     ajratilgan — `Source_type` izohiga qarang, tashqi kompaniya uchun bu
  *     farq ahamiyatsiz);
  *   - qolgan turlar (`sell`, `correction`, `extra_cost`, `courier_payment`,
@@ -38,7 +38,7 @@ export type CarrierCashboxEntry = {
 };
 
 export type CarrierCashboxView = {
-  /** Joriy balans — kompaniya BeePost'ga topshirishi kerak bo'lgan summa. */
+  /** Joriy balans — kompaniya Rizoga topshirishi kerak bo'lgan summa. */
   balance: number;
   /** Tanlangan davrdagi jami kirim. */
   income: number;

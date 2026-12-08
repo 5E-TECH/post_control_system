@@ -160,7 +160,7 @@ export interface UpdateCarrierAccountInput {
  * CARRIER AKKAUNTLARI — tashqi yetkazuvchi kompaniya = BITTA kuryer user.
  *
  * Elchi `apps/integration-service/src/carrier/carrier-account.service.ts`
- * dan ko'chirilgan, BeePost farqlari bilan:
+ * dan ko'chirilgan, Rizo farqlari bilan:
  *   - bitta baza: kuryer holati `validateKey` ning O'ZIDA (join) tekshiriladi,
  *     kesh yo'q — bloklash darhol kuchga kiradi (Elchi'da ≤30 s). Yashirin
  *     `rollback_enabled` ham shu qatordan o'qiladi: admin o'zgartirishi

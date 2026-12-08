@@ -19,7 +19,7 @@ import { carrierThrottleTtlMs } from '../guards/carrier-throttler.guard';
  * u `trace_id` bo'yicha topiladi.
  */
 export const CARRIER_INTERNAL_ERROR_MESSAGE =
-  "Ichki xato — birozdan keyin ayni Idempotency-Key bilan qayta urining. Takrorlansa trace_id bilan BeePost'ga murojaat qiling";
+  "Ichki xato — birozdan keyin ayni Idempotency-Key bilan qayta urining. Takrorlansa trace_id bilan Rizoga murojaat qiling";
 
 /** Javobga chiqishi mumkin bo'lgan `code` lar — YOPIQ ro'yxat (Elchi naqshi). */
 const PUBLIC_CODES: ReadonlySet<string> = new Set<string>([

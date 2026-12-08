@@ -44,7 +44,7 @@ const DROPDOWN_FOOTER =
  * Kuryer tanlovi FAQAT frontend biladigan sabablarni o'chiradi (allaqachon
  * bog'langan, kassasi 0 emas). Qolganini (pochtasi bor, boshqa provayder,
  * yaqinda kirilgan) server tekshiradi — matni `message.error` da aynan
- * chiqadi, maydonlar oddiy holatda qoladi (BeePost naqshi).
+ * chiqadi, maydonlar oddiy holatda qoladi (Rizo naqshi).
  *
  * ⚠️ So'rov ketayotganda oynani yopib bo'lmaydi (X, Esc, «Bekor qilish»
  * o'chiq): akkaunt serverda yaratilib, kalit javobda kelganda panel

@@ -258,7 +258,7 @@ export class ElchiApiService {
   }
 
   /**
-   * "BeePost" market akkauntini ochish (bir martalik sozlash, idempotent).
+   * "Rizo" market akkauntini ochish (bir martalik sozlash, idempotent).
    * Tarif MAJBURIY — yuborilmasa Elchi 0 qo'yadi va bepul yetkazadi (M4).
    */
   async provisionMarket(

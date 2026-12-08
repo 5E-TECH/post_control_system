@@ -2,11 +2,11 @@
 'use strict';
 
 /**
- * MARKETPLACE MOCK — BeePost kontraktining MARKETPLACE tomoni.
+ * MARKETPLACE MOCK — Rizo kontraktining MARKETPLACE tomoni.
  *
  * Ikki vazifasi bor:
  *
- *  1. BeePost tomonini ULARNI KUTMASDAN yozish va sinash imkonini beradi.
+ *  1. Rizo tomonini ULARNI KUTMASDAN yozish va sinash imkonini beradi.
  *  2. KONTRAKT TEKSHIRUVCHISI — shunchaki 200 qaytarmaydi, balki
  *     `MARKETPLACE_PARTNER_API.md` dagi har bir MUST qoidasini tekshiradi va
  *     buzilganini `/_mock/report` da ko'rsatadi.
@@ -276,7 +276,7 @@ function applyMoney(ev) {
   //
   // ⚠️ FAQAT KETMA-KET `seq` da solishtiramiz.
   //
-  // `balance_after` — BeePost'ning GLOBAL qoldig'i. Uni o'z yig'indimiz
+  // `balance_after` — Rizoning GLOBAL qoldig'i. Uni o'z yig'indimiz
   // bilan solishtirish faqat ORALIQDAGI HAMMA yozuvni qo'llagan bo'lsak
   // ma'noli. Hodisalar posilka bo'yicha serializatsiya qilinadi, lekin
   // turli posilkalar (va hisob-kitob) orasida tartib kafolatlanmaydi —
@@ -292,7 +292,7 @@ function applyMoney(ev) {
     const r = Math.trunc(Number(reported));
     if (r !== state.balance) {
       issue('error', 'LEDGER_DRIFT',
-        `Daftar ajraldi: mock ${state.balance}, BeePost ${r} (farq ${r - state.balance})`,
+        `Daftar ajraldi: mock ${state.balance}, Rizo ${r} (farq ${r - state.balance})`,
         { seq: ev.seq, event_type: ev.event_type, parcel: ev.parcel && ev.parcel.external_parcel_id });
     }
   } else {
@@ -420,7 +420,7 @@ function handleAccept(body, res) {
     if (st.status === 'VOIDED') {
       // PCS buni qabul qilmasligi kerak edi — kontrakt buzilishi.
       issue('error', 'ACCEPTED_VOIDED',
-        `BeePost bekor qilingan posilkani qabul qildi: ${it.external_parcel_id}`);
+        `Rizo bekor qilingan posilkani qabul qildi: ${it.external_parcel_id}`);
       errors.push({ external_parcel_id: it.external_parcel_id, code: 'VOIDED' });
       continue;
     }
@@ -645,7 +645,7 @@ const server = http.createServer((req, res) => {
 server.listen(CFG.port, () => {
   console.log('');
   console.log('╭──────────────────────────────────────────────────────────╮');
-  console.log('│  MARKETPLACE MOCK — BeePost kontrakti (marketplace tomoni)│');
+  console.log('│  MARKETPLACE MOCK — Rizo kontrakti (marketplace tomoni)│');
   console.log('╰──────────────────────────────────────────────────────────╯');
   console.log(`   manzil      http://localhost:${CFG.port}`);
   console.log(`   API kalit   ${CFG.apiKey}`);

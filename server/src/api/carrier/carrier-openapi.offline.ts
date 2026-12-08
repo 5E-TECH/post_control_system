@@ -45,7 +45,7 @@ import {
 })
 export class CarrierOpenApiOfflineModule {}
 
-/** Statik spec — `https://<beepost-domain>/api/v1` server bilan. */
+/** Statik spec — `https://<rizo-domain>/api/v1` server bilan. */
 export async function generateCarrierOpenApiDocument(): Promise<OpenAPIObject> {
   const app = await NestFactory.create(CarrierOpenApiOfflineModule, {
     logger: false,

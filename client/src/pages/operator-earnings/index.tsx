@@ -173,7 +173,7 @@ const OperatorEarnings = () => {
                     </div>
                     <div className="flex flex-col">
                       <h1 className="m-0 text-base font-bold leading-tight tracking-[0.08em] text-white md:text-[17px]">
-                        BEEPOST
+                        RIZO
                       </h1>
                       <p className="m-0 text-xs text-white/75">Operator</p>
                     </div>

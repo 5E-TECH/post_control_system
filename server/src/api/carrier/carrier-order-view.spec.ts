@@ -12,7 +12,7 @@ import {
  * shakli. Bu testlar ikki narsani qulflaydi:
  *   1) maydonlar ro'yxati Elchi kontrakti bilan aynan bir xil (allowlist —
  *      ichki maydon, masalan tarif yoki `control_owner`, sizib chiqmaydi);
- *   2) BeePost moslashuvlari (UUID, paid_online_amount = 0, SOATO viloyati
+ *   2) Rizo moslashuvlari (UUID, paid_online_amount = 0, SOATO viloyati
  *      tumandan, mijoz tumaniga qaytish).
  */
 

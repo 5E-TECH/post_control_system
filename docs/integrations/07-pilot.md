@@ -1,11 +1,11 @@
-# Pilot: BeePost → Elchi (bitta hudud, real test)
+# Pilot: Rizo → Elchi (bitta hudud, real test)
 
 > Hujjat turi: **ijro rejasi** (tahlil emas — bu bajariladigan ish)
 > Sana: 2026-09-08 · Til: O'zbek · Holat: **REJA (kod yozilmagan)**
-> Maqsad: BeePost'dan bitta viloyat/tuman buyurtmalarini Elchi'ga jo'natish, Elchi kuryerlari
-> ular ustida amal bajarishi, **holat va summalar** BeePost'ga qaytib real testdan o'tishi.
+> Maqsad: Rizodan bitta viloyat/tuman buyurtmalarini Elchi'ga jo'natish, Elchi kuryerlari
+> ular ustida amal bajarishi, **holat va summalar** Rizoga qaytib real testdan o'tishi.
 
-> **Atama:** *BeePost* = Post Control System (PCS) mahsulot nomi (`client/index.html` → `<title>Beepost</title>`).
+> **Atama:** *Rizo* = Post Control System (PCS) mahsulot nomi (`client/index.html` → `<title>Rizo</title>`).
 > Alohida tizim emas — shu hujjatda **PCS** deb yoziladi.
 
 ---
@@ -111,7 +111,7 @@ yetim `ON_THE_ROAD` muammosining oldini oladi.
 ## 3. Pilot oqimi
 
 ```
- PCS (BeePost)                                         ELCHI
+ PCS (Rizo)                                         ELCHI
  ─────────────                                         ─────
  Buyurtma yaratiladi (oddiy oqim)
         │
@@ -125,7 +125,7 @@ yetim `ON_THE_ROAD` muammosining oldini oladi.
         │ ha
         ▼
  POST /partner/shipments ─────────────────────────►  Buyurtma yaratiladi (NEW)
-   external_order_id = PCS UUID (idempotent)          market = "BeePost" akkaunti
+   external_order_id = PCS UUID (idempotent)          market = "Rizo" akkaunti
    cod_amount = to_be_paid                            source = external
         │                                                    │
  elchi_shipment yozuvi saqlanadi                      Qabul → kuryerga biriktirish
@@ -157,7 +157,7 @@ Quyidagi oqim Elchi kodida **qadam-baqadam tekshirilgan**. 7 qadamdan **6 tasi b
 | # | Qadam | Elchi'da | Holat |
 |---|---|---|---|
 | 1 | HQ'dan pilot hududi uchun filial ochiladi | `BranchType`: PICKUP · REGIONAL · HYBRID; egalik OWNED/PARTNER | ✅ |
-| 2 | BeePost buyurtmalari HQ'da **skanerlab qabul qilinadi** | `order.receive` — `NEW` → `RECEIVED` (partner buyurtmalari HQ'ga `NEW` tushadi) | ✅ |
+| 2 | Rizo buyurtmalari HQ'da **skanerlab qabul qilinadi** | `order.receive` — `NEW` → `RECEIVED` (partner buyurtmalari HQ'ga `NEW` tushadi) | ✅ |
 | 3 | HQ barcha buyurtmalarni filialga **transfer-batch** bilan jo'natadi | `sendBranchTransferBatch` → `current_batch_id` + `status=ON_THE_ROAD` | ✅ |
 | 4 | **Kuryer skani filial qabulini ham bajaradi** | — | 🔨 **YOZILADI** (pastda) |
 | 5 | Yoki menejer o'zi qabul qilib kuryerlarga bo'ladi | butun paket: `receive` · tanlab: `receive-orders` | ✅ |
@@ -274,10 +274,10 @@ Lekin **pilot uchun PCS'ning mavjud virtual-kuryer oqimi ishlatiladi** — sabab
 | **Elchi bizga qarz** | yig'ilgan − qaytarilgan |
 | Elchi tomondagi balans | `GET /partner/shipments/:id` yoki Elchi market balansi |
 
-**Solishtirish mezoni:** PCS panelidagi "Elchi bizga qarz" = Elchi'dagi "BeePost" market balansi.
+**Solishtirish mezoni:** PCS panelidagi "Elchi bizga qarz" = Elchi'dagi "Rizo" market balansi.
 Farq bo'lsa — pilot muammoni topdi, aynan shuning uchun qilinyapti.
 
-> **Ochiq savol (Q1):** Elchi'da "BeePost" uchun bitta market akkaunti ochiladimi?
+> **Ochiq savol (Q1):** Elchi'da "Rizo" uchun bitta market akkaunti ochiladimi?
 > **Tavsiya: ha** — `POST /partner/markets` bilan, `external_seller_id='beepost'`.
 
 ---
@@ -371,11 +371,11 @@ Butun hisob `order.total_price` ustida ketadi.
 
 `provisionPartnerMarket` `tariff_home`/`tariff_center` ni `Number(dto.tariff_home ?? 0)`
 bilan oladi. Gateway DTO'sida bu maydonlar **bor** (`partner-market.swagger.dto.ts:46,52`),
-lekin PCS yubormasa **0 bo'ladi** → **Elchi bepul yetkazadi**, butun COD BeePost balansiga tushadi.
+lekin PCS yubormasa **0 bo'ladi** → **Elchi bepul yetkazadi**, butun COD Rizo balansiga tushadi.
 
 **Va teskari invariant:**
 
-> **PCS'dagi "Elchi" virtual kuryer tarifi = Elchi'dagi BeePost market tarifi** bo'lishi SHART.
+> **PCS'dagi "Elchi" virtual kuryer tarifi = Elchi'dagi Rizo market tarifi** bo'lishi SHART.
 > Aks holda PCS xarajat sifatida bir summani, Elchi esa boshqasini ushlab qoladi va
 > ikki daftar ajraladi.
 
@@ -392,7 +392,7 @@ ikki tomonda bir xil qiymat yozilganini tekshirish — qabul mezoniga qo'shildi 
 
 ### 🟠 M6 — Pul chiqarish QO'LDA
 
-BeePost marketga to'lov Elchi'da `POST /cashbox/payment/market`
+Rizo marketga to'lov Elchi'da `POST /cashbox/payment/market`
 (`finance.cashbox.payment_market`) orqali — **Elchi operatori qo'lda kiritadi**. Avtomatik
 emas va PCS bu haqda **hech narsa bilmaydi**.
 
@@ -419,7 +419,7 @@ olib tashlash. Busiz integratsiya faqat dasturchi tega oladigan qora quti bo'lib
 | Tomon | UI holati |
 |---|---|
 | **PCS** | ✅ **Kuchli namuna bor** — `client/src/pages/integrations/`: 2 tab (*Tashqi saytlar* 1432 qator + *LDG Cargo* 6 sub-tab, jami 3605 qator). Yangi manba (do'kon) qo'shish/o'chirish **bugun UI'dan ishlaydi** |
-| **Elchi** | ❌ **Hamkor boshqaruvi UI'si YO'Q** — `admin/partners` da 4 endpoint bor (yaratish · ro'yxat · kalitni yangilash · faollashtirish), lekin sahifa yo'q. BeePost'ni ro'yxatga olish faqat Swagger orqali — **qabul qilinishi mumkin emas** |
+| **Elchi** | ❌ **Hamkor boshqaruvi UI'si YO'Q** — `admin/partners` da 4 endpoint bor (yaratish · ro'yxat · kalitni yangilash · faollashtirish), lekin sahifa yo'q. Rizoni ro'yxatga olish faqat Swagger orqali — **qabul qilinishi mumkin emas** |
 
 ### Asosiy prinsip — LDG panelini NUSXALAMAYMIZ
 
@@ -460,7 +460,7 @@ Bitta panel, provayder tanlovi. LDG ishlashda davom etadi, Elchi ikkinchi varian
 | **Hamkorlar ro'yxati** | Nom · holat (faol/o'chirilgan) · webhook manzili · oxirgi faollik |
 | **Hamkor yaratish** | Nom · webhook URL · IP allowlist → **API kalit BIR MARTA ko'rsatiladi** (nusxalash tugmasi bilan; qayta ko'rsatilmaydi) |
 | **Kalitni yangilash** | Ogohlantirish bilan: eski kalit **darhol** ishlamay qoladi |
-| **Faol / o'chirilgan** | **Per-hamkor kill-switch** — BeePost'ni bir tugma bilan uzish |
+| **Faol / o'chirilgan** | **Per-hamkor kill-switch** — Rizoni bir tugma bilan uzish |
 | **Webhook yetkazish jurnali** | Outbox holati (kutilmoqda · yetkazilgan · muvaffaqiyatsiz) · xato matni · **qayta urinish** |
 
 > Oxirgi ekran muhim: `partner_webhook_outbox`da qatorlar bor, lekin **hech qanday UI yo'q** —
@@ -510,7 +510,7 @@ allaqachon bor).
 
 | # | Qadam | Ekran | Holat |
 |---|---|---|---|
-| 1 | HQ: BeePost'dan kelganlarni ko'rish | `new_orders/external_orders/` (870 qator) bor — partner buyurtmalariga **ulanishi tekshiriladi** | 🟡 tekshirish |
+| 1 | HQ: Rizodan kelganlarni ko'rish | `new_orders/external_orders/` (870 qator) bor — partner buyurtmalariga **ulanishi tekshiriladi** | 🟡 tekshirish |
 | 2 | HQ: **bittalab skanerlab qabul qilish** | **UI YO'Q** — `order.receive` hech qaysi ekrandan chaqirilmaydi | 🔨 **YANGI** |
 | 3 | HQ: qabul qilinganlarni paketga yig'ib filialga jo'natish | `pages/batches` bor | ✅ |
 | 4 | Filial: paketni skanerlab qabul qilish | `pages/scan` — `BTB-` prefiksli token → **"Qabul qilish" tugmasi** | ✅ **bugun ishlaydi** |
@@ -524,7 +524,7 @@ allaqachon bor).
 #### HQ intake ekrani (yangi, №2)
 
 ```
-┌─ BeePost'dan kelgan buyurtmalar ─────────────────────┐
+┌─ Rizodan kelgan buyurtmalar ─────────────────────┐
 │  [ Skaner maydoni — QR o'qing ]        Kelgan: 24    │
 ├──────────────────────────────────────────────────────┤
 │  ✓ #100428  Aliyev V.      Chilonzor    250 000     │
@@ -640,7 +640,7 @@ Talab: *"kelajakda boshqa sistemalar bilan ham ulanish, ayniqsa marketplacelar b
 | Kim | Rol | Holat |
 |---|---|---|
 | **Elchi-Marketplace** | SOURCE → Elchi | ✅ Klient yozilgan (`elchi-api.client.ts`), Partner API ishlaydi |
-| **PCS/BeePost** | SOURCE → Elchi | 🔨 Shu pilotda quriladi — **ikkinchi mijoz** |
+| **PCS/Rizo** | SOURCE → Elchi | 🔨 Shu pilotda quriladi — **ikkinchi mijoz** |
 | Boshqa marketplacelar | SOURCE → Elchi | Partner API tayyor: kalit + hujjat = ulanish |
 | Boshqa cargolar | CARRIER → Elchi | Elchi dvigateli bor, **sinalmagan** (`06-platforma.md` E bosqichi) |
 
@@ -663,7 +663,7 @@ Ikki mustaqil mijoz — kontrakt to'g'ri chizilganining eng yaxshi isboti.
 
 | | Ish | Qayerda | Kun |
 |---|---|---|---|
-| **P0** | **Kelishuv:** Elchi'da PCS uchun hamkor ochish (`POST /admin/partners`) → API kalit; PCS webhook URL + sekret; **"BeePost" market akkaunti**; pilot hududi tanlash | Ikkalasi | **1** |
+| **P0** | **Kelishuv:** Elchi'da PCS uchun hamkor ochish (`POST /admin/partners`) → API kalit; PCS webhook URL + sekret; **"Rizo" market akkaunti**; pilot hududi tanlash | Ikkalasi | **1** |
 | **P1** | ✅ **BAJARILDI (2026-09-10):** G1 (`sato_code`) · G2 (qisman dedup + `event_id`) · G3 (rollback signali) · G4 (`returned_to_market` · `waiting_customer` · `cancelled_sent`) | Elchi | ~~3–4~~ |
 | **P1b** | ✅ **BAJARILDI (2026-09-10):** skan bilan avtomatik filial qabuli (§3D) — inkremental RPC + `scanAssignOrder` shoxi + 15 test | Elchi | ~~1.5–2~~ |
 | **P2** | ✅ **BAJARILDI (2026-09-10):** 4 jadval + migratsiya · Partner API klienti · sozlash/moslash servisi (darvoza) · 15 test | PCS | ~~2–3~~ |
@@ -779,7 +779,7 @@ PCS `server`, branch `shodiyor`. **21 to'plam / 205 test PASS**, typecheck **0 x
 
 #### Yangi arxitektura qarori: yagona boshqaruv egasi
 
-Foydalanuvchi taklifi — Elchi akkaunti BeePostda ham sotish/bekor qilsin — **tahlil
+Foydalanuvchi taklifi — Elchi akkaunti Rizoda ham sotish/bekor qilsin — **tahlil
 qilindi va o'zgartirildi**. Sabab: ikki tizim mustaqil "sotildi" yozsa **pul ikki
 daftarda** paydo bo'ladi. Bizning status guardimiz (sotish `WAITING` talab qiladi) faqat
 BIZ tomonni himoyalaydi; provayder tomonini emas. Elchi Partner API'sida "sotildi deb
@@ -789,13 +789,13 @@ Yechim — `order.control_owner`:
 
 ```
 Elchi'ga jo'natildi  →  control_owner = 'elchi'
-                        BeePostda sotish/bekor/rollback BLOKLANADI
+                        Rizoda sotish/bekor/rollback BLOKLANADI
                         holat faqat webhook orqali o'zgaradi
                                 │  integratsiya buzildi / posilka qaytdi
                                 ▼
 "Boshqaruvni qaytarib olish"  →  AVVAL Elchi posilkasi bekor qilinadi
                                  KEYIN control_owner = null
-                                 endi BeePostda normal ishlanadi
+                                 endi Rizoda normal ishlanadi
 ```
 
 **Hech qachon ikkalasi birga emas.** Har o'tish audit'ga yoziladi.
@@ -1045,7 +1045,7 @@ To'liq rollback oqimi (tranzaksiya + commit) ham mezon **№5** bilan qo'lda tas
 
 | # | Savol | Tavsiya |
 |---|---|---|
-| **Q1** | Elchi'da "BeePost" uchun **bitta** market akkaunti ochiladimi? | **Ha** — `external_seller_id='beepost'`; pul avtoriteti PCS'da qoladi |
+| **Q1** | Elchi'da "Rizo" uchun **bitta** market akkaunti ochiladimi? | **Ha** — `external_seller_id='beepost'`; pul avtoriteti PCS'da qoladi |
 | **Q2** | **Qaysi hudud** pilot uchun tanlanadi? | Elchi kuryerlari **haqiqatan ishlaydigan** hudud; buyurtma oqimi kunlik 10–30 atrofida |
 | **Q3** | Elchi tarifi PCS'da qanday xarajat? | Virtual kuryer tarifi (`tariff_home`/`tariff_center`) — LDG bilan bir xil |
 | **Q4** | Elchi bekor qilgan pochta **jismonan qayerga** qaytadi? | Skaner oqimi (`CLOSED`) shunga bog'liq — kelishilishi shart |

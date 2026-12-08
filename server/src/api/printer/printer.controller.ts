@@ -52,7 +52,7 @@ export class PrinterController {
     );
     res.set({
       'Content-Type': 'application/pdf',
-      'Content-Disposition': `inline; filename="beepost-chek-${Date.now()}.pdf"`,
+      'Content-Disposition': `inline; filename="rizo-chek-${Date.now()}.pdf"`,
       'Content-Length': pdfBuffer.length,
     });
     res.end(pdfBuffer);

@@ -236,7 +236,7 @@ describe('ElchiShipmentService — dispatch', () => {
       cod_amount_sent: '250000.00',
       last_error: null,
     });
-    // Boshqaruv egasi — shundan keyin BeePostda sotish/bekor bloklanadi.
+    // Boshqaruv egasi — shundan keyin Rizoda sotish/bekor bloklanadi.
     expect(orderUpdates).toHaveLength(1);
     expect(orderUpdates[0].patch).toEqual({ control_owner: 'elchi' });
   });
@@ -396,7 +396,7 @@ describe('ElchiShipmentService — boshqaruvni qaytarib olish', () => {
     expect(savedShipments[0].mismatch_reason).toMatch(/Majburiy/);
   });
 
-  it('allaqachon BeePost nazoratida -> hech narsa qilinmaydi', async () => {
+  it('allaqachon Rizo nazoratida -> hech narsa qilinmaydi', async () => {
     const cancelShipment = jest.fn();
     const { svc, orderUpdates } = buildSvc({
       order: { id: 'o-1', control_owner: null },

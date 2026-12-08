@@ -657,7 +657,7 @@ describe('CarrierService.updateStatus — amallar', () => {
     expect(res.data.order.status).toBe('waiting');
   });
 
-  it('rollback: paid / partly_paid / waiting → 400 (BeePost operatori tuzatadi)', async () => {
+  it('rollback: paid / partly_paid / waiting → 400 (Rizo operatori tuzatadi)', async () => {
     for (const status of [
       'paid',
       'partly_paid',
@@ -1387,7 +1387,7 @@ describe('CarrierService.updateStatus — idempotentlik va eski kalit', () => {
     });
   });
 
-  it('maqsad holatlar Elchi bilan bir xil ma’noda (BeePost: returned_to_market o‘rniga closed)', () => {
+  it('maqsad holatlar Elchi bilan bir xil ma’noda (Rizo: returned_to_market o‘rniga closed)', () => {
     expect(CARRIER_STATUS_TARGETS.sold).toEqual([
       'sold',
       'paid',

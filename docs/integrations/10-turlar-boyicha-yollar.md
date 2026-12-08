@@ -86,7 +86,7 @@ qilinmagan**. Demak:
 
 | Tur | Yo'nalish | Mexanizm | Buyurtma kirishi | Status/pul ortga | Bugun |
 |---|---|---|---|---|---|
-| **Hamkor** (Elchi Marketplace, BeePost) | ular→biz push | `partners` + Partner API | `POST /partner/shipments` → NEW → skanerlab qabul | HMAC outbox | ✅ ishlaydi, 12 kamchilik |
+| **Hamkor** (Elchi Marketplace, Rizo) | ular→biz push | `partners` + Partner API | `POST /partner/shipments` → NEW → skanerlab qabul | HMAC outbox | ✅ ishlaydi, 12 kamchilik |
 | **Sayt** (Donoxon, Adosh) | biz→ular pull | `external_integrations` + `field_mapping` | tortib olish CRON | `sync_queue` | ❌ kirish yo'q |
 | **CRM** (amoCRM, Bitrix24) | ular→biz webhook | yangi kiruvchi yo'l | bosqich o'zgarishi webhooki | CRM bosqichiga qaytish | ❌ yo'q |
 | **To'lov** (Uzum, Alif, bank, nasiya) | ular→biz webhook | **yangi** to'lov yo'li | buyurtma yaratmaydi | `paid_amount`/status | ❌ yo'q |
@@ -241,7 +241,7 @@ buyurtma kirish yo'li, status/pul chiqish yo'li, ko'rsatiladigan tablar.
 | **7** | ✅ **To'lov tizimi** — to'lov tasdig'i yo'li (`12-tolov-tizimi.md`); nasiya ko'lamdan chiqarildi | Pulga tegadi, oxirgi | 5 |
 
 **Jami ≈ 28 kun.** Minimal ishlaydigan yo'l: **0+1+2 = 7 kun** — hamkor
-(Elchi Marketplace + BeePost) to'g'ri va xavfsiz ishlaydi, skanerlash
+(Elchi Marketplace + Rizo) to'g'ri va xavfsiz ishlaydi, skanerlash
 majburlanadi.
 
 ---

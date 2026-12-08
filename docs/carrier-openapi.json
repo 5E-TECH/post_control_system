@@ -189,7 +189,7 @@
     },
     "/carrier/orders/{id}/status": {
       "post": {
-        "description": "Kuryeringiz posilkani topshirganda yoki topshira olmaganda shu so‘rovni yuboring — bizda buyurtma holati darhol o‘zgaradi. `sold`, `partly_sold`, `cancelled` — faqat `waiting` holatida (avval `/carrier/scan`). `partly_sold` da `items` buyurtmaning HAR BIR qatorini va undan sotilgan donani o‘z ichiga oladi; `total_price` — mijoz olgan tovarlar qiymati. Xato yuborilgan natijani BeePost operatori tuzatadi. Isbot — `multipart/form-data` bilan `proof` fayli: rasm jpeg/png/webp yoki pdf ≤10 MB, video mp4/mov/webm ≤50 MB. Javobda yangilangan buyurtma (`refreshed: false` — holat qabul qilingan, buyurtmani keyinroq o‘qing).",
+        "description": "Kuryeringiz posilkani topshirganda yoki topshira olmaganda shu so‘rovni yuboring — bizda buyurtma holati darhol o‘zgaradi. `sold`, `partly_sold`, `cancelled` — faqat `waiting` holatida (avval `/carrier/scan`). `partly_sold` da `items` buyurtmaning HAR BIR qatorini va undan sotilgan donani o‘z ichiga oladi; `total_price` — mijoz olgan tovarlar qiymati. Xato yuborilgan natijani Rizo operatori tuzatadi. Isbot — `multipart/form-data` bilan `proof` fayli: rasm jpeg/png/webp yoki pdf ≤10 MB, video mp4/mov/webm ≤50 MB. Javobda yangilangan buyurtma (`refreshed: false` — holat qabul qilingan, buyurtmani keyinroq o‘qing).",
         "operationId": "CarrierGatewayController_updateStatus",
         "parameters": [
           {
@@ -415,7 +415,7 @@
     },
     "/carrier/returns": {
       "post": {
-        "description": "Sizda turgan `cancelled` holatidagi posilkalar (qisman sotuvdan ajralgan qism ham) uchun qaytarish pochtasi ochiladi — holati `cancelled (sent)`. Posilkalarni BeePost’ga topshirasiz, markaz pochtani qabul qiladi. Takroriy so‘rov xavfsiz.",
+        "description": "Sizda turgan `cancelled` holatidagi posilkalar (qisman sotuvdan ajralgan qism ham) uchun qaytarish pochtasi ochiladi — holati `cancelled (sent)`. Posilkalarni Rizoga topshirasiz, markaz pochtani qabul qiladi. Takroriy so‘rov xavfsiz.",
         "operationId": "CarrierGatewayController_returns",
         "parameters": [],
         "requestBody": {
@@ -515,7 +515,7 @@
             "carrier-api-key": []
           }
         ],
-        "summary": "Bekor qilingan posilkalarni BeePost’ga qaytarish",
+        "summary": "Bekor qilingan posilkalarni Rizoga qaytarish",
         "tags": [
           "Carrier"
         ]
@@ -667,7 +667,7 @@
     },
     "/carrier/cashbox": {
       "get": {
-        "description": "`balance` — BeePost’ga topshirilishi kerak bo‘lgan summa (oynaga bog‘liq emas). Tarix — `from`..`to` (Toshkent kunlari, sukut: oxirgi 30 kun, eng ko‘pi 92 kun). Yo‘nalish `type` dan (income/expense), `amount` doim musbat. Xodim ma’lumotlari qaytmaydi.",
+        "description": "`balance` — Rizoga topshirilishi kerak bo‘lgan summa (oynaga bog‘liq emas). Tarix — `from`..`to` (Toshkent kunlari, sukut: oxirgi 30 kun, eng ko‘pi 92 kun). Yo‘nalish `type` dan (income/expense), `amount` doim musbat. Xodim ma’lumotlari qaytmaydi.",
         "operationId": "CarrierGatewayController_cashbox",
         "parameters": [
           {
@@ -776,8 +776,8 @@
     }
   },
   "info": {
-    "title": "BeePost — Carrier API",
-    "description": "BeePost posilkalarini yetkazadigan tashqi kompaniya uchun API. Elchi Pochta Carrier API bilan **bir xil kontrakt**: yo'llar, maydonlar, javob shakllari va xato `code` lari bir xil — farq baza manzili, kalit va \"BeePost profili\" (`CARRIER_API.md`, Ilova A). BeePost'da siz **bitta kurier akkaunti** sifatida ishlaysiz: BeePost xodimi pochtani sizga jo'natadi, siz posilka QR'ini skanerlaysiz va yetkazish natijasini yuborasiz. Pul sizning kurier kassangizga yoziladi.\n\n## Ish tartibi (qisqa)\n\n1. `POST /carrier/scan` — posilka sizga o'tadi (`waiting`).\n2. **`POST /carrier/orders/{id}/status`** — natija: `sold` / `partly_sold` / `cancelled`.\n3. `POST /carrier/returns` — bekor qilinganlarni qaytarish.\n4. `GET /carrier/cashbox` — kassa va naqd topshirish.\n\n## 1. Kirish\n\nBaza manzili: `https://<beepost-domain>/api/v1` (aniq domenni BeePost operatori beradi). Har so'rovda `X-Api-Key` sarlavhasi (kalit `bpc_` bilan boshlanadi, uni BeePost operatori beradi). Kalit faqat bir marta ko'rsatiladi — xavfsiz saqlang.\n\nInteraktiv hujjat: `https://<beepost-domain>/api/v1/carrier-docs` (login va parolni BeePost beradi). U yerda **Authorize** tugmasiga kalitni kiritib, so'rovlarni to'g'ridan-to'g'ri sinash mumkin.\n\n```bash\ncurl https://<beepost-domain>/api/v1/carrier/ping -H \"X-Api-Key: bpc_...\"\n```\n\n## 2. Ish oqimi\n\n**1) Skanerlash** — posilkani qo'lingizga olganda:\n\n```bash\ncurl -X POST https://<beepost-domain>/api/v1/carrier/scan \\\n  -H \"X-Api-Key: bpc_...\" -H \"Content-Type: application/json\" \\\n  -d '{\"qr_token\":\"5f2a9c1e7b3d4a6f8e0c2b19\"}'\n```\n\nJavobda buyurtma (`data.order`): mijoz, manzil, tovarlar va **`cod_amount` — mijozdan olinadigan naqd** (BeePost'da `= total_price`). Viloyat va tuman nomi emas, **SOATO kodi** bilan keladi: `region.soato_code` (4 xona), `district.soato_code` (7 xona; kod noma'lum bo'lsa `null`). Yo'ldagi (`on the road`) posilka shu skanda sizga qabul qilinadi (`status: waiting`). Sotish va bekor qilish faqat shundan keyin mumkin. `replacement.old_item_required: true` — almashtirish: eski mahsulotni oling va sotishda `old_item_collected: true` yuboring.\n\n**2) Natijani yuborish** — `data.order.id` (UUID) bilan. **`Idempotency-Key` majburiy** — har yangi urinish uchun yangi UUID:\n\n```bash\ncurl -X POST https://<beepost-domain>/api/v1/carrier/orders/3f6c1a2e-8b4d-4c7a-9e21-5d0b7f3a9c10/status \\\n  -H \"X-Api-Key: bpc_...\" -H \"Idempotency-Key: $(uuidgen)\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"status\":\"sold\"}'\n```\n\n| status | Qachon | Qo'shimcha maydonlar |\n|---|---|---|\n| `sold` | To'liq sotildi | — |\n| `partly_sold` | Qisman sotildi | `total_price` (mijoz olgan tovarlar qiymati, butun so'm), `items: [{order_item_id, quantity}]` — buyurtmaning har bir qatori |\n| `cancelled` | Mijoz olmadi | `reason`: `CUSTOMER_NO_ANSWER`, `CUSTOMER_REFUSED`, `WRONG_ADDRESS`, `DEFECTIVE_PRODUCT`, `PRICE_DISPUTE`, `OTHER` (+ `comment`) |\n\nNatijani xato yuborgan bo'lsangiz — BeePost operatoriga murojaat qiling, u tuzatadi.\n\n**3) Bekor qilinganlarni qaytarish** — `cancelled` posilkalar (qisman sotuvning sotilmagan qismi ham) sizda qoladi: `POST /carrier/returns` `{\"order_ids\":[\"3f6c1a2e-8b4d-4c7a-9e21-5d0b7f3a9c10\"]}` → qaytarish pochtasi (`post_id`); posilkalarni BeePost'ga topshirasiz. Qaytarilgan posilka `/carrier/orders` ro'yxatidan chiqadi.\n\n**4) Solishtirish** — `GET /carrier/orders` (sizdagi buyurtmalar) va `GET /carrier/cashbox` (balans va oxirgi 30 kunlik harakatlar).\n\n## 3. Muhim qoidalar\n\n- Faqat **sizga biriktirilgan** buyurtmalar ko'rinadi; boshqasiga `404`. Barcha id'lar — UUID satr; UUID bo'lmagan id — `400`.\n- `Idempotency-Key`: har **yangi** urinish — yangi kalit; javob kelmasa — **ayni kalit** bilan qayta yuboring (amal ikki marta bajarilmaydi). Buyurtma holati o'shandan beri o'zgargan bo'lsa, eski kalit bilan amal bajarilmaydi — `409 CARRIER_IDEMPOTENCY_KEY_STALE`; yangi natija — yangi kalit.\n- Limit: akkaunt uchun daqiqada 120 so'rov, barcha endpoint birgalikda (`429`, `Retry-After`). Ro'yxatni bittalab emas, sahifalab oling.\n- Xato javobi: `{ statusCode, message, code?, trace_id }` (`trace_id` `X-Trace-Id` sarlavhasida ham). Qarorni matnga emas, `statusCode`/`code` ga qarab qiling. `trace_id` ni saqlang — muammo bo'lsa BeePost'ga yuboring.\n- `409`, `429`, `5xx`, `503`, `504` — biroz kutib, **ayni** `Idempotency-Key` bilan qayta urining (`CARRIER_IDEMPOTENCY_KEY_STALE` — yangi kalit; 10 daqiqadan uzoq takrorlansa — BeePost'ga). Boshqa `4xx` — so'rovni tuzating.\n- `refreshed: false` — holat qabul qilindi, buyurtmani keyinroq o'qing (qayta yubormang).\n\n## 4. Pul\n\nSotuvda kassangizga **(mijozdan olingan naqd − yetkazish haqingiz)** yoziladi — bu BeePost'ga topshiriladigan summa. Naqdni topshirganingizda BeePost xodimi qabul qiladi va kassada chiqim paydo bo'ladi. Bekor qilishda pul harakati yo'q. Kassa yozuvi holat bilan **bir vaqtda** paydo bo'ladi. BeePost operatori xato natijani tuzatsa, sotuv teskari yoziladi (`correction`) — naqd topshirilgandan keyin ham, ya'ni balans manfiy bo'lishi mumkin. Yo'nalish — `type` (income/expense), `amount` doim musbat.",
+    "title": "Rizo — Carrier API",
+    "description": "Rizo posilkalarini yetkazadigan tashqi kompaniya uchun API. Elchi Pochta Carrier API bilan **bir xil kontrakt**: yo'llar, maydonlar, javob shakllari va xato `code` lari bir xil — farq baza manzili, kalit va \"Rizo profili\" (`CARRIER_API.md`, Ilova A). Rizoda siz **bitta kurier akkaunti** sifatida ishlaysiz: Rizo xodimi pochtani sizga jo'natadi, siz posilka QR'ini skanerlaysiz va yetkazish natijasini yuborasiz. Pul sizning kurier kassangizga yoziladi.\n\n## Ish tartibi (qisqa)\n\n1. `POST /carrier/scan` — posilka sizga o'tadi (`waiting`).\n2. **`POST /carrier/orders/{id}/status`** — natija: `sold` / `partly_sold` / `cancelled`.\n3. `POST /carrier/returns` — bekor qilinganlarni qaytarish.\n4. `GET /carrier/cashbox` — kassa va naqd topshirish.\n\n## 1. Kirish\n\nBaza manzili: `https://<rizo-domain>/api/v1` (aniq domenni Rizo operatori beradi). Har so'rovda `X-Api-Key` sarlavhasi (kalit `bpc_` bilan boshlanadi, uni Rizo operatori beradi). Kalit faqat bir marta ko'rsatiladi — xavfsiz saqlang.\n\nInteraktiv hujjat: `https://<rizo-domain>/api/v1/carrier-docs` (login va parolni Rizo beradi). U yerda **Authorize** tugmasiga kalitni kiritib, so'rovlarni to'g'ridan-to'g'ri sinash mumkin.\n\n```bash\ncurl https://<rizo-domain>/api/v1/carrier/ping -H \"X-Api-Key: bpc_...\"\n```\n\n## 2. Ish oqimi\n\n**1) Skanerlash** — posilkani qo'lingizga olganda:\n\n```bash\ncurl -X POST https://<rizo-domain>/api/v1/carrier/scan \\\n  -H \"X-Api-Key: bpc_...\" -H \"Content-Type: application/json\" \\\n  -d '{\"qr_token\":\"5f2a9c1e7b3d4a6f8e0c2b19\"}'\n```\n\nJavobda buyurtma (`data.order`): mijoz, manzil, tovarlar va **`cod_amount` — mijozdan olinadigan naqd** (Rizoda `= total_price`). Viloyat va tuman nomi emas, **SOATO kodi** bilan keladi: `region.soato_code` (4 xona), `district.soato_code` (7 xona; kod noma'lum bo'lsa `null`). Yo'ldagi (`on the road`) posilka shu skanda sizga qabul qilinadi (`status: waiting`). Sotish va bekor qilish faqat shundan keyin mumkin. `replacement.old_item_required: true` — almashtirish: eski mahsulotni oling va sotishda `old_item_collected: true` yuboring.\n\n**2) Natijani yuborish** — `data.order.id` (UUID) bilan. **`Idempotency-Key` majburiy** — har yangi urinish uchun yangi UUID:\n\n```bash\ncurl -X POST https://<rizo-domain>/api/v1/carrier/orders/3f6c1a2e-8b4d-4c7a-9e21-5d0b7f3a9c10/status \\\n  -H \"X-Api-Key: bpc_...\" -H \"Idempotency-Key: $(uuidgen)\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"status\":\"sold\"}'\n```\n\n| status | Qachon | Qo'shimcha maydonlar |\n|---|---|---|\n| `sold` | To'liq sotildi | — |\n| `partly_sold` | Qisman sotildi | `total_price` (mijoz olgan tovarlar qiymati, butun so'm), `items: [{order_item_id, quantity}]` — buyurtmaning har bir qatori |\n| `cancelled` | Mijoz olmadi | `reason`: `CUSTOMER_NO_ANSWER`, `CUSTOMER_REFUSED`, `WRONG_ADDRESS`, `DEFECTIVE_PRODUCT`, `PRICE_DISPUTE`, `OTHER` (+ `comment`) |\n\nNatijani xato yuborgan bo'lsangiz — Rizo operatoriga murojaat qiling, u tuzatadi.\n\n**3) Bekor qilinganlarni qaytarish** — `cancelled` posilkalar (qisman sotuvning sotilmagan qismi ham) sizda qoladi: `POST /carrier/returns` `{\"order_ids\":[\"3f6c1a2e-8b4d-4c7a-9e21-5d0b7f3a9c10\"]}` → qaytarish pochtasi (`post_id`); posilkalarni Rizoga topshirasiz. Qaytarilgan posilka `/carrier/orders` ro'yxatidan chiqadi.\n\n**4) Solishtirish** — `GET /carrier/orders` (sizdagi buyurtmalar) va `GET /carrier/cashbox` (balans va oxirgi 30 kunlik harakatlar).\n\n## 3. Muhim qoidalar\n\n- Faqat **sizga biriktirilgan** buyurtmalar ko'rinadi; boshqasiga `404`. Barcha id'lar — UUID satr; UUID bo'lmagan id — `400`.\n- `Idempotency-Key`: har **yangi** urinish — yangi kalit; javob kelmasa — **ayni kalit** bilan qayta yuboring (amal ikki marta bajarilmaydi). Buyurtma holati o'shandan beri o'zgargan bo'lsa, eski kalit bilan amal bajarilmaydi — `409 CARRIER_IDEMPOTENCY_KEY_STALE`; yangi natija — yangi kalit.\n- Limit: akkaunt uchun daqiqada 120 so'rov, barcha endpoint birgalikda (`429`, `Retry-After`). Ro'yxatni bittalab emas, sahifalab oling.\n- Xato javobi: `{ statusCode, message, code?, trace_id }` (`trace_id` `X-Trace-Id` sarlavhasida ham). Qarorni matnga emas, `statusCode`/`code` ga qarab qiling. `trace_id` ni saqlang — muammo bo'lsa Rizoga yuboring.\n- `409`, `429`, `5xx`, `503`, `504` — biroz kutib, **ayni** `Idempotency-Key` bilan qayta urining (`CARRIER_IDEMPOTENCY_KEY_STALE` — yangi kalit; 10 daqiqadan uzoq takrorlansa — Rizoga). Boshqa `4xx` — so'rovni tuzating.\n- `refreshed: false` — holat qabul qilindi, buyurtmani keyinroq o'qing (qayta yubormang).\n\n## 4. Pul\n\nSotuvda kassangizga **(mijozdan olingan naqd − yetkazish haqingiz)** yoziladi — bu Rizoga topshiriladigan summa. Naqdni topshirganingizda Rizo xodimi qabul qiladi va kassada chiqim paydo bo'ladi. Bekor qilishda pul harakati yo'q. Kassa yozuvi holat bilan **bir vaqtda** paydo bo'ladi. Rizo operatori xato natijani tuzatsa, sotuv teskari yoziladi (`correction`) — naqd topshirilgandan keyin ham, ya'ni balans manfiy bo'lishi mumkin. Yo'nalish — `type` (income/expense), `amount` doim musbat.",
     "version": "1.0.0",
     "contact": {}
   },
@@ -789,7 +789,7 @@
   ],
   "servers": [
     {
-      "url": "https://<beepost-domain>/api/v1"
+      "url": "https://<rizo-domain>/api/v1"
     }
   ],
   "components": {
@@ -813,7 +813,7 @@
           "trace_id": {
             "type": "string",
             "example": "eaff465b-4c89-4721-b7c8-30cf22fb403e",
-            "description": "Muammo bo‘lganda BeePost jamoasiga yuboring"
+            "description": "Muammo bo‘lganda Rizo jamoasiga yuboring"
           }
         },
         "required": [
@@ -881,7 +881,7 @@
             "type": "number",
             "example": 150000,
             "minimum": 0,
-            "description": "`partly_sold` uchun majburiy: mijoz OLGAN tovarlarning to‘liq qiymati (so‘m, butun son). Buyurtma summasidan oshmaydi. BeePost’da oldindan onlayn to‘lov yo‘q (paid_online_amount = 0), ya’ni siz yig‘adigan naqd = total_price."
+            "description": "`partly_sold` uchun majburiy: mijoz OLGAN tovarlarning to‘liq qiymati (so‘m, butun son). Buyurtma summasidan oshmaydi. Rizoda oldindan onlayn to‘lov yo‘q (paid_online_amount = 0), ya’ni siz yig‘adigan naqd = total_price."
           },
           "items": {
             "description": "`partly_sold` uchun majburiy: buyurtmaning HAR BIR qatori va undan sotilgan dona soni.",
@@ -998,13 +998,13 @@
           "id": {
             "type": "string",
             "example": "9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d",
-            "description": "BeePost ichki id (UUID)"
+            "description": "Rizo ichki id (UUID)"
           },
           "soato_code": {
             "type": "string",
             "nullable": true,
             "example": "1726294",
-            "description": "Rasmiy SOATO kodi (viloyat — 4 xona, tuman — 7 xona). null — bu hudud uchun kod BeePost’da yo‘q (id dan foydalaning)."
+            "description": "Rasmiy SOATO kodi (viloyat — 4 xona, tuman — 7 xona). null — bu hudud uchun kod Rizoda yo‘q (id dan foydalaning)."
           }
         },
         "required": [
@@ -1106,7 +1106,7 @@
           "status": {
             "type": "string",
             "example": "waiting",
-            "description": "BeePost’dagi holat"
+            "description": "Rizodagi holat"
           },
           "total_price": {
             "type": "number",
@@ -1116,7 +1116,7 @@
           "paid_online_amount": {
             "type": "number",
             "example": 0,
-            "description": "Oldindan onlayn to‘langan (BeePost’da doim 0)"
+            "description": "Oldindan onlayn to‘langan (Rizoda doim 0)"
           },
           "cod_amount": {
             "type": "number",
@@ -1322,7 +1322,7 @@
               "3f6c2a9e-8b1d-4c7e-9a2f-1d5b8e7c4a90",
               "7b2e4d3c-1a9f-4e6b-8c5d-2f3a4b5c6d7e"
             ],
-            "description": "BeePost’ga qaytariladigan BEKOR QILINGAN posilkalar id’lari (UUID; sizda turgan, holati `cancelled`; qisman sotuvdan ajralgan qism ham). 1–50 ta.",
+            "description": "Rizoga qaytariladigan BEKOR QILINGAN posilkalar id’lari (UUID; sizda turgan, holati `cancelled`; qisman sotuvdan ajralgan qism ham). 1–50 ta.",
             "type": "array",
             "items": {
               "type": "string"
@@ -1339,7 +1339,7 @@
           "post_id": {
             "type": "string",
             "example": "2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f",
-            "description": "Qaytarish pochtasi id — posilkalarni BeePost’ga shu bilan topshirasiz"
+            "description": "Qaytarish pochtasi id — posilkalarni Rizoga shu bilan topshirasiz"
           },
           "order_ids": {
             "example": [
@@ -1447,12 +1447,12 @@
           "source_type": {
             "type": "string",
             "example": "sell",
-            "description": "Manba: sell — sotuv, correction — tuzatish (BeePost operatori natijani tuzatganda), courier_payment — BeePost’ga topshirilgan naqd, extra_cost, courier_penalty — kechikish shtrafi/bonusi. Ro‘yxat OCHIQ — yangi qiymat paydo bo‘lishi mumkin."
+            "description": "Manba: sell — sotuv, correction — tuzatish (Rizo operatori natijani tuzatganda), courier_payment — Rizoga topshirilgan naqd, extra_cost, courier_penalty — kechikish shtrafi/bonusi. Ro‘yxat OCHIQ — yangi qiymat paydo bo‘lishi mumkin."
           },
           "amount": {
             "type": "number",
             "example": 125000,
-            "description": "Doim musbat; yo‘nalish `type` da. `sell` qatori ham `expense` bo‘lishi mumkin (tarifdan arzon sotuv — BeePost sizga qarzdor)."
+            "description": "Doim musbat; yo‘nalish `type` da. `sell` qatori ham `expense` bo‘lishi mumkin (tarifdan arzon sotuv — Rizo sizga qarzdor)."
           },
           "balance_after": {
             "type": "number",
@@ -1509,7 +1509,7 @@
           "balance": {
             "type": "number",
             "example": 125000,
-            "description": "Joriy balans — BeePost’ga topshirilishi kerak bo‘lgan summa"
+            "description": "Joriy balans — Rizoga topshirilishi kerak bo‘lgan summa"
           },
           "income": {
             "type": "number",

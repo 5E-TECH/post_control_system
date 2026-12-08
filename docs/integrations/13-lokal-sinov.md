@@ -1,10 +1,10 @@
-# 13 — BeePost'ni LOKALDA ishga tushirib Elchi bilan sinash
+# 13 — Rizoni LOKALDA ishga tushirib Elchi bilan sinash
 
 > Holat: **ISHLAYDI** — 2026-09-15 da o'tkazilgan va tasdiqlangan.
 
 ## Nima uchun shunday topologiya
 
-BeePost (PCS) — **ishlab turgan real tizim**, unga tegmaymiz. Elchi esa
+Rizo (PCS) — **ishlab turgan real tizim**, unga tegmaymiz. Elchi esa
 produksiyada ishlatilishi mumkin. Shuning uchun:
 
 ```
@@ -136,7 +136,7 @@ cloudflared tunnel --url http://localhost:8080
 # + sekretni IKKI tomonda bir xil qilish
 ```
 
-⚠️ Bu **produksiya Elchi sozlamasini o'zgartiradi** — BeePost hamkoriga
+⚠️ Bu **produksiya Elchi sozlamasini o'zgartiradi** — Rizo hamkoriga
 tegmaslik uchun alohida sinov hamkori ishlatilsin.
 
 ---

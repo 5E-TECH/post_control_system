@@ -228,7 +228,7 @@ export class PrinterService {
                       <path d="M1.383 0.134L14.084 7.922V15.422L0 7.352V0.909C0 0.407 0.407 0 0.909 0C1.076 0 1.241 0.046 1.383 0.134Z" fill="#444"/>
                       <path d="M26.785 0.134L14.084 7.922V15.422L28.168 7.352V0.909C28.168 0.407 27.762 0 27.26 0C27.092 0 26.928 0.046 26.785 0.134Z" fill="#666"/>
                     </svg>
-                    <span class="brand-text">BEEPOST</span>
+                    <span class="brand-text">RIZO</span>
                   </div>
                   <div class="qr-row">
                     ${orderNumber ? `<span class="order-no-v">${orderNumber}</span>` : ''}
@@ -280,7 +280,7 @@ export class PrinterService {
 <html>
 <head>
 <meta charset="utf-8">
-<title>Beepost - Chek (${orders.length} ta)</title>
+<title>Rizo - Chek (${orders.length} ta)</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   @page{size:A4;margin:3mm}
@@ -695,18 +695,18 @@ ${pages.join('\n')}
       doc.lineWidth(0.5);
       doc.rect(M, TABLE_TOP, LEFT_W, ZONE_A_H).stroke();
 
-      // Logo + "BEEPOST"
+      // Logo + "RIZO"
       let leftY = TABLE_TOP + 5;
       const logoScale = 0.5;
       const logoW = 29 * logoScale;
       const logoH = 22 * logoScale;
       doc.font('Sans-Bold').fontSize(11);
-      const brandText = 'BEEPOST';
+      const brandText = 'RIZO';
       const brandW = doc.widthOfString(brandText);
       const totalBrandW = logoW + 3 + brandW;
       const brandStartX = M + (LEFT_W - totalBrandW) / 2;
 
-      // Beepost logo (SVG paths)
+      // Rizo logo (SVG paths)
       doc.save();
       doc.translate(brandStartX, leftY);
       doc.scale(logoScale);

@@ -1,6 +1,6 @@
 # Marketplace Mock — kontrakt tekshiruvchisi
 
-> BeePost ↔ Marketplace kontraktining **marketplace tomoni**.
+> Rizo ↔ Marketplace kontraktining **marketplace tomoni**.
 > Kontrakt: [`MARKETPLACE_PARTNER_API.md`](../../../../MARKETPLACE_PARTNER_API.md) ·
 > Reja: [`docs/integrations/14-marketplace-beepost.md`](../../../../docs/integrations/14-marketplace-beepost.md)
 
@@ -8,7 +8,7 @@
 
 Ikki vazifasi bor:
 
-1. **BeePost tomonini ularni kutmasdan yozish.** Marketplace dasturchilari hali
+1. **Rizo tomonini ularni kutmasdan yozish.** Marketplace dasturchilari hali
    boshlamagan bo'lsa ham, biz 0–3 bosqichni to'liq qura va sinay olamiz.
 2. **Kontrakt tekshiruvchisi.** Mock shunchaki `200` qaytarmaydi — kontraktdagi
    har bir MUST qoidasini tekshiradi va buzilganini hisobotda ko'rsatadi.
@@ -30,7 +30,7 @@ node server/scripts/local/marketplace-mock/server.js
 
 ```
 ╭──────────────────────────────────────────────────────────╮
-│  MARKETPLACE MOCK — BeePost kontrakti (marketplace tomoni)│
+│  MARKETPLACE MOCK — Rizo kontrakti (marketplace tomoni)│
 ╰──────────────────────────────────────────────────────────╯
    manzil      http://localhost:4010
    API kalit   mock-marketplace-key
@@ -64,7 +64,7 @@ Mock quyidagilarni **avtomatik** ushlaydi:
 | `LEDGER_DRIFT` | `ledger.balance_after` mockning mustaqil hisobiga mos emas | 🔴 |
 | `MONEY_FORMULA` | `net ≠ collected − beepost_fee − extra_cost` | 🔴 |
 | `TARIFF_MISMATCH` | `beepost_fee` kelishilgan tarifga teng emas | 🔴 |
-| `ACCEPTED_VOIDED` | BeePost ular bekor qilgan posilkani qabul qildi | 🔴 |
+| `ACCEPTED_VOIDED` | Rizo ular bekor qilgan posilkani qabul qildi | 🔴 |
 | `NO_BALANCE_AFTER` | `ledger.balance_after` yuborilmadi | 🟠 |
 | `SEQ_GAP` | `seq` uzilishi — hodisa yo'qolgan | 🟠 |
 | `TERMINAL_OVERWRITE` | Terminal holat ustiga yozildi | 🟠 |
@@ -147,7 +147,7 @@ MP_CHAOS=500 node server/scripts/local/marketplace-mock/server.js
 
 ---
 
-## BeePost tomonini ulash
+## Rizo tomonini ulash
 
 Marketplace integratsiyasi qurilgach, sozlamaga shuni kiriting:
 

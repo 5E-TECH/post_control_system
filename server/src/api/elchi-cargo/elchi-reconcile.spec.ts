@@ -281,7 +281,7 @@ describe('ElchiReconcileService — solishtirish', () => {
    * qaytarsa (sold -> waiting), reconcile buni KO'RADI va applyStatusUpdate
    * orqali qo'llaydi (waiting -> rollback). Ilgari sold terminal bo'lgani
    * uchun bu yo'lga FAQAT webhook orqali kirish mumkin edi — webhook o'lik
-   * bo'lsa rollback BeePostga yetmasdi (pul kassada qolardi).
+   * bo'lsa rollback Rizoga yetmasdi (pul kassada qolardi).
    */
   it("sold -> waiting (Elchi rollback) reconcile orqali qo'llanadi (#423)", async () => {
     const { svc, applyCalls } = buildSvc({
@@ -573,7 +573,7 @@ describe('ElchiReconcileService — pul nomuvofiqligi', () => {
 /**
  * HAQIQIY PUL MAYDONLARI CRON YO'LIDAN HAM O'TISHI SHART (audit M2).
  *
- * ⚠️ NEGA BU TEST MAJBURIY. Hozir BeePost hamkorida `webhook_url` BO'SH,
+ * ⚠️ NEGA BU TEST MAJBURIY. Hozir Rizo hamkorida `webhook_url` BO'SH,
  * ya'ni status ma'lumoti FAQAT shu CRON orqali keladi. Agar yangi pul
  * maydonlari faqat webhook yo'lida uzatilsa, hisob-kitob paneli abadiy
  * bo'sh qolardi — va "tuzatdik" degan XATO ISHONCH paydo bo'lardi.

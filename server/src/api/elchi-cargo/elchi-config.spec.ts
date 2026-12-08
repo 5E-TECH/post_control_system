@@ -550,7 +550,7 @@ describe('ElchiConfigService — market ochish', () => {
 /**
  * VILOYAT DARVOZASI.
  *
- * Elchi — BeePost uchun "super kuryer": operator butun viloyat pochtasini
+ * Elchi — Rizo uchun "super kuryer": operator butun viloyat pochtasini
  * jo'nata olishi kerak, 16 ta tumanni bittalab yoqmasdan.
  *
  * Eng muhim shart: viloyatda MOSLANMAGAN tuman qolsa, buni jimgina o'tkazib

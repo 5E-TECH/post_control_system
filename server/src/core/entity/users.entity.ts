@@ -215,7 +215,7 @@ export class UserEntity extends BaseEntity {
    * `true` — topshirish uchun market QR/PIN sessiyasi SHART; offline akt
    * faqat ADMIN/SUPERADMIN uchun qoladi.
    *
-   * ⚠️ Default ATAYLAB `false`: BeePost'da panelga UMUMAN kirmaydigan
+   * ⚠️ Default ATAYLAB `false`: Rizoda panelga UMUMAN kirmaydigan
    * marketlar bor (parolsiz akkauntlar, marketplace vakil-akkauntlari).
    * Majburiy qilinsa birinchi kundan ularning posilkalari omborda qotardi.
    * Bayroqni market onboarding'dan o'tgach ADMIN yoqadi — bu

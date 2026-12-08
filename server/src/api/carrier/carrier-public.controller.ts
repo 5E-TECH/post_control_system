@@ -131,16 +131,16 @@ export function readCarrierIdempotencyKey(
 
 /**
  * CARRIER API — tashqi yetkazuvchi kompaniya uchun (`X-Api-Key`, JWT emas).
- * Base URL: `https://<beepost-domain>/api/v1` → `/api/v1/carrier/*`.
+ * Base URL: `https://<rizo-domain>/api/v1` → `/api/v1/carrier/*`.
  *
- * Kompaniya BeePost'da BITTA KURYER akkaunti sifatida ishlaydi; har bir amal
+ * Kompaniya Rizoda BITTA KURYER akkaunti sifatida ishlaydi; har bir amal
  * shu kuryer nomidan mavjud kuryer amallariga yo'naltiriladi (`CarrierService`).
  * Marshrutlar, maydonlar, javob shakllari va xato kodlari Elchi
  * (`apps/api-gateway/src/carrier-gateway.controller.ts`) bilan AYNAN bir xil —
  * kompaniya bitta integratsiya yozadi. Metod nomlari ham Elchi bilan bir xil
  * (OpenAPI `operationId` mos kelishi uchun).
  *
- * Kontrakt: `CARRIER_API.md` (+ "BeePost profili" ilovasi).
+ * Kontrakt: `CARRIER_API.md` (+ "Rizo profili" ilovasi).
  *
  * ⚠️ `@UseFilters(CarrierExceptionFilter)` — FAQAT shu controller:
  * kontrakt xato shakli (`code`, `trace_id`, validatsiya 400) boshqa PCS
@@ -234,7 +234,7 @@ export class CarrierPublicController {
   /**
    * BUYURTMA HOLATI — mavjud kuryer amallariga yo'naltiriladi. Pul oqimi
    * oddiy kuryer sotuvi bilan AYNAN bir xil (FOR_COURIER kassa). Ixtiyoriy
-   * multipart `proof` — tekshiriladi, lekin saqlanmaydi (BeePost profili).
+   * multipart `proof` — tekshiriladi, lekin saqlanmaydi (Rizo profili).
    */
   @Post('orders/:id/status')
   @HttpCode(200)
@@ -262,7 +262,7 @@ export class CarrierPublicController {
       '`sold`, `partly_sold`, `cancelled` — faqat `waiting` holatida (avval `/carrier/scan`). ' +
       '`partly_sold` da `items` buyurtmaning HAR BIR qatorini va undan sotilgan donani o‘z ichiga ' +
       'oladi; `total_price` — mijoz olgan tovarlar qiymati. ' +
-      'Xato yuborilgan natijani BeePost operatori tuzatadi. ' +
+      'Xato yuborilgan natijani Rizo operatori tuzatadi. ' +
       'Isbot — `multipart/form-data` bilan `proof` fayli: rasm jpeg/png/webp ' +
       'yoki pdf ≤10 MB, video mp4/mov/webm ≤50 MB. Javobda yangilangan buyurtma ' +
       '(`refreshed: false` — holat qabul qilingan, buyurtmani keyinroq o‘qing).',
@@ -355,10 +355,10 @@ export class CarrierPublicController {
   @Post('returns')
   @HttpCode(200)
   @ApiOperation({
-    summary: 'Bekor qilingan posilkalarni BeePost’ga qaytarish',
+    summary: 'Bekor qilingan posilkalarni Rizoga qaytarish',
     description:
       'Sizda turgan `cancelled` holatidagi posilkalar (qisman sotuvdan ajralgan qism ham) uchun ' +
-      'qaytarish pochtasi ochiladi — holati `cancelled (sent)`. Posilkalarni BeePost’ga ' +
+      'qaytarish pochtasi ochiladi — holati `cancelled (sent)`. Posilkalarni Rizoga ' +
       'topshirasiz, markaz pochtani qabul qiladi. Takroriy so‘rov xavfsiz.',
   })
   @ApiBody({ type: CarrierReturnRequestDto })
@@ -398,13 +398,13 @@ export class CarrierPublicController {
 
   /**
    * Kuryer kassasi: balans va tarix — sotuvdan tushgan summa (kirim) va
-   * BeePost'ga topshirilgan naqd (chiqim).
+   * Rizoga topshirilgan naqd (chiqim).
    */
   @Get('cashbox')
   @ApiOperation({
     summary: 'Kassa: balans va harakatlar tarixi',
     description:
-      '`balance` — BeePost’ga topshirilishi kerak bo‘lgan summa (oynaga bog‘liq emas). Tarix — ' +
+      '`balance` — Rizoga topshirilishi kerak bo‘lgan summa (oynaga bog‘liq emas). Tarix — ' +
       '`from`..`to` (Toshkent kunlari, sukut: oxirgi 30 kun, eng ko‘pi 92 kun). Yo‘nalish ' +
       '`type` dan (income/expense), `amount` doim musbat. Xodim ma’lumotlari qaytmaydi.',
   })

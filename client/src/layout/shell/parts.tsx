@@ -3,7 +3,7 @@ import { RiInstagramFill, RiLinkedinBoxFill, RiTelegramFill } from "react-icons/
 import logo from "../../shared/assets/logo.svg";
 import { cx } from "../../shared/ui/bp";
 
-/** Okean belgisi + «Beepost» yozuvi. */
+/** Okean belgisi + «Rizo» yozuvi. */
 export const Brand = ({
   size = 30,
   textClass = "text-[19px]",
@@ -25,7 +25,7 @@ export const Brand = ({
         hideTextBelow400 && "max-[400px]:hidden",
       )}
     >
-      Beepost
+      Rizo
     </span>
   </span>
 );

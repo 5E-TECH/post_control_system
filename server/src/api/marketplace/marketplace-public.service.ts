@@ -18,7 +18,7 @@ const MAX_LIMIT = 200;
  * turadi (ixtiyoriy emas) — unutib qoldirish imkoni bo'lmasin.
  *
  * ⚠️ YOZUV YO'Q (qaror O5). Qabuldan keyin posilkaning holati ham, puli ham
- * faqat BeePost tomonidan o'zgaradi.
+ * faqat Rizo tomonidan o'zgaradi.
  */
 @Injectable()
 export class MarketplacePublicService {

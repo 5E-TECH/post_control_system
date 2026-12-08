@@ -34,7 +34,7 @@ export type CarrierErrorCode =
   | (typeof CARRIER_ERROR_CODES)[keyof typeof CARRIER_ERROR_CODES]
   | (typeof IDEMPOTENCY_ERROR_CODES)[keyof typeof IDEMPOTENCY_ERROR_CODES];
 
-/** BeePost carrier kalitlari prefiksi (Elchi'da `elc_`). Kalit — shaffof satr. */
+/** Rizo carrier kalitlari prefiksi (Elchi'da `elc_`). Kalit — shaffof satr. */
 export const CARRIER_KEY_PREFIX = 'bpc_';
 
 /**

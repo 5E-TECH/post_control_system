@@ -25,7 +25,7 @@ const { CarrierCargoTab } = await import("./CarrierCargoTab");
 
 const SWITCH_LABEL = "Rollback (natijani bekor qilish)";
 const HELP_TEXT =
-  "O'chiq bo'lsa kompaniya yuborgan rollback rad etiladi; xato natijani BeePost operatori tuzatadi. Bu imkoniyat kompaniyaga hujjatlarda ko'rsatilmaydi.";
+  "O'chiq bo'lsa kompaniya yuborgan rollback rad etiladi; xato natijani Rizo operatori tuzatadi. Bu imkoniyat kompaniyaga hujjatlarda ko'rsatilmaydi.";
 
 const acc = (over: Partial<CarrierAccount>): CarrierAccount => ({
   id: "id",

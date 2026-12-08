@@ -1,4 +1,4 @@
-# 09 — Marketplace'larni BeePost darajasida ulash
+# 09 — Marketplace'larni Rizo darajasida ulash
 
 > Holat: **REJA — 3 qaror qabul qilingan (§8).** Kod yozilmagan.
 > Sana: 2026-09-13. Tayanch: 05-elchi.md, 06-platforma.md, 08-qabul-skaneri.md.
@@ -8,16 +8,16 @@
 
 ## 1. Savolga to'g'ridan-to'g'ri javob
 
-> "Marketplace'larni xuddi biz BeePost'ga ulanganimiz kabi ulasak bo'ladimi?"
+> "Marketplace'larni xuddi biz Rizoga ulanganimiz kabi ulasak bo'ladimi?"
 
 **Imkoniyat darajasida — ha. Protokol darajasida — yo'q.**
 
-BeePost bilan ulanish ishlaydi, chunki **ikki tomon ham bizniki**: API
+Rizo bilan ulanish ishlaydi, chunki **ikki tomon ham bizniki**: API
 shartnomasini biz yozdik, PCS uni bajaradi. Marketplace esa bizning API'mizni
 bajarmaydi — u o'zining API'sini e'lon qiladi va biz unga moslashamiz.
 
 ```
-BeePost:        PCS  ──bizning API'ni bajaradi──▶  Elchi
+Rizo:        PCS  ──bizning API'ni bajaradi──▶  Elchi
 Marketplace:    Elchi ──ularning API'siga moslashadi──▶  Uzum/Olcha
 ```
 
@@ -26,7 +26,7 @@ status sinxroni, sotuv, ortiqcha xarajat, bekor, rollback), lekin har
 marketplace uchun **moslashtirish qatlami** (adapter) kerak.
 
 **Uchinchi yo'l ham bor va uni alohida aytaman:** agar marketplace hamkorlik
-dasturiga rozi bo'lsa, u BeePost'dek bizning Partner API'mizni bajarishi
+dasturiga rozi bo'lsa, u Rizodek bizning Partner API'mizni bajarishi
 mumkin — o'shanda **bugun mavjud kod bilan hammasi ishlaydi, yangi kod
 kerak emas**. Bu eng arzon variant va uni avval so'rab ko'rish kerak.
 
@@ -60,7 +60,7 @@ Ya'ni **noldan qurish kerak emas** — yetishmagan joylarni yopish kerak.
 (`order-lifecycle.service.ts:3193`):
 
 ```
-1) HAMKOR yo'li (BeePost)          2) MARKETPLACE yo'li
+1) HAMKOR yo'li (Rizo)          2) MARKETPLACE yo'li
    action, old_status, new_status     action, old_status, new_status
    cod_collected  ✅                  cod_collected  ❌
    total_price    ✅                  total_price    ❌
@@ -155,7 +155,7 @@ tariflar teng bo'lsa o'z tarifining **50%** idan oshmaydi.
 ### 0-bosqich — Partner API'ni taklif qilish (kod yo'q)
 
 Har marketplace bilan alohida. Rozi bo'lsa — quyidagi bosqichlarning
-deyarli hammasi **kerak bo'lmaydi**: BeePost yo'li allaqachon pul, rollback
+deyarli hammasi **kerak bo'lmaydi**: Rizo yo'li allaqachon pul, rollback
 va xavfsizlikni to'liq olib yuradi.
 
 ⚠️ Lekin kutib turmaymiz: ba'zilari rad etadi, ya'ni adapter yo'li baribir

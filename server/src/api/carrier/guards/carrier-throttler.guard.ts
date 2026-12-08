@@ -42,7 +42,7 @@ export const CARRIER_THROTTLE = {
  * So'rov `request.carrier.id` bo'yicha sanaladi — bir kompaniyaning limiti
  * boshqasiga ta'sir qilmaydi. Shuning uchun guard `CarrierApiKeyGuard` dan
  * KEYIN turishi shart (`@UseGuards(CarrierApiKeyGuard, CarrierThrottlerGuard)`).
- * Carrier aniqlanmagan bo'lsa (nazariy) — `req.ip`: BeePost'da u
+ * Carrier aniqlanmagan bo'lsa (nazariy) — `req.ip`: Rizoda u
  * `trust proxy 'loopback'` tufayli soxtalashtirib bo'lmaydigan manzil.
  *
  * ⚠️ KALIT ENDPOINTSIZ. Standart `generateKey` —

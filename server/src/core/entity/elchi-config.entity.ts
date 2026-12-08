@@ -65,7 +65,7 @@ export class ElchiConfigEntity extends BaseEntity {
   // ===== BOG'LANISHLAR =====
 
   /**
-   * Elchi tomonidagi "BeePost" market akkaunti id'si
+   * Elchi tomonidagi "Rizo" market akkaunti id'si
    * (`POST /partner/markets` javobidagi `elchi_market_id`).
    *
    * BITTA akkaunt ishlatiladi, har market uchun alohida EMAS: pul avtoriteti
@@ -80,7 +80,7 @@ export class ElchiConfigEntity extends BaseEntity {
    * `external_provider='elchi'`). Uning tarifi = biz Elchi'ga to'laydigan
    * yetkazish haqi.
    *
-   * ⚠️ INVARIANT: bu kuryerning tarifi Elchi tomonidagi "BeePost" market
+   * ⚠️ INVARIANT: bu kuryerning tarifi Elchi tomonidagi "Rizo" market
    * tarifiga TENG bo'lishi shart. Aks holda biz bir summani xarajat deb
    * yozamiz, Elchi esa boshqasini ushlab qoladi — ikki daftar ajraladi.
    */

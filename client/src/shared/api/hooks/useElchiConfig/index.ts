@@ -196,7 +196,7 @@ export const useElchiConfig = () => {
   });
 
   /**
-   * BUTUN VILOYAT darvozasi. Elchi BeePost uchun "super kuryer" — operator
+   * BUTUN VILOYAT darvozasi. Elchi Rizo uchun "super kuryer" — operator
    * viloyat pochtasini butunligicha jo'nata olishi kerak, 16 ta tumanni
    * bittalab yoqib chiqmasdan.
    */
@@ -269,7 +269,7 @@ export const useElchiConfig = () => {
   });
 
   /**
-   * ELCHI'DA BEEPOST MARKET AKKAUNTINI OCHISH.
+   * ELCHI'DA RIZO MARKET AKKAUNTINI OCHISH.
    *
    * Busiz posilka yaratib bo'lmaydi — `elchi_market_id` qattiq darvoza.
    * Idempotent: qayta bosilsa mavjudini qaytaradi. Tarif VAKIL-KURYERDAN

@@ -34,7 +34,7 @@ import {
  * CARRIER AKKAUNTLARI (admin) — tashqi yetkazuvchi kompaniyaga kuryer
  * akkaunti va `X-Api-Key` berish.
  *
- * Bu `/carrier/*` EMAS: bu yerga BeePost xodimlari JWT bilan kiradi
+ * Bu `/carrier/*` EMAS: bu yerga Rizo xodimlari JWT bilan kiradi
  * (SUPERADMIN va ADMIN — qaror Q8). Kontrakt va onboarding: `CARRIER_API.md`.
  *
  * ⚠️ `@AcceptRoles` HAR handlerda alohida — `RolesGuard` fail-closed va CI

@@ -10,7 +10,7 @@ import {
 
 /**
  * Kassa ko'rinishi — tashqi kompaniyaga xodim ma'lumoti (ism, telefon,
- * `created_by`, karta) chiqmasligi va BeePost manba turlari kontraktga
+ * `created_by`, karta) chiqmasligi va Rizo manba turlari kontraktga
  * to'g'ri moslanishi.
  */
 

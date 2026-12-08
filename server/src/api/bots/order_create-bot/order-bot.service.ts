@@ -453,7 +453,7 @@ export class OrderBotService implements OnModuleInit {
       return successRes(
         { id: operator.id, role: operator.role },
         201,
-        "Siz Beepost platformasida muvaffaqiyatli ro'yxatdan o'tdingiz! Buyurtma yaratishingiz mumkin.",
+        "Siz Rizo platformasida muvaffaqiyatli ro'yxatdan o'tdingiz! Buyurtma yaratishingiz mumkin.",
       );
     } catch (error) {
       await queryRunner.rollbackTransaction();

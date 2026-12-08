@@ -339,8 +339,8 @@ export class OrderEntity extends BaseEntity {
   /**
    * BOSHQARUV EGASI — buyurtma holatini KIM o'zgartirishga haqli.
    *
-   *   `null`    — biz (BeePost). Odatdagi holat, barcha ichki oqimlar ishlaydi.
-   *   `'elchi'` — tashqi tizim (Elchi). BeePost UI'dan sotish/bekor/rollback
+   *   `null`    — biz (Rizo). Odatdagi holat, barcha ichki oqimlar ishlaydi.
+   *   `'elchi'` — tashqi tizim (Elchi). Rizo UI'dan sotish/bekor/rollback
    *               BLOKLANADI; holat FAQAT tashqi tizim webhooki orqali o'zgaradi.
    *
    * NEGA KERAK. Tashqi provayderga jo'natilgan buyurtma ikki tizimda ham

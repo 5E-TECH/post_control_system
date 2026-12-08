@@ -77,7 +77,7 @@ export function assertCanonicalCarrierPath(
  * CARRIER API AUTENTIFIKATSIYASI (JWT EMAS) — `X-Api-Key: bpc_…`.
  *
  * Tartib (Elchi `carrier-api-key.guard.ts` bilan bir xil, kontrakt §2–§3):
- *   0. yo'l kanonik emas (`/api/v1/CARRIER/…`) → 404 (BeePost qo'shimchasi)
+ *   0. yo'l kanonik emas (`/api/v1/CARRIER/…`) → 404 (Rizo qo'shimchasi)
  *   1. kalit yo'q                         → 401
  *   2. kalitni tekshirib bo'lmadi (DB)     → 503 CARRIER_KEY_CHECK_UNAVAILABLE
  *   3. kalit topilmadi                    → 401 (1-band bilan AYNI matn)
@@ -89,11 +89,11 @@ export function assertCanonicalCarrierPath(
  * ⚠️ IP (5) kuryer holatidan (6) OLDIN: ruxsatsiz manzildan sizib chiqqan
  * kalit bilan kuryer faol-faol emasligini bilib bo'lmasin.
  *
- * ⚠️ MIJOZ IP — FAQAT `req.ip`. BeePost `trust proxy 'loopback'` bilan
+ * ⚠️ MIJOZ IP — FAQAT `req.ip`. Rizo `trust proxy 'loopback'` bilan
  * ishlaydi: `req.ip` nginx carrier bloki yozgan `X-Forwarded-For` dagi
  * haqiqiy manzil, uzoqdagi mijoz uni soxtalashtira olmaydi — FAQAT kanonik
  * yo'lda (0-band). Elchi'dagi `CF-Connecting-IP`
- * KO'CHIRILMAGAN — BeePost oldida Cloudflare yo'q, ya'ni bu sarlavhani har
+ * KO'CHIRILMAGAN — Rizo oldida Cloudflare yo'q, ya'ni bu sarlavhani har
  * kim yozib, IP cheklovini aylanib o'ta olardi.
  *
  * ⚠️ 503 (2) — 401 EMAS: kontraktda 401 "kalit yaroqsiz, qayta urinmang".
@@ -155,7 +155,7 @@ export class CarrierApiKeyGuard implements CanActivate {
     if (!courierActive) {
       throw carrierHttpError(
         403,
-        "Bog'langan kuryer faol emas — BeePost operatoriga murojaat qiling",
+        "Bog'langan kuryer faol emas — Rizo operatoriga murojaat qiling",
         CARRIER_ERROR_CODES.COURIER_INACTIVE,
       );
     }

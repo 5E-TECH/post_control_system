@@ -172,7 +172,7 @@ export class CourierPenaltyService {
      *
      * Egalik darvozasi (`assertCourierOwnsOrder`) aktyor
      * `external_provider` bo'lsa ATAYLAB chetlab o'tiladi, ya'ni Elchi/LDG
-     * webhooki HAQIQIY BeePost kuryerining pochtasidagi buyurtmani
+     * webhooki HAQIQIY Rizo kuryerining pochtasidagi buyurtmani
      * belgilashi mumkin. U holda sotuv puli vakil-kuryerga, shtraf esa
      * begunoh odamga tushardi — u «men bu buyurtmani ko'rmaganman» deb
      * haqli e'tiroz bildirardi.

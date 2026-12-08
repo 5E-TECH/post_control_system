@@ -275,7 +275,7 @@ export const useCarrierActions = ({ onKeyIssued, onDeleted }: Options) => {
               <Bullets
                 items={[
                   "Kompaniyaning rollback so'rovi noma'lum status kabi 400 oladi — imkoniyat borligi bilinmaydi.",
-                  "Xato yuborilgan natijani BeePost operatori tuzatadi.",
+                  "Xato yuborilgan natijani Rizo operatori tuzatadi.",
                   "Kompaniyaning keyingi so'rovidan kuchga kiradi.",
                 ]}
               />
