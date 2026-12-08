@@ -25,48 +25,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { normalizeQrToken } from "../helpers/normalizeQrToken";
 import { isTextEntryTarget } from "../helpers/isTextEntryTarget";
 import type { ScanFeedbackState } from "../components/scan-feedback";
+import { playScanError, playScanSuccess } from "../helpers/scanSound";
 
-const BASE_URL = import.meta.env.BASE_URL || "/";
-
-// ============ AUDIO PRELOAD ============
-let successAudio: HTMLAudioElement | null = null;
-let errorAudio: HTMLAudioElement | null = null;
-
-if (typeof window !== "undefined") {
-  try {
-    successAudio = new Audio(`${BASE_URL}sound/beep.mp3`);
-    successAudio.volume = 0.7;
-    successAudio.load();
-
-    errorAudio = new Audio(`${BASE_URL}sound/error.mp3`);
-    errorAudio.volume = 1.0;
-    errorAudio.load();
-  } catch {
-    // Audio init error
-  }
-}
-
-const playSuccess = () => {
-  try {
-    if (successAudio) {
-      successAudio.currentTime = 0;
-      successAudio.play().catch(() => {});
-    }
-  } catch {
-    /* ignore */
-  }
-};
-
-const playError = () => {
-  try {
-    if (errorAudio) {
-      errorAudio.currentTime = 0;
-      errorAudio.play().catch(() => {});
-    }
-  } catch {
-    /* ignore */
-  }
-};
+// Ovoz — umumiy modulda (market QR skaneri ham shuni ishlatadi).
+const playSuccess = playScanSuccess;
+const playError = playScanError;
 
 // ============ TYPES ============
 /**
