@@ -157,6 +157,17 @@ export class ElchiConfigController {
 
   @ApiOperation({
     summary:
+      'SOATO TEKSHIRUVI — Rizo va Elchi viloyat/tuman kodlari bir xilmi ' +
+      "(yo'q kodlar, dublikatlar, boshqa viloyatga ketadigan moslamalar). " +
+      "Faqat o'qish, hech narsani o'zgartirmaydi.",
+  })
+  @Get('soato-check')
+  async checkSoato() {
+    return this.configService.checkSoato();
+  }
+
+  @ApiOperation({
+    summary:
       "Elchi tumanlarini SOATO bo'yicha avtomatik moslashtirish. " +
       'DARVOZANI OCHMAYDI — ruxsat alohida beriladi.',
   })

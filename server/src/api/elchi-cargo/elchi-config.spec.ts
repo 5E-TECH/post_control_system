@@ -18,6 +18,8 @@ function buildSvc(over: {
   getTariffImpl?: jest.Mock;
   ourDistricts?: Array<Record<string, unknown>>;
   mapRows?: Array<Record<string, unknown>>;
+  elchiRegions?: Array<Record<string, unknown>>;
+  rizoRegions?: Array<Record<string, unknown>>;
 } = {}) {
   const saved: any[] = [];
   const svc: any = Object.create(ElchiConfigService.prototype);
@@ -44,6 +46,7 @@ function buildSvc(over: {
   };
   svc.api = {
     getDistricts: jest.fn().mockResolvedValue(over.elchiDistricts ?? []),
+    getRegions: jest.fn().mockResolvedValue(over.elchiRegions ?? []),
     ping: jest.fn().mockResolvedValue({ authenticated: true }),
     getTariff:
       (over as any).getTariffImpl ??
@@ -52,6 +55,11 @@ function buildSvc(over: {
           market_tariff: where === 'center' ? 15000 : 20000,
         }),
       ),
+  };
+  svc.dataSource = {
+    getRepository: jest.fn(() => ({
+      find: jest.fn().mockResolvedValue(over.rizoRegions ?? []),
+    })),
   };
   svc.activityLog = { log: jest.fn().mockResolvedValue(undefined) };
   svc.logger = { warn: jest.fn(), error: jest.fn() };
@@ -764,5 +772,249 @@ describe('ElchiConfigService — takroriy SOATO barqaror hal qilinadi', () => {
 
     expect(res.matched).toBe(1);
     expect(saved[0].elchi_district_id).toBe('28');
+  });
+});
+
+
+/**
+ * SOATO MOSLIGI HIMOYASI (2026-12-08). Rizo va Elchi kodlari jimgina
+ * ajralib ketsa posilka BOSHQA tumanga/viloyatga ketishi mumkin edi.
+ * Qoida: shubha bo'lsa — jo'natmaymiz (darvoza yopiladi), lekin bitta
+ * nosoz javob butun Elchi oqimini ham to'xtatmasligi kerak.
+ */
+describe('ElchiConfigService — SOATO himoyasi (sync)', () => {
+  const TASHKENT = { id: 'r-tash', sato_code: '1726' };
+  const ANDIJON_ELCHI = { id: '3', name: 'Andijon viloyati', sato_code: '1703' };
+  const TASHKENT_ELCHI = { id: '17', name: 'Toshkent shahri', sato_code: '1726' };
+
+  it("Elchi bo'sh ro'yxat qaytarsa — xato, HECH NARSA o'zgarmaydi", async () => {
+    const { svc, saved } = buildSvc({
+      ourDistricts: [{ id: 'd-1', name: 'Chilonzor', sato_code: '1726269' }],
+      elchiDistricts: [],
+      mapRows: [
+        {
+          id: 'row-1',
+          district_id: 'd-1',
+          elchi_district_id: '482',
+          sato_code: '1726269',
+          matched_automatically: true,
+          is_enabled: true,
+        },
+      ],
+    });
+
+    await expect(svc.syncDistricts()).rejects.toThrow(/bo'sh keldi/);
+    expect(saved).toHaveLength(0);
+  });
+
+  it('kod bir xil, lekin Elchi uni BOSHQA viloyatda biladi -> moslanmaydi', async () => {
+    const { svc, saved } = buildSvc({
+      ourDistricts: [
+        { id: 'd-1', name: 'Chilonzor', sato_code: '1726269', region: TASHKENT },
+      ],
+      elchiRegions: [ANDIJON_ELCHI, TASHKENT_ELCHI],
+      elchiDistricts: [
+        { id: '482', name: 'Chilonzor', region_id: '3', sato_code: '1726269' },
+      ],
+    });
+
+    const res: any = await svc.syncDistricts();
+
+    expect(res.matched).toBe(0);
+    expect(res.unmatched).toEqual([
+      expect.objectContaining({ district_id: 'd-1', reason: 'region_mismatch' }),
+    ]);
+    expect(saved).toHaveLength(0);
+  });
+
+  it('dublikatlardan TO‘G‘RI viloyatdagisi tanlanadi', async () => {
+    const { svc, saved } = buildSvc({
+      ourDistricts: [
+        { id: 'd-1', name: 'Chilonzor', sato_code: '1726269', region: TASHKENT },
+      ],
+      elchiRegions: [ANDIJON_ELCHI, TASHKENT_ELCHI],
+      elchiDistricts: [
+        // Nomi ham mos, lekin boshqa viloyatda — tanlanmasligi kerak.
+        { id: '100', name: 'Chilonzor', region_id: '3', sato_code: '1726269' },
+        { id: '482', name: 'Chilonzor tumani', region_id: '17', sato_code: '1726269' },
+      ],
+    });
+
+    await svc.syncDistricts();
+
+    expect(saved[0].elchi_district_id).toBe('482');
+    expect(saved[0].elchi_region_id).toBe('17');
+  });
+
+  it("Elchi viloyat kodi o'rinbosar (REG-..) bo'lsa — viloyat tekshiruvi o'tkazib yuboriladi", async () => {
+    const { svc, saved } = buildSvc({
+      ourDistricts: [
+        { id: 'd-1', name: 'Chilonzor', sato_code: '1726269', region: TASHKENT },
+      ],
+      elchiRegions: [{ id: '17', name: 'Toshkent', sato_code: 'REG-17' }],
+      elchiDistricts: [
+        { id: '482', name: 'Chilonzor', region_id: '17', sato_code: '1726269' },
+      ],
+    });
+
+    const res: any = await svc.syncDistricts();
+
+    expect(res.matched).toBe(1);
+    expect(saved[0].elchi_district_id).toBe('482');
+  });
+
+  it("eskirgan AVTOMATIK moslama bekor qilinadi, is_enabled TEGILMAYDI", async () => {
+    const stale = {
+      id: 'row-1',
+      district_id: 'd-1',
+      elchi_district_id: '482',
+      elchi_region_id: '17',
+      sato_code: '1726269',
+      matched_automatically: true,
+      is_enabled: true,
+    };
+    const { svc, saved } = buildSvc({
+      // Rizo'da kod tuzatildi — endi Elchi'da bunday kod yo'q.
+      ourDistricts: [{ id: 'd-1', name: 'Chilonzor', sato_code: '1726270' }],
+      elchiDistricts: [
+        { id: '482', name: 'Chilonzor', region_id: '17', sato_code: '1726269' },
+      ],
+      mapRows: [stale],
+    });
+
+    const res: any = await svc.syncDistricts();
+
+    expect(res.invalidated).toBe(1);
+    expect(res.unmatched[0].reason).toBe('not_in_elchi');
+    expect(saved).toHaveLength(1);
+    expect(saved[0].elchi_district_id).toBeNull();
+    expect(saved[0].elchi_region_id).toBeNull();
+    expect(saved[0].sato_code).toBe('1726270');
+    expect(saved[0].is_enabled).toBe(true);
+  });
+
+  it("QO'LDA moslama kod yo'qolsa ham bekor qilinmaydi", async () => {
+    const { svc, saved } = buildSvc({
+      ourDistricts: [{ id: 'd-1', name: 'Chilonzor', sato_code: '1726270' }],
+      elchiDistricts: [
+        { id: '482', name: 'Chilonzor', region_id: '17', sato_code: '1726269' },
+      ],
+      mapRows: [
+        {
+          id: 'row-1',
+          district_id: 'd-1',
+          elchi_district_id: '482',
+          matched_automatically: false,
+          is_enabled: true,
+        },
+      ],
+    });
+
+    const res: any = await svc.syncDistricts();
+
+    expect(res.invalidated).toBe(0);
+    expect(saved).toHaveLength(0);
+  });
+
+  it("OMMAVIY bekor qilish (Elchi ma'lumoti buzilgan) -> xato, HECH NARSA saqlanmaydi", async () => {
+    const ours = Array.from({ length: 10 }, (_, i) => ({
+      id: `d-${i}`,
+      name: `Tuman ${i}`,
+      sato_code: `17262${String(i).padStart(2, '0')}`,
+    }));
+    const { svc, saved } = buildSvc({
+      ourDistricts: ours,
+      // Elchi kodlari birdan o'rinbosarga almashgan.
+      elchiDistricts: ours.map((d, i) => ({
+        id: String(500 + i),
+        name: d.name,
+        region_id: '17',
+        sato_code: `REG-17-DIS-${i}`,
+      })),
+      mapRows: ours.map((d, i) => ({
+        id: `m-${i}`,
+        district_id: d.id,
+        elchi_district_id: String(500 + i),
+        elchi_region_id: '17',
+        sato_code: d.sato_code,
+        matched_automatically: true,
+        is_enabled: true,
+      })),
+    });
+
+    await expect(svc.syncDistricts()).rejects.toThrow(/nosozlikka o'xshaydi/);
+    expect(saved).toHaveLength(0);
+  });
+});
+
+describe('ElchiConfigService — DARVOZA: eskirgan SOATO', () => {
+  it("avtomatik moslama ESKI kodda, Rizo tumani kodi o'zgargan -> ruxsat YO'Q", async () => {
+    const { svc } = buildSvc();
+    svc.mapRepo.findOne = jest.fn().mockResolvedValue({
+      elchi_district_id: '482',
+      elchi_region_id: '17',
+      sato_code: '1726269',
+      matched_automatically: true,
+      district: { name: 'Chilonzor', sato_code: '1726270' },
+    });
+
+    await expect(svc.isDistrictAllowed('d-1')).resolves.toBe(false);
+    await expect(svc.resolveElchiGeo('d-1')).resolves.toBeNull();
+    expect(svc.logger.warn).toHaveBeenCalled();
+  });
+
+  it('avtomatik moslama kodi hozirgi kod bilan TENG -> RUXSAT', async () => {
+    const { svc } = buildSvc();
+    svc.mapRepo.findOne = jest.fn().mockResolvedValue({
+      elchi_district_id: '482',
+      elchi_region_id: '17',
+      sato_code: '1726269',
+      matched_automatically: true,
+      district: { name: 'Chilonzor', sato_code: '1726269' },
+    });
+
+    await expect(svc.isDistrictAllowed('d-1')).resolves.toBe(true);
+    await expect(svc.resolveElchiGeo('d-1')).resolves.toEqual({
+      elchi_district_id: '482',
+      elchi_region_id: '17',
+    });
+  });
+
+  it("QO'LDA moslama SOATO'ga bog'liq emas -> kod farq qilsa ham RUXSAT", async () => {
+    const { svc } = buildSvc();
+    svc.mapRepo.findOne = jest.fn().mockResolvedValue({
+      elchi_district_id: '482',
+      sato_code: null,
+      matched_automatically: false,
+      district: { name: 'Chilonzor', sato_code: '1726269' },
+    });
+
+    await expect(svc.isDistrictAllowed('d-1')).resolves.toBe(true);
+  });
+});
+
+describe('ElchiConfigService — checkSoato', () => {
+  it("ikkala tomon ma'lumotini yig'ib hisobot qaytaradi (hech narsa saqlamaydi)", async () => {
+    const { svc, saved } = buildSvc({
+      rizoRegions: [{ id: 'r-tash', name: 'Toshkent shahri', sato_code: '1726' }],
+      ourDistricts: [
+        { id: 'd-1', name: 'Chilonzor', sato_code: '1726269', region_id: 'r-tash' },
+        { id: 'd-2', name: 'Yangi', sato_code: '1726999', region_id: 'r-tash' },
+      ],
+      elchiRegions: [{ id: '17', name: 'Toshkent shahri', sato_code: '1726' }],
+      elchiDistricts: [
+        { id: '482', name: 'Chilonzor', region_id: '17', sato_code: '1726269' },
+      ],
+    });
+
+    const report: any = await svc.checkSoato();
+
+    expect(report.totals.matched_districts).toBe(1);
+    expect(report.districts.not_in_elchi).toEqual([
+      expect.objectContaining({ id: 'd-2', sato_code: '1726999' }),
+    ]);
+    expect(report.ok).toBe(false);
+    expect(saved).toHaveLength(0);
+    expect(svc.mapRepo.save).not.toHaveBeenCalled();
   });
 });

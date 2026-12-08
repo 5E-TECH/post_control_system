@@ -3,12 +3,14 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, In, Not, Repository } from 'typeorm';
 import { ElchiConfigEntity } from 'src/core/entity/elchi-config.entity';
 import { ElchiDistrictMapEntity } from 'src/core/entity/elchi-district-map.entity';
 import { DistrictEntity } from 'src/core/entity/district.entity';
+import { RegionEntity } from 'src/core/entity/region.entity';
 import { UserEntity } from 'src/core/entity/users.entity';
 import { CashEntity } from 'src/core/entity/cash-box.entity';
 import { Cashbox_type, Roles } from 'src/common/enums';
@@ -16,6 +18,11 @@ import { JwtPayload } from 'src/common/utils/types/user.type';
 import { ActivityLogService } from '../activity-log/activity-log.service';
 import { ElchiApiService } from './elchi-api.service';
 import { UpdateElchiConfigDto } from './dto/elchi-config.dto';
+import {
+  buildSoatoReport,
+  ElchiSoatoReport,
+  isRealSoato,
+} from './utils/elchi-soato-check';
 
 /** Elchi sozlamasida HECH QACHON loglanmaydigan maxfiy maydonlar. */
 const ELCHI_CONFIG_SECRET_FIELDS = new Set([
@@ -24,6 +31,14 @@ const ELCHI_CONFIG_SECRET_FIELDS = new Set([
   'webhook_secret_previous',
 ]);
 
+/**
+ * Bitta sinxronda bekor qilinadigan avtomatik moslamalar shu chegaradan
+ * oshsa (soni HAM, ulushi HAM), sinxron hech narsa saqlamay to'xtaydi —
+ * `syncDistricts` dagi izohga qarang.
+ */
+const MASS_INVALIDATION_MIN = 5;
+const MASS_INVALIDATION_RATIO = 0.2;
+
 export interface ElchiDistrictSyncResult {
   /** SOATO bo'yicha yangi moslangan tumanlar soni. */
   matched: number;
@@ -31,11 +46,19 @@ export interface ElchiDistrictSyncResult {
   refreshed: number;
   /** Qo'lda moslangani uchun TEGILMAGAN soni. */
   kept_manual: number;
+  /**
+   * Avtomatik moslama BEKOR qilingan (Elchi tumani endi yo'q, Rizo kodi
+   * o'chirilgan yoki viloyat mos emas) — `elchi_district_id` tozalandi va
+   * tuman darvozada yopiq. Noto'g'ri joyga jo'natishdan ko'ra to'xtatish.
+   */
+  invalidated: number;
   /** Elchi tomonda mos SOATO topilmagan tumanlar. */
   unmatched: Array<{
     district_id: string;
     name: string;
     sato_code: string | null;
+    /** `no_code` | `not_in_elchi` | `region_mismatch` */
+    reason?: string;
   }>;
 }
 
@@ -482,6 +505,61 @@ export class ElchiConfigService {
   }
 
   /**
+   * SOATO TEKSHIRUVI — Rizo va Elchi viloyat/tuman kodlari bir xilmi.
+   *
+   * Faqat O'QIYDI: ikkala tomonning ro'yxatini va moslamalarni olib,
+   * `buildSoatoReport` hisobotini qaytaradi. Prod ma'lumotini ko'rmasdan
+   * oldindan "mos" deb taxmin qilmaslik uchun — operator har qanday paytda
+   * jonli holatni ko'radi (masalan Elchi o'z kodlarini o'zgartirgandan keyin).
+   */
+  async checkSoato(): Promise<ElchiSoatoReport> {
+    const [elchiRegions, elchiDistricts, rizoRegions, rizoDistricts, mapRows] =
+      await Promise.all([
+        this.api.getRegions(),
+        this.api.getDistricts(),
+        this.dataSource.getRepository(RegionEntity).find({
+          select: { id: true, name: true, sato_code: true },
+        }),
+        this.districtRepo.find({
+          select: { id: true, name: true, sato_code: true, region_id: true },
+        }),
+        this.mapRepo.find(),
+      ]);
+
+    return buildSoatoReport({
+      rizoRegions: rizoRegions.map((r) => ({
+        id: String(r.id),
+        name: String(r.name ?? ''),
+        sato_code: r.sato_code ?? null,
+      })),
+      rizoDistricts: rizoDistricts.map((d) => ({
+        id: String(d.id),
+        name: String(d.name ?? ''),
+        sato_code: d.sato_code ?? null,
+        region_id: d.region_id ? String(d.region_id) : null,
+      })),
+      elchiRegions: (elchiRegions ?? []).map((r) => ({
+        id: String(r.id),
+        name: String(r.name ?? ''),
+        sato_code: r.sato_code != null ? String(r.sato_code) : null,
+      })),
+      elchiDistricts: (elchiDistricts ?? []).map((d) => ({
+        id: String(d.id),
+        name: String(d.name ?? ''),
+        region_id: String(d.region_id ?? ''),
+        sato_code: d.sato_code != null ? String(d.sato_code) : null,
+      })),
+      mapRows: mapRows.map((m) => ({
+        district_id: String(m.district_id),
+        elchi_district_id: m.elchi_district_id ?? null,
+        sato_code: m.sato_code ?? null,
+        matched_automatically: !!m.matched_automatically,
+        is_enabled: !!m.is_enabled,
+      })),
+    });
+  }
+
+  /**
    * Elchi hududlarini tortib olib, SOATO bo'yicha AVTOMATIK moslaydi.
    *
    * INVARIANTLAR (buzilmasligi shart):
@@ -496,11 +574,59 @@ export class ElchiConfigService {
    * moslashi kerak (yoki ular pilotga kirmaydi).
    */
   async syncDistricts(user?: JwtPayload): Promise<ElchiDistrictSyncResult> {
-    const [elchiDistricts, ourDistricts, existingRows] = await Promise.all([
-      this.api.getDistricts(),
-      this.districtRepo.find({ select: ['id', 'name', 'sato_code'] }),
-      this.mapRepo.find(),
-    ]);
+    const [elchiDistricts, elchiRegions, ourDistricts, existingRows] =
+      await Promise.all([
+        this.api.getDistricts(),
+        this.api.getRegions(),
+        this.districtRepo.find({
+          select: {
+            id: true,
+            name: true,
+            sato_code: true,
+            region: { id: true, sato_code: true },
+          },
+          relations: ['region'],
+        }),
+        this.mapRepo.find(),
+      ]);
+
+    /**
+     * ⚠️ BO'SH RO'YXAT — TO'XTAYMIZ. Elchi vaqtinchalik bo'sh javob bersa
+     * (xizmat qayta ishga tushyapti, filtr xatosi), pastdagi "kod Elchi'da
+     * yo'q" mantiqi BARCHA avtomatik moslamani bekor qilib yuborardi va
+     * butun Elchi jo'natishi to'xtardi.
+     */
+    if (!elchiDistricts.length) {
+      throw new ServiceUnavailableException(
+        "Elchi tumanlar ro'yxati bo'sh keldi — moslash to'xtatildi, " +
+          "hech narsa o'zgartirilmadi. Birozdan so'ng qayta urining.",
+      );
+    }
+
+    /**
+     * VILOYAT MOSLIGI. Bir xil tuman kodi IKKALA tomonda bir xil viloyatda
+     * bo'lishi shart: SOATO tuzilishida tuman kodi viloyat kodi bilan
+     * boshlanadi. Kod bir tomonda xato yozilgan bo'lsa (masalan boshqa
+     * viloyat tumanining kodi), faqat kodga qarab moslash posilkani BOSHQA
+     * viloyatga yuborardi. Viloyat kodi noma'lum bo'lsa tekshiruv o'tkazib
+     * yuboriladi (eski xulq).
+     */
+    const elchiRegionSato = new Map(
+      (elchiRegions ?? []).map((r) => [
+        String(r.id),
+        String(r.sato_code ?? '').trim(),
+      ]),
+    );
+    // Faqat ikkala tomonda ham HAQIQIY (raqamli) SOATO bo'lsa solishtiramiz:
+    // Elchi'da o'rinbosar kodlar (`REG-03`) bo'lgan davr ham bo'lgan.
+    const regionConsistent = (
+      ourRegionSato: string,
+      candidate: { region_id: string },
+    ): boolean => {
+      const theirs = elchiRegionSato.get(String(candidate.region_id)) ?? '';
+      if (!isRealSoato(ourRegionSato) || !isRealSoato(theirs)) return true;
+      return theirs === ourRegionSato;
+    };
 
     /**
      * Elchi tomonidagi SOATO → tuman(lar) indeksi.
@@ -597,23 +723,66 @@ export class ElchiConfigService {
       matched: 0,
       refreshed: 0,
       kept_manual: 0,
+      invalidated: 0,
       unmatched: [],
     };
+
+    // Yozuvlar avval YIG'ILADI, keyin ommaviy-bekor-qilish himoyasidan
+    // o'tgach saqlanadi (pastda).
+    const toSave: ElchiDistrictMapEntity[] = [];
+    const toInvalidate: ElchiDistrictMapEntity[] = [];
 
     for (const ours of ourDistricts) {
       const code = String(ours.sato_code ?? '').trim();
       const existing = rowByDistrict.get(String(ours.id));
-      const candidates = code ? bySato.get(code) : undefined;
-      const remote = candidates?.length
+      const ourRegionSato = String(ours.region?.sato_code ?? '').trim();
+      const allCandidates = code ? (bySato.get(code) ?? []) : [];
+      const candidates = allCandidates.filter((c) =>
+        regionConsistent(ourRegionSato, c),
+      );
+      const remote = candidates.length
         ? resolveRemote(candidates, existing?.elchi_district_id)
         : undefined;
 
       if (!remote) {
+        const reason = !code
+          ? 'no_code'
+          : allCandidates.length
+            ? 'region_mismatch'
+            : 'not_in_elchi';
         result.unmatched.push({
           district_id: String(ours.id),
           name: ours.name,
           sato_code: ours.sato_code ?? null,
+          reason,
         });
+
+        /**
+         * ESKIRGAN AVTOMATIK MOSLAMA — BEKOR QILINADI.
+         *
+         * Ilgari bu holatda qator o'z holicha qolardi: Elchi tumani
+         * o'chirilgan yoki Rizo'da kod o'zgargan bo'lsa ham posilkalar ESKI
+         * Elchi tumaniga ketaverardi. Endi `elchi_district_id` tozalanadi —
+         * darvoza bu tumanni yopadi va pochta aniq xato bilan to'xtaydi.
+         * Noto'g'ri joyga jo'natishdan ko'ra to'xtatish xavfsizroq.
+         *
+         * `is_enabled` TEGILMAYDI (invariant 1): kod qayta moslansa,
+         * operatorning avvalgi qarori o'z kuchida qoladi. Qo'lda moslangan
+         * qatorga ham tegilmaydi — u SOATO tekshiruvida ko'rinadi.
+         */
+        if (
+          existing &&
+          existing.matched_automatically &&
+          existing.elchi_district_id
+        ) {
+          existing.elchi_district_id = null;
+          existing.elchi_region_id = null;
+          existing.sato_code = code || null;
+          toInvalidate.push(existing);
+          this.logger.warn(
+            `Elchi moslamasi bekor qilinadi: ${ours.name} (${code || 'kodsiz'}) — ${reason}`,
+          );
+        }
         continue;
       }
 
@@ -628,7 +797,7 @@ export class ElchiConfigService {
       }
 
       if (!existing) {
-        await this.mapRepo.save(
+        toSave.push(
           this.mapRepo.create({
             district_id: String(ours.id),
             elchi_district_id: remote.id,
@@ -652,10 +821,38 @@ export class ElchiConfigService {
         existing.sato_code = code;
         existing.matched_automatically = true;
         // is_enabled TEGILMAYDI (invariant 1).
-        await this.mapRepo.save(existing);
+        toSave.push(existing);
         result.refreshed += 1;
       }
     }
+
+    /**
+     * ⚠️ OMMAVIY BEKOR QILISH HIMOYASI. Bitta sinxronda avtomatik
+     * moslamalarning katta qismi birdan "yaroqsiz" bo'lib qolsa — bu deyarli
+     * har doim Elchi ma'lumotidagi vaqtinchalik nosozlik (kodlar o'rinbosarga
+     * almashgan, viloyat ro'yxati buzilgan), haqiqiy o'zgarish emas. Bunday
+     * holda HECH NARSA saqlanmaydi: aks holda bitta tugma bosilishi butun
+     * Elchi jo'natishini to'xtatardi. Operator SOATO tekshiruvini ko'radi.
+     */
+    const autoLinked = existingRows.filter(
+      (r) => r.matched_automatically && r.elchi_district_id,
+    ).length;
+    if (
+      toInvalidate.length > MASS_INVALIDATION_MIN &&
+      toInvalidate.length > autoLinked * MASS_INVALIDATION_RATIO
+    ) {
+      throw new ServiceUnavailableException(
+        `Elchi ma'lumotida ${toInvalidate.length} ta tuman birdan mos kelmay ` +
+          `qoldi (jami ${autoLinked} ta avtomatik moslamadan) — bu Elchi ` +
+          `tomonidagi nosozlikka o'xshaydi. Moslash to'xtatildi, hech narsa ` +
+          `o'zgartirilmadi. "SOATO tekshiruvi"ni oching.`,
+      );
+    }
+
+    for (const row of [...toSave, ...toInvalidate]) {
+      await this.mapRepo.save(row);
+    }
+    result.invalidated = toInvalidate.length;
 
     await this.activityLog.log({
       entity_type: 'elchi_district_map',
@@ -665,6 +862,7 @@ export class ElchiConfigService {
         matched: result.matched,
         refreshed: result.refreshed,
         kept_manual: result.kept_manual,
+        invalidated: result.invalidated,
         unmatched_count: result.unmatched.length,
       },
       description: "Elchi tumanlari SOATO bo'yicha moslashtirildi",
@@ -1057,11 +1255,43 @@ export class ElchiConfigService {
    * Moslama jadvali bo'sh bo'lsa hamma tuman bloklangan (xavfsiz standart).
    */
   async isDistrictAllowed(districtId: string): Promise<boolean> {
-    if (!districtId) return false;
+    return !!(await this.loadOpenGateRow(districtId));
+  }
+
+  /**
+   * Darvoza qatori: yoqilgan, Elchi tumaniga bog'langan va ESKIRMAGAN.
+   *
+   * ⚠️ ESKIRGAN SOATO. Avtomatik moslama Rizo tumanining O'SHA PAYTDAGI
+   * kodiga qarab qilingan (`row.sato_code`). Keyin Rizo'da tuman kodi
+   * tuzatilsa (masalan noto'g'ri kod to'g'rilansa), moslama esa yangilanmasa,
+   * posilkalar ESKI kodga mos Elchi tumaniga — ya'ni boshqa joyga — ketardi.
+   * Endi bunday tuman darvozada to'xtaydi, toki operator "Moslashni
+   * yangilash"ni bosmaguncha. Qo'lda moslangan qator SOATO'ga bog'liq emas —
+   * unga bu tekshiruv qo'llanmaydi.
+   */
+  private async loadOpenGateRow(
+    districtId: string,
+  ): Promise<ElchiDistrictMapEntity | null> {
+    if (!districtId) return null;
     const row = await this.mapRepo.findOne({
       where: { district_id: districtId, is_enabled: true },
+      relations: ['district'],
     });
-    return !!row?.elchi_district_id;
+    if (!row?.elchi_district_id) return null;
+
+    if (row.matched_automatically && row.district) {
+      const mapped = String(row.sato_code ?? '').trim();
+      const current = String(row.district.sato_code ?? '').trim();
+      if (mapped !== current) {
+        this.logger.warn(
+          `Elchi darvozasi: ${row.district.name} SOATO o'zgargan ` +
+            `(moslamada ${mapped || '-'}, hozir ${current || '-'}) — ` +
+            `"Moslashni yangilash" kerak, jo'natish to'xtatildi.`,
+        );
+        return null;
+      }
+    }
+    return row;
   }
 
   /** Dispatch uchun Elchi hudud id'lari (moslama bo'lmasa `null`). */
@@ -1071,9 +1301,7 @@ export class ElchiConfigService {
     elchi_district_id: string;
     elchi_region_id: string | null;
   } | null> {
-    const row = await this.mapRepo.findOne({
-      where: { district_id: districtId, is_enabled: true },
-    });
+    const row = await this.loadOpenGateRow(districtId);
     if (!row?.elchi_district_id) return null;
     return {
       elchi_district_id: row.elchi_district_id,
