@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ActivityLogEntity } from 'src/core/entity/activity-log.entity';
 import { ActivityLogRepository } from 'src/core/repository/activity-log.repository';
-import { DataSource, EntityManager } from 'typeorm';
+import { DataSource, EntityManager, In, Not } from 'typeorm';
 import { catchError, successRes } from 'src/infrastructure/lib/response';
 import { JwtPayload } from 'src/common/utils/types/user.type';
 import { orderStatusUz } from 'src/common/utils/status-label.util';
@@ -19,6 +19,18 @@ export interface LogParams {
   metadata?: Record<string, any>;
   manager?: EntityManager; // transaction ichida yozish uchun
 }
+
+/**
+ * TARIXDA KO'RSATILMAYDIGAN amallar.
+ *
+ * ⚠️ `handover_escalated` (ega qarori, 2026-12-08). Cron 7-kuni har bekor
+ * posilka uchun «Market olib ketmadi — eskalatsiya · Tizim tomonidan
+ * (avtomatik)» yozardi. Bu buyurtma tarixidagi OXIRGI qadam bo'lib turar
+ * va hamma uni «avtomatik topshirildi» deb o'qirdi. Yangi yozuv endi
+ * yaratilmaydi; prod'da qolgan eskilari esa O'CHIRILMAYDI (audit), faqat
+ * ko'rsatilmaydi. Muddati o'tgani ro'yxatdagi belgidan ko'rinadi.
+ */
+export const HIDDEN_LOG_ACTIONS = ['handover_escalated'];
 
 @Injectable()
 export class ActivityLogService {
@@ -142,7 +154,11 @@ export class ActivityLogService {
   ) {
     try {
       const [logs, total] = await this.logRepo.findAndCount({
-        where: { entity_type: entityType, entity_id: entityId },
+        where: {
+          entity_type: entityType,
+          entity_id: entityId,
+          action: Not(In(HIDDEN_LOG_ACTIONS)),
+        },
         order: { created_at: 'DESC' },
         take: limit,
         skip: (page - 1) * limit,
@@ -436,6 +452,9 @@ export class ActivityLogService {
     try {
       const qb = this.logRepo
         .createQueryBuilder('log')
+        .where('log.action NOT IN (:...hiddenActions)', {
+          hiddenActions: HIDDEN_LOG_ACTIONS,
+        })
         .orderBy('log.created_at', 'DESC');
 
       if (filters.search) {

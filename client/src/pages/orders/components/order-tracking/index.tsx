@@ -51,12 +51,6 @@ const actionConfig: Record<string, { icon: any; color: string; ringColor: string
     ringColor: "ring-zinc-100 dark:ring-zinc-500/20",
     label: "Marketga topshirildi",
   },
-  handover_escalated: {
-    icon: AlertTriangle,
-    color: "text-red-600 bg-red-100 dark:bg-red-500/15 dark:text-red-300",
-    ringColor: "ring-red-100 dark:ring-red-500/20",
-    label: "Market olib ketmadi — eskalatsiya",
-  },
   sold: {
     icon: CheckCircle,
     color: "text-green-600 bg-green-100 dark:bg-green-500/15 dark:text-green-300",

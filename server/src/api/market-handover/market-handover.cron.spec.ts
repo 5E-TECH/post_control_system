@@ -159,14 +159,18 @@ describe('MarketHandoverCron — eskalatsiya', () => {
     expect(updates[0].partial.market_handover_mode).toBeUndefined();
   });
 
-  it('eskalatsiya auditga yoziladi', async () => {
-    const { cron } = buildCron([
+  /**
+   * Ega qarori (2026-12-08): «Market olib ketmadi — eskalatsiya · Tizim
+   * tomonidan (avtomatik)» qadami buyurtma tarixida OXIRGI bo'lib turar va
+   * hamma uni «avtomatik topshirildi» deb o'qirdi. Endi faqat belgi.
+   */
+  it('eskalatsiya buyurtma tarixiga YOZILMAYDI', async () => {
+    const { cron, updates } = buildCron([
       { id: 'o1', order_number: 101, user_id: 'm1' },
     ]);
     await cron.escalateStale();
-    expect(cron.activityLog.log).toHaveBeenCalledWith(
-      expect.objectContaining({ action: 'handover_escalated' }),
-    );
+    expect(updates).toHaveLength(1);
+    expect(cron.activityLog.log).not.toHaveBeenCalled();
   });
 
   it('14 kunlik ogohlantirish statusga TEGMAYDI', async () => {
