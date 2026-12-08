@@ -319,14 +319,41 @@ describe('ElchiWebhookService — statusni qo‘llash', () => {
     expect(savedShipments[0].elchi_status).toBe('on the road');
   });
 
-  it("`closed` -> e'tiborga olinmaydi", async () => {
-    const { svc, logUpdates } = buildSvc();
+  it("`closed` sotuvdan keyin -> e'tiborga olinmaydi", async () => {
+    const { svc, logUpdates } = buildSvc({
+      shipment: {
+        id: 's-1',
+        order_id: 'o-1',
+        elchi_shipment_id: '9001',
+        elchi_status: 'paid',
+      },
+    });
     const body = payload({ status: 'closed' });
 
     await svc.process({ rawBody: body, signatureHeader: sign(body) });
 
     expect(svc.orderService.markDeliveredByElchi).not.toHaveBeenCalled();
+    expect(svc.orderService.markReturnedByElchi).not.toHaveBeenCalled();
     expect(logUpdates[0].patch.status).toBe('skipped');
+  });
+
+  it('`closed` bekor qilingandan keyin -> QAYTISH (markReturnedByElchi)', async () => {
+    const { svc } = buildSvc({
+      shipment: {
+        id: 's-1',
+        order_id: 'o-1',
+        elchi_shipment_id: '9001',
+        elchi_status: 'cancelled',
+      },
+    });
+    const body = payload({ status: 'closed' });
+
+    await svc.process({ rawBody: body, signatureHeader: sign(body) });
+
+    expect(svc.orderService.markReturnedByElchi).toHaveBeenCalledWith(
+      'o-1',
+      'c-elchi',
+    );
   });
 
   it('posilka topilmadi -> skipped (xato emas)', async () => {
