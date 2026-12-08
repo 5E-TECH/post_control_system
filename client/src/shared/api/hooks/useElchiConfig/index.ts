@@ -6,6 +6,7 @@ const ELCHI_READINESS_KEY = "elchi-readiness";
 const ELCHI_DISTRICTS_KEY = "elchi-districts";
 const ELCHI_REMOTE_DISTRICTS_KEY = "elchi-remote-districts";
 const ELCHI_REGIONS_KEY = "elchi-regions";
+const ELCHI_SOATO_CHECK_KEY = "elchi-soato-check";
 
 /**
  * Elchi sozlamalarining XAVFSIZ ko'rinishi.
@@ -96,6 +97,74 @@ export interface ElchiRegionGateResult {
   fully_open: boolean;
 }
 
+/**
+ * SOATO TEKSHIRUVI — Rizo va Elchi viloyat/tuman kodlari bir xilmi.
+ * Server `GET elchi/soato-check` javobi (faqat o'qish).
+ *
+ * `problems` — bloklovchi muammolar soni; `name_differs` va `elchi_only`
+ * faqat ma'lumot uchun, ularga hisoblanmaydi.
+ */
+export interface ElchiSoatoReport {
+  ok: boolean;
+  problems: number;
+  totals: {
+    rizo_regions: number;
+    elchi_regions: number;
+    rizo_districts: number;
+    elchi_districts: number;
+    matched_districts: number;
+  };
+  regions: {
+    missing_code: Array<{ id: string; name: string }>;
+    not_in_elchi: Array<{ id: string; name: string; sato_code: string }>;
+    name_differs: Array<{ sato_code: string; rizo_name: string; elchi_name: string }>;
+    elchi_only: Array<{ elchi_id: string; name: string; sato_code: string }>;
+  };
+  districts: {
+    missing_code: Array<{ id: string; name: string; region_name: string }>;
+    not_in_elchi: Array<{ id: string; name: string; region_name: string; sato_code: string }>;
+    wrong_prefix: Array<{
+      id: string;
+      name: string;
+      region_name: string;
+      sato_code: string;
+      region_sato: string;
+    }>;
+    region_mismatch: Array<{
+      id: string;
+      name: string;
+      sato_code: string;
+      rizo_region: string;
+      elchi_region: string;
+    }>;
+    elchi_duplicates: Array<{
+      sato_code: string;
+      candidates: Array<{ elchi_id: string; name: string }>;
+    }>;
+    rizo_duplicates: Array<{ sato_code: string; names: string[] }>;
+    name_differs: Array<{ id: string; sato_code: string; rizo_name: string; elchi_name: string }>;
+    elchi_only: Array<{ elchi_id: string; name: string; sato_code: string; elchi_region: string }>;
+  };
+  mapping: {
+    code_mismatch: Array<{
+      district_id: string;
+      name: string;
+      rizo_sato: string | null;
+      elchi_district_id: string;
+      elchi_name: string;
+      elchi_sato: string | null;
+      is_enabled: boolean;
+      manual: boolean;
+    }>;
+    remote_missing: Array<{
+      district_id: string;
+      name: string;
+      elchi_district_id: string;
+      is_enabled: boolean;
+    }>;
+  };
+}
+
 /** Javob qobig'ini himoyalangan ochish (`{data}` bo'lishi ham, bo'lmasligi ham mumkin). */
 const unwrap = <T>(raw: unknown): T =>
   ((raw as { data?: T })?.data ?? raw) as T;
@@ -178,6 +247,7 @@ export const useElchiConfig = () => {
     mutationFn: () => api.post("elchi/districts/sync").then((res) => res.data),
     onSuccess: () => {
       client.invalidateQueries({ queryKey: [ELCHI_DISTRICTS_KEY] });
+      client.invalidateQueries({ queryKey: [ELCHI_REGIONS_KEY] });
       invalidateAll();
     },
   });
@@ -281,6 +351,21 @@ export const useElchiConfig = () => {
     onSuccess: invalidateAll,
   });
 
+  /**
+   * SOATO TEKSHIRUVI. Elchi API'siga ikki tashqi so'rov (viloyat + tuman
+   * ro'yxati) — shu bois `enabled: false`: faqat operator "Tekshirish"ni
+   * bosganda ishlaydi.
+   */
+  const soatoCheck = useQuery({
+    queryKey: [ELCHI_SOATO_CHECK_KEY],
+    queryFn: () =>
+      api
+        .get("elchi/soato-check")
+        .then((res) => unwrap<ElchiSoatoReport>(res.data)),
+    enabled: false,
+    retry: false,
+  });
+
   const reconcileAll = useMutation({
     mutationFn: () => api.post("elchi/reconcile").then((res) => res.data),
   });
@@ -299,6 +384,7 @@ export const useElchiConfig = () => {
     setDistrictMapping,
     provisionMarket,
     remoteDistricts,
+    soatoCheck,
     reconcileAll,
   };
 };

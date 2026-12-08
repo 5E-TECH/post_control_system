@@ -33,6 +33,7 @@ import {
   type UpdateElchiConfigDto,
 } from "../../../../shared/api/hooks/useElchiConfig";
 import { useCourier } from "../../../../shared/api/hooks/useCourier";
+import { ElchiSoatoCheckCard } from "./ElchiSoatoCheckCard";
 
 interface CourierOption {
   id: string;
@@ -203,6 +204,7 @@ export const ElchiSettingsTab = () => {
     try {
       const res = (await syncDistricts.mutateAsync()) as {
         matched?: number;
+        invalidated?: number;
         unmatched?: unknown[];
       };
       const unmatched = Array.isArray(res?.unmatched)
@@ -211,6 +213,18 @@ export const ElchiSettingsTab = () => {
       message.success(
         `Moslashtirildi: ${res?.matched ?? 0} ta. Moslanmagan: ${unmatched} ta.`,
       );
+      /**
+       * Eskirgan avtomatik moslama bekor qilingan bo'lsa — JIM o'tmaydi:
+       * bu tumanlarga endi jo'natib bo'lmaydi, operator sababini ko'rishi
+       * kerak (SOATO tekshiruvi kartasida).
+       */
+      if (res?.invalidated) {
+        message.warning(
+          `${res.invalidated} ta tuman moslamasi bekor qilindi — kodi Elchi ` +
+            `bilan mos kelmay qoldi. "SOATO tekshiruvi"ni oching.`,
+          8,
+        );
+      }
     } catch (err) {
       const e = err as { response?: { data?: { message?: string } } };
       message.error(e.response?.data?.message ?? "Moslashda xatolik");
@@ -628,6 +642,9 @@ export const ElchiSettingsTab = () => {
           />
         </div>
       </Card>
+
+      {/* ═══════ SOATO TEKSHIRUVI ═══════ */}
+      <ElchiSoatoCheckCard />
 
       {/* ═══════ DARVOZA ═══════ */}
       <Card
