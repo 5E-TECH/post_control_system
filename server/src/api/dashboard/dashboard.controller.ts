@@ -1,6 +1,7 @@
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { DashboardService } from './dashboard.service';
+import { DashboardHotService } from './dashboard-hot.service';
 import { AcceptRoles } from 'src/common/decorator/roles.decorator';
 import { Roles } from 'src/common/enums';
 import { JwtGuard } from 'src/common/guards/jwt-auth.guard';
@@ -12,7 +13,21 @@ import { JwtPayload } from 'src/common/utils/types/user.type';
 @ApiBearerAuth()
 @Controller('dashboard')
 export class DashboardController {
-  constructor(private readonly dashboardService: DashboardService) {}
+  constructor(
+    private readonly dashboardService: DashboardService,
+    private readonly hotService: DashboardHotService,
+  ) {}
+
+  /**
+   * «Hot balans» — rolga qarab hozirgi pul va buyurtma holati. Davr
+   * filtriga bo'ysunmaydi: doim «hozir» va «bugun» (Toshkent vaqti).
+   */
+  @Get('hot')
+  @UseGuards(JwtGuard, RolesGuard)
+  @AcceptRoles(Roles.ADMIN, Roles.SUPERADMIN, Roles.MARKET, Roles.COURIER)
+  getHot(@CurrentUser() user: JwtPayload) {
+    return this.hotService.getHot(user);
+  }
 
   @Get('overview')
   @ApiQuery({
