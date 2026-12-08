@@ -51,6 +51,10 @@ import ScanFeedback, {
 import { summarizeProducts } from "../../../../../shared/lib/orderProducts";
 import PinInput from "../../../../../shared/components/pin-input";
 import { normalizeQrToken } from "../../../../../shared/helpers/normalizeQrToken";
+import {
+  playScanError,
+  playScanSuccess,
+} from "../../../../../shared/helpers/scanSound";
 import { BASE_URL } from "../../../../../shared/const";
 import {
   formatMmSs,
@@ -337,6 +341,8 @@ function HandoverSession() {
             setAuth(res);
             setPin("");
             setHandedInSession(0);
+            // Ovoz — xodim ekranga qaramasdan ham ruxsat ochilganini bilsin.
+            playScanSuccess();
             flashMarket("info", t("toastConsentOpened"));
             handleSuccess(t("toastConsentOpened"), t("toastScanParcels"));
           },
@@ -349,6 +355,7 @@ function HandoverSession() {
              * chegarasini bekorga yeyardi.
              */
             setPin("");
+            playScanError();
             flashMarket("error", t("toastConsentFailedScan"));
             handleApiError(err, t("toastConsentFailedScan"));
           },
@@ -386,6 +393,7 @@ function HandoverSession() {
     enabled: !auth && !scan.isPending,
     onMarketToken: (token) => authorize({ qr_token: token }),
     onForeignToken: () => {
+      playScanError();
       flashMarket("error", t("toastNotMarketQrTitle"));
       handleWarning(t("toastNotMarketQrTitle"), t("toastNotMarketQrBody"));
     },
@@ -461,6 +469,9 @@ function HandoverSession() {
           onError: (err) => {
             // ⚠️ Qator RO'YXATDA QOLADI: topshirilmagan posilka ekrandan
             // yo'qolsa xodim uni o'tkazib yuborardi.
+            // ⚠️ Skaner posilkani ro'yxatdan topgani uchun beep allaqachon
+            // chalingan — server rad etganini XATO ovozi aytsin.
+            playScanError();
             flashMarket("error", t("toastHandoverFailed"));
             handleApiError(err, t("toastHandoverFailed"));
           },
