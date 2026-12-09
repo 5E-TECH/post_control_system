@@ -377,6 +377,7 @@ const MailDetail = () => {
    */
   const gateInvalidCustomers = gatePreview?.invalid_customers ?? [];
   const gateInvalidLabels = gatePreview?.invalid_labels ?? [];
+  const gatePreviousShipments = gatePreview?.previous_shipments ?? [];
   const gateBlocked = elchiGateBlockedCount(gatePreview);
 
   /**
@@ -1451,6 +1452,26 @@ const MailDetail = () => {
                           </p>
                           <ul className="mt-1 space-y-1 max-h-28 overflow-y-auto">
                             {gateInvalidLabels.map((item) => (
+                              <li
+                                key={item.order_id}
+                                className="text-xs text-gray-700 dark:text-gray-200 flex items-center gap-1"
+                              >
+                                <XCircle className="w-3 h-3 text-red-500 flex-shrink-0" />
+                                <span className="font-medium">{item.label}</span>
+                                <span className="text-gray-400">·</span>
+                                <span>{item.reason}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </>
+                      )}
+                      {gatePreviousShipments.length > 0 && (
+                        <>
+                          <p className="mt-2 text-xs font-semibold text-red-600 dark:text-red-400">
+                            Elchi'da avvalgi posilkasi bor (qayta yaratilmaydi):
+                          </p>
+                          <ul className="mt-1 space-y-1 max-h-28 overflow-y-auto">
+                            {gatePreviousShipments.map((item) => (
                               <li
                                 key={item.order_id}
                                 className="text-xs text-gray-700 dark:text-gray-200 flex items-center gap-1"

@@ -372,6 +372,8 @@ const MailDetail = () => {
   const gateInvalidCustomers = gatePreview?.invalid_customers ?? [];
   /** Yorliq QR'i Elchi formatiga mos emas (SF9). */
   const gateInvalidLabels = gatePreview?.invalid_labels ?? [];
+  /** Elchi'da avvalgi posilkasi bor (bekor/qabul qilingan) — qayta yaratilmaydi. */
+  const gatePreviousShipments = gatePreview?.previous_shipments ?? [];
   /**
    * Darvozadan o'tmaydigan buyurtmalar — tuman, mijoz ma'lumoti yoki yorliq
    * (qop-3, SF9). Noyob buyurtmalar sanaladi.
@@ -1480,6 +1482,26 @@ const MailDetail = () => {
                           </p>
                           <ul className="flex max-h-28 flex-col gap-1 overflow-y-auto">
                             {gateInvalidLabels.map((item) => (
+                              <li
+                                key={item.order_id}
+                                className="flex items-center gap-1.5 text-xs text-bp-text"
+                              >
+                                <XCircle className="size-3 shrink-0 text-bp-bad" />
+                                <span className="font-semibold">{item.label}</span>
+                                <span className="text-bp-faint">·</span>
+                                <span>{item.reason}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </>
+                      )}
+                      {gatePreviousShipments.length > 0 && (
+                        <>
+                          <p className="m-0 mt-0.5 text-xs font-semibold">
+                            Elchi'da avvalgi posilkasi bor (qayta yaratilmaydi):
+                          </p>
+                          <ul className="flex max-h-28 flex-col gap-1 overflow-y-auto">
+                            {gatePreviousShipments.map((item) => (
                               <li
                                 key={item.order_id}
                                 className="flex items-center gap-1.5 text-xs text-bp-text"

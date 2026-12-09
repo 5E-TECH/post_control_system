@@ -35,6 +35,11 @@ export interface ElchiGatePreview {
   invalid_customers?: ElchiGateInvalidItem[];
   /** Yorliq QR'i Elchi `label_token` formatiga mos emas. Eski serverda yo'q. */
   invalid_labels?: ElchiGateInvalidItem[];
+  /**
+   * Elchi'da avvalgi posilkasi `new` dan boshqa holatda (masalan bekor
+   * qilingan) — Elchi uni qayta yaratmaydi. Eski serverda yo'q.
+   */
+  previous_shipments?: ElchiGateInvalidItem[];
 }
 
 /**
@@ -52,6 +57,7 @@ export const elchiGateBlockedCount = (
     ...(preview.blocked ?? []),
     ...(preview.invalid_customers ?? []),
     ...(preview.invalid_labels ?? []),
+    ...(preview.previous_shipments ?? []),
   ]) {
     ids.add(item.order_id);
   }

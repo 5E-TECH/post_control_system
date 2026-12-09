@@ -45,6 +45,17 @@ describe("elchiGateBlockedCount", () => {
     ).toBe(1);
   });
 
+  it("Elchi'da avvalgi posilkasi bor buyurtma ham to'sadi", () => {
+    expect(
+      elchiGateBlockedCount({
+        total: 2,
+        allowed: 1,
+        blocked: [],
+        previous_shipments: [{ ...item("4"), reason: "cancelled" }],
+      }),
+    ).toBe(1);
+  });
+
   it("eski server (yangi maydonlar yo'q) va bo'sh javob", () => {
     expect(elchiGateBlockedCount({ total: 1, allowed: 1, blocked: [] })).toBe(
       0,

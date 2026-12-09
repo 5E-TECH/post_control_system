@@ -22,9 +22,29 @@ import { elchiCustomerProblem } from './utils/elchi-phone';
 import { elchiLabelTokenProblem } from './utils/elchi-label-token';
 import { BRAND_NAME } from 'src/config/brand';
 import { orderLabelQrValue } from 'src/common/utils/order-label-qr.util';
+import { normalizeElchiStatus } from './utils/elchi-status.mapper';
 
 /** Bu provayderning slug'i — `order.control_owner` va `users.external_provider`da. */
 export const ELCHI_PROVIDER = 'elchi';
+
+/**
+ * Elchi avvalgi posilkani qaytardi (idempotent) va u `new` emas — Elchi
+ * yangi posilka ochmaydi. Qayta urinish o'sha javobni beradi.
+ */
+class ElchiStaleShipmentError extends BadRequestException {}
+
+/** Operator uchun sabab: Elchi'da avvalgi posilka bor va u `new` emas. */
+function previousShipmentReason(
+  elchiShipmentId: string,
+  status: string,
+): string {
+  return (
+    `Elchi'da bu buyurtmaning avvalgi posilkasi bor (№${elchiShipmentId}, ` +
+    `holat «${status}») — Elchi uni qayta yaratmaydi va posilka ` +
+    `yetkazilmay qoladi. Buyurtmani boshqa kuryer bilan yuboring yoki ` +
+    `Elchi bilan gaplashing`
+  );
+}
 
 /**
  * Yakunlangan buyurtma Elchi'ga JO'NATILMAYDI — aks holda darhol nomuvofiqlik
@@ -411,6 +431,7 @@ export class ElchiShipmentService {
     const invalid = [
       ...this.findCustomerProblems(orders),
       ...this.findLabelProblems(orders),
+      ...(await this.findPreviousShipmentProblems(orders)),
     ];
     if (invalid.length) {
       throw new BadRequestException(
@@ -423,6 +444,47 @@ export class ElchiShipmentService {
     }
 
     return config;
+  }
+
+  /**
+   * ELCHI'DA AVVALGI POSILKASI BOR BUYURTMALAR (koordinator, #1148).
+   *
+   * ⚠️ NIMA BUZILADI. `external_order_id = order.id` va Elchi shu kalit
+   * bo'yicha idempotent: Elchi'da avval BEKOR qilingan (yoki sotilgan,
+   * qabul qilingan) buyurtma Rizo'da qayta ochilib yangi pochtada
+   * jo'natilsa, Elchi yangi posilka ochmaydi — eskisini qaytaradi. Rizo
+   * uni «yetdi» deb boshqaruvni Elchi'ga berar, solishtiruv esa eski
+   * `cancelled` ni qo'llab buyurtmani yana bekor qilardi — posilka hech
+   * qachon yetkazilmasdi.
+   *
+   * `new` — posilka Elchi'ga hali topshirilmagan, qayta jo'natish uni
+   * yangilaydi (Elchi #899: yangi qop qo'llanadi). Holat noma'lum (NULL)
+   * bo'lsa darvoza to'smaydi — jo'natish javobi baribir tekshiriladi.
+   */
+  private async findPreviousShipmentProblems(
+    orders: Array<{ id: string; order_number?: number | null }>,
+  ): Promise<Array<{ order_id: string; label: string; reason: string }>> {
+    const ids = orders.map((order) => order.id).filter(Boolean);
+    if (!ids.length) return [];
+    const rows = await this.shipmentRepo.find({
+      where: { order_id: In(ids) },
+      select: ['order_id', 'elchi_shipment_id', 'elchi_status'],
+    });
+    const byOrder = new Map(rows.map((row) => [row.order_id, row]));
+
+    const problems: Array<{ order_id: string; label: string; reason: string }> =
+      [];
+    for (const order of orders) {
+      const row = byOrder.get(order.id);
+      const status = normalizeElchiStatus(String(row?.elchi_status ?? ''));
+      if (!row?.elchi_shipment_id || !status || status === 'new') continue;
+      problems.push({
+        order_id: order.id,
+        label: order.order_number ? `#${order.order_number}` : order.id,
+        reason: previousShipmentReason(row.elchi_shipment_id, status),
+      });
+    }
+    return problems;
   }
 
   /**
@@ -616,6 +678,15 @@ export class ElchiShipmentService {
     }>;
     /** Yorliq QR'i Elchi `label_token` formatiga mos emas (SF9). */
     invalid_labels: Array<{ order_id: string; label: string; reason: string }>;
+    /**
+     * Elchi'da avvalgi posilkasi `new` dan boshqa holatda — Elchi uni qayta
+     * yaratmaydi (`findPreviousShipmentProblems`).
+     */
+    previous_shipments: Array<{
+      order_id: string;
+      label: string;
+      reason: string;
+    }>;
   }> {
     const ids = Array.from(new Set((orderIds ?? []).filter(Boolean)));
     if (!ids.length) {
@@ -625,6 +696,7 @@ export class ElchiShipmentService {
         blocked: [],
         invalid_customers: [],
         invalid_labels: [],
+        previous_shipments: [],
       };
     }
 
@@ -637,10 +709,12 @@ export class ElchiShipmentService {
     const blocked = await this.findBlockedByGate(orders);
     const invalidCustomers = this.findCustomerProblems(orders);
     const invalidLabels = this.findLabelProblems(orders);
+    const previousShipments = await this.findPreviousShipmentProblems(orders);
     const rejected = new Set([
       ...blocked.map((item) => item.order_id),
       ...invalidCustomers.map((item) => item.order_id),
       ...invalidLabels.map((item) => item.order_id),
+      ...previousShipments.map((item) => item.order_id),
     ]);
     return {
       total: orders.length,
@@ -648,6 +722,7 @@ export class ElchiShipmentService {
       blocked,
       invalid_customers: invalidCustomers,
       invalid_labels: invalidLabels,
+      previous_shipments: previousShipments,
     };
   }
 
@@ -858,6 +933,29 @@ export class ElchiShipmentService {
       shipment = this.shipmentRepo.create({ order_id: orderId });
     }
 
+    /**
+     * Qo'lda qayta jo'natish: qatorda boshqa pochtaning Elchi posilkasi
+     * turibdi va u `new` emas — Elchi uni idempotent qaytaradi, yangi
+     * posilka ochmaydi (`findPreviousShipmentProblems`). So'rov
+     * yuborilmaydi, qator o'zgarmaydi.
+     */
+    const priorStatus = normalizeElchiStatus(
+      String(shipment.elchi_status ?? ''),
+    );
+    if (
+      shipment.elchi_shipment_id &&
+      shipment.post_id !== (order.post_id ?? null) &&
+      priorStatus &&
+      priorStatus !== 'new'
+    ) {
+      throw new BadRequestException(
+        `Elchi posilka yaratolmaydi — ${previousShipmentReason(
+          shipment.elchi_shipment_id,
+          priorStatus,
+        )}`,
+      );
+    }
+
     // Qayta jo'natish — eski Elchi ma'lumotini tozalaymiz, aks holda jo'natish
     // muvaffaqiyatsiz bo'lsa eskirgan `elchi_shipment_id` qolib, solishtiruvchi
     // uni noto'g'ri ishlatishi mumkin.
@@ -1053,6 +1151,50 @@ export class ElchiShipmentService {
         );
       }
 
+      const knownBatch = shipment.elchi_batch_ref ?? null;
+      const idempotent = response?.idempotent === true;
+      const remoteStatus = normalizeElchiStatus(
+        String(response?.order_status ?? ''),
+      );
+      const batchUpdated = response?.batch_updated === true;
+      const batchMismatch = response?.batch_mismatch === true;
+      /** Elchi #899 — qop haqida o'zi xabar beradi. */
+      const elchiReportsBatch =
+        response?.batch_updated !== undefined ||
+        response?.batch_mismatch !== undefined;
+      const remoteBatch = String(response?.batch_ref ?? '').trim() || null;
+      /** Elchi posilkasi HOZIR qaysi qopda (ma'lum bo'lsa). */
+      const elchiBatchNow = batchUpdated
+        ? (batchRef ?? null)
+        : (remoteBatch ?? knownBatch);
+
+      /**
+       * ESKI POSILKA QAYTDI (koordinator, #1148). Idempotent javob, posilka
+       * `new` emas va bizning qopimizda emas — bu avvalgi jo'natishning
+       * posilkasi (masalan Elchi'da bekor qilingan). Boshqaruv Elchi'ga
+       * BERILMAYDI: aks holda solishtiruv eski holatni qo'llab buyurtmani
+       * yana bekor qilardi va posilka yetkazilmasdi. Qator «xato» bo'lib
+       * qoladi, nomuvofiqlik belgilanadi, auto-retry to'xtaydi (javob
+       * baribir shu bo'ladi).
+       *
+       * Ayni qopda bo'lsa — javobi yo'qolgan avvalgi urinish, odatdagidek.
+       */
+      if (
+        idempotent &&
+        remoteStatus &&
+        remoteStatus !== 'new' &&
+        !(batchRef && elchiBatchNow === batchRef)
+      ) {
+        const reason = previousShipmentReason(remoteId, remoteStatus);
+        this.appendMismatch(shipment, `Qayta jo'natilmadi: ${reason}`);
+        this.logger.error(
+          `ELCHI STALE SHIPMENT order=${order.id}: ${remoteId} ${remoteStatus}`,
+        );
+        throw new ElchiStaleShipmentError(
+          `Elchi posilka yaratmadi — ${reason}`,
+        );
+      }
+
       shipment.elchi_shipment_id = remoteId;
       shipment.qr_code_token = response?.qr_code_token ?? null;
 
@@ -1074,19 +1216,37 @@ export class ElchiShipmentService {
       }
 
       /**
-       * QOP MOSLIGI (koordinator review SF12). Elchi `external_order_id`
-       * bo'yicha idempotent: buyurtma boshqa pochtada qayta jo'natilsa,
-       * Elchi mavjud posilkani ESKI qopi bilan qaytaradi — yangi qop
-       * yorlig'ini skanerlagan operator uni ko'rmaydi. Elchi qopni
-       * yangilash API'sini bermaydi, shu bois kamida nomuvofiqlik.
+       * QOP MOSLIGI (koordinator review SF12, Elchi #899). Elchi
+       * `external_order_id` bo'yicha idempotent: buyurtma boshqa pochtada
+       * qayta jo'natilsa, Elchi mavjud posilkani qaytaradi.
        *
-       * `elchi_batch_ref` — Elchi posilkani yaratganda olgan qop. Noma'lum
-       * bo'lsa (eski qator) idempotent javob ayni qop deb olinadi: bu odatda
-       * javobi yo'qolgan avvalgi urinish.
+       *  - Elchi #899 `batch_updated` — posilka `new` edi, yangi qop
+       *    qo'llandi: muvaffaqiyat.
+       *  - Elchi #899 `batch_mismatch` — posilka allaqachon qabul qilingan
+       *    (yoki Elchi timeout), qop o'zgarmadi: nomuvofiqlik, sababda
+       *    Elchi'dagi joriy qop.
+       *  - Eski Elchi (maydonlar yo'q) — o'zimiz solishtiramiz:
+       *    `elchi_batch_ref` (Elchi posilkani yaratganda olgan qop) yangi
+       *    qopdan farq qilsa nomuvofiqlik. Noma'lum bo'lsa idempotent javob
+       *    ayni qop deb olinadi (javobi yo'qolgan avvalgi urinish).
        */
-      const knownBatch = shipment.elchi_batch_ref ?? null;
-      if (
-        response?.idempotent === true &&
+      if (batchMismatch) {
+        const reason =
+          `Qop mos emas: Elchi posilkani allaqachon qabul qilgan, qop ` +
+          `o'zgarmadi (Elchi'da batch_ref «${remoteBatch ?? '-'}», ` +
+          `batch_label_token «${
+            String(response?.batch_label_token ?? '').trim() || '-'
+          }») — yangi qop yorlig'ida u yo'q, Elchi operatori uni o'z ` +
+          `yorlig'i bo'yicha alohida qabul qilsin`;
+        this.appendMismatch(shipment, reason);
+        this.logger.error(`ELCHI BATCH MISMATCH order=${order.id}: ${reason}`);
+        shipment.elchi_batch_ref = remoteBatch ?? knownBatch;
+      } else if (elchiReportsBatch) {
+        shipment.elchi_batch_ref = batchUpdated
+          ? (batchRef ?? null)
+          : (remoteBatch ?? batchRef ?? null);
+      } else if (
+        idempotent &&
         batchRef &&
         knownBatch &&
         knownBatch !== batchRef
@@ -1097,7 +1257,7 @@ export class ElchiShipmentService {
           `Elchi operatori uni o'z yorlig'i bo'yicha alohida qabul qilsin`;
         this.appendMismatch(shipment, reason);
         this.logger.error(`ELCHI BATCH MISMATCH order=${order.id}: ${reason}`);
-      } else if (response?.idempotent !== true || !knownBatch) {
+      } else if (!idempotent || !knownBatch) {
         shipment.elchi_batch_ref = batchRef ?? null;
       }
       shipment.elchi_status = response?.order_status ?? null;
@@ -1142,6 +1302,14 @@ export class ElchiShipmentService {
       // tugab, posilka Elchi'da hech qachon yaratilmasdi.
       if (!intakeNotice) {
         shipment.send_attempts = (shipment.send_attempts ?? 0) + 1;
+      }
+      // Eski posilka qaytdi — qayta urinish o'sha javobni beradi:
+      // auto-retry to'xtatiladi, operator qaror qiladi.
+      if (error instanceof ElchiStaleShipmentError) {
+        shipment.send_attempts = Math.max(
+          shipment.send_attempts ?? 0,
+          ELCHI_AUTO_RETRY_MAX_ATTEMPTS,
+        );
       }
       await this.shipmentRepo.save(shipment);
       this.logger.warn(`Elchi'ga jo'natish xatosi (order=${orderId}): ${msg}`);

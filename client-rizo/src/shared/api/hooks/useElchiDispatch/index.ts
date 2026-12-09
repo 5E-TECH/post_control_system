@@ -38,6 +38,11 @@ export interface ElchiGatePreview {
    * posilkani umuman yaratmaydi. Eski serverda yo'q.
    */
   invalid_labels?: ElchiGateInvalidCustomer[];
+  /**
+   * Elchi'da avvalgi posilkasi `new` dan boshqa holatda (masalan bekor
+   * qilingan) — Elchi uni qayta yaratmaydi. Eski serverda yo'q.
+   */
+  previous_shipments?: ElchiGateInvalidCustomer[];
 }
 
 /**
@@ -55,6 +60,7 @@ export const elchiGateBlockedCount = (
     ...(preview.blocked ?? []),
     ...(preview.invalid_customers ?? []),
     ...(preview.invalid_labels ?? []),
+    ...(preview.previous_shipments ?? []),
   ]) {
     ids.add(item.order_id);
   }
