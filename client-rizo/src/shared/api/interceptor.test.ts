@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import axios from "axios";
 import { api, LOGIN_URL } from ".";
+import { PASSWORD_CHANGE_EVENT, PASSWORD_CHANGE_REQUIRED } from "./password-change";
 
 /**
  * 2026-12-03 audit:
@@ -50,6 +51,40 @@ describe("api interceptor", () => {
     });
     expect(refresh).not.toHaveBeenCalled();
     expect(href).toBe("");
+  });
+
+  it("403 PASSWORD_CHANGE_REQUIRED — chiqarib yubormaydi, «yangi parol» hodisasini yuboradi", async () => {
+    const refresh = vi.spyOn(axios, "post");
+    const heard = vi.fn();
+    window.addEventListener(PASSWORD_CHANGE_EVENT, heard);
+    api.defaults.adapter = () =>
+      Promise.reject({
+        config: { url: "order", headers: {} },
+        response: {
+          status: 403,
+          data: { statusCode: 403, code: PASSWORD_CHANGE_REQUIRED, message: "x" },
+        },
+        isAxiosError: true,
+      });
+    await expect(api.get("order")).rejects.toMatchObject({ response: { status: 403 } });
+    window.removeEventListener(PASSWORD_CHANGE_EVENT, heard);
+    expect(heard).toHaveBeenCalledTimes(1);
+    expect(refresh).not.toHaveBeenCalled();
+    expect(href).toBe("");
+  });
+
+  it("boshqa 403 (rol) hodisa yubormaydi", async () => {
+    const heard = vi.fn();
+    window.addEventListener(PASSWORD_CHANGE_EVENT, heard);
+    api.defaults.adapter = () =>
+      Promise.reject({
+        config: { url: "order", headers: {} },
+        response: { status: 403, data: { message: "Forbidden user" } },
+        isAxiosError: true,
+      });
+    await expect(api.get("order")).rejects.toBeTruthy();
+    window.removeEventListener(PASSWORD_CHANGE_EVENT, heard);
+    expect(heard).not.toHaveBeenCalled();
   });
 
   it("refresh muvaffaqiyatsiz bo'lsa ilova ichidagi kirish sahifasiga yuboradi", async () => {

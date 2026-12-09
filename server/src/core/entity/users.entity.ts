@@ -71,6 +71,15 @@ export class UserEntity extends BaseEntity {
   @Column({ type: 'varchar', nullable: true, select: false })
   password: string;
 
+  /**
+   * Parolni boshqa odam qo'ygan — egasi keyingi parol bilan kirishda uni
+   * almashtirishi SHART (`FEATURE_FORCE_PASSWORD_CHANGE`,
+   * `common/utils/password-change.util.ts`). Flag o'chiq serverda doim
+   * `false` qoladi.
+   */
+  @Column({ type: 'boolean', default: false })
+  must_change_password: boolean;
+
   @Column({ type: 'uuid', nullable: true })
   region_id: string;
 

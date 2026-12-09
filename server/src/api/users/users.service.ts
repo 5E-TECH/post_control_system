@@ -101,6 +101,11 @@ import { Cron } from '@nestjs/schedule';
 import { Logger, OnModuleInit } from '@nestjs/common';
 import { ActivityLogService } from '../activity-log/activity-log.service';
 import { roleUz } from 'src/common/utils/status-label.util';
+import {
+  isPasswordChangePending,
+  mustChangePasswordFields,
+} from 'src/common/utils/password-change.util';
+import { invalidateUserState } from 'src/common/guards/jwt-auth.guard';
 
 @Injectable()
 export class UserService implements OnModuleInit {
@@ -195,6 +200,7 @@ export class UserService implements OnModuleInit {
         phone_number,
         password: hashedPassword,
         role: Roles.ADMIN,
+        ...mustChangePasswordFields(actor?.id),
       });
       await queryRunner.manager.save(admin);
       const adminSalary = queryRunner.manager.create(UserSalaryEntity, {
@@ -251,6 +257,7 @@ export class UserService implements OnModuleInit {
         phone_number,
         password: hashedPassword,
         role: Roles.INVESTOR,
+        ...mustChangePasswordFields(actor?.id),
       });
       await queryRunner.manager.save(investor);
       await queryRunner.commitTransaction();
@@ -317,8 +324,10 @@ export class UserService implements OnModuleInit {
       if (status !== undefined) user.status = status;
       if (password) {
         user.password = await this.bcrypt.encrypt(password);
+        Object.assign(user, mustChangePasswordFields(currentUser?.id, id));
       }
       await this.userRepo.save(user);
+      if (password) invalidateUserState(id);
 
       this.activityLog.log({
         entity_type: 'user',
@@ -371,6 +380,7 @@ export class UserService implements OnModuleInit {
         phone_number,
         password: hashedPassword,
         role: Roles.REGISTRATOR,
+        ...mustChangePasswordFields(actor?.id),
       });
       await queryRunner.manager.save(user);
 
@@ -481,6 +491,7 @@ export class UserService implements OnModuleInit {
         role: Roles.COURIER,
         is_super_courier: !!is_super_courier,
         serves_all_regions: !!serves_all_regions,
+        ...mustChangePasswordFields(actor?.id),
       } as DeepPartial<UserEntity>);
       await queryRunner.manager.save(courier);
 
@@ -553,6 +564,7 @@ export class UserService implements OnModuleInit {
         default_tariff,
         password: hashedPassword,
         market_tg_token: telegram_token,
+        ...mustChangePasswordFields(actor?.id),
       });
       await queryRunner.manager.save(newMarket);
       const cashbox = queryRunner.manager.create(CashEntity, {
@@ -1427,6 +1439,12 @@ export class UserService implements OnModuleInit {
        */
       if (myProfile) {
         delete (myProfile as Partial<UserEntity>).password;
+        // Klient uchun: SHU sessiya parol almashtirishgacha cheklanganmi
+        // (flag o'chiq yoki Telegram sessiyasida — doim `false`).
+        myProfile.must_change_password = isPasswordChangePending(
+          myProfile.must_change_password,
+          user,
+        );
         if (myProfile.market) {
           const m = myProfile.market as Partial<UserEntity>;
           delete m.password;
@@ -1582,9 +1600,13 @@ export class UserService implements OnModuleInit {
 
       Object.assign(user, {
         ...fieldsToUpdate,
-        ...(hashedPassword && { password: hashedPassword }),
+        ...(hashedPassword && {
+          password: hashedPassword,
+          ...mustChangePasswordFields(currentUser?.id, id),
+        }),
       });
       await this.userRepo.save(user);
+      if (hashedPassword) invalidateUserState(id);
 
       // Salary yangilash (faqat superadmin)
       if (
@@ -1707,9 +1729,13 @@ export class UserService implements OnModuleInit {
 
       Object.assign(registrator, {
         ...fieldsToUpdate,
-        ...(hashedPassword && { password: hashedPassword }),
+        ...(hashedPassword && {
+          password: hashedPassword,
+          ...mustChangePasswordFields(currentUser?.id, id),
+        }),
       });
       await this.userRepo.save(registrator);
+      if (hashedPassword) invalidateUserState(id);
 
       // Salary yangilash
       if (
@@ -1831,9 +1857,13 @@ export class UserService implements OnModuleInit {
 
       Object.assign(courier, {
         ...otherFields,
-        ...(hashedPassword && { password: hashedPassword }),
+        ...(hashedPassword && {
+          password: hashedPassword,
+          ...mustChangePasswordFields(actor?.id, id),
+        }),
       });
       await this.userRepo.save(courier);
+      if (hashedPassword) invalidateUserState(id);
 
       // `regions` berilgan bo'lsa — super kuryer viloyatlarini to'liq almashtiramiz
       if (regions) {
@@ -1902,10 +1932,14 @@ export class UserService implements OnModuleInit {
 
       Object.assign(market, {
         ...otherFields,
-        ...(hashedPassword && { password: hashedPassword }),
+        ...(hashedPassword && {
+          password: hashedPassword,
+          ...mustChangePasswordFields(actor?.id, id),
+        }),
       });
 
       const updatedMarket = await this.userRepo.save(market);
+      if (hashedPassword) invalidateUserState(id);
 
       this.logUserMutation({
         user: updatedMarket,
@@ -2137,6 +2171,24 @@ export class UserService implements OnModuleInit {
       const changingPhone =
         !!otherFields.phone_number &&
         otherFields.phone_number !== myProfile.phone_number;
+      /**
+       * ⚠️ PAROL ALMASHTIRISH KUTILMOQDA (`FEATURE_FORCE_PASSWORD_CHANGE`).
+       * Guard bu sessiyaga faqat shu endpointni ochadi — demak bu yerda
+       * faqat YANGI PAROL qo'yish mumkin: parolsiz so'rov (telefon/ism
+       * almashtirish) va admin bergan parolni qayta qo'yish rad etiladi.
+       */
+      const pendingChange = isPasswordChangePending(
+        myProfile.must_change_password,
+        user,
+      );
+      if (pendingChange && !password) {
+        throw new BadRequestException("Avval yangi parol o'rnating");
+      }
+      if (pendingChange && password === current_password) {
+        throw new BadRequestException(
+          'Yangi parol joriy paroldan farq qilishi kerak',
+        );
+      }
       if (password || changingPhone) {
         if (!current_password) {
           throw new BadRequestException(
@@ -2180,9 +2232,15 @@ export class UserService implements OnModuleInit {
       }
       Object.assign(myProfile, {
         ...otherFields,
-        ...(password && { password: hashedPassword }),
+        // Parolni egasi o'zi qo'ydi — majburiy almashtirish talabi yopiladi.
+        ...(password && {
+          password: hashedPassword,
+          must_change_password: false,
+        }),
       });
       await this.userRepo.save(myProfile);
+      // Guard keshida eski holat 30 soniya qolmasin — cheklov darhol ochiladi.
+      if (password) invalidateUserState(user.id);
 
       const updatedUser = await this.userRepo.findOne({
         where: { id: user.id },
@@ -2544,6 +2602,15 @@ export class UserService implements OnModuleInit {
         {
           access_token: accessToken,
           refresh_token_expires_at: refreshTokenExpiresAt,
+          /**
+           * `true` — parolni admin qo'ygan: klient «Yangi parol o'rnating»
+           * ekranini ochadi, server esa boshqa API'ni 403 bilan yopadi
+           * (`JwtGuard`). Flag o'chiq serverda doim `false`.
+           */
+          must_change_password: isPasswordChangePending(
+            user.must_change_password,
+            payload,
+          ),
         },
         200,
         'Logged in successfully',
@@ -2660,7 +2727,9 @@ export class UserService implements OnModuleInit {
         throw new UnauthorizedException(MARKET_BLOCKED_MESSAGE);
       }
       const { id, role, status } = isRegisteredUser;
-      const payload: JwtPayload = { id, role, status };
+      // `via: 'telegram'` — parolsiz sessiya, parolni majburiy almashtirish
+      // unga qo'llanmaydi (`password-change.util.ts`).
+      const payload: JwtPayload = { id, role, status, via: 'telegram' };
       const accessToken = await this.token.generateAccessToken(payload);
 
       this.activityLog.log({
@@ -2747,7 +2816,13 @@ export class UserService implements OnModuleInit {
       const accessToken = await this.token.generateAccessToken(newPayload);
 
       return successRes(
-        { access_token: accessToken },
+        {
+          access_token: accessToken,
+          must_change_password: isPasswordChangePending(
+            user.must_change_password,
+            newPayload,
+          ),
+        },
         200,
         'Token refreshed successfully',
       );
@@ -3064,6 +3139,7 @@ export class UserService implements OnModuleInit {
         phone_number,
         password: hashedPassword,
         role: Roles.LOGIST,
+        ...mustChangePasswordFields(actor?.id),
       });
       await queryRunner.manager.save(user);
 
@@ -3169,9 +3245,13 @@ export class UserService implements OnModuleInit {
 
       Object.assign(logist, {
         ...otherFields,
-        ...(hashedPassword && { password: hashedPassword }),
+        ...(hashedPassword && {
+          password: hashedPassword,
+          ...mustChangePasswordFields(actor?.id, id),
+        }),
       });
       await this.userRepo.save(logist);
+      if (hashedPassword) invalidateUserState(id);
 
       this.activityLog.log({
         entity_type: 'user',
@@ -3320,6 +3400,8 @@ export class UserService implements OnModuleInit {
         password: hashedPassword,
         role: Roles.OPERATOR,
         market_id: market.id,
+        // Parolni market qo'ydi — operator o'zinikini qo'yishi shart.
+        ...mustChangePasswordFields(market.id),
       });
       await this.userRepo.save(operator);
 

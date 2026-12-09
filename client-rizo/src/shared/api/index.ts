@@ -1,6 +1,10 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { BASE_URL } from "../const";
 import { getDeviceId } from "../lib/device";
+import {
+    isPasswordChangeRequired,
+    notifyPasswordChangeRequired,
+} from "./password-change";
 
 export const api = axios.create({
     baseURL: BASE_URL,
@@ -85,6 +89,14 @@ api.interceptors.response.use(
         const status = error.response?.status;
 
         if (isAuthEndpoint(originalRequest?.url)) {
+            return Promise.reject(error);
+        }
+
+        // Parolni admin qo'ygan — yangi parol o'rnatilmaguncha server boshqa
+        // so'rovlarni yopadi. Sessiya tirik: chiqarib yuborilmaydi, `Auth`
+        // «Yangi parol o'rnating» ekranini ochadi.
+        if (isPasswordChangeRequired(status, error.response?.data)) {
+            notifyPasswordChangeRequired();
             return Promise.reject(error);
         }
 

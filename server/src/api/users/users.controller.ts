@@ -30,6 +30,7 @@ import { Request, Response } from 'express';
 import { RolesGuard } from 'src/common/guards/roles.guard';
 import { Roles, Where_deliver } from 'src/common/enums';
 import { JwtGuard } from 'src/common/guards/jwt-auth.guard';
+import { AllowPendingPasswordChange } from 'src/common/utils/password-change.util';
 import { AcceptRoles } from 'src/common/decorator/roles.decorator';
 import { CurrentUser } from 'src/common/decorator/user.decorator';
 import { JwtPayload } from 'src/common/utils/types/user.type';
@@ -359,6 +360,7 @@ export class UsersController {
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   @ApiBearerAuth()
   @UseGuards(JwtGuard)
+  @AllowPendingPasswordChange()
   @Post('signout')
   async signOut(@Res({ passthrough: true }) res: Response) {
     return this.userService.signOut(res);
@@ -884,6 +886,7 @@ export class UsersController {
     Roles.LOGIST,
     Roles.INVESTOR,
   )
+  @AllowPendingPasswordChange()
   @Get('profile')
   profile(@CurrentUser() user: JwtPayload) {
     return this.userService.profile(user);
@@ -1053,6 +1056,7 @@ export class UsersController {
     Roles.OPERATOR,
     Roles.INVESTOR,
   )
+  @AllowPendingPasswordChange()
   @Patch('self')
   selfUpdate(
     @CurrentUser() user: JwtPayload,
