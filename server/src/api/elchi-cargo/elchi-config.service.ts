@@ -37,6 +37,8 @@ const ELCHI_CONFIG_SECRET_FIELDS = new Set([
  * oshsa (soni HAM, ulushi HAM), sinxron hech narsa saqlamay to'xtaydi —
  * `syncDistricts` dagi izohga qarang.
  */
+/** `getOrCreate` singleton qatorini faqat bitta so'rov yaratishi uchun. */
+const ELCHI_CONFIG_CREATE_LOCK = 'elchi_config:create';
 const MASS_INVALIDATION_MIN = 5;
 const MASS_INVALIDATION_RATIO = 0.2;
 
@@ -112,17 +114,37 @@ export class ElchiConfigService {
 
   // ===================== SOZLAMA =====================
 
-  /** Singleton qatorni topib qaytaradi; bo'lmasa yaratadi (default qiymatlar). */
+  /**
+   * Singleton qatorni topib qaytaradi; bo'lmasa yaratadi (default qiymatlar).
+   *
+   * ⚠️ POYGA (2026-12-10, Rizo serveri, bo'sh baza). Sozlamalar sahifasi
+   * birinchi marta ochilganda config, readiness va boshqa so'rovlar bir
+   * vaqtda keladi. Har biri «qator yo'q» deb ko'rib o'z qatorini yaratardi —
+   * bazada 3 ta `elchi_config` paydo bo'ldi. Yaratish endi tranzaksiya
+   * ichida, advisory lock ostida: keyingi so'rov birinchisi tugashini kutadi
+   * va o'sha qatorni topadi. Qator bor bo'lsa (doimiy holat) lock olinmaydi.
+   */
   async getOrCreate(): Promise<ElchiConfigEntity> {
-    let config = await this.repo.findOne({
+    const existing = await this.repo.findOne({
       where: {},
       order: { created_at: 'ASC' },
     });
-    if (!config) {
-      config = this.repo.create({});
-      await this.repo.save(config);
-    }
-    return config;
+    if (existing) return existing;
+
+    return this.dataSource.transaction(async (manager) => {
+      await manager.query('SELECT pg_advisory_xact_lock(hashtext($1))', [
+        ELCHI_CONFIG_CREATE_LOCK,
+      ]);
+      const repo = manager.getRepository(ElchiConfigEntity);
+      const created = await repo.findOne({
+        where: {},
+        order: { created_at: 'ASC' },
+      });
+      if (created) return created;
+      const config = repo.create({});
+      await repo.save(config);
+      return config;
+    });
   }
 
   /**

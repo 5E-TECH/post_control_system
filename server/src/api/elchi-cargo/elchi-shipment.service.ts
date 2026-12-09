@@ -171,7 +171,12 @@ export class ElchiShipmentService {
     success: number;
     failed: number;
   }> {
-    const config = await this.configRepo.findOne({ where: {} });
+    // Eng eski qator — boshqa barcha o'qishlar bilan bir xil. Tartibsiz
+    // o'qish takroriy bo'sh qatorni olib, qayta yuborishni jim o'chirardi.
+    const config = await this.configRepo.findOne({
+      where: {},
+      order: { created_at: 'ASC' },
+    });
     if (!config?.is_active || !config.elchi_courier_user_id) {
       return { retried: 0, success: 0, failed: 0 };
     }
