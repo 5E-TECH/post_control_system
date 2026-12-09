@@ -171,6 +171,22 @@ export class ElchiShipmentEntity extends BaseEntity {
   mismatch_reason: string | null;
 
   /**
+   * QO'LLANMAGAN TERMINAL AMAL (holat-1 / pul-7 / qaytish-8, 2026-12-09).
+   *
+   * `elchi_status` Elchi'dan kelgan ZAHOTI yoziladi (`closed` ma'nosi oldingi
+   * statusga bog'liq — uni yo'qotmaslik kerak). Lekin Rizo amali
+   * (`sell` / `cancel` / `return` / `rollback`) yiqilsa, status allaqachon
+   * yangi bo'lib qolardi va solishtiruv «o'zgarmagan» deb qayta urinmasdi.
+   *
+   * Amal boshlanishidan OLDIN shu ustunga yoziladi va faqat aniq natijadan
+   * (qo'llandi / kerak emas / nomuvofiqlik) keyin tozalanadi. Bo'sh bo'lmasa
+   * solishtiruv posilkani (terminal statusda bo'lsa ham) qayta oladi va shu
+   * amalni yana bajaradi.
+   */
+  @Column({ type: 'varchar', length: 16, nullable: true })
+  elchi_pending_action: string | null;
+
+  /**
    * Solishtiruvchi CRON bu posilkani Elchi bilan oxirgi marta tekshirgan vaqt.
    * Status o'zgarmasa ham yangilanadi — shu orqali CRON eng eski tekshirilganini
    * birinchi olib, hamma posilkani navbatma-navbat qamrab oladi va hech biri

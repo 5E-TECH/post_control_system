@@ -149,6 +149,17 @@ const CLOSED_AS_RETURN: ElchiStatusMapping = {
   terminal_action: 'return',
 };
 
+/**
+ * Sotuvdan keyingi rollback (`isElchiSaleRollback`). `waiting` o'zi ham shu
+ * amalga ega; `on the road` / `waiting_customer` / ... esa faqat sotuvdan
+ * KEYIN kelsa — oddiy oqimda ular oraliq status.
+ */
+const SALE_ROLLBACK: ElchiStatusMapping = {
+  order_status: Order_status.WAITING,
+  is_terminal: false,
+  terminal_action: 'rollback',
+};
+
 /** Sotuv oilasi — bulardan keyingi `closed` hisob-kitob yopilishi. */
 const SALE_STATUSES = new Set(['sold', 'paid', 'partly_paid']);
 
@@ -178,21 +189,52 @@ const NO_SALE_STATUSES = new Set([
 ]);
 
 /**
- * SOTUV ROLLBACKI — sotuv oilasidagi posilkaga `waiting` keldi.
+ * Sotuvdan keyin kelsa ROLLBACK bo'ladigan statuslar — sotuv ham, bekor ham
+ * bo'lmagan har qanday holat (holat-2, 2026-12-09).
  *
- * Elchi rollback'ni alohida belgisiz, oddiy `waiting` bilan yuboradi va
- * webhooklar tartibi kafolatlanmagan. Shuning uchun bunday o'tish pul
- * kassadan chiqishidan OLDIN Elchi'dan qayta tasdiqlanadi
- * (`ElchiWebhookService.applyStatusUpdate`).
+ * Ilgari rollback faqat aynan `waiting` bo'lsa tanilardi. Lekin Elchi sotuvni
+ * qaytargach posilka darhol yana yo'lga chiqishi mumkin (`waiting` →
+ * `on the road`). Solishtiruv (15 daqiqa) oraliq `waiting` ni ko'rmay, faqat
+ * `on the road` ni ko'radi — va buyurtma Rizo'da SOLD qolib, pul kassada
+ * turardi.
+ *
+ * `cancelled*` / `returned_to_market` ATAYLAB YO'Q: «sotuvdan bekorga» o'tishni
+ * Rizo avtomatik qo'llaydimi — ega qarori kutilmoqda (holat-3), u hozircha
+ * nomuvofiqlik bo'lib qoladi. `closed` ham yo'q — sotuvdan keyin u hisob-kitob
+ * yopilishi.
+ */
+const ROLLBACK_TARGET_STATUSES = new Set([
+  'created',
+  'new',
+  'received',
+  'on the road',
+  'waiting',
+  'waiting_customer',
+]);
+
+/** Elchi sotuv oilasidagi status (`sold` / `paid` / `partly_paid`). */
+export function isElchiSaleStatus(status?: string | null): boolean {
+  return SALE_STATUSES.has(normalizeElchiStatus(status ?? ''));
+}
+
+/** Sotuvdan keyin kelsa rollback deb qaraladigan status. */
+export function isElchiRollbackTarget(status?: string | null): boolean {
+  return ROLLBACK_TARGET_STATUSES.has(normalizeElchiStatus(status ?? ''));
+}
+
+/**
+ * SOTUV ROLLBACKI — sotuv oilasidagi posilkaga sotuv/bekor bo'lmagan status
+ * keldi (`waiting`, `on the road`, `waiting_customer`, ...).
+ *
+ * Elchi rollback'ni alohida belgisiz yuboradi va webhooklar tartibi
+ * kafolatlanmagan. Shuning uchun bunday o'tish pul kassadan chiqishidan OLDIN
+ * Elchi'dan qayta tasdiqlanadi (`ElchiWebhookService.applyStatusUpdate`).
  */
 export function isElchiSaleRollback(
   status: string,
   previousStatus?: string | null,
 ): boolean {
-  return (
-    normalizeElchiStatus(status) === 'waiting' &&
-    SALE_STATUSES.has(normalizeElchiStatus(previousStatus ?? ''))
-  );
+  return isElchiRollbackTarget(status) && isElchiSaleStatus(previousStatus);
 }
 
 export function elchiStatusHasNoSale(status: string): boolean {
@@ -241,7 +283,61 @@ export function mapElchiStatus(
     const prev = normalizeElchiStatus(previousStatus ?? '');
     return SALE_STATUSES.has(prev) ? null : CLOSED_AS_RETURN;
   }
+  if (isElchiSaleRollback(key, previousStatus)) return SALE_ROLLBACK;
   return MAPPING[key] ?? null;
+}
+
+/** Rizo buyurtmasi hali Elchi natijasini kutayotgan (sotilmagan/bekor emas). */
+const ORDER_PRE_TERMINAL = new Set<string>([
+  Order_status.CREATED,
+  Order_status.NEW,
+  Order_status.RECEIVED,
+  Order_status.ON_THE_ROAD,
+  Order_status.WAITING,
+]);
+
+/**
+ * ELCHI HOLATI VA RIZO BUYURTMASI AJRALGANMI (holat-1 / pul-7 / qaytish-8).
+ *
+ * Solishtiruv (reconcile) status teng bo'lsa ham shuni tekshiradi: Elchi
+ * natijasi Rizo buyurtmasiga hali qo'llanmagan bo'lsa — qaysi amalni qayta
+ * bajarish kerakligini qaytaradi, aks holda `null`.
+ *
+ * FAQAT «oldinga» qo'llanmay qolgan holatlar (pul kassadan chiqmaydi):
+ *   • Elchi sotgan (`sold`/`paid`/`partly_paid`), Rizo'da hali kutilmoqda → `sell`;
+ *   • Elchi bekor qilgan (`cancelled`), Rizo'da hali kutilmoqda → `cancel`;
+ *   • Elchi qaytargan (`cancelled (sent)`/`returned_to_market`), Rizo'da hali
+ *     kutilmoqda yoki faqat bekor → `return`.
+ *
+ * TESKARI YOZISH YO'Q (koordinator review, 2026-12-09): «Elchi'da sotuv yo'q,
+ * Rizo sotilgan» (rollback) kabi tafovut belgisiz ham bo'lishi mumkin —
+ * eski ma'lumot yoki operator pulni qo'lda tuzatib nomuvofiqlikni yopgan.
+ * Uni avtomatik qaytarish pulni IKKINCHI marta qaytarardi. Yiqilgan rollback
+ * `elchi_pending_action` belgisi orqali qayta urinadi (solishtiruv belgini
+ * bu funksiyadan oldin oladi). Xuddi shu sababdan «Elchi bekor, Rizo
+ * sotilgan» kabi to'qnashuvlar ham yo'q. `closed` ham yo'q: uning ma'nosi
+ * oldingi statusga bog'liq, teng status ustida uni bilib bo'lmaydi.
+ */
+export function elchiReapplyAction(
+  elchiStatus: string | null | undefined,
+  orderStatus: string | null | undefined,
+): ElchiTerminalAction | null {
+  const key = normalizeElchiStatus(elchiStatus ?? '');
+  const order = String(orderStatus ?? '');
+  if (!key || !order) return null;
+  if (SALE_STATUSES.has(key)) {
+    return ORDER_PRE_TERMINAL.has(order) ? 'sell' : null;
+  }
+  if (key === 'cancelled') {
+    return ORDER_PRE_TERMINAL.has(order) ? 'cancel' : null;
+  }
+  if (key === 'cancelled (sent)' || key === 'returned_to_market') {
+    return ORDER_PRE_TERMINAL.has(order) ||
+      order === String(Order_status.CANCELLED)
+      ? 'return'
+      : null;
+  }
+  return null;
 }
 
 /** Buyurtma tarixida ko'rsatish uchun o'zbekcha nom. */
