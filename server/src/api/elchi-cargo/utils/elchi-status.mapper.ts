@@ -332,7 +332,8 @@ export function elchiReapplyAction(
     return ORDER_PRE_TERMINAL.has(order) ? 'cancel' : null;
   }
   if (key === 'cancelled (sent)' || key === 'returned_to_market') {
-    return ORDER_PRE_TERMINAL.has(order) || order === Order_status.CANCELLED
+    return ORDER_PRE_TERMINAL.has(order) ||
+      order === String(Order_status.CANCELLED)
       ? 'return'
       : null;
   }
