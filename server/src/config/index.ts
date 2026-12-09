@@ -146,4 +146,20 @@ export default {
    * ular ishlatilmaydi.
    */
   FEATURE_EXPENSE_CATEGORIES: flagEnv('FEATURE_EXPENSE_CATEGORIES'),
+  /**
+   * Birinchi kirishda PAROLNI MAJBURIY ALMASHTIRISH (ega, 2026-12-09 —
+   * Rizo uchun).
+   *
+   * Yoqiq: parolni boshqa odam qo'ysa (admin xodim/market/kuryer yaratsa
+   * yoki uning parolini almashtirsa, market operator ochsa, bot vaqtinchalik
+   * parol bersa) `users.must_change_password = true` bo'ladi. Shunday
+   * foydalanuvchining parol bilan ochilgan sessiyasida `JwtGuard` faqat
+   * profil, o'z parolini almashtirish (`PATCH /user/self`) va chiqishni
+   * o'tkazadi — qolgan hamma API 403 `PASSWORD_CHANGE_REQUIRED`. Telegram
+   * orqali (parolsiz) kirish bloklanmaydi.
+   *
+   * O'chiq (sukut, Beepost): ustun hech qachon `true` bo'lmaydi va guard
+   * unga qaramaydi — tizim avvalgidek.
+   */
+  FEATURE_FORCE_PASSWORD_CHANGE: flagEnv('FEATURE_FORCE_PASSWORD_CHANGE'),
 };

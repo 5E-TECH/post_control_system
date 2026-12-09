@@ -26,6 +26,7 @@ import { roleUz, orderStatusUz } from 'src/common/utils/status-label.util';
 import config from 'src/config';
 import { muteBotOutbound } from 'src/common/utils/bot-mute.util';
 import { JwtPayload } from 'src/common/utils/types/user.type';
+import { mustChangePasswordFields } from 'src/common/utils/password-change.util';
 import { Token } from 'src/infrastructure/lib/token-generator/token';
 import { BcryptEncryption } from 'src/infrastructure/lib/bcrypt';
 import { OrderEntity } from 'src/core/entity/order.entity';
@@ -422,6 +423,10 @@ export class OrderBotService implements OnModuleInit {
         add_order: ctx.session.marketData.add_order ?? true,
         market_id: ctx.session.marketData.id,
         telegram_id: telegramUserId,
+        // Vaqtinchalik parol — saytga birinchi parol bilan kirishda
+        // almashtiriladi (flag yoqiq bo'lsa). Telegram orqali ishlash
+        // bunga bog'liq emas.
+        ...mustChangePasswordFields(undefined),
       });
 
       await queryRunner.manager.save(operator);
@@ -490,7 +495,9 @@ export class OrderBotService implements OnModuleInit {
       }
 
       const { id, role, status } = user;
-      const payload: JwtPayload = { id, role, status };
+      // Parolsiz Telegram sessiyasi — parolni majburiy almashtirish
+      // unga qo'llanmaydi (`password-change.util.ts`).
+      const payload: JwtPayload = { id, role, status, via: 'telegram' };
       const accessToken = await this.token.generateAccessToken(payload);
 
       return successRes(

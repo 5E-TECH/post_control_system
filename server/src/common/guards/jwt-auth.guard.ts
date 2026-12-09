@@ -6,12 +6,18 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
 import { DataSource } from 'typeorm';
 import config from 'src/config';
 import { Status } from 'src/common/enums';
 import { UserEntity } from 'src/core/entity/users.entity';
 import { JwtPayload } from 'src/common/utils/types/user.type';
+import {
+  ALLOW_PENDING_PASSWORD_CHANGE_KEY,
+  isPasswordChangePending,
+  passwordChangeRequiredError,
+} from 'src/common/utils/password-change.util';
 
 /**
  * Foydalanuvchi holati keshda qancha turadi.
@@ -26,6 +32,7 @@ type UserState = {
   exists: boolean;
   role?: string;
   status?: string;
+  mustChangePassword?: boolean;
   expiresAt: number;
 };
 
@@ -42,6 +49,7 @@ export class JwtGuard implements CanActivate {
   constructor(
     private readonly jwtService: JwtService,
     private readonly dataSource: DataSource,
+    private readonly reflector: Reflector,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -88,6 +96,24 @@ export class JwtGuard implements CanActivate {
       // Rol o'zgargan — eski token eski huquqlar bilan ishlamasin.
       throw new UnauthorizedException('Role changed, please sign in again');
     }
+    /**
+     * ⚠️ PAROL ALMASHTIRILISHI KUTILMOQDA (`FEATURE_FORCE_PASSWORD_CHANGE`).
+     *
+     * Parolni admin (yoki market, bot) qo'ygan — foydalanuvchi o'zinikini
+     * qo'ymaguncha parol sessiyasi faqat `@AllowPendingPasswordChange()`
+     * endpointlarini chaqiradi. Tekshiruv SERVERDA: frontend'ni chetlab
+     * to'g'ridan-to'g'ri API'ga borilsa ham 403. Telegram sessiyasi
+     * (`via: 'telegram'`) istisno — sababi `password-change.util.ts` da.
+     */
+    if (
+      isPasswordChangePending(state.mustChangePassword, user) &&
+      !this.reflector.getAllAndOverride<boolean>(
+        ALLOW_PENDING_PASSWORD_CHANGE_KEY,
+        [context.getHandler(), context.getClass()],
+      )
+    ) {
+      throw passwordChangeRequiredError();
+    }
 
     req.user = user;
     return true;
@@ -101,13 +127,14 @@ export class JwtGuard implements CanActivate {
 
     const row = await this.dataSource.getRepository(UserEntity).findOne({
       where: { id: userId, is_deleted: false },
-      select: ['id', 'role', 'status'],
+      select: ['id', 'role', 'status', 'must_change_password'],
     });
     const state: UserState = row
       ? {
           exists: true,
           role: row.role,
           status: row.status,
+          mustChangePassword: row.must_change_password === true,
           expiresAt: now + USER_STATE_TTL_MS,
         }
       : { exists: false, expiresAt: now + USER_STATE_TTL_MS };

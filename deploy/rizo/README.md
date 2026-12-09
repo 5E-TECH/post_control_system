@@ -88,6 +88,10 @@ BOTS_DISABLED_ACK=i-know
 
 # Bo'sh — zaxira faqat lokal (server/backups, oxirgi 3 tasi).
 S3_BACKUP_BUCKET=
+
+# Loyiha flaglari (docs/BEEPOST-RIZO-QOIDALARI.md).
+# Admin bergan parol bilan birinchi kirishda yangi parol majburiy.
+FEATURE_FORCE_PASSWORD_CHANGE=true
 ```
 
 ```bash

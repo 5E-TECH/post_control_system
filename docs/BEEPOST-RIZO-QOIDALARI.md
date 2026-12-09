@@ -66,6 +66,7 @@ Har chorakda (yoki flaglar soni 5 dan oshsa):
 | Flag | Nima qiladi | Sukut | Qayerda yoqiq | Qo'shilgan |
 |---|---|---|---|---|
 | `FEATURE_EXPENSE_CATEGORIES` | Kassadan qo'lda chiqimda xarajat kategoriyasi majburiy (ro'yxatni superadmin «Sozlamalar → Xarajat kategoriyalari»da boshqaradi, standartlari qulflangan); moliyaviy tahlil va AI xarajat hisobotida chiqimlar kategoriya bo'yicha, kategoriyasiz eskilari — «Kategoriyasiz». UI faqat `client-rizo/` da. | o'chiq | Rizo | 2026-12-09 |
+| `FEATURE_FORCE_PASSWORD_CHANGE` | Parolni boshqa odam qo'ysa (admin xodim/market/kuryer yaratdi yoki parolini almashtirdi, market operator ochdi, bot vaqtinchalik parol berdi) — foydalanuvchi parol bilan birinchi kirishda yangi parol o'rnatmaguncha boshqa API 403 (`JwtGuard`). Telegram orqali (parolsiz) kirish cheklanmaydi; `.env` superadmini majburlanmaydi. UI faqat `client-rizo/` da. | o'chiq | Rizo | 2026-12-09 |
 
 ## 3. Qachon backendni ajratish kerak
 
