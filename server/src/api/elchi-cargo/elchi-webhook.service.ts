@@ -610,6 +610,40 @@ export class ElchiWebhookService {
       }
       confirmed = true;
     }
+    /**
+     * QAYTA YUBORILGAN HODISA — TASDIQ YO'QOLMASIN (koordinator review SF1).
+     *
+     * Birinchi urinishda o'tish GET bilan tasdiqlangan, status va amal
+     * belgisi yozilgan, keyin amal yiqilgan (deadlock). Elchi ayni hodisani
+     * qayta yuboradi — endi oldingi status = yangi status, yuqoridagi
+     * o'tish tekshiruvi ishlamaydi va `confirmed=false` bo'lib, sotuvni
+     * qaytarish o'rniga nomuvofiqlik yozilardi (belgi ham tozalanardi).
+     *
+     * Belgiga ko'r-ko'rona ishonmaymiz: Elchi'dan GET — hozir ham ayni
+     * status bo'lsa, bu solishtiruvdagi kabi Elchi'ning o'z tasdig'i. Boshqa
+     * bo'lsa — Elchi davom etgan: yangi hodisa (yoki solishtiruv) uni
+     * qo'llaydi, belgi turadi.
+     */
+    if (
+      autoReversal &&
+      !confirmed &&
+      !options.reapplyAction &&
+      shipment.elchi_pending_action &&
+      shipment.elchi_shipment_id &&
+      normalizeElchiStatus(rawStatus) ===
+        normalizeElchiStatus(previousStatus ?? '')
+    ) {
+      const remote = await this.api.getShipment(shipment.elchi_shipment_id);
+      const current = normalizeElchiStatus(String(remote?.status ?? ''));
+      if (current !== normalizeElchiStatus(rawStatus)) {
+        return {
+          status: 'skipped',
+          message: `Kutayotgan amal tasdiqlanmadi — Elchi'da hozir: ${current || "noma'lum"}`,
+          note: `webhook=${rawStatus} amal=${shipment.elchi_pending_action} elchi_hozir=${current || '-'}`,
+        };
+      }
+      confirmed = true;
+    }
     const mapping = mapElchiStatus(rawStatus, previousStatus, {
       autoReversal,
     });
@@ -795,34 +829,42 @@ export class ElchiWebhookService {
       };
     }
 
+    const extraCostOn = isElchiCancelExtraCostEnabled();
+    const shipmentId = shipment.id;
     const result = await this.runTerminalAction(
       action,
       shipment.order_id,
       config.elchi_courier_user_id,
       payload,
       {
-        extraCost: isElchiCancelExtraCostEnabled()
-          ? payload.extra_cost
-          : undefined,
+        extraCost: extraCostOn ? payload.extra_cost : undefined,
         reverseSale: autoReversal && confirmed,
         reopenCancelled: autoReversal && confirmed,
+        /**
+         * «HAL QILINGAN» XARAJAT PUL BILAN BIR COMMIT'DA (blocker, pul-1).
+         *
+         * Ilgari amal tugagach alohida `save` bilan yozilardi: jarayon
+         * oraliqda o'lsa summa eski qolardi va keyingi hodisa farqni
+         * IKKINCHI marta yechardi; parallel hodisa esa eski qiymatni
+         * `save()` bilan qayta yozardi. Endi Rizo pul yozgan tranzaksiyaning
+         * o'zida (xom SQL — ustun `update: false`, `save()` unga tegmaydi).
+         */
+        ...(extraCostOn
+          ? {
+              recordExtraCostSettled: async (queryRunner, settled) => {
+                await queryRunner.manager.query(
+                  `UPDATE "elchi_shipment" SET "extra_cost_settled" = $1 WHERE "id" = $2`,
+                  [settled.toFixed(2), shipmentId],
+                );
+              },
+            }
+          : {}),
       },
     );
 
     // Aniq natija (qo'llandi / kerak emas / nomuvofiqlik) — belgi tozalanadi.
     // Xato tashlansa bu yerga yetmaymiz va belgi qoladi.
     shipment.elchi_pending_action = null;
-    // Amal ichida yechilgan (yoki operatorga topshirilgan) xarajat — farq
-    // shundan hisoblanadi, ikkinchi marta yechilmaydi (pul-1).
-    if (
-      isElchiCancelExtraCostEnabled() &&
-      result.extra_cost_settled !== undefined
-    ) {
-      shipment.extra_cost_settled = Math.max(
-        0,
-        Math.trunc(Number(result.extra_cost_settled) || 0),
-      ).toFixed(2);
-    }
     if (result.kind === 'mismatch') {
       // Nomuvofiqlikni posilkaga ham yozamiz — admin paneldagi "Nomuvofiqlik"
       // filtri shu maydon orqali topadi.
@@ -897,9 +939,13 @@ export class ElchiWebhookService {
       case 'cancel':
         return this.orderService.markCancelledByElchi(orderId, courierId, ctx);
       case 'rollback':
-        return this.orderService.markRolledBackByElchi(orderId, courierId);
+        return this.orderService.markRolledBackByElchi(orderId, courierId, ctx);
       case 'reopen':
-        return this.orderService.markCancelReopenedByElchi(orderId, courierId);
+        return this.orderService.markCancelReopenedByElchi(
+          orderId,
+          courierId,
+          ctx,
+        );
       default:
         return this.orderService.markReturnedByElchi(orderId, courierId, ctx);
     }
@@ -951,6 +997,13 @@ export class ElchiWebhookService {
     // `FEATURE_ELCHI_CANCEL_EXTRA_COST` o'chiq (Beepost) — summa faqat qayd.
     if (!isElchiCancelExtraCostEnabled()) return null;
     if (!shipment.order_id || !config.elchi_courier_user_id) return null;
+    /**
+     * «Hal qilingan» summani BAZADAN o'qiymiz: xotiradagi nusxa hodisa
+     * boshida o'qilgan — shu orada amal (yoki parallel hodisa) uni
+     * tranzaksiya ichida yangilagan bo'lishi mumkin. Yakuniy himoya baribir
+     * shartli `claim` (qulf ostida).
+     */
+    await this.refreshExtraCostSettled(shipment);
     if (shipment.extra_cost_settled == null) return null;
     const settled = Math.trunc(Number(shipment.extra_cost_settled) || 0);
     const reported = Math.max(
@@ -1001,12 +1054,19 @@ export class ElchiWebhookService {
       return `Elchi xarajati sotuvchidan yechildi: +${delta} so'm`;
     }
     // Parallel hodisa allaqachon oldi — joriy qiymatni o'qib olamiz.
+    await this.refreshExtraCostSettled(shipment);
+    return null;
+  }
+
+  /** `extra_cost_settled` ni bazadagi joriy qiymat bilan almashtiradi. */
+  private async refreshExtraCostSettled(
+    shipment: ElchiShipmentEntity,
+  ): Promise<void> {
     const fresh = await this.shipmentRepo.findOne({
       where: { id: shipment.id },
       select: ['id', 'extra_cost_settled'],
     });
-    if (fresh) shipment.extra_cost_settled = fresh.extra_cost_settled;
-    return null;
+    if (fresh) shipment.extra_cost_settled = fresh.extra_cost_settled ?? null;
   }
 
   private async appendMismatch(

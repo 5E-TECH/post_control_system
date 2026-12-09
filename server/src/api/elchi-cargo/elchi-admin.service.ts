@@ -15,6 +15,7 @@ import { ActivityLogService } from '../activity-log/activity-log.service';
 import { ElchiConfigService } from './elchi-config.service';
 import { ElchiWebhookService } from './elchi-webhook.service';
 import { ElchiWebhookPayload } from './dto/elchi-webhook.dto';
+import { isElchiCancelExtraCostEnabled } from './utils/elchi-flags';
 
 export interface PaginatedResult<T> {
   data: T[];
@@ -684,16 +685,22 @@ export class ElchiAdminService {
        * Bekor statusida yig'ilgan pul va tarif NULL qilinadi, shu bois
        * yuqoridagi so'rov bu qatorlarni olmaydi — bekor haqi qarzdan
        * ayirilmay, «Elchi bizga qarz» haqiqatdan katta ko'rinardi.
+       *
+       * FAQAT `FEATURE_ELCHI_CANCEL_EXTRA_COST` bilan (koordinator review
+       * SF4): o'chiq bo'lsa (sukut, Beepost) bekor haqi sotuvchidan
+       * yechilmaydi — uni qarzdan ayirish Beepost hisobini o'zgartirardi.
        */
-      this.shipmentRepo
-        .createQueryBuilder('s')
-        .select('COALESCE(SUM(s.extra_cost_reported), 0)', 'extra')
-        .where('s.collected_from_customer_reported IS NULL')
-        .andWhere('s.extra_cost_reported > 0')
-        .andWhere('LOWER(s.elchi_status) IN (:...cancelled)', {
-          cancelled: ELCHI_CANCEL_FAMILY_STATUSES,
-        })
-        .getRawOne<{ extra: string }>(),
+      isElchiCancelExtraCostEnabled()
+        ? this.shipmentRepo
+            .createQueryBuilder('s')
+            .select('COALESCE(SUM(s.extra_cost_reported), 0)', 'extra')
+            .where('s.collected_from_customer_reported IS NULL')
+            .andWhere('s.extra_cost_reported > 0')
+            .andWhere('LOWER(s.elchi_status) IN (:...cancelled)', {
+              cancelled: ELCHI_CANCEL_FAMILY_STATUSES,
+            })
+            .getRawOne<{ extra: string }>()
+        : Promise.resolve({ extra: '0' }),
     ]);
 
     const codSent = Number(sent?.sum ?? 0);

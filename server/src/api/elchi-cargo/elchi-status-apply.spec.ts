@@ -251,6 +251,7 @@ describe('[holat-2] rollback faqat `waiting` emas', () => {
     expect(svc.orderService.markRolledBackByElchi).toHaveBeenCalledWith(
       'o-1',
       'c-elchi',
+      expect.anything(),
     );
   });
 

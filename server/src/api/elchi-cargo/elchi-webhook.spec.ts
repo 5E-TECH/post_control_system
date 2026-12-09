@@ -658,6 +658,7 @@ describe('ElchiWebhookService — eskirgan hodisa va rollback tasdig‘i', () =>
     expect(svc.orderService.markRolledBackByElchi).toHaveBeenCalledWith(
       'o-1',
       'c-elchi',
+      expect.anything(),
     );
   });
 

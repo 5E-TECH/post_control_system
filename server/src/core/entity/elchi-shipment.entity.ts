@@ -141,12 +141,20 @@ export class ElchiShipmentEntity extends BaseEntity {
    *
    * NULL — eski qator (bu ustundan oldin qo'llangan): avtomatik yechilmaydi,
    * aks holda reliz paytida o'tgan bekorlar uchun jimgina pul ko'chardi.
+   *
+   * ⚠️ `update: false` (koordinator review, blocker): `save()` va
+   * `repo.update()` bu ustunni YOZMAYDI. Faqat xom SQL bilan, pul yozilgan
+   * tranzaksiyaning o'zida yoziladi — Elchi amali (`recordExtraCostSettled`)
+   * va farqni yechishdagi shartli `claim`. Sabab: hodisa boshida o'qilgan
+   * eski qiymat keyingi to'liq `save()` da qayta yozilib, farq sotuvchidan
+   * ikkinchi marta yechilardi.
    */
   @Column({
     type: 'numeric',
     precision: 14,
     scale: 2,
     nullable: true,
+    update: false,
   })
   extra_cost_settled: string | null;
 
