@@ -68,13 +68,13 @@ export const ElchiShipmentsTab = () => {
 
   const rows = data?.data ?? [];
 
-  const act = async (
-    fn: () => Promise<unknown>,
-    okText: string,
+  const act = async <T,>(
+    fn: () => Promise<T>,
+    okText: string | ((result: T) => string),
   ): Promise<void> => {
     try {
-      await fn();
-      message.success(okText);
+      const result = await fn();
+      message.success(typeof okText === "function" ? okText(result) : okText);
     } catch (err) {
       const e = err as { response?: { data?: { message?: string } } };
       message.error(e.response?.data?.message ?? "Amal bajarilmadi");
@@ -111,8 +111,17 @@ export const ElchiShipmentsTab = () => {
       cancelText: "Yopish",
       onOk: () =>
         act(
-          () => cancelInElchi.mutateAsync(row.order_id),
-          "Elchi'da bekor qilindi — qaytish kuzatiladi",
+          () =>
+            cancelInElchi.mutateAsync(row.order_id) as Promise<{
+              idempotent?: boolean;
+              elchi_status?: string | null;
+            }>,
+          // Elchi uni allaqachon bekor qilgan / sotuvchiga qaytargan bo'lsa
+          // (idempotent 200) — holat sinxronlanadi.
+          (res) =>
+            res?.idempotent
+              ? `Elchi'da allaqachon bekor qilingan (${res.elchi_status ?? "-"}) — holat yangilandi`
+              : "Elchi'da bekor qilindi — qaytish kuzatiladi",
         ),
     });
   };

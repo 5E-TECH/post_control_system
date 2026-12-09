@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   Logger,
   NotFoundException,
@@ -47,6 +48,36 @@ const ELCHI_REDISPATCH_DELAY_MS = 300;
  * `external_order_id` bilan qayta yuborish ishlaydi (kalit band qilinmaydi).
  */
 export const ELCHI_INTAKE_CLOSED_CODE = 'ORDER_INTAKE_CLOSED';
+
+/** Elchi bekor qilishni rad etgan kodlar (`409`, MARKETPLACE_API §5.4). */
+export const ELCHI_CANCEL_REFUSAL_CODES = {
+  DELIVERED: 'SHIPMENT_DELIVERED',
+  NOT_CANCELLABLE: 'SHIPMENT_NOT_CANCELLABLE',
+} as const;
+
+/**
+ * Elchi bekor qilishni rad etdi — operator nima qilishini aytadigan matn.
+ * Boshqa xato bo'lsa `null` (chaqiruvchi umumiy matnni ishlatadi).
+ */
+export function elchiCancelRefusalText(error: unknown): string | null {
+  if (!(error instanceof ElchiApiException)) return null;
+  const status = error.elchiStatus ? `«${error.elchiStatus}»` : null;
+  if (error.code === ELCHI_CANCEL_REFUSAL_CODES.DELIVERED) {
+    return (
+      `Posilka Elchi'da yetkazilgan${status ? ` (${status})` : ''} — bekor ` +
+      `qilib bo'lmaydi. Elchi sotuvni qaytarsa, holat o'zi yangilanadi.`
+    );
+  }
+  if (error.code === ELCHI_CANCEL_REFUSAL_CODES.NOT_CANCELLABLE) {
+    return (
+      `Posilka Elchi'da ${status ?? 'hozirgi'} holatida — Elchi qo'lida, ` +
+      BRAND_NAME +
+      ` uni bekor qila olmaydi. Elchi operatori bilan bog'laning: posilka ` +
+      `yetkazilmasa odatdagi qaytish zanjiri bilan qaytadi.`
+    );
+  }
+  return null;
+}
 /** `reopens_at` kelmasa yoki o'qib bo'lmasa — shuncha kutamiz. */
 const ELCHI_INTAKE_FALLBACK_PAUSE_MS = 30 * 60_000;
 /** Buzilgan `reopens_at` bizni cheksiz to'xtatib qo'ymasin. */
@@ -841,7 +872,9 @@ export class ElchiShipmentService {
         elchiCancelled = true;
       } catch (error) {
         const msg = error instanceof Error ? error.message : String(error);
-        note = `Elchi posilkasini bekor qilib bo'lmadi: ${msg}`;
+        note = `Elchi posilkasini bekor qilib bo'lmadi: ${
+          elchiCancelRefusalText(error) ?? msg
+        }`;
 
         // `force` — operator ATAYLAB boshqaruvni tortib oladi (masalan Elchi
         // API butunlay ishlamayapti). Bu holatda ikki tomon vaqtincha faol
@@ -906,7 +939,11 @@ export class ElchiShipmentService {
   async cancelInElchi(
     orderId: string,
     actor?: JwtPayload,
-  ): Promise<{ elchi_cancelled: boolean; elchi_status: string | null }> {
+  ): Promise<{
+    elchi_cancelled: boolean;
+    elchi_status: string | null;
+    idempotent?: boolean;
+  }> {
     const order = await this.orderRepo.findOne({
       where: { id: orderId },
       select: ['id', 'order_number', 'control_owner', 'status'],
@@ -937,16 +974,25 @@ export class ElchiShipmentService {
       );
     }
 
-    let response: { status?: string } | null;
+    let response: { status?: string; idempotent?: boolean } | null;
     try {
       response = await this.api.cancelShipment(shipment.elchi_shipment_id);
     } catch (error) {
+      // Elchi aniq rad etdi (409) — qayta urinilmaydi, operator nima
+      // qilishini aytamiz.
+      const refusal = elchiCancelRefusalText(error);
+      if (refusal) {
+        throw new ConflictException(
+          `${refusal} Hech narsa o'zgarmadi — buyurtma Elchi boshqaruvida qoladi.`,
+        );
+      }
       const msg = error instanceof Error ? error.message : String(error);
       throw new BadRequestException(
         `Elchi posilkani bekor qilmadi: ${msg}. Hech narsa o'zgarmadi — ` +
           `buyurtma Elchi boshqaruvida qoladi.`,
       );
     }
+    const idempotent = response?.idempotent === true;
 
     await this.activityLog.log({
       entity_type: 'order',
@@ -957,15 +1003,18 @@ export class ElchiShipmentService {
         elchi_status: response?.status ?? null,
         control_owner: 'elchi',
       },
-      description:
-        `Buyurtma #${order.order_number ?? orderId} Elchi'da bekor qilindi ` +
-        `(boshqaruv Elchi'da qoldi — qaytish kuzatiladi)`,
+      description: idempotent
+        ? `Buyurtma #${order.order_number ?? orderId} Elchi'da allaqachon ` +
+          `bekor qilingan edi (${response?.status ?? '-'}) — holat sinxronlanadi`
+        : `Buyurtma #${order.order_number ?? orderId} Elchi'da bekor qilindi ` +
+          `(boshqaruv Elchi'da qoldi — qaytish kuzatiladi)`,
       user: actor,
     });
 
     return {
       elchi_cancelled: true,
       elchi_status: response?.status ?? null,
+      ...(idempotent ? { idempotent: true } : {}),
     };
   }
 }

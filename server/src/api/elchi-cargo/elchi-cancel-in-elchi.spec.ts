@@ -1,5 +1,7 @@
 /// <reference types="jest" />
 /* eslint-disable @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-return */
+import { ConflictException } from '@nestjs/common';
+import { ElchiApiException } from './elchi-api.service';
 import { ElchiShipmentService } from './elchi-shipment.service';
 import { ElchiWebhookService } from './elchi-webhook.service';
 import { ElchiConfigController } from './elchi-config.controller';
@@ -87,6 +89,85 @@ describe('[qaytish-1] Elchi’da bekor qilish — boshqaruv Elchi’da qoladi', 
     );
     expect(svc.orderRepo.update).not.toHaveBeenCalled();
     expect(svc.activityLog.log).not.toHaveBeenCalled();
+  });
+
+  /**
+   * Elchi #893 (MARKETPLACE_API §5.4): bekor qilish rad etilsa 409 `code` va
+   * joriy `status` keladi. Qayta urinilmaydi — operatorga nima qilish kerakligi
+   * aytiladi.
+   */
+  const refusal = (code: string, status: string) =>
+    new ElchiApiException(
+      'Elchi API xatosi (409): rad etildi',
+      409,
+      code,
+      null,
+      status,
+    );
+
+  it('409 SHIPMENT_DELIVERED -> «yetkazilgan», qayta urinilmaydi, hech narsa o‘zgarmaydi', async () => {
+    const cancel = jest
+      .fn()
+      .mockRejectedValue(refusal('SHIPMENT_DELIVERED', 'sold'));
+    const svc = buildShipmentSvc({ cancelImpl: cancel });
+
+    const err = await svc.cancelInElchi('o-1').catch((e: unknown) => e);
+
+    expect(err).toBeInstanceOf(ConflictException);
+    expect(err.message).toMatch(
+      /yetkazilgan \(«sold»\) — bekor qilib bo'lmaydi/,
+    );
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(svc.activityLog.log).not.toHaveBeenCalled();
+  });
+
+  it('409 SHIPMENT_NOT_CANCELLABLE -> «Elchi qo‘lida», operator Elchi bilan gaplashadi', async () => {
+    const svc = buildShipmentSvc({
+      cancelImpl: jest
+        .fn()
+        .mockRejectedValue(refusal('SHIPMENT_NOT_CANCELLABLE', 'received')),
+    });
+
+    await expect(svc.cancelInElchi('o-1')).rejects.toThrow(
+      /«received» holatida — Elchi qo'lida.*Elchi operatori bilan bog'laning/,
+    );
+    expect(svc.orderRepo.update).not.toHaveBeenCalled();
+  });
+
+  it('200 idempotent (allaqachon sotuvchiga qaytgan) -> muvaffaqiyat, joriy status bilan', async () => {
+    const svc = buildShipmentSvc({
+      cancelImpl: jest.fn().mockResolvedValue({
+        shipment_id: '9001',
+        status: 'returned_to_market',
+        idempotent: true,
+      }),
+    });
+
+    const res = await svc.cancelInElchi('o-1');
+
+    expect(res).toEqual({
+      elchi_cancelled: true,
+      elchi_status: 'returned_to_market',
+      idempotent: true,
+    });
+    expect(svc.activityLog.log).toHaveBeenCalledWith(
+      expect.objectContaining({
+        description: expect.stringMatching(/allaqachon bekor qilingan/),
+      }),
+    );
+  });
+
+  it('boshqaruvni qaytarib olish ham rad etish matnini ko‘rsatadi va boshqaruvni qaytarmaydi', async () => {
+    const svc = buildShipmentSvc({
+      cancelImpl: jest
+        .fn()
+        .mockRejectedValue(refusal('SHIPMENT_NOT_CANCELLABLE', 'on the road')),
+    });
+
+    await expect(svc.reclaimControl('o-1')).rejects.toThrow(
+      /«on the road» holatida — Elchi qo'lida/,
+    );
+    expect(svc.orderRepo.update).not.toHaveBeenCalled();
   });
 
   it('Elchi boshqaruvida bo‘lmagan buyurtma -> rad etiladi', async () => {

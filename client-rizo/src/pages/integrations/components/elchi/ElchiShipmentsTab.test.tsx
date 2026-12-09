@@ -99,4 +99,26 @@ describe("Elchi jo'natmalari — Elchi'da bekor qilish (qaytish-1)", () => {
     fireEvent.click(ok);
     await waitFor(() => expect(cancelMutate).toHaveBeenCalledWith("o-1"));
   });
+
+  it("Elchi allaqachon bekor qilgan bo'lsa (idempotent) — shuni aytadi", async () => {
+    cancelMutate.mockResolvedValue({
+      elchi_cancelled: true,
+      elchi_status: "returned_to_market",
+      idempotent: true,
+    });
+    ROWS = [row({})];
+    render(<ElchiShipmentsTab />);
+
+    fireEvent.click(cancelButtons()[0]);
+    await screen.findByText(/Boshqaruv Elchi'da qoladi/);
+    fireEvent.click(
+      document.querySelector(
+        ".ant-modal-confirm .ant-btn-dangerous",
+      ) as HTMLButtonElement,
+    );
+
+    expect(
+      await screen.findByText(/allaqachon bekor qilingan \(returned_to_market\)/),
+    ).toBeInTheDocument();
+  });
 });

@@ -227,4 +227,38 @@ describe('ElchiApiService — biznes xatosida `code` va `reopens_at` saqlanadi',
     expect(err.message).toContain('Order intake is closed');
     expect(http.request).toHaveBeenCalledTimes(1); // 409 qayta urinilmaydi
   });
+
+  it('409 SHIPMENT_NOT_CANCELLABLE -> `code` va joriy `status` saqlanadi', async () => {
+    const http = {
+      request: jest.fn(() =>
+        throwError(() => ({
+          message: 'Request failed with status code 409',
+          response: {
+            status: 409,
+            data: {
+              statusCode: 409,
+              message: 'Posilka Elchi’da «received» holatida',
+              code: 'SHIPMENT_NOT_CANCELLABLE',
+              status: 'received',
+            },
+          },
+        })),
+      ),
+    };
+    const configRepo = {
+      findOne: jest.fn().mockResolvedValue({
+        api_base_url: 'https://elchi.example/api',
+        api_key: 'k',
+      }),
+    };
+    const api = new ElchiApiService(configRepo as any, http as any);
+
+    const err = (await api
+      .cancelShipment('9001')
+      .catch((e: unknown) => e)) as ElchiApiException;
+
+    expect(err.code).toBe('SHIPMENT_NOT_CANCELLABLE');
+    expect(err.elchiStatus).toBe('received');
+    expect(http.request).toHaveBeenCalledTimes(1);
+  });
 });
