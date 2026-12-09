@@ -55,6 +55,15 @@ function buildSvc(over: {
 }
 
 describe('ElchiShipmentService — autoRetryUnsentShipments', () => {
+  it('sozlama eng eski qatordan o‘qiladi (takroriy bo‘sh qator olinmaydi)', async () => {
+    const svc = buildSvc({});
+    await svc.autoRetryUnsentShipments();
+    expect(svc.configRepo.findOne).toHaveBeenCalledWith({
+      where: {},
+      order: { created_at: 'ASC' },
+    });
+  });
+
   it("master kalit o'chirilgan -> hech narsa qilinmaydi", async () => {
     const svc = buildSvc({ config: { is_active: false } });
     const res = await svc.autoRetryUnsentShipments();

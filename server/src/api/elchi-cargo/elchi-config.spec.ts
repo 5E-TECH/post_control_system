@@ -1018,3 +1018,65 @@ describe('ElchiConfigService — checkSoato', () => {
     expect(svc.mapRepo.save).not.toHaveBeenCalled();
   });
 });
+
+/**
+ * Singleton poygasi (2026-12-10, Rizo serveri): sozlamalar sahifasi birinchi
+ * ochilganda parallel so'rovlar har biri o'z qatorini yaratib, bazada 3 ta
+ * `elchi_config` qoldirgan edi. Yaratish endi advisory lock ostida.
+ */
+describe('ElchiConfigService — getOrCreate (bitta qator)', () => {
+  function withTx(txFindOne: jest.Mock) {
+    const { svc } = buildSvc();
+    svc.repo.findOne = jest.fn().mockResolvedValue(null);
+    const txRepo = {
+      findOne: txFindOne,
+      create: jest.fn((x: unknown) => ({ ...(x as object), id: 'new-cfg' })),
+      save: jest.fn((x: unknown) => Promise.resolve(x)),
+    };
+    const manager = {
+      query: jest.fn().mockResolvedValue(undefined),
+      getRepository: jest.fn(() => txRepo),
+    };
+    svc.dataSource.transaction = jest.fn((cb: (m: unknown) => unknown) =>
+      cb(manager),
+    );
+    return { svc, txRepo, manager };
+  }
+
+  it('qator bor bo‘lsa tranzaksiya va lock ochilmaydi', async () => {
+    const { svc } = buildSvc({ config: { id: 'cfg-old' } });
+    svc.dataSource.transaction = jest.fn();
+    const cfg = await svc.getOrCreate();
+    expect(cfg).toEqual({ id: 'cfg-old' });
+    expect(svc.dataSource.transaction).not.toHaveBeenCalled();
+    expect(svc.repo.findOne).toHaveBeenCalledWith({
+      where: {},
+      order: { created_at: 'ASC' },
+    });
+  });
+
+  it('parallel so‘rov qatorni yaratib ulgurgan bo‘lsa — o‘shasi qaytadi, yangi qator yo‘q', async () => {
+    const { svc, txRepo, manager } = withTx(
+      jest.fn().mockResolvedValue({ id: 'cfg-parallel' }),
+    );
+    const cfg = await svc.getOrCreate();
+    expect(cfg).toEqual({ id: 'cfg-parallel' });
+    expect(manager.query).toHaveBeenCalledWith(
+      'SELECT pg_advisory_xact_lock(hashtext($1))',
+      ['elchi_config:create'],
+    );
+    expect(txRepo.save).not.toHaveBeenCalled();
+  });
+
+  it('qator umuman yo‘q bo‘lsa — lock ostida bitta qator yaratiladi', async () => {
+    const { svc, txRepo, manager } = withTx(jest.fn().mockResolvedValue(null));
+    const cfg = await svc.getOrCreate();
+    expect(manager.query).toHaveBeenCalledTimes(1);
+    expect(txRepo.save).toHaveBeenCalledTimes(1);
+    expect(cfg).toEqual({ id: 'new-cfg' });
+    // Lock qayta tekshiruvdan OLDIN olinadi.
+    expect(manager.query.mock.invocationCallOrder[0]).toBeLessThan(
+      txRepo.findOne.mock.invocationCallOrder[0],
+    );
+  });
+});
