@@ -5,6 +5,12 @@ import { Cron } from '@nestjs/schedule';
 import { ElchiConfigEntity } from 'src/core/entity/elchi-config.entity';
 import { ElchiShipmentEntity } from 'src/core/entity/elchi-shipment.entity';
 import { OrderEntity } from 'src/core/entity/order.entity';
+import {
+  elchiMoneyIssue,
+  elchiSaleMoneyRecheckNeeded,
+  moneyDiffers,
+  type ElchiSaleMoneyPrior,
+} from './utils/elchi-money-check';
 import { UserEntity } from 'src/core/entity/users.entity';
 import { Where_deliver } from 'src/common/enums';
 import { ElchiApiService } from './elchi-api.service';
@@ -82,31 +88,8 @@ const STATUS_CHUNK = 100;
  */
 const RECONCILE_FALLBACK_LIMIT = 40;
 
-/**
- * Bizdagi pul snapshoti Elchi'dagi KUTILGAN qiymatdan farq qiladimi.
- *
- * `expected`:
- *   • `undefined` → Elchi maydonni bermadi, solishtirilmaydi;
- *   • `null`      → Elchi'da summa yo'q (bizda ham bo'sh bo'lishi kerak);
- *   • son         → tiyingacha teng bo'lishi kerak (DB'da `numeric(…,2)`).
- * Son bo'lmagan axlat qiymat solishtirilmaydi.
- */
-export function moneyDiffers(
-  local: string | number | null | undefined,
-  expected: unknown,
-): boolean {
-  if (expected === undefined) return false;
-  let want: string | null;
-  if (expected === null) {
-    want = null;
-  } else {
-    const n = Number(expected);
-    if (!Number.isFinite(n)) return false;
-    want = n.toFixed(2);
-  }
-  const have = local == null ? null : Number(local).toFixed(2);
-  return have !== want;
-}
+/** Ko'chirildi: `utils/elchi-money-check` (webhook ham ishlatadi). */
+export { moneyDiffers };
 
 export interface ElchiReconcileResult {
   checked: number;
@@ -449,6 +432,13 @@ export class ElchiReconcileService {
     );
 
     const update = elchiPayloadFromRemote(shipment, remote);
+    // Qo'llashdan OLDINGI holat — pulni qayta tekshirish kerakligi uchun.
+    const prior: ElchiSaleMoneyPrior = {
+      elchi_status: shipment.elchi_status,
+      collected_from_customer_reported:
+        shipment.collected_from_customer_reported,
+      elchi_fee_reported: shipment.elchi_fee_reported,
+    };
     const outcome = await this.webhookService.applyStatusUpdate(
       config,
       update,
@@ -465,8 +455,16 @@ export class ElchiReconcileService {
      * Sotilgan posilka Elchi tomonda TERMINAL bo'ladi va boshqa hech qachon
      * so'ralmaydi (`findOpenShipments` terminal statusni chiqarib tashlaydi).
      * Ya'ni tekshirish uchun BITTA imkon bor — o'sha ham hozir.
+     *
+     * Sotuvdan sotuvga o'tish (`sold` → `paid`) pulni o'zgartirmasa qayta
+     * tekshirilmaydi (SF5): operator yopgan nomuvofiqlik qayta ochilmasin.
      */
-    const moneyIssue = await this.verifyMoney(shipment, remote);
+    const moneyIssue = elchiSaleMoneyRecheckNeeded(prior, {
+      collected_from_customer: update.collected_from_customer,
+      elchi_fee: update.elchi_fee,
+    })
+      ? await this.verifyMoney(shipment, remote)
+      : null;
     if (moneyIssue) {
       await this.flagMismatch(shipment.id, moneyIssue);
       this.logger.error(
@@ -506,8 +504,8 @@ export class ElchiReconcileService {
    * IKKI TEKSHIRUV:
    *   A) Narx: Elchi'dagi `total_price` biz yuborgan summa bilan teng bo'lsin.
    *      Farq bo'lsa kimdir Elchi tomonda narxni o'zgartirgan.
-   *   B) Tarif: Elchi ushlab qolgan summa (`total_price − to_be_paid`) bizdagi
-   *      vakil-kuryer tarifi bilan teng bo'lsin.
+   *   B) Tarif: Elchi ushlab qolgan tarif (`elchi_fee`; bo'lmasa
+   *      `total_price − to_be_paid`) bizdagi tarif bilan teng bo'lsin.
    *
    * ⚠️ Faqat SOTILGAN posilkada ishlaydi. Sotuvgacha `to_be_paid` to'liq COD
    * ga teng (tarif hali ushlanmagan), shuning uchun (B) ni qo'llash SOXTA
@@ -525,59 +523,41 @@ export class ElchiReconcileService {
 
     const order = await this.orderRepo.findOne({
       where: { id: shipment.order_id },
-      select: ['id', 'order_number', 'total_price', 'where_deliver'],
+      select: [
+        'id',
+        'order_number',
+        'total_price',
+        'where_deliver',
+        'courier_tariff',
+      ],
     });
     if (!order) return null;
 
-    const sent = Number(shipment.cod_amount_sent ?? 0);
-
     /**
-     * --- A) Bizning daftarimiz Elchi narxini AKS ETTIRADIMI ---
+     * A) Narx — buyurtmaning HOZIRGI narxi bilan (`cod_amount_sent` EMAS):
+     * Elchi narxni o'zgartirsa biz uni QABUL QILAMIZ, eski summa bilan
+     * solishtirish har qabul qilingan o'zgarishni soxta nomuvofiqlik qilardi.
      *
-     * ⚠️ Solishtiruv `cod_amount_sent` (jo'natishda yuborilgan summa) bilan
-     * EMAS, buyurtmaning HOZIRGI narxi bilan. Sababi: Elchi narxni
-     * o'zgartirsa (500 000 -> 450 000) biz endi uni QABUL QILAMIZ va
-     * `total_price`ni yangilaymiz. Eski summa bilan solishtirsak, har bir
-     * qabul qilingan o'zgarish SOXTA nomuvofiqlik bo'lib chiqardi.
-     *
-     * Ya'ni bu tekshiruv endi boshqa savolga javob beradi: narx o'zgarishi
-     * bizda QO'LLANDIMI? Qo'llanmagan bo'lsa (masalan buyurtma allaqachon
-     * sotilgan edi va narx yangilanmadi) — farq qoladi va belgilanadi.
+     * B) Tarif — Elchi'ning `elchi_fee` (sotuv snapshoti) bizdagi tarif bilan
+     * (pul-2). Bizdagi tarif — sotuvda kuryer kassasiga ayirilgani
+     * (`order.courier_tariff`), bo'lmasa vakil-kuryer tarifi. `elchi_fee`
+     * kelmasa — eski zaxira: `narx − to_be_paid`.
      */
-    const bookedPrice = Number(order.total_price ?? 0);
-    const remoteTotal = Number(remote.total_price ?? NaN);
-    if (
-      Number.isFinite(remoteTotal) &&
-      Math.abs(remoteTotal - bookedPrice) > 0.01
-    ) {
-      return (
-        `narx farqi: bizda ${bookedPrice}, Elchi'da ${remoteTotal} ` +
-        `(#${order.order_number}, jo'natishda ${sent} edi) — narx ` +
-        `o'zgarishi qo'llanmagan`
-      );
-    }
+    const expectedTariff =
+      order.courier_tariff != null
+        ? Number(order.courier_tariff)
+        : await this.expectedElchiTariff(order.where_deliver);
 
-    // --- B) Tarif tengmi ---
-    const remoteOwed = Number(remote.cod_amount ?? NaN);
-    if (!Number.isFinite(remoteOwed)) return null;
-
-    // Tarif farqini HOZIRGI narx ustida hisoblaymiz: narx o'zgarishi
-    // qabul qilingandan keyin kassaga aynan shu narx bo'yicha yozilgan.
-    const base = Number.isFinite(remoteTotal) ? remoteTotal : bookedPrice;
-    const elchiKept = base - remoteOwed;
-
-    const expectedTariff = await this.expectedElchiTariff(order.where_deliver);
-    if (expectedTariff == null) return null;
-
-    if (Math.abs(elchiKept - expectedTariff) > 0.01) {
-      return (
-        `tarif farqi: Elchi ${elchiKept} ushlab qoldi, bizda tarif ` +
-        `${expectedTariff} (#${order.order_number}) — kuryer kassasiga ` +
-        `${base - expectedTariff} yozilgan, Elchi ${remoteOwed} qarzdor`
-      );
-    }
-
-    return null;
+    return elchiMoneyIssue({
+      orderNumber: order.order_number,
+      bookedPrice: Number(order.total_price ?? 0),
+      sentPrice: Number(shipment.cod_amount_sent ?? 0),
+      remoteTotal: remote.total_price,
+      elchiFee: remote.elchi_fee,
+      collectedFromCustomer: remote.collected_from_customer,
+      remoteOwed: remote.cod_amount,
+      expectedTariff,
+    });
   }
 
   /**
@@ -612,13 +592,28 @@ export class ElchiReconcileService {
   }
 
   /** Nomuvofiqlikni posilkaga yozadi — admin paneldagi filtr shu maydonlarni o'qiydi. */
+  /**
+   * Nomuvofiqlikni posilkaga QO'SHADI (koordinator review SF5) — webhook
+   * `appendMismatch` kabi. Ilgari sabab USTIDAN yozilardi: amal yozgan
+   * nomuvofiqlik (masalan «narx pasaydi») pul tekshiruvi matni bilan
+   * o'chib ketardi. Ayni matn takror qo'shilmaydi.
+   */
   private async flagMismatch(
     shipmentId: string,
     reason: string,
   ): Promise<void> {
+    const fresh = await this.shipmentRepo.findOne({
+      where: { id: shipmentId },
+      select: ['id', 'mismatch_reason'],
+    });
+    const prev = String(fresh?.mismatch_reason ?? '').trim();
+    if (prev.includes(reason)) return;
     await this.shipmentRepo.update(
       { id: shipmentId },
-      { mismatch_at: Date.now(), mismatch_reason: reason },
+      {
+        mismatch_at: Date.now(),
+        mismatch_reason: prev ? `${prev} | ${reason}` : reason,
+      },
     );
   }
 

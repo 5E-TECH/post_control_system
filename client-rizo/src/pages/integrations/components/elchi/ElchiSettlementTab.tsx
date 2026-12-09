@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   Alert,
   Button,
@@ -15,16 +15,26 @@ import {
 } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
 import { Banknote, Plus, Trash2, Wallet } from "../../../../shared/ui/icons";
-import { cx } from "../../../../shared/ui/bp";
+import { Pill, cx } from "../../../../shared/ui/bp";
 import { dataCell } from "../carrier/carrierLib";
 import {
   useElchiAdmin,
+  type ElchiPaymentSource,
   type ElchiSettlement,
+  type ElchiSimilarPayment,
 } from "../../../../shared/api/hooks/useElchiAdmin";
 
 const { RangePicker } = DatePicker;
 
 const money = (v: number) => `${Math.round(v).toLocaleString("uz-UZ")} so'm`;
+
+type PaymentRow = ElchiSettlement["payments"][number];
+
+/** To'lov yozuvi manbai (pul-8). */
+const SOURCE_LABEL: Record<ElchiPaymentSource, string> = {
+  auto: "Avto (Elchi webhook)",
+  manual: "Qo'lda",
+};
 
 /** Statistika katagi — «Okean» ichki blok (cardIn); pul qiymati 18 px (uzun summa). */
 const STAT_TILE =
@@ -43,13 +53,22 @@ const VALUE = {
  * kassa oqimi orqali kiritiladi — aks holda bitta pul ikki marta hisoblanardi.
  */
 export const ElchiSettlementTab = () => {
-  const { useSettlement, addPayment, deletePayment } = useElchiAdmin();
+  const { useSettlement, addPayment, deletePayment, findSimilarPayments } =
+    useElchiAdmin();
 
   const [range, setRange] = useState<[Dayjs, Dayjs]>([
     dayjs().subtract(30, "day").startOf("day"),
     dayjs().endOf("day"),
   ]);
   const [addOpen, setAddOpen] = useState(false);
+  /**
+   * «Saqlash» BUTUN jarayon davomida band (koordinator review SF8): o'xshash
+   * to'lov qidiruvi va tasdiq oynasi ham kiradi. Ilgari faqat saqlash
+   * so'rovida band edi — qidiruv paytidagi ikkinchi bosish ayni to'lovni
+   * ikki marta yozardi. `ref` — holat yangilanguncha bo'lgan tez bosishdan.
+   */
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
   const [form] = Form.useForm<{
     amount: number;
     paid_at: Dayjs;
@@ -64,12 +83,61 @@ export const ElchiSettlementTab = () => {
 
   const settlement = data as ElchiSettlement | undefined;
 
+  /**
+   * Summasi teng, sanasi yaqin to'lov allaqachon bormi (pul-8). Bo'lsa —
+   * operatordan tasdiq so'raymiz: webhook ayni pulni avtomatik yozgan
+   * bo'lsa, qo'lda yozuv qarzni ikki marta kamaytiradi.
+   */
+  const confirmDespiteSimilar = (similar: ElchiSimilarPayment[]) =>
+    new Promise<boolean>((resolve) => {
+      Modal.confirm({
+        title: "Shunga o'xshash to'lov allaqachon bor",
+        content: (
+          <div className="flex flex-col gap-2">
+            <p className="m-0">
+              Summasi teng va sanasi 3 kun ichidagi yozuv(lar) topildi. Bitta
+              pulni ikki marta kiritsangiz, "Elchi bizga qarz" noto'g'ri
+              kamayadi.
+            </p>
+            <ul className="m-0 pl-4">
+              {similar.map((p) => (
+                <li key={p.id}>
+                  <b className="tabular-nums">{money(p.amount)}</b> ·{" "}
+                  <span className="tabular-nums">
+                    {new Date(p.paid_at).toLocaleString("uz-UZ")}
+                  </span>{" "}
+                  · {SOURCE_LABEL[p.source]}
+                  {p.note ? ` · ${p.note}` : ""}
+                </li>
+              ))}
+            </ul>
+            <p className="m-0">Baribir yangi yozuv qo'shilsinmi?</p>
+          </div>
+        ),
+        okText: "Ha, baribir qo'shish",
+        cancelText: "Bekor qilish",
+        onOk: () => resolve(true),
+        onCancel: () => resolve(false),
+      });
+    });
+
   const handleAdd = async () => {
+    if (savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
     try {
       const values = await form.validateFields();
+      const amount = Number(values.amount);
+      const paidAt = values.paid_at ? values.paid_at.valueOf() : undefined;
+
+      const similar = await findSimilarPayments({ amount, paid_at: paidAt });
+      if (similar.length > 0 && !(await confirmDespiteSimilar(similar))) {
+        return;
+      }
+
       await addPayment.mutateAsync({
-        amount: Number(values.amount),
-        paid_at: values.paid_at ? values.paid_at.valueOf() : undefined,
+        amount,
+        paid_at: paidAt,
         note: values.note?.trim() || undefined,
       });
       message.success("To'lov qayd etildi");
@@ -84,13 +152,24 @@ export const ElchiSettlementTab = () => {
       // Forma validatsiyasi — xabar allaqachon maydon ostida ko'rinadi.
       if (e.errorFields) return;
       message.error(e.response?.data?.message ?? "Saqlashda xatolik");
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
     }
   };
 
-  const handleDelete = (id: string, amount: number) => {
+  const handleDelete = (
+    id: string,
+    amount: number,
+    source?: ElchiPaymentSource,
+  ) => {
     Modal.confirm({
       title: "To'lov yozuvini o'chirish",
-      content: `${money(amount)} — bu yozuv o'chiriladi va "Elchi bizga qarz" summasi shuncha ORTADI.`,
+      content:
+        `${money(amount)} — bu yozuv o'chiriladi va "Elchi bizga qarz" summasi shuncha ORTADI.` +
+        (source === "auto"
+          ? " ⚠️ Bu yozuvni Elchi o'zi (webhook) yuborgan — odatda takror bo'lsa qo'lda kiritilganini o'chirish to'g'ri."
+          : ""),
       okText: "O'chirish",
       okButtonProps: { danger: true },
       cancelText: "Bekor qilish",
@@ -272,6 +351,27 @@ export const ElchiSettlementTab = () => {
                 ),
               },
               {
+                title: "Manba",
+                dataIndex: "source",
+                width: 190,
+                onCell: dataCell("Manba"),
+                render: (v: ElchiPaymentSource | undefined, r: PaymentRow) => (
+                  <span className="inline-flex flex-wrap gap-1">
+                    <Pill tone={v === "auto" ? "blue" : "zinc"}>
+                      {SOURCE_LABEL[v ?? "manual"]}
+                    </Pill>
+                    {r.possible_duplicate && (
+                      <Pill
+                        tone="amber"
+                        title="Summasi teng, sanasi 3 kun ichidagi AVTO yozuv bor — bitta pul ikki marta sanalgan bo'lishi mumkin. Takror bo'lsa qo'lda kiritilganini o'chiring."
+                      >
+                        Takror bo'lishi mumkin
+                      </Pill>
+                    )}
+                  </span>
+                ),
+              },
+              {
                 title: "Izoh",
                 dataIndex: "note",
                 onCell: dataCell("Izoh"),
@@ -291,12 +391,12 @@ export const ElchiSettlementTab = () => {
               {
                 title: "",
                 width: 60,
-                render: (_: unknown, r: { id: string; amount: number }) => (
+                render: (_: unknown, r: PaymentRow) => (
                   <Button
                     size="small"
                     danger
                     icon={<Trash2 className="w-3.5 h-3.5" />}
-                    onClick={() => handleDelete(r.id, r.amount)}
+                    onClick={() => handleDelete(r.id, r.amount, r.source)}
                   />
                 ),
               },
@@ -315,8 +415,15 @@ export const ElchiSettlementTab = () => {
           form.resetFields();
         }}
         onOk={handleAdd}
-        okButtonProps={{ loading: addPayment.isPending }}
+        okButtonProps={{ loading: saving || addPayment.isPending }}
       >
+        <Alert
+          className="!mb-4"
+          type="warning"
+          showIcon
+          message="Elchi to'lovlari avtomatik yoziladi"
+          description="Elchi har to'lovni webhook orqali o'zi yuboradi va u ro'yxatda «Avto» bo'lib chiqadi. Qo'lda faqat avtomatik yozuv KELMAGAN to'lovni kiriting — aks holda bitta pul ikki marta sanaladi."
+        />
         <Form form={form} layout="vertical" size="large">
           <Form.Item
             name="amount"

@@ -133,7 +133,25 @@ export interface ElchiSettlement {
     note: string | null;
     created_by: string | null;
     created_at: number;
+    /** `auto` — Elchi webhooki yozgan, `manual` — operator kiritgan (pul-8). */
+    source?: ElchiPaymentSource;
+    /**
+     * Qo'lda yozuv: summasi teng, sanasi yaqin AVTO yozuv bor — bitta pul
+     * ikki marta sanalgan bo'lishi mumkin.
+     */
+    possible_duplicate?: boolean;
   }>;
+}
+
+export type ElchiPaymentSource = "auto" | "manual";
+
+/** Qo'lda kiritishdan oldin topilgan o'xshash to'lov (summa teng, ±3 kun). */
+export interface ElchiSimilarPayment {
+  id: string;
+  amount: number;
+  paid_at: number;
+  note: string | null;
+  source: ElchiPaymentSource;
 }
 
 const unwrap = <T>(raw: unknown): T =>
@@ -276,6 +294,16 @@ export const useElchiAdmin = () => {
     },
   });
 
+  /**
+   * Qo'lda kiritishdan OLDIN: summasi teng, sanasi ±3 kun ichidagi yozuvlar
+   * (pul-8). Webhook ayni to'lovni allaqachon yozgan bo'lsa, ikkinchi yozuv
+   * qarzni ikki marta kamaytiradi.
+   */
+  const findSimilarPayments = (params: { amount: number; paid_at?: number }) =>
+    api
+      .get("elchi/admin/settlement/payments/similar", { params })
+      .then((res) => unwrap<ElchiSimilarPayment[]>(res.data) ?? []);
+
   const deletePayment = useMutation({
     mutationFn: (id: string) =>
       api
@@ -308,6 +336,7 @@ export const useElchiAdmin = () => {
     reclaimControl,
     reprocessWebhook,
     addPayment,
+    findSimilarPayments,
     deletePayment,
     shutdown,
   };
