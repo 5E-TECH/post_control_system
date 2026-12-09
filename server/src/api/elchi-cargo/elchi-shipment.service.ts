@@ -933,7 +933,7 @@ export class ElchiShipmentService {
     if (!shipment?.elchi_shipment_id) {
       throw new BadRequestException(
         "Posilka Elchi'da hali yaratilmagan — bekor qiladigan narsa yo'q. " +
-          "Buyurtmani qaytarish uchun «Boshqaruvni qaytarib olish»dan foydalaning.",
+          'Buyurtmani qaytarish uchun «Boshqaruvni qaytarib olish»dan foydalaning.',
       );
     }
 

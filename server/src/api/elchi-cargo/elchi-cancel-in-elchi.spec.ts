@@ -1,5 +1,5 @@
 /// <reference types="jest" />
-/* eslint-disable @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-argument */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-return */
 import { ElchiShipmentService } from './elchi-shipment.service';
 import { ElchiWebhookService } from './elchi-webhook.service';
 import { ElchiConfigController } from './elchi-config.controller';
@@ -39,11 +39,13 @@ function buildShipmentSvc(
     update: jest.fn().mockResolvedValue({ affected: 1 }),
   };
   svc.shipmentRepo = {
-    findOne: jest.fn().mockResolvedValue(
-      over.shipment === undefined
-        ? { id: 's-1', order_id: 'o-1', elchi_shipment_id: '9001' }
-        : over.shipment,
-    ),
+    findOne: jest
+      .fn()
+      .mockResolvedValue(
+        over.shipment === undefined
+          ? { id: 's-1', order_id: 'o-1', elchi_shipment_id: '9001' }
+          : over.shipment,
+      ),
     save: jest.fn((x: unknown) => Promise.resolve(x)),
   };
   svc.api = {
@@ -202,9 +204,10 @@ describe('[qaytish-1] endpoint `orders/:orderId/cancel-in-elchi`', () => {
   const build = (reconcileImpl: jest.Mock) => {
     const ctrl: any = Object.create(ElchiConfigController.prototype);
     ctrl.shipmentService = {
-      cancelInElchi: jest
-        .fn()
-        .mockResolvedValue({ elchi_cancelled: true, elchi_status: 'cancelled' }),
+      cancelInElchi: jest.fn().mockResolvedValue({
+        elchi_cancelled: true,
+        elchi_status: 'cancelled',
+      }),
     };
     ctrl.reconcileService = { reconcileOne: reconcileImpl };
     return ctrl;

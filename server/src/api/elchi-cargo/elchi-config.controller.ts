@@ -326,7 +326,7 @@ export class ElchiConfigController {
     summary:
       "Mijoz bekor qildi: posilka Elchi'da bekor qilinadi, boshqaruv " +
       "Elchi'da QOLADI — qaytish (cancelled → cancelled (sent) → " +
-      'returned_to_market) odatdagidek qo\'llanadi va posilka skanerdan ' +
+      "returned_to_market) odatdagidek qo'llanadi va posilka skanerdan " +
       "o'tadi (qaytish-1).",
   })
   @Post('orders/:orderId/cancel-in-elchi')
