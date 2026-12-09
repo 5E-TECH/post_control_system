@@ -91,7 +91,15 @@ describe('OrderService — markRolledBackByElchi', () => {
       await svc.markRolledBackByElchi('o-1', 'courier-1');
 
       const options = rollback.mock.calls[0]?.[3];
-      expect(options).toEqual({ bypassControlGuard: true });
+      // Qulf ostida faqat sotilgan holat qaytariladi (koordinator review SF3).
+      expect(options).toEqual({
+        bypassControlGuard: true,
+        expectedStatuses: [
+          Order_status.SOLD,
+          Order_status.PAID,
+          Order_status.PARTLY_PAID,
+        ],
+      });
     });
 
     it('tizim nomidan bajariladi — SUPERADMIN roli', async () => {

@@ -41,7 +41,15 @@ export const exportToExcel = async (
     0
   );
 
-  // === QR kod (125x125 px)
+  /**
+   * === QR kod (125x125 px) — RIZO kuryer skaneri uchun (`post_<token>`).
+   *
+   * ⚠️ Bu Elchi QOP YORLIG'I EMAS. Elchi `batch_label_token` sifatida
+   * prefikssiz `post.qr_code_token` ni saqlaydi va `post_<token>` ni
+   * topmaydi (koordinator review nit, tekshirildi). Elchi qopiga
+   * `generate-elchi-bag-label.ts` chiqaradigan yorliq yopishtiriladi;
+   * bu QR'ni o'zgartirish esa bizning kuryer skanerini buzardi.
+   */
   if (header?.qrCodeToken) {
     const qrImageBase64 = await QRCode.toDataURL(`post_${header.qrCodeToken}`, {
       width: 125,

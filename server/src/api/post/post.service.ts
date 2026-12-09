@@ -184,9 +184,11 @@ export class PostService {
    * Buyurtmalarni Elchi'ga ketma-ket uzatadi (fire-and-forget).
    *
    * Pochta jo'natish tranzaksiyasidan KEYIN ishlaydi: Elchi javob bermasa ham
-   * pochta jo'natilgan bo'lib qoladi va buyurtmalar `ON_THE_ROAD`da turadi —
-   * keyin qo'lda qayta jo'natish yoki solishtiruvchi CRON tuzatadi. Xato
-   * `elchi_shipment.last_error`ga yoziladi.
+   * pochta jo'natilgan bo'lib qoladi va buyurtmalar `ON_THE_ROAD`da turadi.
+   * Har buyurtmaning `elchi_shipment` qatori pochta tranzaksiyasida allaqachon
+   * yaratilgan (`prepareShipmentRows`), shuning uchun bu tsikl yarim yo'lda
+   * to'xtasa ham (server qayta ishga tushdi) auto-retry qolganini yuboradi.
+   * Xato `elchi_shipment.last_error`ga yoziladi.
    *
    * Pauza kerak EMAS: `ElchiApiService` ichida global navbat bor (600ms) —
    * qancha oqim bo'lsa ham Elchi rate-limitidan oshmaydi.
@@ -1235,17 +1237,22 @@ export class PostService {
         );
 
       /**
-       * ELCHI HUDUD DARVOZASI — yozuvlardan OLDIN, tranzaksiya ichida.
+       * ELCHI DARVOZASI — yozuvlardan OLDIN, tranzaksiya ichida.
        *
        * Bu yerda bo'lishi MUHIM: agar keyinroq tekshirsak, buyurtmalar
        * allaqachon `ON_THE_ROAD` bo'lib qolgan bo'ladi va bloklash "yetim"
        * buyurtmalar qoldiradi (pochtada turadi, hech kim yetkazmaydi).
        *
-       * Qoida: hammasi yoki hech biri. Bitta ruxsatsiz tuman butun pochtani
-       * bloklaydi — qisman jo'natish ataylab YO'Q.
+       * Tekshiriladi (qabul-1, qop-3): integratsiya yoqilgan va market
+       * sozlangan, kuryer — sozlamadagi vakil-kuryer, tuman ruxsat etilgan,
+       * mijoz ismi va telefoni Elchi talabiga mos (`+998`).
+       *
+       * Qoida: hammasi yoki hech biri. Bitta buyurtma o'tmasa butun pochta
+       * bloklanadi — qisman jo'natish ataylab YO'Q.
        */
       if (courier.external_provider === ELCHI_PROVIDER) {
-        await this.elchiShipmentService.assertDistrictsAllowedForPost(
+        await this.elchiShipmentService.assertPostDispatchable(
+          courier.id,
           newOrders,
         );
       }
@@ -1308,6 +1315,22 @@ export class PostService {
         const t = pickSuperCourierTariff(superTariffs, order.where_deliver);
         if (t != null) order.courier_tariff = t;
         await queryRunner.manager.save(order);
+      }
+
+      /**
+       * ELCHI POSILKA QATORLARI — pochta bilan BIR tranzaksiyada (qabul-1).
+       *
+       * Jo'natishning o'zi commit'dan keyin fon rejimida ketadi. Qator shu
+       * yerda yaratilgani uchun fon tsikli yarim yo'lda to'xtasa ham (server
+       * qayta ishga tushdi) har buyurtma navbatda qoladi va auto-retry uni
+       * Elchi'ga yetkazadi.
+       */
+      if (courier.external_provider === ELCHI_PROVIDER) {
+        await this.elchiShipmentService.prepareShipmentRows(
+          queryRunner.manager,
+          newOrders.map((o) => o.id),
+          sentPost.id,
+        );
       }
 
       /**
