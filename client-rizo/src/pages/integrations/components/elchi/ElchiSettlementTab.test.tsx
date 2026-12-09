@@ -126,4 +126,28 @@ describe("Elchi hisob-kitob — to'lov manbai (pul-8)", () => {
     fireEvent.click(okBtn);
     await waitFor(() => expect(addMutate).toHaveBeenCalledTimes(1));
   });
+
+  it("SF8: o'xshash to'lov qidirilayotganda «Saqlash» band — ikkinchi bosish yozmaydi", async () => {
+    let release: (v: unknown[]) => void = () => {};
+    findSimilar.mockReturnValue(
+      new Promise((r) => {
+        release = r;
+      }),
+    );
+    render(<ElchiSettlementTab />);
+    await openAndFill("300000");
+
+    // Qidiruv hali tugamagan — tugma band, qayta bosish e'tiborsiz.
+    await waitFor(() =>
+      expect(
+        document.querySelector(".ant-modal .ant-btn-primary.ant-btn-loading"),
+      ).not.toBeNull(),
+    );
+    fireEvent.click(screen.getByText("Saqlash"));
+    expect(findSimilar).toHaveBeenCalledTimes(1);
+
+    release([]);
+    await waitFor(() => expect(addMutate).toHaveBeenCalledTimes(1));
+    expect(findSimilar).toHaveBeenCalledTimes(1);
+  });
 });

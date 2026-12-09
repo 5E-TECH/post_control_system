@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   Alert,
   Button,
@@ -61,6 +61,14 @@ export const ElchiSettlementTab = () => {
     dayjs().endOf("day"),
   ]);
   const [addOpen, setAddOpen] = useState(false);
+  /**
+   * «Saqlash» BUTUN jarayon davomida band (koordinator review SF8): o'xshash
+   * to'lov qidiruvi va tasdiq oynasi ham kiradi. Ilgari faqat saqlash
+   * so'rovida band edi — qidiruv paytidagi ikkinchi bosish ayni to'lovni
+   * ikki marta yozardi. `ref` — holat yangilanguncha bo'lgan tez bosishdan.
+   */
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
   const [form] = Form.useForm<{
     amount: number;
     paid_at: Dayjs;
@@ -114,6 +122,9 @@ export const ElchiSettlementTab = () => {
     });
 
   const handleAdd = async () => {
+    if (savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
     try {
       const values = await form.validateFields();
       const amount = Number(values.amount);
@@ -141,6 +152,9 @@ export const ElchiSettlementTab = () => {
       // Forma validatsiyasi — xabar allaqachon maydon ostida ko'rinadi.
       if (e.errorFields) return;
       message.error(e.response?.data?.message ?? "Saqlashda xatolik");
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
     }
   };
 
@@ -401,7 +415,7 @@ export const ElchiSettlementTab = () => {
           form.resetFields();
         }}
         onOk={handleAdd}
-        okButtonProps={{ loading: addPayment.isPending }}
+        okButtonProps={{ loading: saving || addPayment.isPending }}
       >
         <Alert
           className="!mb-4"
