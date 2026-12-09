@@ -177,14 +177,14 @@ describe('[qaytish-1] bekordan keyingi qaytish xabarlari', () => {
     await svc.applyStatusUpdate(CONFIG, upd('cancelled'));
     await svc.applyStatusUpdate(CONFIG, upd('cancelled (sent)'));
 
-    expect(svc.orderService.markCancelledByElchi).toHaveBeenCalledWith(
-      'o-1',
-      'c-elchi',
-    );
-    expect(svc.orderService.markReturnedByElchi).toHaveBeenCalledWith(
-      'o-1',
-      'c-elchi',
-    );
+    // Birinchi ikki argument — buyurtma va Elchi vakil-kuryeri (keyingi
+    // ixtiyoriy kontekst argumenti bu testga tegishli emas).
+    expect(
+      svc.orderService.markCancelledByElchi.mock.calls[0].slice(0, 2),
+    ).toEqual(['o-1', 'c-elchi']);
+    expect(
+      svc.orderService.markReturnedByElchi.mock.calls[0].slice(0, 2),
+    ).toEqual(['o-1', 'c-elchi']);
   });
 
   it('taqqoslash: «boshqaruvni qaytarib olish»dan keyin ayni xabarlar ataylab qo‘llanmaydi', async () => {
