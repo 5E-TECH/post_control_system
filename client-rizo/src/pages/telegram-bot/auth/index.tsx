@@ -13,6 +13,8 @@ import Suspensee from "../../../shared/ui/Suspensee";
 import { setTarif } from "../../../shared/lib/features/login/authSlice";
 import { Card, TONE_SOFT, cx } from "../../../shared/ui/bp";
 import { AlertCircle } from "../../../shared/ui/icons";
+import ForcePasswordChange from "../../../shared/components/force-password-change";
+import { PASSWORD_CHANGE_EVENT } from "../../../shared/api/password-change";
 
 const AuthTelegram = () => {
   const dispatch = useDispatch();
@@ -21,6 +23,15 @@ const AuthTelegram = () => {
   const [loading, setLoading] = useState(true);
   const [valid, setValid] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  // Bot ichida telefon + parol bilan kirilgan va parolni admin bergan
+  // bo'lsa (Telegram orqali avtomatik kirishda bu holat bo'lmaydi).
+  const [mustChangePassword, setMustChangePassword] = useState(false);
+
+  useEffect(() => {
+    const onRequired = () => setMustChangePassword(true);
+    window.addEventListener(PASSWORD_CHANGE_EVENT, onRequired);
+    return () => window.removeEventListener(PASSWORD_CHANGE_EVENT, onRequired);
+  }, []);
 
   useEffect(() => {
     if (!token) {
@@ -36,6 +47,7 @@ const AuthTelegram = () => {
       .then((res) => {
         const data = res?.data?.data;
         setValid(true);
+        setMustChangePassword(data?.must_change_password === true);
         if (data?.default_tariff) dispatch(setTarif(data.default_tariff));
         if (data?.role) dispatch(setRole(data.role));
         if (data?.id) dispatch(setId(data.id));
@@ -54,6 +66,9 @@ const AuthTelegram = () => {
   }, [token, dispatch]);
 
   if (loading) return <Suspensee />;
+
+  if (valid && mustChangePassword)
+    return <ForcePasswordChange onDone={() => setMustChangePassword(false)} />;
 
   if (valid) return <Outlet />;
 

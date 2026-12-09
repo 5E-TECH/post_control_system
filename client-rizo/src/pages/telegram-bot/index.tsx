@@ -13,6 +13,7 @@ import { useLogin } from "../../shared/api/hooks/useLogin";
 import { Button, Input, message } from "antd";
 import { Card, TONE_SOFT, cx } from "../../shared/ui/bp";
 import { AlertCircle, Lock, Phone, Send } from "../../shared/ui/icons";
+import ForcePasswordChange from "../../shared/components/force-password-change";
 
 /** Xabar ekrani belgisi: 56 px dumaloq, och fon + to'q ikonka. */
 const NOTICE_ICON =
@@ -23,6 +24,9 @@ type BotState =
   | { status: "outside-telegram" }
   | { status: "need-login"; reason?: string }
   | { status: "error"; message: string }
+  // Parolni admin bergan — Telegram'ni bog'lashdan OLDIN yangi parol
+  // o'rnatiladi (server bog'lashni ham shu paytgacha yopadi).
+  | { status: "change-password" }
   | { status: "ready" };
 
 const TelegramBot = () => {
@@ -114,6 +118,25 @@ const TelegramBot = () => {
     };
   }, [dispatch, navigate, signinUser]);
 
+  /** Parol bilan kirilgach: Telegram'ni bog'lab, buyurtma sahifasiga o'tish. */
+  const continueToBot = () => {
+    if (initData) {
+      setSubmitting(true);
+      linkTelegram.mutate(
+        { data: initData },
+        {
+          onSettled: () => {
+            setSubmitting(false);
+            navigate(buildAdminPath("authtelegram"), { replace: true });
+          },
+        }
+      );
+    } else {
+      setSubmitting(false);
+      navigate(buildAdminPath("authtelegram"), { replace: true });
+    }
+  };
+
   const handlePasswordLogin = () => {
     if (!/^\+998\d{9}$/.test(phone)) {
       message.error("Telefon raqamini to'g'ri kiriting (+998XXXXXXXXX)");
@@ -144,20 +167,12 @@ const TelegramBot = () => {
             );
           }
 
-          if (initData) {
-            linkTelegram.mutate(
-              { data: initData },
-              {
-                onSettled: () => {
-                  setSubmitting(false);
-                  navigate(buildAdminPath("authtelegram"), { replace: true });
-                },
-              }
-            );
-          } else {
+          if (res?.data?.data?.must_change_password) {
             setSubmitting(false);
-            navigate(buildAdminPath("authtelegram"), { replace: true });
+            setState({ status: "change-password" });
+            return;
           }
+          continueToBot();
         },
         onError: (err: any) => {
           setSubmitting(false);
@@ -178,6 +193,10 @@ const TelegramBot = () => {
 
   if (state.status === "loading" || state.status === "ready") {
     return <Suspensee />;
+  }
+
+  if (state.status === "change-password") {
+    return <ForcePasswordChange onDone={continueToBot} />;
   }
 
   if (state.status === "outside-telegram") {

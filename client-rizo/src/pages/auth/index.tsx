@@ -13,6 +13,8 @@ import { setId, setRegion, setRole, setName, setMarketId } from "../../shared/li
 import Suspensee from "../../shared/ui/Suspensee";
 import { Button } from "../../shared/ui/bp";
 import { RefreshCw, WifiOff } from "../../shared/ui/icons";
+import ForcePasswordChange from "../../shared/components/force-password-change";
+import { PASSWORD_CHANGE_EVENT } from "../../shared/api/password-change";
 const Auth = () => {
   const dispatch = useDispatch();
   const token = useSelector((state: RootState) => state.authSlice.token);
@@ -24,6 +26,16 @@ const Auth = () => {
   // Server/tarmoq xatosi (token emas) — foydalanuvchi chiqarib yuborilmaydi.
   const [loadError, setLoadError] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  // Parolni admin qo'ygan — o'zinikini qo'ymaguncha boshqa sahifa yo'q
+  // (server ham boshqa API'ni yopadi: FEATURE_FORCE_PASSWORD_CHANGE).
+  const [mustChangePassword, setMustChangePassword] = useState(false);
+
+  // Sessiya davomida admin parolni reset qilsa — interceptor xabar beradi.
+  useEffect(() => {
+    const onRequired = () => setMustChangePassword(true);
+    window.addEventListener(PASSWORD_CHANGE_EVENT, onRequired);
+    return () => window.removeEventListener(PASSWORD_CHANGE_EVENT, onRequired);
+  }, []);
 
   useEffect(() => {
     if (!token) {
@@ -37,6 +49,7 @@ const Auth = () => {
       .get("user/profile") // 🔑 backendda token tekshirish
       .then((res) => {
         setValid(true); // token to‘g‘ri bo‘lsa
+        setMustChangePassword(res?.data?.data?.must_change_password === true);
         dispatch(setRole(res.data.data.role));
         dispatch(setId(res.data.data.id));
         dispatch(setName(res.data.data.name));
@@ -148,6 +161,9 @@ const Auth = () => {
         </div>
       </div>
     );
+
+  if (valid && mustChangePassword)
+    return <ForcePasswordChange onDone={() => setMustChangePassword(false)} />;
 
   // Telegram WebApp session: foydalanuvchi faqat buyurtma yaratish sahifasini
   // ko'rishi mumkin. URL'ni qo'lda o'zgartirib boshqa sahifalarga kirib bo'lmaydi.
