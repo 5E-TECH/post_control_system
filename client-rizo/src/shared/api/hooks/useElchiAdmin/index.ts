@@ -254,6 +254,19 @@ export const useElchiAdmin = () => {
     onSuccess: invalidateShipments,
   });
 
+  /**
+   * MIJOZ BEKOR QILDI — posilka Elchi'da bekor qilinadi, boshqaruv Elchi'da
+   * qoladi: qaytish (bekor → qaytish → marketga topshirildi) odatdagidek
+   * kuzatiladi va posilka kelganda skanerdan o'tadi (qaytish-1).
+   */
+  const cancelInElchi = useMutation({
+    mutationFn: (orderId: string) =>
+      api
+        .post(`elchi/orders/${orderId}/cancel-in-elchi`)
+        .then((res) => res.data),
+    onSuccess: invalidateShipments,
+  });
+
   const reprocessWebhook = useMutation({
     mutationFn: (eventId: string) =>
       api
@@ -306,6 +319,7 @@ export const useElchiAdmin = () => {
     syncOne,
     redispatch,
     reclaimControl,
+    cancelInElchi,
     reprocessWebhook,
     addPayment,
     deletePayment,

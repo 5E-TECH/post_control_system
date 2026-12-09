@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button, Card, Input, Modal, Table, Tooltip, message } from "antd";
 import {
   AlertTriangle,
+  Ban,
   CheckCircle2,
   Clock,
   RefreshCcwDot,
@@ -25,6 +26,16 @@ const money = (v: unknown) =>
 const when = (ts?: number | null) =>
   ts ? new Date(ts).toLocaleString("uz-UZ") : "—";
 
+/** Sotilgan yoki bekor bo'lgan buyurtmani Elchi'da bekor qilib bo'lmaydi. */
+const ORDER_FINISHED = new Set([
+  "sold",
+  "paid",
+  "partly_paid",
+  "cancelled",
+  "cancelled (sent)",
+  "closed",
+]);
+
 /**
  * Jo'natmalar — Elchi'ga uzatilgan buyurtmalar ro'yxati.
  *
@@ -40,6 +51,7 @@ export const ElchiShipmentsTab = () => {
     syncOne,
     resolveMismatch,
     reclaimControl,
+    cancelInElchi,
   } = useElchiAdmin();
 
   const [filter, setFilter] = useState<ElchiShipmentFilter>("all");
@@ -70,6 +82,42 @@ export const ElchiShipmentsTab = () => {
   };
 
   /**
+   * Mijoz bekor qildi — Elchi'da bekor qilish (qaytish-1).
+   *
+   * «Boshqaruvni qaytarib olish»dan farqi: boshqaruv Elchi'da QOLADI, shu
+   * bois Elchi posilkani omboriga qaytarib, Rizo'ga topshirganda buyurtma
+   * avtomatik «Bekor (yuborilgan)» bo'ladi va skanerdan o'tadi.
+   */
+  const handleCancelInElchi = (row: ElchiShipmentRow) => {
+    Modal.confirm({
+      title: "Elchi'da bekor qilish",
+      icon: <Ban className="w-5 h-5 text-bp-warn" />,
+      content: (
+        <div className="space-y-2 text-sm">
+          <p>
+            Buyurtma <b>#{row.order_number ?? row.order_id.slice(0, 8)}</b>{" "}
+            Elchi'da <b>bekor qilinadi</b> (mijoz bekor qilganda).
+          </p>
+          <p>
+            Boshqaruv Elchi'da qoladi: posilka qaytishi avtomatik kuzatiladi va
+            u omborga kelganda skanerdan o'tadi. Elchi bekor qila olmasa
+            (masalan posilka allaqachon yetkazilgan) amal rad etiladi va hech
+            narsa o'zgarmaydi.
+          </p>
+        </div>
+      ),
+      okText: "Elchi'da bekor qilish",
+      okButtonProps: { danger: true },
+      cancelText: "Yopish",
+      onOk: () =>
+        act(
+          () => cancelInElchi.mutateAsync(row.order_id),
+          "Elchi'da bekor qilindi — qaytish kuzatiladi",
+        ),
+    });
+  };
+
+  /**
    * Boshqaruvni qaytarib olish — ZAXIRA yo'li.
    *
    * Tasdiq oynasi ataylab: bu amal Elchi'dagi posilkani BEKOR qiladi va
@@ -91,6 +139,11 @@ export const ElchiShipmentsTab = () => {
             bo'lmasa (masalan allaqachon yetkazilgan) amal <b>rad etiladi</b> —
             aks holda buyurtma ikki tizimda bir vaqtda faol bo'lib, ikki marta
             sotilishi mumkin edi.
+          </p>
+          <p>
+            ⚠️ Shundan keyin Elchi'ning qaytish xabarlari qo'llanmaydi —
+            buyurtmani Rizo'da o'zingiz yakunlaysiz. Mijoz shunchaki bekor
+            qilgan bo'lsa, <b>«Elchi'da bekor qilish»</b>ni tanlang.
           </p>
         </div>
       ),
@@ -341,6 +394,22 @@ export const ElchiShipmentsTab = () => {
                             "Nomuvofiqlik yopildi",
                           )
                         }
+                      />
+                    </Tooltip>
+                  )}
+                  {r.control_owner === "elchi" &&
+                    !!r.elchi_shipment_id &&
+                    !ORDER_FINISHED.has(r.order_status ?? "") && (
+                    <Tooltip title="Mijoz bekor qildi — Elchi'da bekor qilish (qaytish kuzatiladi)">
+                      <Button
+                        size="small"
+                        aria-label="Elchi'da bekor qilish"
+                        icon={<Ban className="w-3.5 h-3.5" />}
+                        loading={
+                          cancelInElchi.isPending &&
+                          cancelInElchi.variables === r.order_id
+                        }
+                        onClick={() => handleCancelInElchi(r)}
                       />
                     </Tooltip>
                   )}
