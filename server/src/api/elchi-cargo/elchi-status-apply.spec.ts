@@ -1,5 +1,5 @@
 /// <reference types="jest" />
-/* eslint-disable @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-argument */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-return */
 import { ElchiWebhookService } from './elchi-webhook.service';
 import { ElchiReconcileService } from './elchi-reconcile.service';
 import {
@@ -87,7 +87,9 @@ describe('[holat-1/pul-7/qaytish-8] qo‘llanmagan amal belgisi', () => {
   it('sotuv yiqilsa: status yoziladi, `elchi_pending_action=sell` QOLADI, xato tashlanadi', async () => {
     const { svc, last } = buildWebhook({
       terminal: {
-        markDeliveredByElchi: jest.fn().mockRejectedValue(new Error('deadlock')),
+        markDeliveredByElchi: jest
+          .fn()
+          .mockRejectedValue(new Error('deadlock')),
       },
     });
 
@@ -272,10 +274,7 @@ describe('[holat-2] rollback faqat `waiting` emas', () => {
       elchiNow: { status: 'waiting_customer' },
     });
 
-    await svc.applyStatusUpdate(
-      CONFIG,
-      update({ status: 'waiting_customer' }),
-    );
+    await svc.applyStatusUpdate(CONFIG, update({ status: 'waiting_customer' }));
 
     expect(svc.orderService.markRolledBackByElchi).toHaveBeenCalledTimes(1);
   });
@@ -384,14 +383,21 @@ describe('[holat-2] rollback faqat `waiting` emas', () => {
 // ─────────────────────────────────────────────────────────────────────────
 describe('mapper: rollback va qayta qo‘llash qoidalari', () => {
   it('sotuvdan keyingi sotuv/bekor bo‘lmagan status -> rollback', () => {
-    for (const st of ['waiting', 'on the road', 'waiting_customer', 'received']) {
+    for (const st of [
+      'waiting',
+      'on the road',
+      'waiting_customer',
+      'received',
+    ]) {
       expect(isElchiSaleRollback(st, 'sold')).toBe(true);
       expect(mapElchiStatus(st, 'paid')?.terminal_action).toBe('rollback');
     }
   });
 
   it('oddiy oqimda `on the road` / `waiting_customer` oraliq bo‘lib qoladi', () => {
-    expect(mapElchiStatus('on the road', 'received')?.terminal_action).toBeNull();
+    expect(
+      mapElchiStatus('on the road', 'received')?.terminal_action,
+    ).toBeNull();
     expect(
       mapElchiStatus('waiting_customer', 'on the road')?.terminal_action,
     ).toBeNull();
@@ -489,7 +495,11 @@ describe('[holat-1] solishtiruv status teng bo‘lsa ham qo‘llanmagan amalni t
   it('Elchi `sold`, bizda ham `sold`, lekin buyurtma hali «Kutilmoqda» -> sotuv QAYTA qo‘llanadi', async () => {
     const { svc } = buildReconcile({
       shipments: [
-        { ...base, elchi_status: 'sold', order: { id: 'o-1', status: 'waiting' } },
+        {
+          ...base,
+          elchi_status: 'sold',
+          order: { id: 'o-1', status: 'waiting' },
+        },
       ],
       remote: { shipment_id: '9001', status: 'sold' },
     });
