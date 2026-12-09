@@ -1055,6 +1055,55 @@ describe('[Elchi #893 §6.5.2] orqaga qaytarishda xarajat kamayishi — qaytaris
 describe('[Elchi #893] `closed` — tashqi yetkazib beruvchi posilkani qaytardi', () => {
   withElchiFlags(true);
 
+  it.each(['cancelled', 'waiting', 'on the road'])(
+    'sotuvdan OLDIN `closed` (oldingi `%s`) — yakuniy qaytish (CLOSED_AS_RETURN), nomuvofiqlik yo‘q',
+    async (prev) => {
+      const { svc, shipment, calls } = buildWebhook({
+        shipment: { elchi_status: prev },
+        orderStatus:
+          prev === 'cancelled' ? Order_status.CANCELLED : Order_status.WAITING,
+      });
+
+      // GET doim yakuniy `extra_cost` ni beradi; qaytish uni bir marta yechadi.
+      const res = await svc.applyStatusUpdate(
+        CONFIG,
+        status('closed', {
+          extra_cost: 5000,
+          collected_from_customer: null,
+          elchi_fee: null,
+        }),
+        { confirmedByElchi: true },
+      );
+
+      expect(calls).toEqual(['return']);
+      expect(shipment.extra_cost_settled).toBe('5000.00');
+      expect(svc.orderService.markReturnedByElchi).toHaveBeenCalledWith(
+        'o-1',
+        'c-elchi',
+        expect.objectContaining({ reverseSale: true }),
+      );
+      expect(shipment.mismatch_reason).toBeNull();
+      expect(res.status).toBe('success');
+    },
+  );
+
+  it.each(['paid', 'partly_paid'])(
+    'sotuvdan keyin `closed` (oldingi `%s`) — ham nomuvofiqlik, amal yo‘q',
+    async (prev) => {
+      const { svc, shipment, calls } = buildWebhook({
+        shipment: { elchi_status: prev },
+        orderStatus: Order_status.SOLD,
+      });
+
+      await svc.applyStatusUpdate(CONFIG, status('closed'), {
+        confirmedByElchi: true,
+      });
+
+      expect(calls).toEqual([]);
+      expect(shipment.mismatch_reason).toMatch(/«closed»/);
+    },
+  );
+
   it('sotuvdan keyin `closed` (solishtiruv GET) — sotuv QAYTARILMAYDI, nomuvofiqlik', async () => {
     const { svc, shipment, calls } = buildWebhook({
       shipment: { elchi_status: 'sold' },
