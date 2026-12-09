@@ -1,0 +1,19 @@
+# Rizo backend (NestJS) — systemd xizmati.
+# O'rnatish: deploy/rizo/README.md, «Bir martalik o'rnatish».
+# Yo'l va foydalanuvchi serverga qarab o'zgartiriladi (sukut: ubuntu, ~/rizo).
+[Unit]
+Description=Rizo API (NestJS)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/rizo/server
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node dist/main
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

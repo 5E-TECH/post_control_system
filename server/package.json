@@ -25,6 +25,7 @@
     "migration:run": "npm run typeorm -- migration:run",
     "migration:revert": "npm run typeorm -- migration:revert",
     "migration:show": "npm run typeorm -- migration:show",
+    "db:init-fresh": "ts-node -r tsconfig-paths/register scripts/init-fresh-db.ts",
     "db:backup": "bash scripts/db-backup.sh",
     "db:verify-backup": "bash scripts/verify-backup.sh",
     "db:measure-courier-delay": "ts-node -r tsconfig-paths/register scripts/measure-courier-delay.ts",

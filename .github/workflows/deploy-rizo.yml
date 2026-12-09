@@ -1,0 +1,107 @@
+name: Rizo deploy (qo'lda)
+
+# Rizo serveriga reliz — FAQAT qo'lda: Actions → «Rizo deploy (qo'lda)» →
+# Run workflow → ref (branch, tag yoki commit). Beepost'ning deploy.yml
+# (main'ga push) bilan BOG'LIQ EMAS: boshqa server, boshqa secretlar,
+# boshqa concurrency guruhi. Serverdagi ish: deploy/rizo/server-deploy.sh.
+# Bir martalik server o'rnatish: deploy/rizo/README.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Qaysi branch / tag / commit chiqarilsin"
+        required: true
+        default: dev
+
+concurrency:
+  group: rizo-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Commit
+        id: sha
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Cache server node_modules
+        uses: actions/cache@v4
+        with:
+          path: server/node_modules
+          key: server-${{ hashFiles('server/package-lock.json') }}
+          restore-keys: server-
+
+      - name: Install server dependencies
+        working-directory: server
+        run: npm ci --prefer-offline --legacy-peer-deps
+
+      # Beepost deploy.yml dagi AYNI bloklovchi tekshiruvlar — backend umumiy.
+      - name: 🛡️ RBAC fail-closed audit
+        working-directory: server
+        run: npm run audit:roles
+
+      - name: 🛡️ Guard + investor leak unit-testlari
+        working-directory: server
+        run: npx jest src/common/guards src/api/investor --ci
+
+      - name: 🔒 Bekor-qaytarish darvozasi testlari
+        working-directory: server
+        run: npx jest src/api/market-handover src/common/utils/cancel-return.util.spec.ts src/api/order/cancel-return-two-stage.spec.ts src/api/post/post.service.spec.ts --ci
+
+      - name: 💰 Kuryer shtraf moduli testlari
+        working-directory: server
+        run: npx jest src/api/courier-penalty src/api/order/utils/courier-penalty.util.spec.ts src/api/order/courier-penalty-wiring.spec.ts --ci
+
+      - name: 💼 Carrier API testlari
+        working-directory: server
+        run: npx jest src/api/carrier src/api/post/post-carrier-receive.spec.ts --ci
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: Rizo
+    steps:
+      - name: Serverga chiqarish
+        env:
+          SSH_KEY: ${{ secrets.RIZO_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.RIZO_SSH_KNOWN_HOSTS }}
+          SSH_HOST: ${{ secrets.RIZO_SSH_HOST }}
+          SSH_USER: ${{ secrets.RIZO_SSH_USER }}
+          APP_DIR: ${{ secrets.RIZO_APP_DIR }}
+          SHA: ${{ needs.verify.outputs.sha }}
+        run: |
+          set -euo pipefail
+          for v in SSH_KEY SSH_KNOWN_HOSTS SSH_HOST SSH_USER APP_DIR; do
+            [[ -n "${!v}" ]] || { echo "❌ «Rizo» environment'ida RIZO_$v secret'i yo'q (deploy/rizo/README.md)"; exit 1; }
+          done
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/rizo_key
+          chmod 600 ~/.ssh/rizo_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # Repo PUBLIC — server kodni tokensiz oladi. Testdan o'tgan AYNAN
+          # shu commit chiqariladi (ref orada siljigan bo'lsa ham).
+          ssh -i ~/.ssh/rizo_key -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" \
+            bash -s -- "$APP_DIR" "$SHA" <<'REMOTE'
+          set -euo pipefail
+          cd "$1"
+          git fetch --depth=1 origin "$2"
+          git checkout -f --detach "$2"
+          bash deploy/rizo/server-deploy.sh
+          REMOTE

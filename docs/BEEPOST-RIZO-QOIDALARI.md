@@ -6,7 +6,7 @@ Ega qarori (2026-12-09). Bu repo ikki loyihaga xizmat qiladi:
 |---|---|---|
 | Frontend | `client/` — eski dizayn | `client-rizo/` — yangi «Okean» dizayn |
 | Backend | `server/` — **umumiy** | `server/` — **umumiy** |
-| Server | Beepost prod (`deploy.yml`, `main` ga push) | alohida server (deploy keyin qo'shiladi) |
+| Server | Beepost prod (`deploy.yml`, `main` ga push) | alohida server (`deploy-rizo.yml`, qo'lda) |
 | Brend nomi | `BRAND_NAME` bo'sh → `BeePost` | `BRAND_NAME=Rizo` |
 
 Bitta `dev`, bitta `main`. Loyiha uchun alohida branch (`dev-rizo` va h.k.)
@@ -86,4 +86,6 @@ keyin umumiy tuzatishlar ikki joyga qo'lda olib o'tiladi.
   `server/` ni Beepost serveriga chiqaradi. `client-rizo/` o'zgarishlari
   bu deploy'ni ishga tushirmaydi.
 - **Rizo:** alohida deploy (`client-rizo/` + `server/`, `BRAND_NAME=Rizo`).
-  U Beepost relizidan mustaqil, o'z vaqtida chiqariladi.
+  U Beepost relizidan mustaqil, o'z vaqtida chiqariladi: Actions →
+  «Rizo deploy (qo'lda)». Server o'rnatish va reliz tartibi:
+  [`deploy/rizo/README.md`](../deploy/rizo/README.md).
