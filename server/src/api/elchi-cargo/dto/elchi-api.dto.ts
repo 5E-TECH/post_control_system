@@ -116,6 +116,20 @@ export interface ElchiCreateShipmentResponse {
   order_status?: string;
   qr_code_token?: string;
   to_be_paid?: number;
+  /**
+   * TAKRORIY JO'NATISHDA QOP (Elchi #899). Eski Elchi bu maydonlarni
+   * bermaydi — u holda Rizo o'zi solishtiradi (`elchi_batch_ref`).
+   *
+   * `batch_updated: true`  — posilka hali `new` edi, yangi qop qo'llandi
+   *                          (muvaffaqiyat).
+   * `batch_mismatch: true` — posilka allaqachon qabul qilingan (yoki Elchi
+   *                          timeout), qop O'ZGARMADI; `batch_ref` /
+   *                          `batch_label_token` — Elchi'dagi joriy qop.
+   */
+  batch_updated?: boolean;
+  batch_mismatch?: boolean;
+  batch_ref?: string | null;
+  batch_label_token?: string | null;
 }
 
 /** `GET /partner/shipments/:id` — solishtirish (reconcile) uchun. */
