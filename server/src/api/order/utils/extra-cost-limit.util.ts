@@ -16,6 +16,15 @@ import { Where_deliver } from 'src/common/enums';
  *   qisman sotuv   — IKKALASIDA HAM YO'Q
  */
 
+/**
+ * QO'SHIMCHA XARAJAT CHEGARADAN OSHDI — oddiy 400 (`BadRequestException`),
+ * HTTP javobi va matni avvalgidek. Alohida klass faqat tashqi provayder
+ * (Elchi) yo'li uchun: «chegaradan oshdi — xarajatsiz bajarib, operatorga
+ * topshir» zaxirasi FAQAT shu xatoda ishlashi kerak. Deadlock yoki boshqa
+ * xatoda xarajat jimgina operatorga o'tib ketmasin — u qayta urinadi.
+ */
+export class ExtraCostLimitException extends BadRequestException {}
+
 /** Chegara hisobi natijasi — xato tashlamaydi, faqat hisoblaydi. */
 export interface ExtraCostLimit {
   /** Ruxsat etilgan maksimal summa. */
@@ -88,7 +97,7 @@ export function assertExtraCostWithinLimit(
   if (!(extraCost > 0)) return;
 
   if (limit.forbiddenReason) {
-    throw new BadRequestException(limit.forbiddenReason);
+    throw new ExtraCostLimitException(limit.forbiddenReason);
   }
 
   if (extraCost > limit.max) {
@@ -97,7 +106,7 @@ export function assertExtraCostWithinLimit(
         ? ` (markaz tarifi: ${context.tariffCenter.toLocaleString('uz-UZ')}, ` +
           `uy tarifi: ${context.tariffHome.toLocaleString('uz-UZ')})`
         : '';
-    throw new BadRequestException(
+    throw new ExtraCostLimitException(
       `Ortiqcha xarajat maksimal ${limit.max.toLocaleString('uz-UZ')} so'm ` +
         `bo'lishi mumkin${detail}`,
     );

@@ -183,6 +183,8 @@ describe('[holat-1/pul-7/qaytish-8] qo‘llanmagan amal belgisi', () => {
     expect(svc.orderService.markReturnedByElchi).toHaveBeenCalledWith(
       'o-1',
       'c-elchi',
+      // Flag o'chiq (sukut) — sotuv avtomatik qaytarilmaydi.
+      expect.objectContaining({ reverseSale: false }),
     );
   });
 
@@ -251,6 +253,7 @@ describe('[holat-2] rollback faqat `waiting` emas', () => {
     expect(svc.orderService.markRolledBackByElchi).toHaveBeenCalledWith(
       'o-1',
       'c-elchi',
+      expect.anything(),
     );
   });
 
@@ -332,6 +335,7 @@ describe('[holat-2] rollback faqat `waiting` emas', () => {
       'c-elchi',
       0,
       { totalPrice: 450000, extraCost: undefined },
+      expect.objectContaining({ reverseSale: false }),
     );
     expect(res.status).toBe('success');
     expect(res.message).toMatch(/qayta sotuv/);
@@ -418,7 +422,7 @@ describe('mapper: rollback va qayta qo‘llash qoidalari', () => {
     // ikkinchi marta qaytarardi. Yiqilgan rollback belgi orqali qayta urinadi.
     expect(elchiReapplyAction('on the road', 'sold')).toBeNull();
     expect(elchiReapplyAction('waiting', 'paid')).toBeNull();
-    // To'qnashuvlar — ega qarori (holat-3), avtomatik emas.
+    // To'qnashuvlar ham belgisiz avtomatik emas (flagdan qat'i nazar).
     expect(elchiReapplyAction('cancelled', 'sold')).toBeNull();
     expect(elchiReapplyAction('sold', 'cancelled')).toBeNull();
     // `closed` ma'nosi oldingi statusga bog'liq — taxmin qilinmaydi.

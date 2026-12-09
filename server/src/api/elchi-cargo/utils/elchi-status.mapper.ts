@@ -13,8 +13,19 @@ import { Order_status } from 'src/common/enums';
  * returned_to_market · paid · partly_paid · cancelled (sent) · closed
  */
 
-/** Terminal status kelganda ishga tushadigan biznes oqimi. */
-export type ElchiTerminalAction = 'sell' | 'cancel' | 'return' | 'rollback';
+/**
+ * Terminal status kelganda ishga tushadigan biznes oqimi.
+ *
+ * `reopen` — Elchi o'z BEKORINI qayta ochdi (`cancelled` → `waiting`,
+ * qaytish-3): Rizo'da bekor qilingan buyurtma WAITING ga qaytadi
+ * (ega qarori 2026-12-09: «Avtomatik qo'llasin»).
+ */
+export type ElchiTerminalAction =
+  | 'sell'
+  | 'cancel'
+  | 'return'
+  | 'rollback'
+  | 'reopen';
 
 export interface ElchiStatusMapping {
   /** Bizda qaysi holatga o'tadi. */
@@ -130,8 +141,10 @@ const MAPPING: Record<string, ElchiStatusMapping> = {
  * SOLD/PAID/PARTLY_PAID → CLOSED ham, CANCELLED/CANCELLED_SENT → CLOSED ham
  * mumkin):
  *
- *   • sotilgan/to'langan buyurtma yopildi — hisob-kitob tugadi. Bizda
- *     hech narsa qilinmaydi (buyurtma allaqachon SOLD);
+ *   • sotuvdan keyin — Elchi #893 ga ko'ra `closed` = tashqi yetkazib
+ *     beruvchi posilkani sotuvchiga qaytargan; bu sotuvga zid. Mapper
+ *     `null` beradi (sotuv avtomatik QAYTARILMAYDI), webhook servisi
+ *     `FEATURE_ELCHI_AUTO_REVERSAL` bilan nomuvofiqlik yozadi;
  *   • bekor qilingan posilka marketga topshirildi — bu QAYTISH. Elchi
  *     webhookda `returned_to_market` yuboradi, lekin `GET` `closed`
  *     qaytaradi. Ilgari mapper `closed`ni umuman tanimasdi: webhook
@@ -160,8 +173,29 @@ const SALE_ROLLBACK: ElchiStatusMapping = {
   terminal_action: 'rollback',
 };
 
+/**
+ * BEKORNI QAYTA OCHISH (qaytish-3). Elchi kuryeri adashib bekor qilib, so'ng
+ * rollback bilan `waiting` ga qaytaradi — oddiy `waiting` (rollback) amali
+ * faqat SOTUVNI qaytaradi, shu bois Rizo'da buyurtma bekorligicha qolardi.
+ */
+const CANCEL_REOPEN: ElchiStatusMapping = {
+  order_status: Order_status.WAITING,
+  is_terminal: false,
+  terminal_action: 'reopen',
+};
+
 /** Sotuv oilasi — bulardan keyingi `closed` hisob-kitob yopilishi. */
 const SALE_STATUSES = new Set(['sold', 'paid', 'partly_paid']);
+
+/**
+ * Bekor/qaytish oilasi — Elchi sotuvni shu holatlarga qaytarsa (holat-3 A,
+ * qaytish-4) Rizo avval sotuvni qaytaradi, keyin bekor/qaytishni qo'llaydi.
+ */
+const CANCEL_FAMILY_STATUSES = new Set([
+  'cancelled',
+  'cancelled (sent)',
+  'returned_to_market',
+]);
 
 /**
  * SOTUV BO'LMAGAN statuslar — bularda Elchi'da mijozdan yig'ilgan pul ham,
@@ -198,10 +232,10 @@ const NO_SALE_STATUSES = new Set([
  * `on the road` ni ko'radi — va buyurtma Rizo'da SOLD qolib, pul kassada
  * turardi.
  *
- * `cancelled*` / `returned_to_market` ATAYLAB YO'Q: «sotuvdan bekorga» o'tishni
- * Rizo avtomatik qo'llaydimi — ega qarori kutilmoqda (holat-3), u hozircha
- * nomuvofiqlik bo'lib qoladi. `closed` ham yo'q — sotuvdan keyin u hisob-kitob
- * yopilishi.
+ * `cancelled*` / `returned_to_market` bu ro'yxatda YO'Q: «sotuvdan bekorga»
+ * o'tish rollback emas, alohida — `isElchiSaleReversal` (holat-3 A, ega
+ * qarori 2026-12-09: tasdiqlansa avtomatik). `closed` ham yo'q — sotuvdan
+ * keyin u hisob-kitob yopilishi.
  */
 const ROLLBACK_TARGET_STATUSES = new Set([
   'created',
@@ -237,6 +271,43 @@ export function isElchiSaleRollback(
   return isElchiRollbackTarget(status) && isElchiSaleStatus(previousStatus);
 }
 
+export function isElchiCancelFamily(status?: string | null): boolean {
+  return CANCEL_FAMILY_STATUSES.has(normalizeElchiStatus(status ?? ''));
+}
+
+/**
+ * ELCHI SOTUVNI BEKORGA QAYTARDI (holat-3 A, qaytish-4): oldingi status sotuv
+ * oilasida, yangisi bekor/qaytish oilasida.
+ */
+export function isElchiSaleReversal(
+  status: string,
+  previousStatus?: string | null,
+): boolean {
+  return isElchiCancelFamily(status) && isElchiSaleStatus(previousStatus);
+}
+
+/**
+ * Qayta ochilishi mumkin bo'lgan bekor holatlari: `cancelled` (Elchi #893
+ * §6.5.2) va `closed` — Elchi administratori `closed` ni ham `waiting` ga
+ * qaytarishi mumkin. Posilka jismonan qaytgan bo'lsa Rizo baribir ochmaydi
+ * (`OrderService.markCancelReopenedByElchi` sharti) — faqat nomuvofiqlik.
+ */
+const REOPENABLE_STATUSES = new Set(['cancelled', 'closed']);
+
+/**
+ * ELCHI BEKORNI QAYTA OCHDI (holat-3 B, qaytish-3): oldingi status
+ * `cancelled` yoki `closed`, yangisi rollback maqsadi (`waiting` ...) yoki
+ * to'g'ridan-to'g'ri sotuv (oraliq `waiting` hodisasi yo'qolgan bo'lsa).
+ */
+export function isElchiCancelReopen(
+  status: string,
+  previousStatus?: string | null,
+): boolean {
+  if (!REOPENABLE_STATUSES.has(normalizeElchiStatus(previousStatus ?? '')))
+    return false;
+  return isElchiRollbackTarget(status) || isElchiSaleStatus(status);
+}
+
 export function elchiStatusHasNoSale(status: string): boolean {
   return NO_SALE_STATUSES.has(normalizeElchiStatus(status));
 }
@@ -265,6 +336,31 @@ for (const [status, mapping] of [
 }
 
 /**
+ * Bu Rizo holatlarida Elchi qo'shimcha xarajati sotuvchidan yechiladi
+ * (pul-1): bekor/qaytish yoki sotuv bo'lgan. Ochiq buyurtmada yechilmaydi —
+ * bekor yoki sotuv amalining o'zi yechadi.
+ */
+const ORDER_EXTRA_COST_CHARGEABLE = new Set<string>([
+  Order_status.CANCELLED,
+  Order_status.CANCELLED_SENT,
+  Order_status.CLOSED,
+  Order_status.SOLD,
+  Order_status.PAID,
+  Order_status.PARTLY_PAID,
+]);
+
+export function isOrderElchiExtraCostChargeable(
+  orderStatus: string | null | undefined,
+): boolean {
+  return ORDER_EXTRA_COST_CHARGEABLE.has(String(orderStatus ?? ''));
+}
+
+/** `FEATURE_ELCHI_AUTO_REVERSAL` — chaqiruvchi flagni beradi (mapper toza). */
+export interface ElchiAutoReversalOption {
+  autoReversal?: boolean;
+}
+
+/**
  * Elchi statusini bizning moslamaga o'giradi.
  *
  * `previousStatus` — posilkaning shu yangilanishdan OLDINGI Elchi statusi.
@@ -273,10 +369,15 @@ for (const [status, mapping] of [
  * `null` — noma'lum yoki ATAYLAB e'tiborga olinmaydigan status (masalan
  * sotuvdan keyingi `closed`). Bunday holatda `skipped` deb qayd etiladi va
  * buyurtma TEGILMAYDI.
+ *
+ * `opts.autoReversal` — `FEATURE_ELCHI_AUTO_REVERSAL` (sukut o'chiq):
+ * bekordan keyingi `waiting` — bekorni ochish (`reopen`). O'chiq bo'lsa
+ * avvalgidek oddiy `waiting` xaritasi.
  */
 export function mapElchiStatus(
   status: string,
   previousStatus?: string | null,
+  opts: ElchiAutoReversalOption = {},
 ): ElchiStatusMapping | null {
   const key = normalizeElchiStatus(status);
   if (key === 'closed') {
@@ -284,6 +385,13 @@ export function mapElchiStatus(
     return SALE_STATUSES.has(prev) ? null : CLOSED_AS_RETURN;
   }
   if (isElchiSaleRollback(key, previousStatus)) return SALE_ROLLBACK;
+  if (
+    opts.autoReversal &&
+    REOPENABLE_STATUSES.has(normalizeElchiStatus(previousStatus ?? '')) &&
+    isElchiRollbackTarget(key)
+  ) {
+    return CANCEL_REOPEN;
+  }
   return MAPPING[key] ?? null;
 }
 
@@ -317,6 +425,10 @@ const ORDER_PRE_TERMINAL = new Set<string>([
  * bu funksiyadan oldin oladi). Xuddi shu sababdan «Elchi bekor, Rizo
  * sotilgan» kabi to'qnashuvlar ham yo'q. `closed` ham yo'q: uning ma'nosi
  * oldingi statusga bog'liq, teng status ustida uni bilib bo'lmaydi.
+ *
+ * `FEATURE_ELCHI_AUTO_REVERSAL` (holat-3) ham bu yerda kengaytirilmaydi:
+ * Elchi tasdiqlagan teskari o'tish webhook/solishtiruvda o'tish ko'rilgan
+ * PAYTDA qo'llanadi, yiqilsa — `elchi_pending_action` orqali qayta urinadi.
  */
 export function elchiReapplyAction(
   elchiStatus: string | null | undefined,

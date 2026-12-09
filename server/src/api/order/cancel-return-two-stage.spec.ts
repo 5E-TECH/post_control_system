@@ -167,7 +167,8 @@ describe('markReturnedByElchi — LDG bilan simmetriya', () => {
       (u) => u.partial?.status === Order_status.CANCELLED_SENT,
     );
     expect(promote).toBeTruthy();
-    expect(res).toEqual({ kind: 'applied' });
+    // pul-1: shu chaqiruvda bekor bajarildi — xarajat (0) hal qilingan.
+    expect(res).toEqual({ kind: 'applied', extra_cost_settled: 0 });
   });
 
   it('atomik UPDATE faqat CANCELLED va markazga qabul qilinmagan qatorga tegadi', async () => {

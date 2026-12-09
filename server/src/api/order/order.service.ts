@@ -3,6 +3,7 @@ import {
   UnauthorizedException,
   ConflictException,
   ForbiddenException,
+  HttpException,
   Injectable,
   Logger,
   NotFoundException,
@@ -105,6 +106,7 @@ import { Commission_type, FinancialSource_type } from 'src/common/enums';
 import {
   assertExtraCostWithinLimit,
   cancelExtraCostLimit,
+  ExtraCostLimitException,
   sellExtraCostLimit,
 } from './utils/extra-cost-limit.util';
 import { resolveExtraCostPolicy } from './utils/extra-cost-policy.util';
@@ -135,9 +137,75 @@ export type LdgTerminalResult =
  * prod'da ishlayapti va uning turini qayta nomlash xavfli.
  */
 export type ExternalTerminalResult =
-  | { kind: 'applied' }
-  | { kind: 'skipped'; reason: string }
-  | { kind: 'mismatch'; reason: string };
+  | { kind: 'applied'; extra_cost_settled?: number }
+  | { kind: 'skipped'; reason: string; extra_cost_settled?: number }
+  | { kind: 'mismatch'; reason: string; extra_cost_settled?: number };
+
+/**
+ * Elchi terminal amaliga qo'shimcha kontekst (holat-3, qaytish-3, pul-1).
+ *
+ * `extraCost` — Elchi yozgan qo'shimcha xarajat (YAKUNIY summa). Ega qarori
+ * (2026-12-09): sotuvchi to'laydi — bekor qilishda `cancelOrder` ga beriladi.
+ *
+ * `reverseSale` / `reopenCancelled` — o'tish Elchi'dan GET bilan TASDIQLANGAN
+ * (yoki solishtiruvda Elchi'ning o'zidan olingan): Rizo'dagi sotuvni qaytarib
+ * bekor qilish, yoki bekorni qayta ochib sotish mumkin. Tasdiqsiz bu
+ * to'qnashuvlar avvalgidek nomuvofiqlik bo'lib qoladi.
+ */
+export interface ElchiTerminalContext {
+  extraCost?: number | null;
+  reverseSale?: boolean;
+  reopenCancelled?: boolean;
+  /**
+   * Rizo'da HAL QILINGAN Elchi xarajatini (`extra_cost_settled`) pul yozilgan
+   * TRANZAKSIYANING ICHIDA saqlaydi (koordinator review, blocker).
+   *
+   * Ilgari summa amal tugagach alohida `save` bilan yozilardi: jarayon
+   * oraliqda o'lsa yoki parallel hodisa eski qiymatni qayta yozsa, farq
+   * sotuvchidan IKKINCHI marta yechilardi. Endi har bir pul harakati
+   * (sotuv/bekor xarajati, rollback'dagi qaytarish) va «hal qilingan» summa
+   * bitta commit'da. Berilmasa (flag o'chiq, Beepost) — hech narsa yozilmaydi.
+   */
+  recordExtraCostSettled?: (
+    queryRunner: QueryRunner,
+    settled: number,
+  ) => Promise<void>;
+}
+
+/** Tranzaksiya ichida, commit'dan OLDIN chaqiriladigan ilgak. */
+export type InTransactionHook = (queryRunner: QueryRunner) => Promise<void>;
+
+/**
+ * Qulf ostida buyurtma holati kutilganidan boshqa — parallel amal uni
+ * allaqachon o'zgartirgan (koordinator review SF3). `HttpException` EMAS:
+ * Elchi yo'li buni vaqtinchalik xato deb qayta urinadi va yangi holatdan
+ * xulosa qiladi (masalan «allaqachon bekor» — o'tkazib yuboradi).
+ */
+export class OrderStatusRaceError extends Error {
+  constructor(
+    readonly orderId: string,
+    readonly actual: string,
+  ) {
+    super(`Buyurtma holati parallel o'zgardi: ${actual} (order=${orderId})`);
+    this.name = 'OrderStatusRaceError';
+  }
+}
+
+/**
+ * Biznes rad etishi — 4xx `HttpException` (masalan «Kassa yopilgan»).
+ * `catchError` DB uzilishi/deadlock'ni 500 ga o'raydi: ular vaqtinchalik,
+ * Elchi yo'li ularni nomuvofiqlik emas, qayta urinish deb biladi.
+ */
+function isBusinessRefusal(error: unknown): error is HttpException {
+  return error instanceof HttpException && error.getStatus() < 500;
+}
+
+/** Rizo'da sotilgan (pul kassada) — Elchi sotuvni qaytarganda kutiladi. */
+const ELCHI_SOLD_FAMILY: Order_status[] = [
+  Order_status.SOLD,
+  Order_status.PAID,
+  Order_status.PARTLY_PAID,
+];
 
 @Injectable()
 export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
@@ -2980,7 +3048,11 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
     user: JwtPayload,
     id: string,
     sellDto: SellCancelOrderDto,
-    options?: { bypassControlGuard?: boolean },
+    options?: {
+      bypassControlGuard?: boolean;
+      /** Commit'dan oldin, shu tranzaksiyada (Elchi: `extra_cost_settled`). */
+      inTransaction?: InTransactionHook;
+    },
   ) {
     // Tashqi tizim nazoratidagi buyurtmani Rizodan sotib bo'lmaydi (pul ikki
     // daftarda paydo bo'lishining oldini oladi). Batafsil: assertControlAllowed.
@@ -3516,6 +3588,7 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
         );
       }
 
+      if (options?.inTransaction) await options.inTransaction(queryRunner);
       await queryRunner.commitTransaction();
       // Marketga xabar — commit'dan KEYIN, `await`SIZ. Telegram sekin yoki
       // ishlamay qolsa ham sotuv oqimi TO'XTAMASLIGI kerak.
@@ -3600,7 +3673,12 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
     currentUser: JwtPayload,
     id: string,
     cancelOrderDto: SellCancelOrderDto,
-    options?: { skipNotification?: boolean; bypassControlGuard?: boolean },
+    options?: {
+      skipNotification?: boolean;
+      bypassControlGuard?: boolean;
+      /** Commit'dan oldin, shu tranzaksiyada (Elchi: `extra_cost_settled`). */
+      inTransaction?: InTransactionHook;
+    },
   ) {
     await this.assertControlAllowed(id, 'bekor qilish', options);
 
@@ -3737,7 +3815,7 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
           // ya'ni kuryer mijoz oldida turib tushunarsiz server xatosini
           // ko'rardi. Chegara bilan BIR XIL qiymatni ko'rsatamiz.
           const shown = Math.max(0, Number(courierTarif ?? 0) || 0);
-          throw new BadRequestException(
+          throw new ExtraCostLimitException(
             `Ortiqcha xarajat o'z xizmat haqqingizdan (${shown.toLocaleString('uz-UZ')} so'm) oshmasligi kerak. Maksimal: ${limit.max.toLocaleString('uz-UZ')} so'm`,
           );
         }
@@ -3947,6 +4025,7 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
         ];
       }
 
+      if (options?.inTransaction) await options.inTransaction(queryRunner);
       await queryRunner.commitTransaction();
       if (cancelNotice) this.sendGroupNoticeAfterCommit(...cancelNotice);
       // Marketga xabar — commit'dan KEYIN, `await`SIZ. Telegram sekin yoki
@@ -4974,7 +5053,17 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
     user: JwtPayload,
     id: string,
     dto?: RollbackOrderDto,
-    options?: { bypassControlGuard?: boolean },
+    options?: {
+      bypassControlGuard?: boolean;
+      /**
+       * Qulf ostida kutilgan holat (Elchi, SF3). Chaqiruvchi holatni qulfsiz
+       * o'qigan: parallel amal buyurtmani bekor/yopilgan qilgan bo'lsa, uni
+       * «qaytarish» qayta ochib yuborardi. Mos kelmasa `OrderStatusRaceError`.
+       */
+      expectedStatuses?: Order_status[];
+      /** Commit'dan oldin, shu tranzaksiyada (Elchi: `extra_cost_settled`). */
+      inTransaction?: InTransactionHook;
+    },
   ) {
     // Tashqi tizim nazoratidagi buyurtmani Rizodan orqaga qaytarib bo'lmaydi —
     // holatni provayder boshqaradi. Avval boshqaruvni qaytarib olish kerak.
@@ -4991,6 +5080,12 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
         lock: { mode: 'pessimistic_write' },
       });
       if (!lockedOrder) throw new NotFoundException('Order not found');
+      if (
+        options?.expectedStatuses &&
+        !options.expectedStatuses.includes(lockedOrder.status)
+      ) {
+        throw new OrderStatusRaceError(id, lockedOrder.status);
+      }
       // Relations'ni alohida yuklash
       const order = await queryRunner.manager.findOne(OrderEntity, {
         where: { id },
@@ -5697,6 +5792,7 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
         );
       }
 
+      if (options?.inTransaction) await options.inTransaction(queryRunner);
       await queryRunner.commitTransaction();
       await this.orderBotService.syncStatusButton(order.id);
 
@@ -5739,6 +5835,8 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
       );
     } catch (err) {
       await queryRunner.rollbackTransaction();
+      // Holat poygasi o'z turida qoladi — chaqiruvchi (Elchi) qayta urinadi.
+      if (err instanceof OrderStatusRaceError) throw err;
       throw catchError(err);
     } finally {
       await queryRunner.release();
@@ -8064,6 +8162,32 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
   }
 
   /**
+   * Elchi amali uchun `sellOrder`/`cancelOrder`/`rollbackOrderToWaiting`
+   * opsiyalari: `bypassControlGuard`, qulf ostidagi kutilgan holat va —
+   * chaqiruvchi bergan bo'lsa — «hal qilingan» xarajatni shu tranzaksiyada
+   * yozuvchi ilgak (blocker: crash/poyga ikki marta yechmasin).
+   */
+  private elchiTxOptions(
+    ctx: ElchiTerminalContext,
+    settled: number,
+    expectedStatuses?: Order_status[],
+  ): {
+    bypassControlGuard: true;
+    expectedStatuses?: Order_status[];
+    inTransaction?: InTransactionHook;
+  } {
+    const record = ctx.recordExtraCostSettled;
+    const amount = Math.max(0, Math.trunc(Number(settled) || 0));
+    return {
+      bypassControlGuard: true,
+      ...(expectedStatuses ? { expectedStatuses } : {}),
+      ...(record
+        ? { inTransaction: (qr: QueryRunner) => record(qr, amount) }
+        : {}),
+    };
+  }
+
+  /**
    * Elchi `sold` (yoki `paid`/`partly_paid`) yubordi — sotuv oqimini ishga
    * tushiradi.
    *
@@ -8132,11 +8256,30 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
      * kassaga xato summa tushardi va farq jimgina qolib ketardi.
      */
     remote?: { totalPrice?: number | null; extraCost?: number | null },
+    ctx: ElchiTerminalContext = {},
   ): Promise<ExternalTerminalResult> {
-    const order = await this.orderRepo.findOne({ where: { id: orderId } });
+    let order = await this.orderRepo.findOne({ where: { id: orderId } });
     if (!order) {
       this.logger.warn(`Elchi webhook sold: order topilmadi (${orderId})`);
       return { kind: 'skipped', reason: 'order_not_found' };
+    }
+
+    /**
+     * ELCHI BEKORNI QAYTA OCHIB SOTDI (qaytish-3, oraliq `waiting` hodisasi
+     * yo'qolgan bo'lsa ham). Tasdiqlangan bo'lsa avval Rizo bekori ochiladi
+     * — aks holda sotuv pastda nomuvofiqlik bo'lib, pul kassaga tushmasdi.
+     */
+    if (ctx.reopenCancelled && order.status === Order_status.CANCELLED) {
+      const reopenIssue = await this.reopenCancelledForElchi(
+        order,
+        elchiCourierUserId,
+        ctx,
+      );
+      if (reopenIssue) {
+        this.logElchiMismatch(order, 'sold', reopenIssue);
+        return { kind: 'mismatch', reason: reopenIssue };
+      }
+      order = (await this.orderRepo.findOne({ where: { id: orderId } }))!;
     }
 
     if (
@@ -8241,7 +8384,7 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
         this.elchiActor(elchiCourierUserId),
         orderId,
         { comment: sellComment, extraCost: remoteExtra },
-        { bypassControlGuard: true },
+        this.elchiTxOptions(ctx, remoteExtra),
       );
       // Sotuv o'tdi. Narx PASAYGAN bo'lsa — qisman sotuv ehtimoli: posilkani
       // nomuvofiqlik deb belgilaymiz (chaqiruvchi shipment.mismatch_at qo'yadi),
@@ -8253,17 +8396,21 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
           `(qisman sotuv ehtimoli). Qolgan ~${gap} so'mlik mol kuzatilmagan — ` +
           `qo'lda tekshiring.`;
         this.logger.error(`ELCHI PARTIAL? order=${orderId} — ${reason}`);
-        return { kind: 'mismatch', reason };
+        return { kind: 'mismatch', reason, extra_cost_settled: remoteExtra };
       }
-      return { kind: 'applied' };
+      return { kind: 'applied', extra_cost_settled: remoteExtra };
     } catch (err) {
       /**
        * Qo'shimcha xarajat chegaradan oshgan bo'lsa, XARAJATSIZ qayta
        * urinamiz. Aks holda Elchi tomondagi bitta qoida farqi tufayli
        * buyurtma PCS'da abadiy "kutilmoqda"da qolib ketardi — yetkazilgan
        * posilka esa pul demak.
+       *
+       * FAQAT chegara xatosida (koordinator review): deadlock yoki boshqa
+       * xatoda xarajat jimgina operatorga o'tmasin — pastda tashlanadi va
+       * amal belgisi orqali qayta urinadi.
        */
-      if (remoteExtra > 0) {
+      if (remoteExtra > 0 && err instanceof ExtraCostLimitException) {
         try {
           await this.sellOrder(
             this.elchiActor(elchiCourierUserId),
@@ -8272,13 +8419,16 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
               comment: `${sellComment} (Elchi xarajati ${remoteExtra} qo'llanmadi — chegaradan oshdi)`,
               extraCost: 0,
             },
-            { bypassControlGuard: true },
+            // Operatorga topshirilgan summa ham shu commit'da «hal qilingan».
+            this.elchiTxOptions(ctx, remoteExtra),
           );
           return {
             kind: 'mismatch',
             reason:
               `Elchi qo'shimcha xarajat ${remoteExtra} yozdi, lekin PCS ` +
               `chegarasidan oshdi — xarajatsiz sotildi, qo'lda kiriting`,
+            // Operatorga topshirildi — avtomatik qayta yechilmasin.
+            extra_cost_settled: remoteExtra,
           };
         } catch {
           // Ikkinchi urinish ham yiqildi — quyidagi umumiy ishlovga tushadi.
@@ -8315,6 +8465,7 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
   async markCancelledByElchi(
     orderId: string,
     elchiCourierUserId: string,
+    ctx: ElchiTerminalContext = {},
   ): Promise<ExternalTerminalResult> {
     const order = await this.orderRepo.findOne({ where: { id: orderId } });
     if (!order) {
@@ -8330,17 +8481,36 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
       return { kind: 'skipped', reason: `already ${order.status}` };
     }
 
-    // NOMUVOFIQLIK: Elchi bekor qildi, lekin bizda allaqachon sotilgan —
-    // pul kassaga kirgan. Avtomatik qaytarish XAVFLI, qo'lda ko'rilishi kerak.
+    /**
+     * Elchi bekor qildi, bizda esa SOTILGAN (pul kassada).
+     *
+     * Ega qarori (2026-12-09, holat-3 A / qaytish-4): Elchi sotuvni bekorga
+     * qaytargan bo'lsa Rizo AVTOMATIK qo'llaydi — avval sotuv qaytariladi
+     * (kassadagi sotuv yozuvlari teskari), keyin odatdagi bekor. Faqat o'tish
+     * Elchi'dan TASDIQLANGAN bo'lsa (`reverseSale`); aks holda avvalgidek
+     * nomuvofiqlik.
+     */
     if (
       order.status === Order_status.SOLD ||
       order.status === Order_status.PAID ||
       order.status === Order_status.PARTLY_PAID
     ) {
-      const reason = `Elchi: bekor qildi, lekin bizda status=${order.status} (pul kassada — qo'lda tekshiring)`;
-      this.logger.error(`ELCHI MISMATCH cancelled: order=${orderId}`);
-      this.logElchiMismatch(order, 'cancelled', reason);
-      return { kind: 'mismatch', reason };
+      if (!ctx.reverseSale) {
+        const reason = `Elchi: bekor qildi, lekin bizda status=${order.status} (pul kassada — qo'lda tekshiring)`;
+        this.logger.error(`ELCHI MISMATCH cancelled: order=${orderId}`);
+        this.logElchiMismatch(order, 'cancelled', reason);
+        return { kind: 'mismatch', reason };
+      }
+      const reverseIssue = await this.reverseSaleForElchi(
+        order,
+        elchiCourierUserId,
+        ctx,
+      );
+      if (reverseIssue) {
+        this.logElchiMismatch(order, 'cancelled', reverseIssue);
+        return { kind: 'mismatch', reason: reverseIssue };
+      }
+      order.status = Order_status.WAITING;
     }
 
     if (
@@ -8363,13 +8533,302 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
       );
     }
 
-    await this.cancelOrder(
-      this.elchiActor(elchiCourierUserId),
+    const cancelled = await this.cancelForElchi(
       orderId,
-      { comment: 'Elchi bekor qildi', extraCost: 0 },
-      { bypassControlGuard: true },
+      elchiCourierUserId,
+      'Elchi bekor qildi',
+      ctx,
     );
-    return { kind: 'applied' };
+    return cancelled.issue
+      ? {
+          kind: 'mismatch',
+          reason: cancelled.issue,
+          extra_cost_settled: cancelled.settled,
+        }
+      : { kind: 'applied', extra_cost_settled: cancelled.settled };
+  }
+
+  /**
+   * Elchi nomidan bekor qilish — qo'shimcha xarajat bilan (pul-1).
+   *
+   * Ega qarori (2026-12-09): Elchi kuryeri bekorda yozgan xarajatni SOTUVCHI
+   * to'laydi. `cancelOrder` uni Elchi aktori uchun DARHOL qo'llaydi (tashqi
+   * provayder siyosati): sotuvchi kassasidan yechiladi, Elchi vakil-kuryeri
+   * kassasiga yoziladi.
+   *
+   * Xarajat Rizo chegarasidan oshsa `cancelOrder` rad etadi — bekor
+   * YIQILMAYDI: xarajatsiz bekor qilinadi va nomuvofiqlik qaytariladi
+   * (operator qo'lda kiritadi). `settled` — Rizo'da hal qilingan summa
+   * (yechilgan yoki operatorga topshirilgan), takror yechilmasligi uchun —
+   * bekor bilan BIR commit'da yoziladi (`ctx.recordExtraCostSettled`).
+   *
+   * Zaxira FAQAT chegara xatosida (`ExtraCostLimitException`). Deadlock,
+   * DB uzilishi va boshqa xatolar tashlanadi: aks holda vaqtinchalik
+   * nosozlik xarajatni jimgina operatorga o'tkazib yuborardi.
+   */
+  private async cancelForElchi(
+    orderId: string,
+    elchiCourierUserId: string,
+    comment: string,
+    ctx: ElchiTerminalContext = {},
+  ): Promise<{ settled: number; issue: string | null }> {
+    const extra = Math.max(0, Math.trunc(Number(ctx.extraCost ?? 0) || 0));
+    try {
+      await this.cancelOrder(
+        this.elchiActor(elchiCourierUserId),
+        orderId,
+        { comment, extraCost: extra },
+        this.elchiTxOptions(ctx, extra),
+      );
+      return { settled: extra, issue: null };
+    } catch (error) {
+      if (extra <= 0 || !(error instanceof ExtraCostLimitException)) {
+        throw error;
+      }
+      const why = error.message;
+      await this.cancelOrder(
+        this.elchiActor(elchiCourierUserId),
+        orderId,
+        {
+          comment: `${comment} (Elchi xarajati ${extra} qo'llanmadi)`,
+          extraCost: 0,
+        },
+        // Operatorga topshirilgan summa ham shu commit'da «hal qilingan».
+        this.elchiTxOptions(ctx, extra),
+      );
+      return {
+        settled: extra,
+        issue:
+          `Elchi bekor xarajati ${extra} so'm qo'llanmadi (${why}) — ` +
+          `xarajatsiz bekor qilindi, sotuvchiga qo'lda kiriting`,
+      };
+    }
+  }
+
+  /**
+   * Elchi tasdiqlagan SOTUV QAYTARISHI (holat-3 A, qaytish-4) — Rizo sotuvi
+   * WAITING ga qaytariladi (kassadagi sotuv va xarajat yozuvlari teskari),
+   * shundan keyin chaqiruvchi odatdagi bekor/qaytishni qo'llaydi.
+   *
+   * Mavjud `rollbackOrderToWaiting` ishlatiladi (tranzaksiya + lock +
+   * idempotent teskari yozuvlar). Tizim nomidan — SUPERADMIN roli,
+   * `bypassControlGuard` (buyruq tashqi tizimning o'zidan keladi).
+   *
+   * Biznes rad etishi (4xx `HttpException`) — nomuvofiqlik, operator
+   * ko'radi. Boshqa xato (DB uzilishi, deadlock — `catchError` ularni 500
+   * ga o'raydi) va holat poygasi (`OrderStatusRaceError`) — TASHLANADI:
+   * webhook `elchi_pending_action` ni saqlaydi va qayta urinadi (holat-1).
+   *
+   * Holat QULF OSTIDA tekshiriladi (`expectedStatuses`, SF3): chaqiruvchi
+   * SOLD ni qulfsiz o'qigan — parallel amal buyurtmani allaqachon bekor
+   * yoki skanerdan CLOSED qilgan bo'lsa, «qaytarish» uni qayta ochardi.
+   *
+   * @returns xato matni yoki `null` (muvaffaqiyat).
+   */
+  private async reverseSaleForElchi(
+    order: OrderEntity,
+    elchiCourierUserId: string,
+    ctx: ElchiTerminalContext = {},
+  ): Promise<string | null> {
+    try {
+      await this.rollbackOrderToWaiting(
+        { id: elchiCourierUserId, role: Roles.SUPERADMIN } as JwtPayload,
+        order.id,
+        { comment: 'Elchi sotuvni bekorga qaytardi (webhook)' } as never,
+        // Sotuvdagi xarajat ham qaytariladi — «hal qilingan» 0, shu commit'da.
+        this.elchiTxOptions(ctx, 0, ELCHI_SOLD_FAMILY),
+      );
+      this.logger.log(
+        `Elchi sotuv qaytarildi (bekor uchun): order=${order.id}`,
+      );
+      return null;
+    } catch (error) {
+      if (!isBusinessRefusal(error)) throw error;
+      const why = error.message;
+      this.logger.error(`ELCHI MISMATCH sale-reversal: order=${order.id}`);
+      return `Elchi sotuvni bekorga qaytardi, lekin Rizo sotuvi qaytarilmadi: ${why}`;
+    }
+  }
+
+  /**
+   * Elchi BEKORNI QAYTA OCHDI (holat-3 B, qaytish-3) — Rizo'da CANCELLED →
+   * WAITING (`control_owner='elchi'` saqlanadi), keyingi `sold` odatdagidek
+   * sotuv bo'ladi va pul kassaga tushadi.
+   *
+   * ⚠️ POSILKA JISMONAN QAYTGAN BO'LSA OCHILMAYDI (ega sharti): markazga
+   * qabul qilingan (`center_received_at`), qaytish yo'lida (CANCELLED_SENT)
+   * yoki sotuvchiga topshirilgan (CLOSED) — bunday holatda faqat
+   * nomuvofiqlik, operator ko'radi.
+   *
+   * @returns xato/nomuvofiqlik matni yoki `null` (ochildi).
+   */
+  private async reopenCancelledForElchi(
+    order: OrderEntity,
+    elchiCourierUserId: string,
+    ctx: ElchiTerminalContext = {},
+  ): Promise<string | null> {
+    if (
+      order.status !== Order_status.CANCELLED ||
+      order.center_received_at != null
+    ) {
+      const where =
+        order.center_received_at != null
+          ? 'posilka markazga qabul qilingan'
+          : `bizda status=${order.status}`;
+      return (
+        `Elchi bekorni qayta ochdi, lekin ${where} — avtomatik qayta ` +
+        `ochilmadi (posilka jismonan qaytgan bo'lishi mumkin), qo'lda tekshiring`
+      );
+    }
+    try {
+      await this.rollbackOrderToWaiting(
+        { id: elchiCourierUserId, role: Roles.SUPERADMIN } as JwtPayload,
+        order.id,
+        { comment: 'Elchi bekorni qayta ochdi (webhook)' } as never,
+        // Qulf ostida faqat CANCELLED (SF3): parallel skaner/qaytish uni
+        // CANCELLED_SENT/CLOSED qilgan bo'lsa — qayta ochilmaydi. Bekordagi
+        // xarajat qaytariladi — «hal qilingan» 0, shu commit'da.
+        this.elchiTxOptions(ctx, 0, [Order_status.CANCELLED]),
+      );
+      this.logger.log(`Elchi bekori qayta ochildi: order=${order.id}`);
+      return null;
+    } catch (error) {
+      // Vaqtinchalik xato — qayta urinish uchun tashlanadi (yuqoridagidek).
+      if (!isBusinessRefusal(error)) throw error;
+      const why = error.message;
+      this.logger.error(`ELCHI MISMATCH reopen: order=${order.id}`);
+      return `Elchi bekorni qayta ochdi, lekin Rizo'da ochilmadi: ${why}`;
+    }
+  }
+
+  /**
+   * Elchi BEKORNI QAYTA OCHDI (`cancelled` / `closed` → `waiting`) — `reopen`
+   * amali.
+   * Rizo'da hali ochiq buyurtma — hech narsa qilinmaydi (idempotent).
+   */
+  async markCancelReopenedByElchi(
+    orderId: string,
+    elchiCourierUserId: string,
+    ctx: ElchiTerminalContext = {},
+  ): Promise<ExternalTerminalResult> {
+    const order = await this.orderRepo.findOne({ where: { id: orderId } });
+    if (!order) {
+      this.logger.warn(`Elchi webhook reopen: order topilmadi (${orderId})`);
+      return { kind: 'skipped', reason: 'order_not_found' };
+    }
+    if (
+      [
+        Order_status.CREATED,
+        Order_status.NEW,
+        Order_status.RECEIVED,
+        Order_status.ON_THE_ROAD,
+        Order_status.WAITING,
+      ].includes(order.status)
+    ) {
+      return { kind: 'skipped', reason: `already open (${order.status})` };
+    }
+    const issue = await this.reopenCancelledForElchi(
+      order,
+      elchiCourierUserId,
+      ctx,
+    );
+    if (issue) {
+      this.logElchiMismatch(order, 'reopen', issue);
+      return { kind: 'mismatch', reason: issue };
+    }
+    // Bekordagi xarajat ham teskari qaytarildi (`rollbackOrderToWaiting`).
+    return { kind: 'applied', extra_cost_settled: 0 };
+  }
+
+  /**
+   * ELCHI QO'SHIMCHA XARAJATINING FARQINI YECHISH (pul-1).
+   *
+   * Elchi yakuniy xarajatni keyingi hodisada oshirib yuborishi mumkin
+   * (masalan `cancelled` dan keyin `cancelled (sent)` yoki solishtiruv
+   * GET'i). Bekor yoki sotuv allaqachon bajarilgan bo'lgani uchun
+   * `cancelOrder`/`sellOrder` qayta chaqirilmaydi — farq ATOMIK yo'l bilan
+   * (`ExtraCostApplierService.applyAtomic`) yoziladi: sotuvchi kassasidan
+   * yechiladi, Elchi vakil-kuryeri kassasiga yoziladi.
+   *
+   * `claim` — shu tranzaksiya ichida chaqiruvchining idempotentlik
+   * darvozasi (masalan `extra_cost_settled` ni shartli yangilash). `false`
+   * qaytarsa hech narsa yozilmaydi — parallel hodisa uni allaqachon olgan.
+   */
+  async applyElchiExtraCost(params: {
+    orderId: string;
+    elchiCourierUserId: string;
+    amount: number;
+    comment: string;
+    claim: (queryRunner: QueryRunner) => Promise<boolean>;
+  }): Promise<'applied' | 'claimed'> {
+    const amount = Math.trunc(Number(params.amount) || 0);
+    if (amount <= 0) {
+      throw new BadRequestException("Xarajat summasi musbat bo'lishi kerak");
+    }
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+    try {
+      const order = await queryRunner.manager.findOne(OrderEntity, {
+        where: { id: params.orderId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!order) throw new NotFoundException('Order not found');
+
+      if (!(await params.claim(queryRunner))) {
+        await queryRunner.rollbackTransaction();
+        return 'claimed';
+      }
+
+      const marketCashbox = await queryRunner.manager.findOne(CashEntity, {
+        where: {
+          cashbox_type: Cashbox_type.FOR_MARKET,
+          user_id: order.user_id,
+        },
+      });
+      const courierCashbox = await queryRunner.manager.findOne(CashEntity, {
+        where: {
+          cashbox_type: Cashbox_type.FOR_COURIER,
+          user_id: params.elchiCourierUserId,
+        },
+      });
+      if (!marketCashbox || !courierCashbox) {
+        throw new NotFoundException(
+          'Market yoki Elchi vakil-kuryeri kassasi topilmadi',
+        );
+      }
+
+      await this.extraCostApplier.applyAtomic(queryRunner, {
+        marketCashboxId: marketCashbox.id,
+        courierCashboxId: courierCashbox.id,
+        orderId: order.id,
+        amount,
+        comment: params.comment,
+        createdBy: params.elchiCourierUserId,
+        marketId: order.user_id,
+        courierId: params.elchiCourierUserId,
+        paymentDate: Number(order.sold_at ?? order.cancelled_at ?? 0) || null,
+      });
+      await queryRunner.commitTransaction();
+    } catch (error) {
+      if (queryRunner.isTransactionActive) {
+        await queryRunner.rollbackTransaction();
+      }
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }
+
+    void this.activityLog.log({
+      entity_type: 'order',
+      entity_id: params.orderId,
+      action: 'elchi_extra_cost_applied',
+      new_value: { amount },
+      description: params.comment,
+      user: this.elchiActor(params.elchiCourierUserId),
+      metadata: { source: 'elchi' },
+    });
+    return 'applied';
   }
 
   /**
@@ -8402,12 +8861,12 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
    * BIZDA allaqachon sotilgan bo'lsa qaytarish bajariladi. Oldinga
    * yo'nalishdagi `waiting` — `skipped`, ya'ni hech narsa qilinmaydi.
    *
-   * ⚠️ NEGA AVTOMATIK QAYTARISH (bekor qilishdan FARQLI). `markCancelledByElchi`
-   * ataylab avtomatik qaytarmaydi va nomuvofiqlik deb belgilaydi — chunki
-   * "Elchi bekor qildi, biz sotdik" holatida KIM HAQ ekani noaniq. Rollback
-   * esa boshqacha: Elchi O'ZINING sotuvini bekor qiladi, va bizdagi SOLD
-   * aynan o'sha sotuvdan kelgan. Ya'ni Elchi o'z holati bo'yicha haqiqat
-   * manbai va taxmin qilinadigan narsa yo'q.
+   * ⚠️ NEGA AVTOMATIK QAYTARISH. Elchi O'ZINING sotuvini bekor qiladi, va
+   * bizdagi SOLD aynan o'sha sotuvdan kelgan. Ya'ni Elchi o'z holati
+   * bo'yicha haqiqat manbai va taxmin qilinadigan narsa yo'q. Xuddi shu
+   * sababdan (ega qarori, 2026-12-09) sotuvdan keyingi bekor/qaytish ham
+   * endi avtomatik: `markCancelledByElchi` / `markReturnedByElchi` avval
+   * sotuvni qaytaradi — faqat o'tish Elchi'dan TASDIQLANGAN bo'lsa.
    *
    * `bypassControlGuard` aynan shu yo'l uchun mavjud: `assertControlAllowed`
    * tashqi tizim nazoratidagi buyurtmani qaytarishni to'sadi, lekin bu
@@ -8416,6 +8875,7 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
   async markRolledBackByElchi(
     orderId: string,
     elchiCourierUserId: string,
+    ctx: ElchiTerminalContext = {},
   ): Promise<ExternalTerminalResult> {
     const order = await this.orderRepo.findOne({ where: { id: orderId } });
     if (!order) {
@@ -8449,11 +8909,16 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
         } as JwtPayload,
         orderId,
         { comment: 'Elchi sotuvni orqaga qaytardi (webhook)' } as never,
-        { bypassControlGuard: true },
+        // Qulf ostida faqat sotilgan (SF3); xarajat qaytarilgani shu commit'da.
+        this.elchiTxOptions(ctx, 0, ELCHI_SOLD_FAMILY),
       );
       this.logger.log(`Elchi rollback qo'llandi: order=${orderId}`);
-      return { kind: 'applied' };
+      // Sotuvdagi qo'shimcha xarajat ham teskari qaytarildi.
+      return { kind: 'applied', extra_cost_settled: 0 };
     } catch (error) {
+      // Parallel amal holatni o'zgartirgan — qayta urinishda yangi holatdan
+      // xulosa qilinadi (masalan «oldinga oqim» — o'tkaziladi).
+      if (error instanceof OrderStatusRaceError) throw error;
       /**
        * Qaytarish yiqilsa JIM QOLMAYMIZ — nomuvofiqlik deb belgilanadi va
        * admin panelidagi "Nomuvofiqlik" filtriga tushadi. Aks holda pul
@@ -8471,6 +8936,7 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
   async markReturnedByElchi(
     orderId: string,
     elchiCourierUserId: string,
+    ctx: ElchiTerminalContext = {},
   ): Promise<ExternalTerminalResult> {
     const order = await this.orderRepo.findOne({ where: { id: orderId } });
     if (!order) {
@@ -8512,15 +8978,29 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
       return { kind: 'skipped', reason: `already ${order.status}` };
     }
 
+    // Sotilgan buyurtma — Elchi sotuvni qaytarib posilkani qaytaryapti
+    // (holat-3 A). Tasdiqlangan bo'lsa avval sotuv qaytariladi.
     if (
       order.status === Order_status.SOLD ||
       order.status === Order_status.PAID ||
       order.status === Order_status.PARTLY_PAID
     ) {
-      const reason = `Elchi: posilkani qaytardi, lekin bizda status=${order.status} (pul kassada — qo'lda tekshiring)`;
-      this.logger.error(`ELCHI MISMATCH returned: order=${orderId}`);
-      this.logElchiMismatch(order, 'returned', reason);
-      return { kind: 'mismatch', reason };
+      if (!ctx.reverseSale) {
+        const reason = `Elchi: posilkani qaytardi, lekin bizda status=${order.status} (pul kassada — qo'lda tekshiring)`;
+        this.logger.error(`ELCHI MISMATCH returned: order=${orderId}`);
+        this.logElchiMismatch(order, 'returned', reason);
+        return { kind: 'mismatch', reason };
+      }
+      const reverseIssue = await this.reverseSaleForElchi(
+        order,
+        elchiCourierUserId,
+        ctx,
+      );
+      if (reverseIssue) {
+        this.logElchiMismatch(order, 'returned', reverseIssue);
+        return { kind: 'mismatch', reason: reverseIssue };
+      }
+      order.status = Order_status.WAITING;
     }
 
     if (
@@ -8545,14 +9025,19 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
 
     // Allaqachon CANCELLED bo'lsa ikkinchi marta bekor qilinmaydi —
     // `cancelOrder` BadRequest tashlardi (LDG'dagi 7530 naqshi).
+    let cancelled: { settled: number; issue: string | null } | null = null;
     if (order.status !== Order_status.CANCELLED) {
-      await this.cancelOrder(
-        this.elchiActor(elchiCourierUserId),
+      cancelled = await this.cancelForElchi(
         orderId,
-        { comment: 'Elchi posilkani qaytardi', extraCost: 0 },
-        { bypassControlGuard: true },
+        elchiCourierUserId,
+        'Elchi posilkani qaytardi',
+        ctx,
       );
     }
+    // Shu chaqiruvda bekor (xarajati bilan) bajarilgan bo'lsa — natijada
+    // albatta qaytadi, aks holda farq keyin ikkinchi marta yechilardi.
+    const settled =
+      cancelled != null ? { extra_cost_settled: cancelled.settled } : {};
 
     // ⚠️ LDG BILAN SIMMETRIYA (memory: pcs-elchi-ldg-simmetriya).
     //
@@ -8582,6 +9067,7 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
       return {
         kind: 'skipped',
         reason: `race: now ${fresh?.status ?? 'unknown'}`,
+        ...settled,
       };
     }
 
@@ -8599,7 +9085,10 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
       metadata: { source: 'elchi', elchi_action: 'returned' },
     });
 
-    return { kind: 'applied' };
+    if (cancelled?.issue) {
+      return { kind: 'mismatch', reason: cancelled.issue, ...settled };
+    }
+    return { kind: 'applied', ...settled };
   }
 
   // ==================== BULK OPERATIONS (KURIER UCHUN) ====================

@@ -8,10 +8,12 @@ import { OrderEntity } from 'src/core/entity/order.entity';
 import { UserEntity } from 'src/core/entity/users.entity';
 import { Where_deliver } from 'src/common/enums';
 import { ElchiApiService } from './elchi-api.service';
+import { isElchiCancelExtraCostEnabled } from './utils/elchi-flags';
 import { ElchiWebhookService } from './elchi-webhook.service';
 import {
   elchiReapplyAction,
   elchiStatusHasNoSale,
+  isOrderElchiExtraCostChargeable,
   normalizeElchiStatus,
   type ElchiTerminalAction,
 } from './utils/elchi-status.mapper';
@@ -324,7 +326,10 @@ export class ElchiReconcileService {
         // (sent)` dan keyin yiqilgan amal hech qachon qayta urinilmasdi.
         .andWhere(
           '(s.elchi_status IS NULL OR LOWER(s.elchi_status) NOT IN (:...terminal) ' +
-            'OR s.elchi_pending_action IS NOT NULL)',
+            'OR s.elchi_pending_action IS NOT NULL ' +
+            // pul-1: yechilmay qolgan xarajat farqi (terminal bo'lsa ham).
+            'OR (s.extra_cost_settled IS NOT NULL AND s.mismatch_at IS NULL ' +
+            'AND COALESCE(s.extra_cost_reported, 0) > s.extra_cost_settled))',
           { terminal: TERMINAL_ELCHI_STATUSES },
         )
         .orderBy('s.last_synced_at', 'ASC', 'NULLS FIRST')
@@ -410,7 +415,15 @@ export class ElchiReconcileService {
             )))
       : null;
 
-    if (statusSame && !needsMoneyBackfill && !reapply) {
+    /**
+     * QO'SHIMCHA XARAJAT O'ZGARGAN (pul-1) — status teng bo'lsa ham.
+     * Elchi yakuniy xarajatni status o'zgarmay yangilashi mumkin; webhook
+     * yo'qolsa ham farq shu yerda sotuvchidan yechiladi
+     * (`applyStatusUpdate` → `settleExtraCost`, idempotent).
+     */
+    const needsExtraCost = await this.extraCostNeedsSettle(shipment, remote);
+
+    if (statusSame && !needsMoneyBackfill && !reapply && !needsExtraCost) {
       await this.touchSynced(shipment.id);
       return 'unchanged';
     }
@@ -644,6 +657,34 @@ export class ElchiReconcileService {
    * Buyurtma holati: partiyada `findOpenShipments` uni JOIN bilan oladi,
    * bitta posilka sinxronida (`reconcileOne`) alohida o'qiladi.
    */
+  /**
+   * Xarajat farqi bormi (pul-1): Elchi'dagi `extra_cost` biz yozgandan
+   * farq qiladi, yoki yozilgan-u, sotuvchidan yechilmay qolgan (webhook
+   * yechishdan oldin uzilgan). Eski qatorlar (`extra_cost_settled` NULL)
+   * va hali kutilayotgan buyurtma hisobga olinmaydi — aks holda ular har
+   * tikda behuda qayta ishlanardi.
+   */
+  private async extraCostNeedsSettle(
+    shipment: ElchiShipmentEntity,
+    remote: { extra_cost?: number | null } | null | undefined,
+  ): Promise<boolean> {
+    if (!isElchiCancelExtraCostEnabled()) return false;
+    if (shipment.extra_cost_settled == null) return false;
+    const reported = Math.trunc(Number(shipment.extra_cost_reported ?? 0) || 0);
+    const remoteExtra = remote?.extra_cost;
+    if (
+      remoteExtra !== undefined &&
+      Math.trunc(Number(remoteExtra ?? 0) || 0) !== reported
+    ) {
+      return true;
+    }
+    if (reported <= Math.trunc(Number(shipment.extra_cost_settled) || 0)) {
+      return false;
+    }
+    if (shipment.mismatch_at) return false;
+    return isOrderElchiExtraCostChargeable(await this.orderStatusOf(shipment));
+  }
+
   private async orderStatusOf(
     shipment: ElchiShipmentEntity,
   ): Promise<string | null> {
