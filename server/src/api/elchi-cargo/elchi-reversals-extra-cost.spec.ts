@@ -104,38 +104,24 @@ describe('mapper: Elchi qarorini o‘zgartirishi', () => {
     expect(isElchiSaleReversal('closed', 'sold')).toBe(false);
   });
 
-  it('solishtiruv: Rizo holati Elchi’dan orqada qolsa — qaysi amal (flag bilan)', () => {
-    expect(elchiReapplyAction('waiting', Order_status.CANCELLED, AUTO)).toBe(
-      'reopen',
-    );
-    expect(elchiReapplyAction('sold', Order_status.CANCELLED, AUTO)).toBe(
-      'sell',
-    );
-    expect(elchiReapplyAction('cancelled', Order_status.SOLD, AUTO)).toBe(
-      'cancel',
-    );
-    expect(
-      elchiReapplyAction('cancelled (sent)', Order_status.SOLD, AUTO),
-    ).toBe('return');
-    // Posilka qaytish yo'lida / qaytgan — avtomatik ochilmaydi.
-    expect(
-      elchiReapplyAction('waiting', Order_status.CANCELLED_SENT, AUTO),
-    ).toBeNull();
-    expect(elchiReapplyAction('sold', Order_status.CLOSED, AUTO)).toBeNull();
-  });
-
-  it('flag o‘chiq — to‘qnashuvlar avvalgidek `null`, oldinga amallar o‘zgarmagan', () => {
+  /**
+   * Koordinator review (SF2): solishtiruv belgisiz faqat «oldinga» amal
+   * qo'llaydi — eski yoki operator yopgan tafovutni teskari yozish pulni
+   * ikkinchi marta qaytarardi. Teskari o'tish webhook/GET da ko'rilgan paytda
+   * qo'llanadi, yiqilsa `elchi_pending_action` orqali qayta urinadi.
+   */
+  it('solishtiruv belgisiz faqat oldinga — teskari yozish yo‘q (flagdan qat’i nazar)', () => {
     expect(elchiReapplyAction('waiting', Order_status.CANCELLED)).toBeNull();
     expect(elchiReapplyAction('sold', Order_status.CANCELLED)).toBeNull();
     expect(elchiReapplyAction('cancelled', Order_status.SOLD)).toBeNull();
     expect(
       elchiReapplyAction('cancelled (sent)', Order_status.SOLD),
     ).toBeNull();
+    expect(elchiReapplyAction('waiting', Order_status.SOLD)).toBeNull();
     expect(elchiReapplyAction('sold', Order_status.WAITING)).toBe('sell');
     expect(elchiReapplyAction('cancelled (sent)', Order_status.CANCELLED)).toBe(
       'return',
     );
-    expect(elchiReapplyAction('waiting', Order_status.SOLD)).toBe('rollback');
   });
 });
 

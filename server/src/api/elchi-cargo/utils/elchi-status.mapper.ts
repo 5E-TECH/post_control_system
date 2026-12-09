@@ -404,13 +404,6 @@ const ORDER_PRE_TERMINAL = new Set<string>([
   Order_status.WAITING,
 ]);
 
-/** Rizo'da sotilgan (pul kassada). */
-const ORDER_SOLD_FAMILY = new Set<string>([
-  Order_status.SOLD,
-  Order_status.PAID,
-  Order_status.PARTLY_PAID,
-]);
-
 /**
  * ELCHI HOLATI VA RIZO BUYURTMASI AJRALGANMI (holat-1 / pul-7 / qaytish-8).
  *
@@ -418,52 +411,43 @@ const ORDER_SOLD_FAMILY = new Set<string>([
  * natijasi Rizo buyurtmasiga hali qo'llanmagan bo'lsa — qaysi amalni qayta
  * bajarish kerakligini qaytaradi, aks holda `null`.
  *
- *   • Elchi sotgan (`sold`/`paid`/`partly_paid`), Rizo'da hali kutilmoqda
- *     yoki BEKOR (Elchi bekorni qayta ochib sotgan) → `sell`;
- *   • Elchi bekor qilgan (`cancelled`), Rizo'da kutilmoqda yoki SOTILGAN
- *     (Elchi sotuvni bekorga qaytargan) → `cancel`;
- *   • Elchi qaytargan (`cancelled (sent)`/`returned_to_market`), Rizo'da
- *     kutilmoqda, bekor yoki sotilgan → `return`;
- *   • Elchi'da sotuv yo'q (rollback), Rizo'da sotilgan → `rollback`,
- *     Rizo'da bekor → `reopen`.
+ * FAQAT «oldinga» qo'llanmay qolgan holatlar (pul kassadan chiqmaydi):
+ *   • Elchi sotgan (`sold`/`paid`/`partly_paid`), Rizo'da hali kutilmoqda → `sell`;
+ *   • Elchi bekor qilgan (`cancelled`), Rizo'da hali kutilmoqda → `cancel`;
+ *   • Elchi qaytargan (`cancelled (sent)`/`returned_to_market`), Rizo'da hali
+ *     kutilmoqda yoki faqat bekor → `return`.
  *
- * Ega qarori (2026-12-09, holat-3/qaytish-3): Elchi'ning sotuvni bekorga
- * qaytarishi va bekorni qayta ochishi Rizo'da AVTOMATIK qo'llanadi — faqat
- * `opts.autoReversal` (`FEATURE_ELCHI_AUTO_REVERSAL`) bilan. O'chiq bo'lsa
- * (sukut, Beepost) to'qnashuvlar avvalgidek `null`: faqat «oldinga»
- * qo'llanmay qolgan amallar. Xavfsizlik shartlari (posilka jismonan qaytgan
- * bo'lsa qayta ochilmaydi) OrderService amalining o'zida. `closed` yo'q:
- * uning ma'nosi oldingi statusga bog'liq, teng status ustida uni bilib
- * bo'lmaydi.
+ * TESKARI YOZISH YO'Q (koordinator review, 2026-12-09): «Elchi'da sotuv yo'q,
+ * Rizo sotilgan» (rollback) kabi tafovut belgisiz ham bo'lishi mumkin —
+ * eski ma'lumot yoki operator pulni qo'lda tuzatib nomuvofiqlikni yopgan.
+ * Uni avtomatik qaytarish pulni IKKINCHI marta qaytarardi. Yiqilgan rollback
+ * `elchi_pending_action` belgisi orqali qayta urinadi (solishtiruv belgini
+ * bu funksiyadan oldin oladi). Xuddi shu sababdan «Elchi bekor, Rizo
+ * sotilgan» kabi to'qnashuvlar ham yo'q. `closed` ham yo'q: uning ma'nosi
+ * oldingi statusga bog'liq, teng status ustida uni bilib bo'lmaydi.
+ *
+ * `FEATURE_ELCHI_AUTO_REVERSAL` (holat-3) ham bu yerda kengaytirilmaydi:
+ * Elchi tasdiqlagan teskari o'tish webhook/solishtiruvda o'tish ko'rilgan
+ * PAYTDA qo'llanadi, yiqilsa — `elchi_pending_action` orqali qayta urinadi.
  */
 export function elchiReapplyAction(
   elchiStatus: string | null | undefined,
   orderStatus: string | null | undefined,
-  opts: ElchiAutoReversalOption = {},
 ): ElchiTerminalAction | null {
   const key = normalizeElchiStatus(elchiStatus ?? '');
   const order = String(orderStatus ?? '');
   if (!key || !order) return null;
-  const orderCancelled = order === String(Order_status.CANCELLED);
-  const auto = !!opts.autoReversal;
-  const sold = ORDER_SOLD_FAMILY.has(order);
   if (SALE_STATUSES.has(key)) {
-    return ORDER_PRE_TERMINAL.has(order) || (auto && orderCancelled)
-      ? 'sell'
-      : null;
+    return ORDER_PRE_TERMINAL.has(order) ? 'sell' : null;
   }
   if (key === 'cancelled') {
-    return ORDER_PRE_TERMINAL.has(order) || (auto && sold) ? 'cancel' : null;
+    return ORDER_PRE_TERMINAL.has(order) ? 'cancel' : null;
   }
   if (key === 'cancelled (sent)' || key === 'returned_to_market') {
-    return ORDER_PRE_TERMINAL.has(order) || orderCancelled || (auto && sold)
+    return ORDER_PRE_TERMINAL.has(order) ||
+      order === String(Order_status.CANCELLED)
       ? 'return'
       : null;
-  }
-  if (ROLLBACK_TARGET_STATUSES.has(key)) {
-    if (sold) return 'rollback';
-    if (auto && orderCancelled) return 'reopen';
-    return null;
   }
   return null;
 }

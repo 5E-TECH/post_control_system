@@ -8,10 +8,7 @@ import { OrderEntity } from 'src/core/entity/order.entity';
 import { UserEntity } from 'src/core/entity/users.entity';
 import { Where_deliver } from 'src/common/enums';
 import { ElchiApiService } from './elchi-api.service';
-import {
-  isElchiAutoReversalEnabled,
-  isElchiCancelExtraCostEnabled,
-} from './utils/elchi-flags';
+import { isElchiCancelExtraCostEnabled } from './utils/elchi-flags';
 import { ElchiWebhookService } from './elchi-webhook.service';
 import {
   elchiReapplyAction,
@@ -402,6 +399,9 @@ export class ElchiReconcileService {
      *   • `elchi_pending_action` — amal boshlangan-u, tugamagan;
      *   • `elchiReapplyAction` — belgisiz eski holat: Elchi natijasi Rizo
      *     buyurtmasiga mos emas (masalan Elchi `sold`, Rizo'da «Yo'lda»).
+     *     Belgisiz faqat «oldinga» amal; sotuvni qaytarish kabi teskari
+     *     yozish faqat belgi bilan (eski yoki operator yopgan tafovut pulni
+     *     ikkinchi marta qaytarmasin).
      * Nomuvofiqlik allaqachon belgilangan posilka qayta urinilmaydi — u
      * qo'lda ko'riladi (har tikda takror belgilamaslik uchun).
      */
@@ -412,7 +412,6 @@ export class ElchiReconcileService {
           : elchiReapplyAction(
               remoteStatus,
               await this.orderStatusOf(shipment),
-              { autoReversal: isElchiAutoReversalEnabled() },
             )))
       : null;
 
