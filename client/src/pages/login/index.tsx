@@ -18,6 +18,7 @@ import * as yup from "yup";
 import { useNetworkState, usePrevious } from "@uidotdev/usehooks";
 import { useTranslation } from "react-i18next";
 import { buildAdminPath, MESSAGE_CONFIG } from "../../shared/const/index";
+import { normalizeUzPhoneInput } from "../../shared/helpers/normalizeUzPhoneInput";
 
 message.config(MESSAGE_CONFIG);
 
@@ -177,11 +178,7 @@ const Login: FC = () => {
                           return formatted;
                         })()}
                         onChange={(e) => {
-                          let val = e.target.value.replace(/\D/g, ""); // faqat raqamlar
-                          if (val.startsWith("998")) {
-                            val = val.slice(3);
-                          }
-                          form.setFieldValue("phone_number", "+998" + val);
+                          form.setFieldValue("phone_number", normalizeUzPhoneInput(e.target.value));
                         }}
                       />
                     )}
