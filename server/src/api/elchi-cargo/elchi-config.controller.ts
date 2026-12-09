@@ -319,4 +319,33 @@ export class ElchiConfigController {
       force: dto.force,
     });
   }
+
+  // ===================== ELCHI'DA BEKOR QILISH =====================
+
+  @ApiOperation({
+    summary:
+      "Mijoz bekor qildi: posilka Elchi'da bekor qilinadi, boshqaruv " +
+      "Elchi'da QOLADI — qaytish (cancelled → cancelled (sent) → " +
+      'returned_to_market) odatdagidek qo\'llanadi va posilka skanerdan ' +
+      "o'tadi (qaytish-1).",
+  })
+  @Post('orders/:orderId/cancel-in-elchi')
+  async cancelInElchi(
+    @Param('orderId', ParseUUIDPipe) orderId: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    const result = await this.shipmentService.cancelInElchi(orderId, user);
+    /**
+     * Elchi holatini darhol o'qib qo'llaymiz (webhookni kutmasdan) — Rizo'da
+     * buyurtma shu zahoti «Bekor qilindi» bo'lsin. Xato bo'lsa jim: holatni
+     * webhook yoki 15 daqiqalik solishtiruv baribir olib keladi.
+     */
+    let sync: unknown = null;
+    try {
+      sync = await this.reconcileService.reconcileOne(orderId);
+    } catch {
+      sync = null;
+    }
+    return { ...result, sync };
+  }
 }
