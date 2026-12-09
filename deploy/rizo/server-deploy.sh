@@ -33,6 +33,12 @@ env_get() {
   || die "server/.env da BRAND_NAME=Rizo emas — bu Rizo serveri emasga o'xshaydi. To'xtatildi."
 PORT="$(env_get PORT)"
 [[ -n "$PORT" ]] || die "server/.env da PORT yo'q."
+# Ilova birinchi ishga tushganda superadmin'ni SHU qiymatlardan yaratadi va
+# keyin qayta yaratmaydi — bo'sh bo'lsa, bo'sh telefon/parolli superadmin
+# qolib ketardi. To'ldirish: deploy/rizo/README.md, 4-qadam.
+for key in SUPERADMIN_NAME SUPERADMIN_PHONE_NUMBER SUPERADMIN_PASSWORD; do
+  [[ -n "$(env_get "$key")" ]] || die "server/.env da $key bo'sh — avval superadmin ma'lumotlarini kiriting."
+done
 
 # package-lock o'zgarmagan bo'lsa `npm ci` (bir necha daqiqa) o'tkazib yuboriladi.
 install_deps() {
@@ -69,7 +75,7 @@ echo "4/5 Backend restart ($SERVICE)"
 sudo systemctl restart "$SERVICE"
 ok=""
 for _ in $(seq 1 30); do
-  if curl -fsS -o /dev/null "http://127.0.0.1:$PORT/api/v1/"; then ok=1; break; fi
+  if curl -fsS -o /dev/null "http://127.0.0.1:$PORT/api/v1/health"; then ok=1; break; fi
   sleep 2
 done
 if [[ -z "$ok" ]]; then
