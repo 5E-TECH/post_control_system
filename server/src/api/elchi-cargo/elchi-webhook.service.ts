@@ -13,10 +13,15 @@ import { verifyElchiSignature } from './utils/elchi-signature.util';
 import {
   elchiStatusHasNoSale,
   elchiStatusLabel,
+  isElchiRollbackTarget,
   isElchiSaleRollback,
+  isElchiSaleStatus,
   mapElchiStatus,
   normalizeElchiStatus,
+  type ElchiTerminalAction,
 } from './utils/elchi-status.mapper';
+import { elchiPayloadFromRemote } from './utils/elchi-remote-payload';
+import { ElchiShipmentStatusResponse } from './dto/elchi-api.dto';
 import { ElchiApiService } from './elchi-api.service';
 import { OrderEntity } from 'src/core/entity/order.entity';
 import {
@@ -381,8 +386,14 @@ export class ElchiWebhookService {
     /**
      * `confirmedByElchi` — status hozirgina Elchi'ning O'ZIDAN (`GET`)
      * olingan (reconcile). Bunday holatda rollback qayta tasdiqlanmaydi.
+     *
+     * `reapplyAction` — solishtiruv status TENG bo'lsa ham Rizo amali
+     * qo'llanmay qolganini aniqladi (holat-1): shu amal bajarilsin.
      */
-    options: { confirmedByElchi?: boolean } = {},
+    options: {
+      confirmedByElchi?: boolean;
+      reapplyAction?: ElchiTerminalAction;
+    } = {},
   ): Promise<{
     status: ElchiWebhookStatus;
     message: string;
@@ -492,12 +503,29 @@ export class ElchiWebhookService {
     /**
      * ⚠️ SOTUV ROLLBACKI ELCHI'DAN TASDIQLANADI.
      *
-     * `waiting` sotilgan posilkaga kelsa, bu kassadan pul chiqaradi
-     * (`markRolledBackByElchi`). `occurred_at` yo'q yoki noto'g'ri bo'lsa
-     * yuqoridagi tekshiruv ushlamaydi — shu bois Elchi'dan joriy holat
-     * so'raladi va faqat u ham `waiting` bo'lsa qo'llanadi. So'rov xato
-     * bersa — xato tashlanadi (webhook 500 → Elchi qayta yuboradi).
+     * Sotilgan posilkaga sotuv/bekor bo'lmagan status (`waiting`,
+     * `on the road`, `waiting_customer`, ...) kelsa, bu kassadan pul
+     * chiqaradi (`markRolledBackByElchi`). `occurred_at` yo'q yoki noto'g'ri
+     * bo'lsa yuqoridagi tekshiruv ushlamaydi — shu bois Elchi'dan joriy holat
+     * so'raladi. So'rov xato bersa — xato tashlanadi (webhook 500 → Elchi
+     * qayta yuboradi).
+     *
+     * Elchi'da hozir (holat-2, 2026-12-09):
+     *   • sotuv ham, bekor ham emas (`waiting`, `on the road`, ...) —
+     *     rollback TASDIQLANDI. Ilgari faqat aynan `waiting` qabul qilinardi:
+     *     rollbackdan keyin kuryer posilkani yana olib ketsa, Rizo'da sotuv
+     *     qolib ketardi;
+     *   • yana SOTUV, va hodisa sotuvimizdan YANGIROQ (`occurred_at` eskirish
+     *     tekshiruvidan o'tdi) — Elchi sotuvni qaytarib, DARHOL qayta sotgan.
+     *     Ilgari rollback «tasdiqlanmadi» deb tashlanardi, keyingi `sold` esa
+     *     «allaqachon sotilgan» bo'lib o'tib ketardi — yangi narx/summa Rizo'ga
+     *     umuman yetmasdi. Endi: rollback, keyin Elchi'dagi joriy sotuv;
+     *   • yana sotuv, lekin `occurred_at` yo'q — bu sotuvdan oldingi eski
+     *     hodisa ham bo'lishi mumkin, ajratib bo'lmaydi: qo'llanmaydi;
+     *   • bekor/qaytish — «sotuvdan bekorga» ega qarorini kutmoqda (holat-3):
+     *     qo'llanmaydi.
      */
+    let resale: ElchiShipmentStatusResponse | null = null;
     if (
       !options.confirmedByElchi &&
       shipment.elchi_shipment_id &&
@@ -505,7 +533,9 @@ export class ElchiWebhookService {
     ) {
       const remote = await this.api.getShipment(shipment.elchi_shipment_id);
       const current = normalizeElchiStatus(String(remote?.status ?? ''));
-      if (current !== 'waiting') {
+      if (remote && isElchiSaleStatus(current) && occurredAt != null) {
+        resale = remote;
+      } else if (!isElchiRollbackTarget(current)) {
         return {
           status: 'skipped',
           message: `Rollback tasdiqlanmadi — Elchi'da hozir: ${current || "noma'lum"}`,
@@ -513,6 +543,7 @@ export class ElchiWebhookService {
         };
       }
     }
+    const mapping = mapElchiStatus(rawStatus, previousStatus);
     shipment.elchi_status = rawStatus || shipment.elchi_status;
     /**
      * `occurred_at` — Elchi tomonidagi HAQIQIY o'zgarish vaqti. Webhook
@@ -587,17 +618,43 @@ export class ElchiWebhookService {
     ) {
       shipment.extra_cost_reported = Number(payload.extra_cost).toFixed(2);
     }
+    /**
+     * QO'LLANMAGAN AMAL BELGISI (holat-1 / pul-7 / qaytish-8, 2026-12-09).
+     *
+     * Status YUQORIDA yozildi (`closed` ma'nosi oldingi statusga bog'liq —
+     * uni yo'qotib bo'lmaydi), Rizo amali esa hali oldinda. Amal yiqilsa
+     * (xato, vakil-kuryer yo'q) ilgari solishtiruv statusni teng ko'rib
+     * qayta urinmasdi. Endi amal `elchi_pending_action` ga status bilan
+     * BIRGA yoziladi va faqat aniq natijadan keyin tozalanadi.
+     *
+     * Qaysi amal:
+     *   • solishtiruv aniq so'radi (`reapplyAction`) — o'sha;
+     *   • kutayotgan amal BOR va status o'zgarmagan (Elchi qayta yubordi,
+     *     qo'lda qayta ishlash) yoki yangi status amal talab qilmaydi
+     *     (masalan sotuvdan keyingi `closed`) — kutayotgan amal. Teng status
+     *     ustida mapping'ga qaralmaydi: `closed` → `closed` qaytish bo'lib
+     *     ketardi;
+     *   • aks holda — yangi statusning amali (u eskisining o'rnini oladi:
+     *     sotuv yiqilgan-u, Elchi uni qaytargan bo'lsa, sotishga hojat yo'q).
+     */
+    const pending = (shipment.elchi_pending_action ??
+      null) as ElchiTerminalAction | null;
+    const sameStatus =
+      normalizeElchiStatus(rawStatus) ===
+      normalizeElchiStatus(previousStatus ?? '');
+    let action: ElchiTerminalAction | null = mapping?.terminal_action ?? null;
+    if (options.reapplyAction) action = options.reapplyAction;
+    else if (pending && (sameStatus || !action)) action = pending;
+    if (action && shipment.order_id) shipment.elchi_pending_action = action;
     await this.shipmentRepo.save(shipment);
 
-    const mapping = mapElchiStatus(rawStatus, previousStatus);
-    if (!mapping) {
-      return {
-        status: 'skipped',
-        message: `Status e'tiborga olinmadi: ${rawStatus}`,
-      };
-    }
-
-    if (!mapping.terminal_action) {
+    if (!action) {
+      if (!mapping) {
+        return {
+          status: 'skipped',
+          message: `Status e'tiborga olinmadi: ${rawStatus}`,
+        };
+      }
       // Oraliq status — buyurtma holatiga TEGMAYMIZ. Sabab: oraliq statuslar
       // faqat ma'lumot uchun, ularni yozish sotuv/bekor oqimlarini buzishi
       // mumkin (masalan `WAITING`ga majburan o'tkazish qaytarish oqimini
@@ -612,10 +669,11 @@ export class ElchiWebhookService {
       return { status: 'skipped', message: "Posilkada order_id yo'q" };
     }
     if (!config.elchi_courier_user_id) {
+      // Amal belgisi QOLADI — kuryer ulangach solishtiruv qayta qo'llaydi.
       return {
         status: 'failed',
         message: 'Elchi vakil-kuryeri biriktirilmagan',
-        note: "terminal amal bajarilmadi — kuryer yo'q",
+        note: `terminal amal (${action}) bajarilmadi — kuryer yo'q, kutilmoqda`,
       };
     }
 
@@ -632,51 +690,58 @@ export class ElchiWebhookService {
      * hali qo'yilmagan bo'ladi va bu tekshiruv uni to'smasligi kerak.
      */
     if (wasLinked && (await this.isControlReclaimed(shipment.order_id))) {
+      // Aniq natija: Elchi amali endi kerak emas.
+      shipment.elchi_pending_action = null;
+      await this.shipmentRepo.save(shipment);
       return {
         status: 'skipped',
         message:
           "Buyurtma boshqaruvi " + BRAND_NAME + "'ga qaytarilgan — Elchi amali qo'llanmadi",
-        note: `status=${rawStatus} amal=${mapping.terminal_action}`,
+        note: `status=${rawStatus} amal=${action}`,
       };
     }
 
-    const courierId = config.elchi_courier_user_id;
-    const result =
-      mapping.terminal_action === 'sell'
-        ? await this.orderService.markDeliveredByElchi(
-            shipment.order_id,
-            courierId,
-            payload.cod_collected,
-            {
-              totalPrice: payload.total_price,
-              extraCost: payload.extra_cost,
-            },
-          )
-        : mapping.terminal_action === 'cancel'
-          ? await this.orderService.markCancelledByElchi(
-              shipment.order_id,
-              courierId,
-            )
-          : mapping.terminal_action === 'rollback'
-            ? await this.orderService.markRolledBackByElchi(
-                shipment.order_id,
-                courierId,
-              )
-            : await this.orderService.markReturnedByElchi(
-                shipment.order_id,
-                courierId,
-              );
+    const result = await this.runTerminalAction(
+      action,
+      shipment.order_id,
+      config.elchi_courier_user_id,
+      payload,
+    );
 
+    // Aniq natija (qo'llandi / kerak emas / nomuvofiqlik) — belgi tozalanadi.
+    // Xato tashlansa bu yerga yetmaymiz va belgi qoladi.
+    shipment.elchi_pending_action = null;
     if (result.kind === 'mismatch') {
       // Nomuvofiqlikni posilkaga ham yozamiz — admin paneldagi "Nomuvofiqlik"
       // filtri shu maydon orqali topadi.
       shipment.mismatch_at = Date.now();
       shipment.mismatch_reason = result.reason;
-      await this.shipmentRepo.save(shipment);
+    }
+    await this.shipmentRepo.save(shipment);
+
+    if (result.kind === 'mismatch') {
       return {
         status: 'success',
         message: `Nomuvofiqlik qayd etildi: ${result.reason}`,
         note: result.reason,
+      };
+    }
+
+    if (resale) {
+      /**
+       * ROLLBACK + QAYTA SOTUV: rollback bajarildi (yoki kerak emas edi),
+       * endi Elchi'dagi JORIY sotuv — yangi narx va summalar bilan. Ichki
+       * chaqiruv `confirmedByElchi`: holat hozirgina Elchi'dan olindi.
+       */
+      const resold = await this.applyStatusUpdate(
+        config,
+        elchiPayloadFromRemote(shipment, resale),
+        { confirmedByElchi: true },
+      );
+      return {
+        status: resold.status,
+        message: `Rollback + qayta sotuv: ${resold.message}`,
+        note: resold.note,
       };
     }
 
@@ -692,6 +757,33 @@ export class ElchiWebhookService {
       status: 'success',
       message: `${elchiStatusLabel(rawStatus)} — qo'llanildi`,
     };
+  }
+
+  /** Terminal amalni `OrderService` dagi tegishli oqimga yo'naltiradi. */
+  private runTerminalAction(
+    action: ElchiTerminalAction,
+    orderId: string,
+    courierId: string,
+    payload: ElchiWebhookPayload,
+  ) {
+    switch (action) {
+      case 'sell':
+        return this.orderService.markDeliveredByElchi(
+          orderId,
+          courierId,
+          payload.cod_collected,
+          {
+            totalPrice: payload.total_price,
+            extraCost: payload.extra_cost,
+          },
+        );
+      case 'cancel':
+        return this.orderService.markCancelledByElchi(orderId, courierId);
+      case 'rollback':
+        return this.orderService.markRolledBackByElchi(orderId, courierId);
+      default:
+        return this.orderService.markReturnedByElchi(orderId, courierId);
+    }
   }
 
   /**

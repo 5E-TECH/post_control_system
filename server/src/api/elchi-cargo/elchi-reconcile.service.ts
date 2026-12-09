@@ -10,11 +10,13 @@ import { Where_deliver } from 'src/common/enums';
 import { ElchiApiService } from './elchi-api.service';
 import { ElchiWebhookService } from './elchi-webhook.service';
 import {
+  elchiReapplyAction,
   elchiStatusHasNoSale,
   normalizeElchiStatus,
+  type ElchiTerminalAction,
 } from './utils/elchi-status.mapper';
 import { ElchiShipmentStatusResponse } from './dto/elchi-api.dto';
-import { ElchiWebhookPayload } from './dto/elchi-webhook.dto';
+import { elchiPayloadFromRemote } from './utils/elchi-remote-payload';
 
 /**
  * Elchi tomonda BOSHQA O'ZGARMAYDIGAN statuslar — bunday posilkalar
@@ -309,12 +311,20 @@ export class ElchiReconcileService {
         // qaytarilgan bo'lsa (`reclaimControl`), Elchi holati endi
         // buyurtmaga qo'llanmaydi va so'rash ham shart emas.
         .innerJoin('s.order', 'o')
+        // Buyurtma holati — Elchi natijasi qo'llanganmi, tekshirish uchun
+        // (`elchiReapplyAction`, holat-1).
+        .addSelect(['o.id', 'o.status'])
         .where('s.elchi_shipment_id IS NOT NULL')
         .andWhere('o.control_owner = :owner', { owner: 'elchi' })
         // NULL statusni ham olamiz: jo'natilgan-u, hali hech qanday xabar
         // kelmagan posilka — aynan eng shubhali holat.
+        //
+        // QO'LLANMAGAN AMAL (`elchi_pending_action`) bo'lsa terminal
+        // statusdagi posilka ham olinadi: aks holda `paid` / `cancelled
+        // (sent)` dan keyin yiqilgan amal hech qachon qayta urinilmasdi.
         .andWhere(
-          '(s.elchi_status IS NULL OR LOWER(s.elchi_status) NOT IN (:...terminal))',
+          '(s.elchi_status IS NULL OR LOWER(s.elchi_status) NOT IN (:...terminal) ' +
+            'OR s.elchi_pending_action IS NOT NULL)',
           { terminal: TERMINAL_ELCHI_STATUSES },
         )
         .orderBy('s.last_synced_at', 'ASC', 'NULLS FIRST')
@@ -370,13 +380,43 @@ export class ElchiReconcileService {
         noSale ? null : remote?.elchi_fee,
       );
 
-    if (
+    const statusSame =
       normalizeElchiStatus(remoteStatus) ===
-        normalizeElchiStatus(shipment.elchi_status ?? '') &&
-      !needsMoneyBackfill
-    ) {
+      normalizeElchiStatus(shipment.elchi_status ?? '');
+
+    /**
+     * ⚠️ STATUS TENG, LEKIN AMAL QO'LLANMAGAN (holat-1 / pul-7 / qaytish-8).
+     *
+     * `applyStatusUpdate` statusni Rizo amalidan OLDIN yozadi. Amal yiqilsa
+     * (DB xatosi, vakil-kuryer yo'q) keyingi tikda status teng bo'lib,
+     * ilgari bu yerda 'unchanged' qaytardi — buyurtma abadiy qotib qolardi.
+     * Endi ikki belgi tekshiriladi:
+     *   • `elchi_pending_action` — amal boshlangan-u, tugamagan;
+     *   • `elchiReapplyAction` — belgisiz eski holat: Elchi natijasi Rizo
+     *     buyurtmasiga mos emas (masalan Elchi `sold`, Rizo'da «Yo'lda»).
+     * Nomuvofiqlik allaqachon belgilangan posilka qayta urinilmaydi — u
+     * qo'lda ko'riladi (har tikda takror belgilamaslik uchun).
+     */
+    const reapply: ElchiTerminalAction | null = statusSame
+      ? ((shipment.elchi_pending_action as ElchiTerminalAction | null) ??
+        (shipment.mismatch_at
+          ? null
+          : elchiReapplyAction(
+              remoteStatus,
+              await this.orderStatusOf(shipment),
+            )))
+      : null;
+
+    if (statusSame && !needsMoneyBackfill && !reapply) {
       await this.touchSynced(shipment.id);
       return 'unchanged';
+    }
+
+    if (reapply) {
+      this.logger.warn(
+        `Elchi qayta qo'llash: order=${shipment.order_id} status=${remoteStatus} ` +
+          `amal=${reapply} (oldingi urinish tugamagan)`,
+      );
     }
 
     if (needsMoneyBackfill) {
@@ -392,61 +432,13 @@ export class ElchiReconcileService {
         `(webhook yo'qolgan bo'lishi mumkin)`,
     );
 
-    /**
-     * `cod_collected` — Elchi marketga ALLAQACHON TO'LAB BERGAN qismi
-     * (`paid_amount`). Oddiy sotuvda 0 bo'ladi; hisob-kitob (settlement)
-     * uchun qayd etiladi.
-     *
-     * ⚠️ U "kuryer mijozdan yiqqan pul" EMAS — Elchi kodidagi izoh shunday
-     * deydi, lekin haqiqatda unday emas. Pul solishtiruvi shu maydonga
-     * tayanmaydi, `verifyMoney` boshqa mantiqda ishlaydi (pastda).
-     */
-    const update: ElchiWebhookPayload = {
-      event: 'shipment.status_changed',
-      external_order_id: shipment.order_id,
-      shipment_id: shipment.elchi_shipment_id ?? undefined,
-      status: remoteStatus,
-      cod_collected: Number.isFinite(Number(remote?.cod_collected))
-        ? Number(remote?.cod_collected)
-        : undefined,
-      /**
-       * HAQIQIY PUL MAYDONLARI (audit M2) — WEBHOOK BILAN AYNI.
-       *
-       * ⚠️ BU YERDA UZATILMASA TUZATISH YARIM QOLARDI. Hozir Rizo
-       * hamkorida `webhook_url` bo'sh, ya'ni status ma'lumoti FAQAT shu
-       * CRON orqali keladi. Agar maydonlar faqat webhook yo'lida
-       * saqlangan bo'lsa, hisob-kitob paneli abadiy bo'sh qolardi va
-       * "tuzatdik" degan xato ishonch paydo bo'lardi.
-       *
-       * `null` SAQLANADI, `undefined` ga aylantirilmaydi: 0 va `null`
-       * boshqa ma'noda (0 = naqd yig'ilmadi, null = hali hisoblanmagan).
-       */
-      collected_from_customer:
-        remote?.collected_from_customer === null
-          ? null
-          : Number.isFinite(Number(remote?.collected_from_customer))
-            ? Number(remote?.collected_from_customer)
-            : undefined,
-      elchi_fee:
-        remote?.elchi_fee === null
-          ? null
-          : Number.isFinite(Number(remote?.elchi_fee))
-            ? Number(remote?.elchi_fee)
-            : undefined,
-      // Elchi yakuniy narxni o'zgartirgan bo'lsa, sotishdan OLDIN bizda ham
-      // qo'llanadi — aks holda kassaga eski narx bo'yicha xato summa tushardi.
-      total_price: Number.isFinite(Number(remote?.total_price))
-        ? Number(remote?.total_price)
-        : undefined,
-      extra_cost: Number.isFinite(Number(remote?.extra_cost))
-        ? Number(remote?.extra_cost)
-        : undefined,
-    };
+    const update = elchiPayloadFromRemote(shipment, remote);
     const outcome = await this.webhookService.applyStatusUpdate(
       config,
       update,
       // Status hozirgina Elchi'ning o'zidan olindi — rollback qayta so'ralmaydi.
-      { confirmedByElchi: true },
+      // `reapplyAction` — status teng bo'lsa ham shu amal bajarilsin.
+      { confirmedByElchi: true, reapplyAction: reapply ?? undefined },
     );
 
     await this.touchSynced(shipment.id);
@@ -643,6 +635,22 @@ export class ElchiReconcileService {
       );
       return null;
     }
+  }
+
+  /**
+   * Buyurtma holati: partiyada `findOpenShipments` uni JOIN bilan oladi,
+   * bitta posilka sinxronida (`reconcileOne`) alohida o'qiladi.
+   */
+  private async orderStatusOf(
+    shipment: ElchiShipmentEntity,
+  ): Promise<string | null> {
+    const joined = (shipment as { order?: { status?: string } }).order?.status;
+    if (joined) return joined;
+    const order = await this.orderRepo.findOne({
+      where: { id: shipment.order_id },
+      select: ['id', 'status'],
+    });
+    return order?.status ?? null;
   }
 
   private async touchSynced(shipmentId: string): Promise<void> {
