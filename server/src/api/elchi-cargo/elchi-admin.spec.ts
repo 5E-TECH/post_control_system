@@ -146,6 +146,7 @@ function buildSvc(
       jest.fn(() =>
         Promise.resolve({ status: 'success', message: "qo'llandi" }),
       ),
+    verifySaleMoneySafe: jest.fn(() => Promise.resolve(null)),
   };
   svc.activityLog = {
     log: jest.fn((p: Row) => {

@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Between, Repository } from 'typeorm';
+import { Between, IsNull, Not, Repository } from 'typeorm';
 import { ElchiConfigEntity } from 'src/core/entity/elchi-config.entity';
 import { ElchiShipmentEntity } from 'src/core/entity/elchi-shipment.entity';
 import { ElchiWebhookLogEntity } from 'src/core/entity/elchi-webhook-log.entity';
@@ -15,6 +15,28 @@ import { ActivityLogService } from '../activity-log/activity-log.service';
 import { ElchiConfigService } from './elchi-config.service';
 import { ElchiWebhookService } from './elchi-webhook.service';
 import { ElchiWebhookPayload } from './dto/elchi-webhook.dto';
+
+/**
+ * Qo'lda va avtomatik to'lov «bir xil» deb gumon qilinadigan sana oynasi
+ * (pul-8). Bank ko'chirmasidagi sana Elchi yozgan sanadan bir-ikki kun
+ * farq qilishi mumkin.
+ */
+const SIMILAR_PAYMENT_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
+
+/** To'lov yozuvi manbai: webhook (`external_payment_id` bor) yoki qo'lda. */
+export type ElchiPaymentSource = 'auto' | 'manual';
+
+const paymentSource = (p: {
+  external_payment_id?: string | null;
+}): ElchiPaymentSource => (p.external_payment_id ? 'auto' : 'manual');
+
+/** Ikki to'lov bitta pul bo'lishi mumkinmi: summa teng, sana yaqin. */
+const looksSamePayment = (
+  a: { amount: string | number; paid_at: number },
+  b: { amount: string | number; paid_at: number },
+): boolean =>
+  Math.abs(Number(a.amount) - Number(b.amount)) < 0.01 &&
+  Math.abs(Number(a.paid_at) - Number(b.paid_at)) <= SIMILAR_PAYMENT_WINDOW_MS;
 
 export interface PaginatedResult<T> {
   data: T[];
@@ -430,8 +452,16 @@ export class ElchiAdminService {
         config,
         payload,
       );
+      // Pul shartlari — webhook bilan AYNI (pul-2).
+      const moneyIssue = await this.webhookService.verifySaleMoneySafe(
+        config,
+        payload,
+      );
       log.status = result.status;
-      log.error_message = result.note ?? null;
+      log.error_message =
+        [result.note, moneyIssue ? `pul: ${moneyIssue}` : null]
+          .filter(Boolean)
+          .join(' | ') || null;
       log.processed_at = Date.now();
       await this.webhookLogRepo.save(log);
 
@@ -503,6 +533,13 @@ export class ElchiAdminService {
       note: string | null;
       created_by: string | null;
       created_at: number;
+      /** `auto` — Elchi webhooki yozgan, `manual` — operator kiritgan (pul-8). */
+      source: ElchiPaymentSource;
+      /**
+       * Qo'lda yozuv uchun: summasi teng, sanasi yaqin AVTO yozuv bor —
+       * bitta pul ikki marta sanalgan bo'lishi mumkin (pul-8).
+       */
+      possible_duplicate: boolean;
     }>;
   }> {
     const to = Number(query.to) || Date.now();
@@ -572,6 +609,23 @@ export class ElchiAdminService {
       take: 200,
     });
 
+    // Qo'lda yozuvlarga yaqin AVTO yozuvlar — davr chetidagilari ham (pul-8).
+    const manual = payments.filter((p) => paymentSource(p) === 'manual');
+    const autoNearby = manual.length
+      ? await this.paymentRepo.find({
+          where: {
+            external_payment_id: Not(IsNull()),
+            paid_at: Between(
+              Math.min(...manual.map((p) => Number(p.paid_at))) -
+                SIMILAR_PAYMENT_WINDOW_MS,
+              Math.max(...manual.map((p) => Number(p.paid_at))) +
+                SIMILAR_PAYMENT_WINDOW_MS,
+            ),
+          },
+          take: 500,
+        })
+      : [];
+
     return {
       period: {
         from,
@@ -597,8 +651,62 @@ export class ElchiAdminService {
         note: p.note,
         created_by: p.created_by,
         created_at: p.created_at,
+        source: paymentSource(p),
+        possible_duplicate:
+          paymentSource(p) === 'manual' &&
+          autoNearby.some((a) => looksSamePayment(a, p)),
       })),
     };
+  }
+
+  /**
+   * O'XSHASH TO'LOVLAR (pul-8) — qo'lda kiritishdan OLDIN panel so'raydi.
+   *
+   * Elchi to'lovlari `settlement.payment` webhooki bilan avtomatik yoziladi
+   * (`external_payment_id` bilan). Operator ayni pulni bank ko'chirmasidan
+   * qo'lda ham kiritsa, noyoblik faqat `external_payment_id` bo'yicha
+   * bo'lgani uchun ikkala yozuv ham qoladi — «Elchi bizga qarz» shuncha
+   * kamayib ko'rinadi. Ayniqsa webhook manzili keyin qo'yilganda: Elchi
+   * kutib turgan BARCHA to'lovlarni birdan yuboradi.
+   *
+   * Summasi teng va sanasi ±3 kun ichidagi yozuvlar qaytariladi (manbai
+   * bilan). Kiritishning o'zi to'silmaydi — qaror operatorda.
+   */
+  async findSimilarPayments(query: {
+    amount: number;
+    paid_at?: number;
+  }): Promise<
+    Array<{
+      id: string;
+      amount: number;
+      paid_at: number;
+      note: string | null;
+      source: ElchiPaymentSource;
+    }>
+  > {
+    const amount = Number(query.amount);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      throw new BadRequestException("Summa musbat son bo'lishi kerak");
+    }
+    const paidAt = Number(query.paid_at) || Date.now();
+    const rows = await this.paymentRepo.find({
+      where: {
+        amount: amount.toFixed(2),
+        paid_at: Between(
+          paidAt - SIMILAR_PAYMENT_WINDOW_MS,
+          paidAt + SIMILAR_PAYMENT_WINDOW_MS,
+        ),
+      },
+      order: { paid_at: 'DESC' },
+      take: 20,
+    });
+    return rows.map((p) => ({
+      id: p.id,
+      amount: Number(p.amount),
+      paid_at: p.paid_at,
+      note: p.note,
+      source: paymentSource(p),
+    }));
   }
 
   /**

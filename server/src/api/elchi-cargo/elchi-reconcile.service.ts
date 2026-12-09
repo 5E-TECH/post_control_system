@@ -5,6 +5,7 @@ import { Cron } from '@nestjs/schedule';
 import { ElchiConfigEntity } from 'src/core/entity/elchi-config.entity';
 import { ElchiShipmentEntity } from 'src/core/entity/elchi-shipment.entity';
 import { OrderEntity } from 'src/core/entity/order.entity';
+import { elchiMoneyIssue } from './utils/elchi-money-check';
 import { UserEntity } from 'src/core/entity/users.entity';
 import { Where_deliver } from 'src/common/enums';
 import { ElchiApiService } from './elchi-api.service';
@@ -498,8 +499,8 @@ export class ElchiReconcileService {
    * IKKI TEKSHIRUV:
    *   A) Narx: Elchi'dagi `total_price` biz yuborgan summa bilan teng bo'lsin.
    *      Farq bo'lsa kimdir Elchi tomonda narxni o'zgartirgan.
-   *   B) Tarif: Elchi ushlab qolgan summa (`total_price − to_be_paid`) bizdagi
-   *      vakil-kuryer tarifi bilan teng bo'lsin.
+   *   B) Tarif: Elchi ushlab qolgan tarif (`elchi_fee`; bo'lmasa
+   *      `total_price − to_be_paid`) bizdagi tarif bilan teng bo'lsin.
    *
    * ⚠️ Faqat SOTILGAN posilkada ishlaydi. Sotuvgacha `to_be_paid` to'liq COD
    * ga teng (tarif hali ushlanmagan), shuning uchun (B) ni qo'llash SOXTA
@@ -517,59 +518,40 @@ export class ElchiReconcileService {
 
     const order = await this.orderRepo.findOne({
       where: { id: shipment.order_id },
-      select: ['id', 'order_number', 'total_price', 'where_deliver'],
+      select: [
+        'id',
+        'order_number',
+        'total_price',
+        'where_deliver',
+        'courier_tariff',
+      ],
     });
     if (!order) return null;
 
-    const sent = Number(shipment.cod_amount_sent ?? 0);
-
     /**
-     * --- A) Bizning daftarimiz Elchi narxini AKS ETTIRADIMI ---
+     * A) Narx — buyurtmaning HOZIRGI narxi bilan (`cod_amount_sent` EMAS):
+     * Elchi narxni o'zgartirsa biz uni QABUL QILAMIZ, eski summa bilan
+     * solishtirish har qabul qilingan o'zgarishni soxta nomuvofiqlik qilardi.
      *
-     * ⚠️ Solishtiruv `cod_amount_sent` (jo'natishda yuborilgan summa) bilan
-     * EMAS, buyurtmaning HOZIRGI narxi bilan. Sababi: Elchi narxni
-     * o'zgartirsa (500 000 -> 450 000) biz endi uni QABUL QILAMIZ va
-     * `total_price`ni yangilaymiz. Eski summa bilan solishtirsak, har bir
-     * qabul qilingan o'zgarish SOXTA nomuvofiqlik bo'lib chiqardi.
-     *
-     * Ya'ni bu tekshiruv endi boshqa savolga javob beradi: narx o'zgarishi
-     * bizda QO'LLANDIMI? Qo'llanmagan bo'lsa (masalan buyurtma allaqachon
-     * sotilgan edi va narx yangilanmadi) — farq qoladi va belgilanadi.
+     * B) Tarif — Elchi'ning `elchi_fee` (sotuv snapshoti) bizdagi tarif bilan
+     * (pul-2). Bizdagi tarif — sotuvda kuryer kassasiga ayirilgani
+     * (`order.courier_tariff`), bo'lmasa vakil-kuryer tarifi. `elchi_fee`
+     * kelmasa — eski zaxira: `narx − to_be_paid`.
      */
-    const bookedPrice = Number(order.total_price ?? 0);
-    const remoteTotal = Number(remote.total_price ?? NaN);
-    if (
-      Number.isFinite(remoteTotal) &&
-      Math.abs(remoteTotal - bookedPrice) > 0.01
-    ) {
-      return (
-        `narx farqi: bizda ${bookedPrice}, Elchi'da ${remoteTotal} ` +
-        `(#${order.order_number}, jo'natishda ${sent} edi) — narx ` +
-        `o'zgarishi qo'llanmagan`
-      );
-    }
+    const expectedTariff =
+      order.courier_tariff != null
+        ? Number(order.courier_tariff)
+        : await this.expectedElchiTariff(order.where_deliver);
 
-    // --- B) Tarif tengmi ---
-    const remoteOwed = Number(remote.cod_amount ?? NaN);
-    if (!Number.isFinite(remoteOwed)) return null;
-
-    // Tarif farqini HOZIRGI narx ustida hisoblaymiz: narx o'zgarishi
-    // qabul qilingandan keyin kassaga aynan shu narx bo'yicha yozilgan.
-    const base = Number.isFinite(remoteTotal) ? remoteTotal : bookedPrice;
-    const elchiKept = base - remoteOwed;
-
-    const expectedTariff = await this.expectedElchiTariff(order.where_deliver);
-    if (expectedTariff == null) return null;
-
-    if (Math.abs(elchiKept - expectedTariff) > 0.01) {
-      return (
-        `tarif farqi: Elchi ${elchiKept} ushlab qoldi, bizda tarif ` +
-        `${expectedTariff} (#${order.order_number}) — kuryer kassasiga ` +
-        `${base - expectedTariff} yozilgan, Elchi ${remoteOwed} qarzdor`
-      );
-    }
-
-    return null;
+    return elchiMoneyIssue({
+      orderNumber: order.order_number,
+      bookedPrice: Number(order.total_price ?? 0),
+      sentPrice: Number(shipment.cod_amount_sent ?? 0),
+      remoteTotal: remote.total_price,
+      elchiFee: remote.elchi_fee,
+      remoteOwed: remote.cod_amount,
+      expectedTariff,
+    });
   }
 
   /**

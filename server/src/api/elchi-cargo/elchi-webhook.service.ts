@@ -19,6 +19,12 @@ import {
 } from './utils/elchi-status.mapper';
 import { ElchiApiService } from './elchi-api.service';
 import { OrderEntity } from 'src/core/entity/order.entity';
+import { UserEntity } from 'src/core/entity/users.entity';
+import { Order_status } from 'src/common/enums';
+import {
+  elchiExpectedTariff,
+  elchiMoneyIssue,
+} from './utils/elchi-money-check';
 import {
   ElchiWebhookPayload,
   ElchiWebhookStatus,
@@ -50,6 +56,8 @@ export class ElchiWebhookService {
     private readonly settlementRepo: Repository<ElchiSettlementPaymentEntity>,
     @InjectRepository(OrderEntity)
     private readonly orderRepo: Repository<OrderEntity>,
+    @InjectRepository(UserEntity)
+    private readonly userRepo: Repository<UserEntity>,
     private readonly orderService: OrderService,
     private readonly api: ElchiApiService,
   ) {}
@@ -235,11 +243,17 @@ export class ElchiWebhookService {
     // ===== 4. ISHLASH =====
     try {
       const result = await this.applyStatusUpdate(config, payload);
+      // Pul shartlari — webhook yo'lida ham (pul-2). Xatosi webhookni
+      // yiqitmaydi: status allaqachon qo'llandi.
+      const moneyIssue = await this.verifySaleMoneySafe(config, payload);
       await this.logRepo.update(
         { event_id: eventId },
         {
           status: result.status,
-          error_message: result.note ?? null,
+          error_message:
+            [result.note, moneyIssue ? `pul: ${moneyIssue}` : null]
+              .filter(Boolean)
+              .join(' | ') || null,
           processed_at: Date.now(),
         },
       );
@@ -329,6 +343,117 @@ export class ElchiWebhookService {
         };
       }
       throw error;
+    }
+  }
+
+  /**
+   * SOTUV PUL TEKSHIRUVI — WEBHOOK YO'LI (pul-2, 2026-12-09).
+   *
+   * Ilgari narx/tarif solishtiruvi faqat reconcile'da va faqat status
+   * o'zgarganda ishlardi. Webhook sozlangach `sold` / `paid` webhookdan
+   * keladi, reconcile statusni teng ko'radi, `paid` esa terminal — tekshiruv
+   * amalda o'lardi. Elchi tarifi bizdagidan farq qilsa, har sotuvda kuryer
+   * kassasiga ortiqcha (yoki kam) yozilib, `mismatch_at` qo'yilmasdi.
+   *
+   * Qoida reconcile bilan AYNI (`elchiMoneyIssue`): Elchi'ning `elchi_fee`
+   * (sotuv snapshoti) bizdagi `order.courier_tariff` bilan — kuryer
+   * kassasiga aynan shu ayirilgan. Faqat Rizo'da sotuv QO'LLANGAN bo'lsa
+   * (aks holda tarif hali yozilmagan).
+   *
+   * Nomuvofiqlik bo'lsa posilkaga yoziladi; avvalgi sabab bo'lsa — ustidan
+   * yozilmaydi, qo'shib qo'yiladi. Matnni qaytaradi (jurnal uchun).
+   */
+  async verifySaleMoney(
+    config: ElchiConfigEntity,
+    payload: ElchiWebhookPayload,
+  ): Promise<string | null> {
+    const status = normalizeElchiStatus(String(payload.status ?? ''));
+    if (!['sold', 'paid', 'partly_paid'].includes(status)) return null;
+
+    const orderId = String(payload.external_order_id ?? '').trim();
+    if (
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        orderId,
+      )
+    ) {
+      return null;
+    }
+
+    const shipment = await this.shipmentRepo.findOne({
+      where: { order_id: orderId },
+    });
+    if (!shipment) return null;
+
+    const order = await this.orderRepo.findOne({
+      where: { id: orderId },
+      select: [
+        'id',
+        'order_number',
+        'total_price',
+        'where_deliver',
+        'courier_tariff',
+        'status',
+      ],
+    });
+    if (
+      !order ||
+      ![
+        Order_status.SOLD,
+        Order_status.PAID,
+        Order_status.PARTLY_PAID,
+      ].includes(order.status)
+    ) {
+      return null;
+    }
+
+    const courier =
+      order.courier_tariff == null && config.elchi_courier_user_id
+        ? await this.userRepo.findOne({
+            where: { id: config.elchi_courier_user_id },
+            select: ['id', 'tariff_home', 'tariff_center'],
+          })
+        : null;
+
+    const issue = elchiMoneyIssue({
+      orderNumber: order.order_number,
+      bookedPrice: Number(order.total_price ?? 0),
+      sentPrice: Number(shipment.cod_amount_sent ?? 0),
+      remoteTotal: payload.total_price,
+      elchiFee: payload.elchi_fee,
+      expectedTariff: elchiExpectedTariff(order, courier),
+    });
+    if (!issue) return null;
+
+    const existing = String(shipment.mismatch_reason ?? '').trim();
+    if (!existing.includes(issue)) {
+      await this.shipmentRepo.update(
+        { id: shipment.id },
+        {
+          mismatch_at: Date.now(),
+          mismatch_reason: existing ? `${existing} | ${issue}` : issue,
+        },
+      );
+    }
+    this.logger.error(
+      `ELCHI PUL NOMUVOFIQLIGI (webhook): order=${orderId} — ${issue}`,
+    );
+    return issue;
+  }
+
+  /** `verifySaleMoney` — xatosi asosiy oqimni yiqitmaydi. */
+  async verifySaleMoneySafe(
+    config: ElchiConfigEntity,
+    payload: ElchiWebhookPayload,
+  ): Promise<string | null> {
+    try {
+      return await this.verifySaleMoney(config, payload);
+    } catch (error) {
+      this.logger.warn(
+        `Elchi pul tekshiruvi bajarilmadi: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+      return null;
     }
   }
 

@@ -156,6 +156,22 @@ export class ElchiAdminController {
     return this.adminService.addSettlementPayment(dto, user);
   }
 
+  @ApiOperation({
+    summary:
+      "Qo'lda kiritishdan oldin: summasi teng, sanasi ±3 kun ichidagi " +
+      "to'lov yozuvlari (avto/qo'lda) — ikki marta sanashning oldini olish.",
+  })
+  @Get('settlement/payments/similar')
+  async similarPayments(
+    @Query('amount') amount: string,
+    @Query('paid_at') paidAt?: string,
+  ) {
+    return this.adminService.findSimilarPayments({
+      amount: Number(amount),
+      paid_at: paidAt ? Number(paidAt) : undefined,
+    });
+  }
+
   @ApiOperation({ summary: "Xato kiritilgan to'lov yozuvini o'chirish" })
   @Delete('settlement/payments/:id')
   async deletePayment(
