@@ -45,3 +45,21 @@ export class UpdateCashBoxDto {
   @IsUUID()
   card_id?: string;
 }
+
+/**
+ * Qo'lda CHIQIM — kirim bilan bir xil maydonlar + xarajat kategoriyasi.
+ *
+ * `expense_category_id` faqat `FEATURE_EXPENSE_CATEGORIES` yoqiq serverda
+ * (Rizo) MAJBURIY — tekshiruv servisda (`ExpenseCategoryService`), chunki
+ * DTO flagni bilmaydi. Flag o'chiq (Beepost) bo'lsa e'tiborsiz qoladi.
+ */
+export class SpendCashBoxDto extends UpdateCashBoxDto {
+  @ApiPropertyOptional({
+    type: String,
+    description:
+      'Xarajat kategoriyasi (GET /cashbox/expense-categories). FEATURE_EXPENSE_CATEGORIES yoqiq bo‘lsa majburiy.',
+  })
+  @IsOptional()
+  @IsUUID('all', { message: 'Xarajat kategoriyasi noto‘g‘ri' })
+  expense_category_id?: string;
+}

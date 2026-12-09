@@ -36,6 +36,15 @@ export class FinancialBalanceHistoryEntity extends BaseEntity {
   @Column({ type: 'varchar', nullable: true })
   comment: string | null;
 
+  // Qo'lda chiqim kategoriyasi (`FEATURE_EXPENSE_CATEGORIES`) — hisobotdagi
+  // kategoriya kesimi shu ikki ustundan. Nom — yozilgan paytdagi NUSXA.
+  // Kategoriyasiz eski chiqimlar NULL («Kategoriyasiz» qatori).
+  @Column({ type: 'uuid', nullable: true })
+  expense_category_id: string | null;
+
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  expense_category_name: string | null;
+
   // Kim tomonidan bajarilgan
   @Column({ type: 'uuid' })
   created_by: string;

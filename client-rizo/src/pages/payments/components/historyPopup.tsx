@@ -251,6 +251,15 @@ const HistoryPopup: FC<IProps> = ({ id, onClose }) => {
                   <p className="m-0 truncate text-sm font-semibold text-bp-text capitalize">
                     {t(`sourceTypes.${info?.source_type}`)}
                   </p>
+                  {/* Qo'lda chiqim kategoriyasi (bo'lsa) */}
+                  {info?.expense_category_name && (
+                    <p
+                      className="m-0 mt-0.5 truncate text-xs font-semibold text-bp-muted"
+                      title={info.expense_category_name}
+                    >
+                      {info.expense_category_name}
+                    </p>
+                  )}
                 </div>
 
                 {/* Payment Method */}

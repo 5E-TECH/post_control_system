@@ -68,6 +68,15 @@ export class CashboxHistoryEntity extends BaseEntity {
   @Column({ type: 'varchar', nullable: true })
   comment: string;
 
+  // Qo'lda chiqim kategoriyasi (`FEATURE_EXPENSE_CATEGORIES`). Nom — yozilgan
+  // paytdagi NUSXA: kategoriya keyin qayta nomlansa yoki o'chirilsa ham tarix
+  // o'zgarmaydi. Boshqa amallar, eski qatorlar va flag o'chiq serverda NULL.
+  @Column({ type: 'uuid', nullable: true })
+  expense_category_id: string | null;
+
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  expense_category_name: string | null;
+
   @Column({ type: 'uuid' })
   created_by: string;
 

@@ -12,6 +12,9 @@ import { ShiftEntity } from 'src/core/entity/shift.entity';
 import { FinancialBalanceHistoryEntity } from 'src/core/entity/financial-balance-history.entity';
 import { InvestorDistributionEntity } from 'src/core/entity/investor-distribution.entity';
 import { MarketplaceIntegrationEntity } from 'src/core/entity/marketplace-integration.entity';
+import { CashboxExpenseCategoryEntity } from 'src/core/entity/cashbox-expense-category.entity';
+import { ExpenseCategoryController } from './expense-category/expense-category.controller';
+import { ExpenseCategoryService } from './expense-category/expense-category.service';
 
 @Module({
   imports: [
@@ -26,10 +29,11 @@ import { MarketplaceIntegrationEntity } from 'src/core/entity/marketplace-integr
       FinancialBalanceHistoryEntity,
       InvestorDistributionEntity,
       MarketplaceIntegrationEntity,
+      CashboxExpenseCategoryEntity,
     ]),
   ],
-  controllers: [CasheBoxController],
-  providers: [CashBoxService],
-  exports: [TypeOrmModule, CashBoxService],
+  controllers: [CasheBoxController, ExpenseCategoryController],
+  providers: [CashBoxService, ExpenseCategoryService],
+  exports: [TypeOrmModule, CashBoxService, ExpenseCategoryService],
 })
 export class CashBoxModule {}

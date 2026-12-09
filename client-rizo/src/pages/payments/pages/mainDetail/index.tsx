@@ -1,9 +1,12 @@
 import { memo, useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import type { RootState } from "../../../../app/store";
 import { CashboxCard } from "../../components/CashCard";
 import { CashboxHistory } from "../../components/paymentHistory";
 import { SalaryHistory } from "../../components/SalaryHistory";
 import { useCashBox } from "../../../../shared/api/hooks/useCashbox";
+import { useExpenseCategories } from "../../../../shared/api/hooks/useExpenseCategories";
 import {
   BanknoteArrowDown,
   BanknoteArrowUp,
@@ -95,6 +98,8 @@ interface IForm {
   comment: string;
   search: string;
   card_id: string;
+  /** Qo'lda chiqim kategoriyasi (faqat server flagi yoqiq bo'lsa). */
+  expense_category_id: string;
 }
 
 const initialForm: IForm = {
@@ -107,10 +112,22 @@ const initialForm: IForm = {
   comment: "",
   search: "",
   card_id: "",
+  expense_category_id: "",
 };
 
 const MainDetail = () => {
   const { t } = useTranslation("payment");
+  const role =
+    useSelector((s: RootState) => s.roleSlice.role) ||
+    localStorage.getItem("role") ||
+    "";
+  // Xarajat kategoriyalari: server flagi o'chiq bo'lsa `enabled` false —
+  // chiqim oynasida kategoriya maydoni umuman ko'rinmaydi (avvalgidek).
+  const {
+    enabled: expenseCategoriesOn,
+    categories: expenseCategories,
+    isLoading: expenseCategoriesLoading,
+  } = useExpenseCategories();
   const [form, setForm] = useState(initialForm);
   const [showMarket, setShowMarket] = useState(false);
   const [showCurier, setShowCurier] = useState(false);
@@ -213,6 +230,9 @@ const MainDetail = () => {
       type: form.payment,
       comment: form.comment,
       card_id: form.payment === "click" ? form.card_id || undefined : undefined,
+      expense_category_id: expenseCategoriesOn
+        ? form.expense_category_id || undefined
+        : undefined,
     };
     cashboxSpand.mutate(
       { data },
@@ -1506,6 +1526,56 @@ const MainDetail = () => {
               )}
             </div>
 
+            {/* Xarajat kategoriyasi (FEATURE_EXPENSE_CATEGORIES) */}
+            {expenseCategoriesOn && (
+              <div>
+                <div className="flex items-baseline justify-between gap-2">
+                  <label className={DLG.label}>
+                    Xarajat kategoriyasi <span className="text-bp-danger">*</span>
+                  </label>
+                  {role === "superadmin" && (
+                    <Link
+                      to="/settings/expense-categories"
+                      className="bp-focus mb-1.5 text-xs font-semibold text-bp-brand-ink hover:underline"
+                    >
+                      Boshqarish
+                    </Link>
+                  )}
+                </div>
+                <Select
+                  value={form.expense_category_id || undefined}
+                  onChange={(value) =>
+                    setForm((prev) => ({ ...prev, expense_category_id: value }))
+                  }
+                  placeholder="Nimaga sarflandi?"
+                  className={FIELD_SELECT}
+                  popupClassName={SELECT_POPUP_CLS}
+                  size="large"
+                  showSearch
+                  optionFilterProp="label"
+                  loading={expenseCategoriesLoading}
+                  notFoundContent="Kategoriya topilmadi"
+                  options={expenseCategories.map((c) => ({
+                    value: c.id,
+                    label: c.name,
+                    description: c.description,
+                  }))}
+                  optionRender={(option) => (
+                    <div className="flex min-w-0 flex-col py-0.5">
+                      <span className="truncate text-sm font-semibold text-bp-text">
+                        {option.data.label}
+                      </span>
+                      {option.data.description && (
+                        <span className="truncate text-xs text-bp-muted">
+                          {option.data.description}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                />
+              </div>
+            )}
+
             {/* Comment */}
             <div>
               <label className={DLG.label}>
@@ -1534,6 +1604,7 @@ const MainDetail = () => {
               disabled={
                 cashboxSpand.isPending ||
                 !form.payment ||
+                (expenseCategoriesOn && !form.expense_category_id) ||
                 !form.summa ||
                 Number(form.summa.replace(/\s/g, "")) <= 0
               }

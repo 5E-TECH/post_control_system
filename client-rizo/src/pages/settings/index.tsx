@@ -11,10 +11,12 @@ import {
   Lock,
   Bot,
   ChevronDown,
+  Tag,
 } from "../../shared/ui/icons";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../app/store";
 import { PageHeader, TONE_SOFT, cx } from "../../shared/ui/bp";
+import { useExpenseCategories } from "../../shared/api/hooks/useExpenseCategories";
 
 /**
  * Sozlamalar sahifa parent — guruhlangan bo'limlar menyusi va nested route
@@ -84,6 +86,8 @@ interface NavItem {
   description: string;
   accent: keyof typeof ACCENTS;
   roles: string[];
+  /** Server flagiga bog'liq bo'lim — flag o'chiq bo'lsa menyuda yo'q. */
+  feature?: "expenseCategories";
 }
 
 interface NavGroup {
@@ -143,6 +147,20 @@ const GROUPS: NavGroup[] = [
     ],
   },
   {
+    title: "Moliya",
+    items: [
+      {
+        to: "/settings/expense-categories",
+        icon: Tag,
+        label: "Xarajat kategoriyalari",
+        description: "Kassadan chiqim kategoriyalari",
+        accent: "emerald",
+        roles: ["superadmin"],
+        feature: "expenseCategories",
+      },
+    ],
+  },
+  {
     title: "Xavfsizlik va tizim",
     items: [
       {
@@ -180,10 +198,19 @@ export default function SettingsPage() {
     }
   }, [location.pathname, navigate]);
 
-  // Rol bo'yicha filtr — bo'sh guruhlarni tashlab yuboramiz
+  // Flagli bo'limlar: server aytadi (faqat superadmin so'raydi — bo'lim
+  // faqat unga ko'rinadi).
+  const { enabled: expenseCategoriesOn } = useExpenseCategories({
+    enabled: role === "superadmin",
+  });
+  const features = { expenseCategories: expenseCategoriesOn };
+
+  // Rol va flag bo'yicha filtr — bo'sh guruhlarni tashlab yuboramiz
   const groups = GROUPS.map((g) => ({
     ...g,
-    items: g.items.filter((it) => it.roles.includes(role)),
+    items: g.items.filter(
+      (it) => it.roles.includes(role) && (!it.feature || features[it.feature]),
+    ),
   })).filter((g) => g.items.length > 0);
 
   // Guruhlangan bo'limlar ro'yxati — kompyuter/planshet menyusida va

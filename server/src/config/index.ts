@@ -130,4 +130,20 @@ export default {
   CARRIER_DOCS_USER:
     String(process.env.CARRIER_DOCS_USER ?? '').trim() || 'carrier',
   CARRIER_DOCS_PASSWORD: String(process.env.CARRIER_DOCS_PASSWORD || ''),
+
+  // ─── LOYIHA FLAGLARI (docs/BEEPOST-RIZO-QOIDALARI.md) ───
+  /**
+   * Qo'lda chiqim KATEGORIYASI (ega, 2026-12-09 — Rizo so'radi).
+   *
+   * Yoqiq: asosiy kassadan qo'lda chiqimda kategoriya MAJBURIY tanlanadi
+   * (ro'yxatni superadmin boshqaradi, standartlari qulflangan); moliyaviy
+   * tahlil va AI xarajat hisobotida qo'lda chiqimlar shu kategoriyalar
+   * bo'yicha, kategoriyasiz eski chiqimlar «Kategoriyasiz» qatorida.
+   *
+   * O'chiq (sukut, Beepost): chiqim avvalgidek — kategoriya so'ralmaydi,
+   * yuborilsa ham e'tiborsiz; hisobot avvalgidek (AI izoh bo'yicha).
+   * Migratsiya ikkala bazada ham jadval/ustun qo'shadi — o'chiq flag bilan
+   * ular ishlatilmaydi.
+   */
+  FEATURE_EXPENSE_CATEGORIES: flagEnv('FEATURE_EXPENSE_CATEGORIES'),
 };
