@@ -1093,6 +1093,14 @@ export class ElchiConfigService {
       fully_open: boolean;
       /** Moslanmagani bor — ular ochib bo'lmaydi va pochtani to'sadi. */
       unmapped_names: string[];
+      /**
+       * Xuddi shu moslanmaganlar, lekin `id` bilan — operator ularni shu
+       * yerdan QO'LDA moslashi uchun. Tumanlar jadvalida ular yo'q (u faqat
+       * `elchi_district_map` qatorlarini ko'rsatadi), ya'ni boshqa kirish
+       * nuqtasi yo'q edi: SOATO kodi Elchi'da bo'lmagan tuman (masalan
+       * «Baxt shahri») faqat API orqali moslanardi.
+       */
+      unmapped: Array<{ id: string; name: string }>;
     }>
   > {
     const rows = await this.districtRepo
@@ -1112,6 +1120,10 @@ export class ElchiConfigService {
         "COALESCE(ARRAY_AGG(d.name) FILTER (WHERE m.id IS NULL), '{}')",
         'unmapped_names',
       )
+      .addSelect(
+        "COALESCE(JSON_AGG(JSON_BUILD_OBJECT('id', d.id, 'name', d.name) ORDER BY d.name) FILTER (WHERE m.id IS NULL), '[]')",
+        'unmapped',
+      )
       .groupBy('r.id')
       .addGroupBy('r.name')
       .orderBy('r.name', 'ASC')
@@ -1122,6 +1134,7 @@ export class ElchiConfigService {
         mapped: string;
         enabled: string;
         unmapped_names: string[];
+        unmapped: Array<{ id: string; name: string }> | null;
       }>();
 
     return rows.map((r) => {
@@ -1137,6 +1150,7 @@ export class ElchiConfigService {
         // pochtani to'sadi. Shuning uchun solishtiruv JAMI bilan.
         fully_open: total > 0 && enabled === total,
         unmapped_names: r.unmapped_names ?? [],
+        unmapped: r.unmapped ?? [],
       };
     });
   }

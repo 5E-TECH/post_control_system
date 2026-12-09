@@ -84,6 +84,8 @@ export interface ElchiRegionGateRow {
   enabled: number;
   fully_open: boolean;
   unmapped_names: string[];
+  /** Moslanmaganlar `id` bilan — «Moslanmagan» ustunidan qo'lda moslash uchun. */
+  unmapped?: Array<{ id: string; name: string }>;
 }
 
 export interface ElchiRegionGateResult {
@@ -334,6 +336,8 @@ export const useElchiConfig = () => {
         .then((res) => res.data),
     onSuccess: () => {
       client.invalidateQueries({ queryKey: [ELCHI_DISTRICTS_KEY] });
+      // Viloyat jadvali ham: moslangan tuman «Moslanmagan»dan chiqishi kerak.
+      client.invalidateQueries({ queryKey: [ELCHI_REGIONS_KEY] });
       invalidateAll();
     },
   });
