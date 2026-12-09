@@ -401,6 +401,10 @@ const CashboxHistoryComponent: React.FC<Props> = ({
                           {/* Source Type */}
                           <span className={SUB_PILL}>
                             {sourceTypeLabel(item?.source_type)}
+                            {/* Qo'lda chiqim kategoriyasi (bo'lsa) */}
+                            {item?.expense_category_name
+                              ? ` · ${item.expense_category_name}`
+                              : ""}
                           </span>
                           {/* Payment Method */}
                           {item?.payment_method && (

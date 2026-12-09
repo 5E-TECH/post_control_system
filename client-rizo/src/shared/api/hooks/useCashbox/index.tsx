@@ -147,6 +147,8 @@ export const useCashBox = () => {
     fromDate?: string;
     toDate?: string;
     sourceType?: string;
+    /** Qo'lda chiqim kategoriyasi: uuid yoki `none` (kategoriyasiz). */
+    expenseCategoryId?: string;
     page?: number;
     limit?: number;
   }) =>

@@ -65,7 +65,7 @@ Har chorakda (yoki flaglar soni 5 dan oshsa):
 
 | Flag | Nima qiladi | Sukut | Qayerda yoqiq | Qo'shilgan |
 |---|---|---|---|---|
-| — | hozircha yo'q | | | |
+| `FEATURE_EXPENSE_CATEGORIES` | Kassadan qo'lda chiqimda xarajat kategoriyasi majburiy (ro'yxatni superadmin «Sozlamalar → Xarajat kategoriyalari»da boshqaradi, standartlari qulflangan); moliyaviy tahlil va AI xarajat hisobotida chiqimlar kategoriya bo'yicha, kategoriyasiz eskilari — «Kategoriyasiz». UI faqat `client-rizo/` da. | o'chiq | Rizo | 2026-12-09 |
 
 ## 3. Qachon backendni ajratish kerak
 

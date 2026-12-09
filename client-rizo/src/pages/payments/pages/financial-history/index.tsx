@@ -22,10 +22,16 @@ import {
   Clock,
   Sparkles,
   Cpu,
+  Receipt,
 } from "../../../../shared/ui/icons";
 import { useTranslation } from "react-i18next";
 import { useCashBox } from "../../../../shared/api/hooks/useCashbox";
 import { useHistory } from "../../../../shared/api/hooks/useHistory";
+import {
+  EXPENSE_CATEGORY_NONE,
+  UNCATEGORIZED_EXPENSE_LABEL,
+  useExpenseCategories,
+} from "../../../../shared/api/hooks/useExpenseCategories";
 import { Pagination } from "antd";
 import CountUp from "react-countup";
 import dayjs from "dayjs";
@@ -108,6 +114,28 @@ const SkeletonBox = ({ className }: { className?: string }) => (
 );
 
 type Tab = "overview" | "history" | "analytics" | "aiReport" | "aiUsage";
+
+/**
+ * Qo'lda chiqim kategoriyasi yozuvi (server flagi yoqiq bo'lsagina qatorda
+ * `expense_category` maydoni keladi): nom, yoki eski chiqimlar uchun
+ * «Kategoriyasiz». Boshqa manbalar va flag o'chiq — `null` (hech narsa
+ * ko'rsatilmaydi).
+ */
+type ExpenseCategoryRef = { id: string; name: string } | null;
+type ExpenseCategoryRowLike = { source_type?: string; expense_category?: ExpenseCategoryRef };
+/** Tahlildagi kategoriya kesimi qatori (`analytics.expenseByCategory`). */
+type ExpenseByCategory = {
+  category_id: string | null;
+  name: string;
+  total_amount: number;
+  transaction_count: number;
+  percentage: number;
+};
+
+const expenseCategoryText = (item: ExpenseCategoryRowLike | null | undefined): string | null => {
+  if (item?.source_type !== "manual_expense" || !("expense_category" in (item ?? {}))) return null;
+  return item?.expense_category?.name || UNCATEGORIZED_EXPENSE_LABEL;
+};
 
 // ==================== DETAIL POPUP ====================
 const DetailPopup = ({ item, onClose }: { item: any; onClose: () => void }) => {
@@ -197,6 +225,18 @@ const DetailPopup = ({ item, onClose }: { item: any; onClose: () => void }) => {
               </div>
             </div>
 
+            {expenseCategoryText(item) && (
+              <div className="flex items-start gap-3">
+                <Receipt size={16} className="mt-0.5 shrink-0 text-bp-faint" />
+                <div className="flex flex-col gap-0.5">
+                  <p className="m-0 text-xs text-bp-muted">Xarajat kategoriyasi</p>
+                  <p className={cx("m-0 text-sm font-semibold", !item.expense_category && "text-bp-muted")}>
+                    {expenseCategoryText(item)}
+                  </p>
+                </div>
+              </div>
+            )}
+
             {item.related_user && (
               <div className="flex items-start gap-3">
                 <User size={16} className="mt-0.5 shrink-0 text-bp-faint" />
@@ -260,16 +300,43 @@ const FinancialHistory: React.FC = () => {
   const [page, setPage] = useState(1);
   const [topImpactPage, setTopImpactPage] = useState(1);
   const today = dayjs().format("YYYY-MM-DD");
-  const [filters, setFilters] = useState<{ fromDate?: string; toDate?: string; sourceType?: string }>({ fromDate: today, toDate: today });
+  const [filters, setFilters] = useState<{ fromDate?: string; toDate?: string; sourceType?: string; expenseCategoryId?: string }>({ fromDate: today, toDate: today });
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [sourceDropdownOpen, setSourceDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  // Qo'lda chiqim kategoriyalari — server flagi o'chiq bo'lsa `enabled` false
+  // va sahifa avvalgidek (filtr ham, tahlil kartasi ham yo'q).
+  const { enabled: expenseCategoriesOn, categories: expenseCategories } = useExpenseCategories();
+  const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
+  const categoryDropdownRef = useRef<HTMLDivElement>(null);
+  const categoryFilterLabel =
+    filters.expenseCategoryId === EXPENSE_CATEGORY_NONE
+      ? UNCATEGORIZED_EXPENSE_LABEL
+      : expenseCategories.find((c) => c.id === filters.expenseCategoryId)?.name;
+  /** Kategoriya filtri: faqat qo'lda chiqimlar (manba ham shunga o'tadi). */
+  const pickExpenseCategory = (id?: string) => {
+    setFilters((p) => {
+      const n = { ...p };
+      if (id) {
+        n.expenseCategoryId = id;
+        n.sourceType = "manual_expense";
+      } else {
+        delete n.expenseCategoryId;
+      }
+      return n;
+    });
+    setPage(1);
+    setCategoryDropdownOpen(false);
+  };
 
   // Dropdown tashqariga bosganda yopilishi
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setSourceDropdownOpen(false);
+      }
+      if (categoryDropdownRef.current && !categoryDropdownRef.current.contains(e.target as Node)) {
+        setCategoryDropdownOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClick);
@@ -533,7 +600,7 @@ const FinancialHistory: React.FC = () => {
               {sourceDropdownOpen && (
                 <div className="absolute top-full left-0 z-50 mt-1.5 flex min-w-[230px] flex-col gap-0.5 overflow-hidden rounded-bp-in border border-bp-line bg-bp-card p-1.5 shadow-bp-pop">
                   <button
-                    onClick={() => { setFilters((p) => { const n = { ...p }; delete n.sourceType; return n; }); setSourceDropdownOpen(false); }}
+                    onClick={() => { setFilters((p) => { const n = { ...p }; delete n.sourceType; delete n.expenseCategoryId; return n; }); setSourceDropdownOpen(false); }}
                     className={`flex min-h-9 w-full cursor-pointer items-center rounded-bp-seg px-3 text-left text-sm transition-colors ${!filters.sourceType ? "bg-bp-brand-soft font-semibold text-bp-brand-ink" : "font-medium text-bp-text hover:bg-bp-sub"}`}
                   >
                     Barchasi
@@ -541,7 +608,7 @@ const FinancialHistory: React.FC = () => {
                   {Object.entries(financialSourceLabels).map(([key, label]) => (
                     <button
                       key={key}
-                      onClick={() => { setFilters((p) => ({ ...p, sourceType: key })); setSourceDropdownOpen(false); }}
+                      onClick={() => { setFilters((p) => { const n = { ...p, sourceType: key }; if (key !== "manual_expense") delete n.expenseCategoryId; return n; }); setSourceDropdownOpen(false); }}
                       className={`flex min-h-9 w-full cursor-pointer items-center gap-2 rounded-bp-seg px-3 text-left text-sm transition-colors ${filters.sourceType === key ? "bg-bp-brand-soft font-semibold text-bp-brand-ink" : "font-medium text-bp-text hover:bg-bp-sub"}`}
                     >
                       <span className={`size-2 shrink-0 rounded-full ${financialSourceColors[key]?.split(" ")[0] || "bg-bp-sub"}`} />
@@ -552,8 +619,43 @@ const FinancialHistory: React.FC = () => {
               )}
             </div>
 
-            {filters.sourceType && (
-              <Button variant="danger" onClick={() => setFilters((p) => { const n = { ...p }; delete n.sourceType; return n; })} className="max-md:h-11">
+            {/* Xarajat kategoriyasi (faqat qo'lda chiqimlar; server flagi yoqiq bo'lsa) */}
+            {expenseCategoriesOn && (!filters.sourceType || filters.sourceType === "manual_expense") && (
+              <div className="relative" ref={categoryDropdownRef}>
+                <button
+                  onClick={() => setCategoryDropdownOpen(!categoryDropdownOpen)}
+                  className={`bp-focus flex h-10 max-w-[260px] cursor-pointer items-center gap-1.5 rounded-bp-ctl border px-3 text-[13px] font-semibold transition-colors max-md:h-11 ${
+                    filters.expenseCategoryId
+                      ? "border-bp-focus bg-bp-brand-soft text-bp-brand-ink shadow-bp-ring"
+                      : "border-bp-line bg-bp-card text-bp-text hover:border-bp-line-hover"
+                  }`}
+                >
+                  <Receipt size={14} className="shrink-0" />
+                  <span className="truncate">{categoryFilterLabel || "Xarajat kategoriyasi"}</span>
+                  <ChevronDown size={14} className={`shrink-0 transition-transform ${categoryDropdownOpen ? "rotate-180" : ""}`} />
+                </button>
+                {categoryDropdownOpen && (
+                  <div className="absolute top-full left-0 z-50 mt-1.5 flex max-h-[min(60vh,420px)] min-w-[240px] flex-col gap-0.5 overflow-y-auto rounded-bp-in border border-bp-line bg-bp-card p-1.5 shadow-bp-pop">
+                    {[
+                      { id: undefined as string | undefined, name: "Barchasi" },
+                      ...expenseCategories.map((c) => ({ id: c.id as string | undefined, name: c.name })),
+                      { id: EXPENSE_CATEGORY_NONE as string | undefined, name: UNCATEGORIZED_EXPENSE_LABEL },
+                    ].map((opt) => (
+                      <button
+                        key={opt.id ?? "all"}
+                        onClick={() => pickExpenseCategory(opt.id)}
+                        className={`flex min-h-9 w-full cursor-pointer items-center rounded-bp-seg px-3 text-left text-sm transition-colors ${filters.expenseCategoryId === opt.id ? "bg-bp-brand-soft font-semibold text-bp-brand-ink" : "font-medium text-bp-text hover:bg-bp-sub"} ${opt.id === EXPENSE_CATEGORY_NONE ? "italic" : ""}`}
+                      >
+                        {opt.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {(filters.sourceType || filters.expenseCategoryId) && (
+              <Button variant="danger" onClick={() => setFilters((p) => { const n = { ...p }; delete n.sourceType; delete n.expenseCategoryId; return n; })} className="max-md:h-11">
                 <X size={14} />
                 Tozalash
               </Button>
@@ -596,10 +698,15 @@ const FinancialHistory: React.FC = () => {
                         </div>
                         <span className="text-xs tabular-nums text-bp-faint max-lg:col-start-2 max-lg:row-start-3 lg:text-bp-muted">{formatDate(item.created_at)}</span>
                       </div>
-                      <div className="flex items-center max-lg:col-start-2 max-lg:row-start-1">
+                      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 max-lg:col-start-2 max-lg:row-start-1">
                         <span className={`inline-flex h-6 items-center whitespace-nowrap rounded-bp-pill px-2.5 text-xs font-semibold ${financialSourceColors[item.source_type] || "bg-bp-sub text-bp-muted"}`}>
                           {financialSourceLabels[item.source_type] || item.source_type}
                         </span>
+                        {expenseCategoryText(item) && (
+                          <span className={cx("min-w-0 truncate text-xs font-semibold", item.expense_category ? "text-bp-text" : "text-bp-faint")}>
+                            {expenseCategoryText(item)}
+                          </span>
+                        )}
                       </div>
                       <div className="flex items-center max-lg:col-start-3 max-lg:row-start-1 max-lg:justify-end">
                         <span className={`whitespace-nowrap text-sm font-bold tabular-nums ${pos ? "text-bp-ok" : "text-bp-bad"}`}>
@@ -710,6 +817,54 @@ const FinancialHistory: React.FC = () => {
                 </div>
               </div>
 
+              {/* Qo'lda chiqimlar kategoriya bo'yicha (server flagi yoqiq bo'lsa keladi) */}
+              {Array.isArray(analytics.expenseByCategory) && (
+                <div className={cx(CARD, "overflow-hidden")}>
+                  <div className={CARD_HEAD}>
+                    <h3 className="m-0 flex items-center gap-2 text-sm font-bold tracking-[-0.02em] text-bp-text">
+                      <Receipt size={16} className="shrink-0 text-bp-bad" />
+                      Qo'lda chiqimlar kategoriya bo'yicha
+                    </h3>
+                    {analytics.expenseByCategory.length > 0 && (
+                      <span className="text-xs tabular-nums text-bp-faint">
+                        Jami -{formatNumber((analytics.expenseByCategory as ExpenseByCategory[]).reduce((sum, c) => sum + Number(c.total_amount || 0), 0))} so'm
+                      </span>
+                    )}
+                  </div>
+                  {analytics.expenseByCategory.length === 0 ? (
+                    <div className="py-10 text-center text-sm text-bp-faint">Bu davrda qo'lda chiqim yo'q</div>
+                  ) : (
+                    <div className="flex flex-col">
+                      {(analytics.expenseByCategory as ExpenseByCategory[]).map((c) => (
+                        <button
+                          key={c.category_id ?? EXPENSE_CATEGORY_NONE}
+                          onClick={() => {
+                            pickExpenseCategory(c.category_id ?? EXPENSE_CATEGORY_NONE);
+                            setActiveTab("history");
+                          }}
+                          title="Shu kategoriyadagi chiqimlarni Tarixda ko'rish"
+                          className="flex w-full cursor-pointer flex-col gap-1.5 border-t border-bp-border px-3.5 py-3 text-left transition-colors first:border-t-0 hover:bg-bp-row-hover md:px-5"
+                        >
+                          <div className="flex items-center justify-between gap-3 text-[13px]">
+                            <span className={cx("min-w-0 truncate font-semibold", c.category_id ? "text-bp-text" : "italic text-bp-muted")}>
+                              {c.name}
+                              <span className="ml-1.5 font-normal text-bp-faint tabular-nums">· {c.transaction_count} ta</span>
+                            </span>
+                            <div className="flex shrink-0 items-center gap-2.5">
+                              <span className="whitespace-nowrap font-bold tabular-nums text-bp-bad">-{formatNumber(c.total_amount)} so'm</span>
+                              <span className="w-12 text-right text-xs tabular-nums text-bp-faint">{c.percentage}%</span>
+                            </div>
+                          </div>
+                          <div className="h-2 w-full rounded-full bg-bp-sub">
+                            <div className={cx("h-2 rounded-full transition-all duration-500", c.category_id ? "bg-red-500" : "bg-bp-faint")} style={{ width: `${c.percentage}%` }} />
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
               <div className={cx(CARD, "overflow-hidden")}>
                 <div className={CARD_HEAD}>
                   <h3 className="m-0 flex items-center gap-2 text-sm font-bold tracking-[-0.02em] text-bp-text">
@@ -772,6 +927,11 @@ const FinancialHistory: React.FC = () => {
                                 {item.related_user && (
                                   <span className="truncate text-xs text-bp-faint">
                                     {item.related_user.name}
+                                  </span>
+                                )}
+                                {expenseCategoryText(item) && (
+                                  <span className="truncate text-xs font-semibold text-bp-muted">
+                                    {expenseCategoryText(item)}
                                   </span>
                                 )}
                               </div>
