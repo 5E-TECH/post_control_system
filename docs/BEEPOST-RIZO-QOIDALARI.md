@@ -1,0 +1,89 @@
+# Beepost va Rizo — bitta kod, ikki loyiha
+
+Ega qarori (2026-12-09). Bu repo ikki loyihaga xizmat qiladi:
+
+| | Beepost | Rizo |
+|---|---|---|
+| Frontend | `client/` — eski dizayn | `client-rizo/` — yangi «Okean» dizayn |
+| Backend | `server/` — **umumiy** | `server/` — **umumiy** |
+| Server | Beepost prod (`deploy.yml`, `main` ga push) | alohida server (deploy keyin qo'shiladi) |
+| Brend nomi | `BRAND_NAME` bo'sh → `BeePost` | `BRAND_NAME=Rizo` |
+
+Bitta `dev`, bitta `main`. Loyiha uchun alohida branch (`dev-rizo` va h.k.)
+**ochilmaydi**: backend ikki nusxaga bo'linib, tuzatishlar biridan
+ikkinchisiga yetmay qoladi.
+
+## 1. Umumiy funksiya
+
+Ikkala loyihaga kerak bo'lgan yangi backend funksiyasi:
+
+- server kodi — bitta;
+- UI — **ikkala** klientda: `client/` da eski dizayn komponentlari bilan,
+  `client-rizo/` da Okean komponentlari bilan;
+- bitta PR'da kelgani ma'qul (API va ikkala ekran birga).
+
+## 2. Faqat bitta loyihaga kerak bo'lgan o'zgarish — FLAG
+
+Mijoz (masalan, Rizo) o'ziga xos qoida so'rasa va ikkinchi loyiha buni
+xohlamasa, o'zgarish **flag orqasida** qo'shiladi.
+
+### Qoidalar
+
+1. **Sukut — Beepost'ning hozirgi xatti-harakati.** Flag sukut bo'yicha
+   O'CHIQ. Kerakli serverda `.env` orqali yoqiladi. O'chiq flag bilan
+   tizim aynan avvalgidek ishlashi shart.
+2. **Flag funksiya nomi bilan ataladi, brend nomi bilan emas.**
+   `FEATURE_PREPAID_DELIVERY=true` — to'g'ri. `IS_RIZO` — noto'g'ri:
+   ertaga xuddi shu funksiyani Beepost ham xohlashi mumkin.
+3. **`BRAND_NAME` faqat ko'rinadigan nom uchun.** Kodda
+   `if (BRAND_NAME === 'Rizo')` kabi xatti-harakat tarmog'i **taqiqlanadi** —
+   buning uchun flag ochiladi.
+4. **Flag bitta joyda e'lon qilinadi:** `server/src/config/index.ts` da
+   `flagEnv('FEATURE_…')` bilan, izohi bilan birga. Shuningdek
+   `server/.env.example` da (bo'sh qiymat bilan) va pastdagi
+   «Flaglar ro'yxati» jadvalida.
+5. **Migratsiyalar faqat qo'shimcha.** Yangi ustun `NULL` yoki sukut qiymat
+   bilan; mavjud ma'lumot o'zgarmaydi, ustun o'chirilmaydi yoki ma'nosi
+   almashmaydi. Migratsiya Beepost bazasida ham ishlaydi — u yerda zararsiz
+   bo'lishi kerak.
+6. **Testlar ikkala holatni tekshiradi:** flag yoqiq va o'chiq. O'chiq
+   holat testi «Beepost'da hech narsa o'zgarmadi» degan kafolat.
+7. **UI ham flagga bo'ysunadi.** Faqat bitta loyihaning funksiyasi bo'lsa,
+   UI faqat o'sha klientda bo'ladi. Server flag holatini klientga aytadi va
+   klient flag o'chiq bo'lsa ekranni yashiradi.
+8. **PR tavsifida yoziladi:** `Flag: FEATURE_… (sukut o'chiq) — kimda
+   yoqiladi`.
+
+### Flaglarni ko'rib chiqish
+
+Har chorakda (yoki flaglar soni 5 dan oshsa):
+
+- ikkala serverda ham yoqiq flag — doimiy qilinadi, flag olib tashlanadi;
+- hech qayerda yoqilmagan flag — kodi bilan birga o'chiriladi.
+
+### Flaglar ro'yxati
+
+| Flag | Nima qiladi | Sukut | Qayerda yoqiq | Qo'shilgan |
+|---|---|---|---|---|
+| — | hozircha yo'q | | | |
+
+## 3. Qachon backendni ajratish kerak
+
+Flaglar arzon, lekin to'planadi. Quyidagilardan biri bo'lsa, Rizo
+backendini alohida repoga ajratish masalasi egaga qo'yiladi:
+
+- bitta funksiya ichida flag tarmoqlari ko'payib, kodni o'qish qiyinlashdi;
+- bir loyiha bazaning tuzilishini ikkinchisiga zid o'zgartirishni so'radi
+  (masalan, boshqa pul hisoblash modeli);
+- ikki loyihaning talablari bir-biriga doimiy to'sqinlik qila boshladi.
+
+Ajratish — repo o'sha paytdagi holatdan tarixi bilan nusxalanadi. Undan
+keyin umumiy tuzatishlar ikki joyga qo'lda olib o'tiladi.
+
+## 4. Reliz
+
+- **Beepost:** `dev` → `main` (ega qiladi). `deploy.yml` `client/` va
+  `server/` ni Beepost serveriga chiqaradi. `client-rizo/` o'zgarishlari
+  bu deploy'ni ishga tushirmaydi.
+- **Rizo:** alohida deploy (`client-rizo/` + `server/`, `BRAND_NAME=Rizo`).
+  U Beepost relizidan mustaqil, o'z vaqtida chiqariladi.
