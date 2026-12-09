@@ -241,6 +241,26 @@ describe('[pul-2] webhook yo‘lida ham narx/tarif tekshiriladi', () => {
     expect(svc.shipmentRepo.update).not.toHaveBeenCalled();
   });
 
+  it('⭐ `sold` webhooki pulsiz (`null`) -> sotuv qo‘llanadi, pul 0 deb yozilmaydi, nomuvofiqlik', async () => {
+    const { svc, shipment, logUpdates } = buildWebhook({});
+    const body = soldBody({ collected_from_customer: null, elchi_fee: null });
+
+    const res = await svc.process({ rawBody: body, signatureHeader: sign(body) });
+
+    expect(res.http_status).toBe(200);
+    expect(svc.orderService.markDeliveredByElchi).toHaveBeenCalled();
+    const saved = shipment as Record<string, unknown>;
+    expect(saved.collected_from_customer_reported).toBeNull();
+    expect(saved.elchi_fee_reported).toBeNull();
+    expect(svc.shipmentRepo.update).toHaveBeenCalledWith(
+      { id: 's-1' },
+      expect.objectContaining({
+        mismatch_reason: expect.stringMatching(/pul ma'lumoti yo'q/),
+      }),
+    );
+    expect(logUpdates[0].error_message).toMatch(/pul: pul ma'lumoti yo'q/);
+  });
+
   it('`sold` webhooki pul maydonlarisiz (`null`) -> «pul ma’lumoti yo’q» nomuvofiqligi', async () => {
     const { svc } = buildWebhook({});
 

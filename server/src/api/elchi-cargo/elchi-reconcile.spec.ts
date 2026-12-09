@@ -653,6 +653,132 @@ describe('ElchiReconcileService — pul nomuvofiqligi', () => {
 });
 
 /**
+ * TASHQI YETKAZIB BERUVCHI (Elchi #893, ega qarori 2026-12-09).
+ *
+ * Elchi Rizo posilkasini tashqi provayderga berishi mumkin. Bu yo'lda
+ * webhook yo'q: `sold` faqat shu solishtiruv GET'ida keladi va pul maydonlari
+ * (`collected_from_customer`, `elchi_fee`) hozircha ANIQ `null`. Sotuv
+ * qo'llanadi, operator «pul ma'lumoti yo'q» ni ko'radi; `null` «0 yig'ildi»
+ * deb o'qilmaydi. Elchi pulni keyin to'ldirsa — qo'shimcha kodsiz odatdagi
+ * sotuv backfill'i bilan o'qiladi.
+ */
+describe('[Elchi #893] tashqi yetkazib beruvchi: pulsiz sotuv, keyin to‘ldirish', () => {
+  const ship = (over: Record<string, unknown> = {}) => ({
+    id: 's-1',
+    order_id: 'o-1',
+    elchi_shipment_id: '9001',
+    elchi_status: 'on the road',
+    cod_amount_sent: '500000.00',
+    ...over,
+  });
+  const remote = (over: Record<string, unknown> = {}) => ({
+    shipment_id: '9001',
+    status: 'sold',
+    total_price: 500000,
+    cod_amount: null,
+    cod_collected: 0,
+    collected_from_customer: null,
+    elchi_fee: null,
+    ...over,
+  });
+  /** Sotuv qo'llangan, pul hali `null` — oldingi aylanishdan keyingi holat. */
+  const soldNoMoney = () =>
+    ship({
+      elchi_status: 'sold',
+      collected_from_customer_reported: null,
+      elchi_fee_reported: null,
+    });
+
+  it('⭐ GET `sold`, pul `null` -> sotuv qo‘llanadi (`null` uzatiladi, 0 emas) va nomuvofiqlik', async () => {
+    const { svc, applyCalls, svcShipmentUpdate } = buildSvc({
+      shipments: [ship()],
+      getShipmentImpl: jest.fn().mockResolvedValue(remote()),
+    });
+
+    const res = await svc.reconcileBatch();
+
+    expect(applyCalls).toHaveLength(1);
+    expect(applyCalls[0]).toMatchObject({
+      status: 'sold',
+      collected_from_customer: null,
+      elchi_fee: null,
+    });
+    expect(res.mismatched).toBe(1);
+    expect(svcShipmentUpdate).toHaveBeenCalledWith(
+      { id: 's-1' },
+      expect.objectContaining({
+        mismatch_at: expect.any(Number),
+        mismatch_reason: expect.stringMatching(/pul ma'lumoti yo'q/),
+      }),
+    );
+  });
+
+  it('keyingi aylanishda pul hamon `null` -> qayta qo‘llanmaydi, nomuvofiqlik takrorlanmaydi', async () => {
+    const { svc, applyCalls, svcShipmentUpdate } = buildSvc({
+      shipments: [soldNoMoney()],
+      getShipmentImpl: jest.fn().mockResolvedValue(remote()),
+    });
+
+    const res = await svc.reconcileBatch();
+
+    expect(applyCalls).toHaveLength(0);
+    expect(res.mismatched).toBe(0);
+    expect(res.unchanged).toBe(1);
+    const flagged = svcShipmentUpdate.mock.calls.filter(
+      ([, patch]: any[]) => patch?.mismatch_reason,
+    );
+    expect(flagged).toHaveLength(0);
+  });
+
+  it('⭐ Elchi pulni keyin to‘ldirsa -> odatdagi sotuvdek o‘qiladi (backfill), tarif mos -> nomuvofiqlik yo‘q', async () => {
+    const { svc, applyCalls } = buildSvc({
+      shipments: [soldNoMoney()],
+      getShipmentImpl: jest.fn().mockResolvedValue(
+        remote({
+          cod_amount: 485000,
+          collected_from_customer: 500000,
+          elchi_fee: 15000,
+        }),
+      ),
+    });
+
+    const res = await svc.reconcileBatch();
+
+    expect(applyCalls).toHaveLength(1);
+    expect(applyCalls[0]).toMatchObject({
+      status: 'sold',
+      collected_from_customer: 500000,
+      elchi_fee: 15000,
+    });
+    expect(res.applied).toBe(1);
+    expect(res.mismatched).toBe(0);
+  });
+
+  it('to‘ldirilgan tarif bizdagidan farq qilsa -> odatdagi «tarif farqi»', async () => {
+    const { svc, svcShipmentUpdate } = buildSvc({
+      shipments: [soldNoMoney()],
+      getShipmentImpl: jest.fn().mockResolvedValue(
+        remote({
+          cod_amount: 480000,
+          collected_from_customer: 500000,
+          elchi_fee: 20000,
+        }),
+      ),
+    });
+
+    const res = await svc.reconcileBatch();
+
+    expect(res.mismatched).toBe(1);
+    expect(svcShipmentUpdate).toHaveBeenCalledWith(
+      { id: 's-1' },
+      expect.objectContaining({
+        mismatch_reason: expect.stringMatching(/tarif farqi/),
+      }),
+    );
+  });
+});
+
+/**
  * HAQIQIY PUL MAYDONLARI CRON YO'LIDAN HAM O'TISHI SHART (audit M2).
  *
  * ⚠️ NEGA BU TEST MAJBURIY. Hozir Rizo hamkorida `webhook_url` BO'SH,
