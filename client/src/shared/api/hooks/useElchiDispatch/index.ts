@@ -19,11 +19,44 @@ export interface ElchiGateBlockedItem {
   district_name: string;
 }
 
+/** Buyurtma Elchi talabiga mos emas — sabab bilan (qop-3, SF9). */
+export interface ElchiGateInvalidItem {
+  order_id: string;
+  label: string;
+  /** Operator o'qiydigan sabab — masalan «mijoz telefoni noto'g'ri (90-123)». */
+  reason: string;
+}
+
 export interface ElchiGatePreview {
   total: number;
   allowed: number;
   blocked: ElchiGateBlockedItem[];
+  /** Mijoz ismi/telefoni Elchi talabiga mos emas. Eski serverda yo'q. */
+  invalid_customers?: ElchiGateInvalidItem[];
+  /** Yorliq QR'i Elchi `label_token` formatiga mos emas. Eski serverda yo'q. */
+  invalid_labels?: ElchiGateInvalidItem[];
 }
+
+/**
+ * Darvozadan o'tmaydigan buyurtmalar soni — tuman, mijoz ma'lumoti YOKI
+ * yorliq QR'i (koordinator review SF9, SF10). Noyob buyurtmalar sanaladi:
+ * bitta buyurtmada ikki muammo bo'lsa ham bir marta (server `allowed` bilan
+ * bir xil hisob). Eski server yangi maydonlarni bermasa — bo'sh deb olinadi.
+ */
+export const elchiGateBlockedCount = (
+  preview?: ElchiGatePreview | null,
+): number => {
+  if (!preview) return 0;
+  const ids = new Set<string>();
+  for (const item of [
+    ...(preview.blocked ?? []),
+    ...(preview.invalid_customers ?? []),
+    ...(preview.invalid_labels ?? []),
+  ]) {
+    ids.add(item.order_id);
+  }
+  return ids.size;
+};
 
 export interface ElchiDispatchStatus {
   total: number;

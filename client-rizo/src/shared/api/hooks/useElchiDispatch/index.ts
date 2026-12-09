@@ -33,7 +33,33 @@ export interface ElchiGatePreview {
   blocked: ElchiGateBlockedItem[];
   /** Eski server bu maydonni bermaydi — bo'lmasa bo'sh deb olinadi. */
   invalid_customers?: ElchiGateInvalidCustomer[];
+  /**
+   * Yorliq QR'i Elchi `label_token` formatiga mos emas (SF9) — Elchi
+   * posilkani umuman yaratmaydi. Eski serverda yo'q.
+   */
+  invalid_labels?: ElchiGateInvalidCustomer[];
 }
+
+/**
+ * Darvozadan o'tmaydigan buyurtmalar soni — tuman, mijoz ma'lumoti YOKI
+ * yorliq QR'i (koordinator review SF9, SF10). Noyob buyurtmalar sanaladi:
+ * bitta buyurtmada ikki muammo bo'lsa ham bir marta (server `allowed` bilan
+ * bir xil hisob). Eski server yangi maydonlarni bermasa — bo'sh deb olinadi.
+ */
+export const elchiGateBlockedCount = (
+  preview?: ElchiGatePreview | null,
+): number => {
+  if (!preview) return 0;
+  const ids = new Set<string>();
+  for (const item of [
+    ...(preview.blocked ?? []),
+    ...(preview.invalid_customers ?? []),
+    ...(preview.invalid_labels ?? []),
+  ]) {
+    ids.add(item.order_id);
+  }
+  return ids.size;
+};
 
 export interface ElchiDispatchStatus {
   total: number;
