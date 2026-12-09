@@ -8,18 +8,26 @@ import { ElchiConfigEntity } from 'src/core/entity/elchi-config.entity';
 import { ElchiShipmentEntity } from 'src/core/entity/elchi-shipment.entity';
 import { ElchiWebhookLogEntity } from 'src/core/entity/elchi-webhook-log.entity';
 import { ElchiSettlementPaymentEntity } from 'src/core/entity/elchi-settlement-payment.entity';
-import { OrderService } from '../order/order.service';
+import { ElchiTerminalContext, OrderService } from '../order/order.service';
+import { Order_status } from 'src/common/enums';
 import { verifyElchiSignature } from './utils/elchi-signature.util';
 import {
   elchiStatusHasNoSale,
   elchiStatusLabel,
+  isElchiCancelFamily,
+  isElchiCancelReopen,
   isElchiRollbackTarget,
+  isElchiSaleReversal,
   isElchiSaleRollback,
   isElchiSaleStatus,
   mapElchiStatus,
   normalizeElchiStatus,
   type ElchiTerminalAction,
 } from './utils/elchi-status.mapper';
+import {
+  isElchiAutoReversalEnabled,
+  isElchiCancelExtraCostEnabled,
+} from './utils/elchi-flags';
 import { elchiPayloadFromRemote } from './utils/elchi-remote-payload';
 import { ElchiShipmentStatusResponse } from './dto/elchi-api.dto';
 import { ElchiApiService } from './elchi-api.service';
@@ -38,6 +46,26 @@ export interface ProcessElchiWebhookArgs {
 export interface ProcessElchiWebhookResult {
   http_status: number;
   message: string;
+}
+
+/** Kechiktirilgan qo'shimcha xarajat hodisasi (Elchi bilan kelishilgan, pul-1). */
+export const ELCHI_EXTRA_COST_EVENT = 'shipment.extra_cost_applied';
+
+/** Bu holatlarda Elchi xarajati sotuvchidan yechiladi (bekor yoki sotuv bo'lgan). */
+export const EXTRA_COST_CHARGEABLE: ReadonlySet<string> = new Set<string>([
+  Order_status.CANCELLED,
+  Order_status.CANCELLED_SENT,
+  Order_status.CLOSED,
+  Order_status.SOLD,
+  Order_status.PAID,
+  Order_status.PARTLY_PAID,
+]);
+
+/** `UPDATE ... RETURNING` natijasidagi qatorlar soni (pg: `[rows, count]`). */
+function updatedRowCount(res: unknown): number {
+  if (Array.isArray(res) && Array.isArray(res[0])) return res[0].length;
+  if (Array.isArray(res)) return res.length;
+  return 0;
 }
 
 @Injectable()
@@ -467,6 +495,12 @@ export class ElchiWebhookService {
       shipment.elchi_shipment_id = remoteId;
     }
 
+    // KECHIKTIRILGAN QO'SHIMCHA XARAJAT (pul-1) — status hodisasi EMAS:
+    // statusga tegmaydi, faqat xarajat farqi sotuvchidan yechiladi.
+    if (String(payload.event ?? '') === ELCHI_EXTRA_COST_EVENT) {
+      return this.applyExtraCostEvent(config, shipment, payload, wasLinked);
+    }
+
     const rawStatus = String(payload.status ?? '');
     // `closed` ma'nosi OLDINGI statusga bog'liq (mapper izohi) — ustidan
     // yozishdan oldin eslab qolamiz.
@@ -522,28 +556,59 @@ export class ElchiWebhookService {
      *     umuman yetmasdi. Endi: rollback, keyin Elchi'dagi joriy sotuv;
      *   • yana sotuv, lekin `occurred_at` yo'q — bu sotuvdan oldingi eski
      *     hodisa ham bo'lishi mumkin, ajratib bo'lmaydi: qo'llanmaydi;
-     *   • bekor/qaytish — «sotuvdan bekorga» ega qarorini kutmoqda (holat-3):
-     *     qo'llanmaydi.
+     *   • bekor/qaytish — bu rollback emas: «sotuvdan bekorga» o'tish
+     *     quyida alohida tasdiqlanadi (holat-3 A).
      */
     let resale: ElchiShipmentStatusResponse | null = null;
+    /**
+     * ELCHI O'Z QARORINI O'ZGARTIRDI — har biri Elchi'dan GET bilan
+     * TASDIQLANADI (eskirgan/tartibsiz hodisa pul ko'chirmasin):
+     *   • sotuv → rollback maqsadi (holat-2);
+     *   • sotuv → bekor/qaytish (holat-3 A, qaytish-4) — Rizo sotuvni
+     *     qaytaradi, keyin bekor qiladi;
+     *   • bekor → waiting/sotuv (holat-3 B, qaytish-3) — Rizo bekorni ochadi.
+     * Ega qarori (2026-12-09): tasdiqlangan o'tishlar AVTOMATIK qo'llanadi —
+     * `FEATURE_ELCHI_AUTO_REVERSAL` bilan. O'chiq bo'lsa (sukut, Beepost)
+     * avvalgidek: faqat rollback tasdiqlanadi, qolgani nomuvofiqlik.
+     */
+    const autoReversal = isElchiAutoReversalEnabled();
+    const saleRollback = isElchiSaleRollback(rawStatus, previousStatus);
+    const saleReversal =
+      autoReversal && isElchiSaleReversal(rawStatus, previousStatus);
+    const cancelReopen =
+      autoReversal && isElchiCancelReopen(rawStatus, previousStatus);
+    let confirmed = !!options.confirmedByElchi;
     if (
-      !options.confirmedByElchi &&
+      !confirmed &&
       shipment.elchi_shipment_id &&
-      isElchiSaleRollback(rawStatus, previousStatus)
+      (saleRollback || saleReversal || cancelReopen)
     ) {
       const remote = await this.api.getShipment(shipment.elchi_shipment_id);
       const current = normalizeElchiStatus(String(remote?.status ?? ''));
-      if (remote && isElchiSaleStatus(current) && occurredAt != null) {
-        resale = remote;
-      } else if (!isElchiRollbackTarget(current)) {
-        return {
-          status: 'skipped',
-          message: `Rollback tasdiqlanmadi — Elchi'da hozir: ${current || "noma'lum"}`,
-          note: `webhook=${rawStatus} oldingi=${previousStatus ?? '-'} elchi_hozir=${current || '-'}`,
-        };
+      const skip = (what: string) => ({
+        status: 'skipped' as const,
+        message: `${what} tasdiqlanmadi — Elchi'da hozir: ${current || "noma'lum"}`,
+        note: `webhook=${rawStatus} oldingi=${previousStatus ?? '-'} elchi_hozir=${current || '-'}`,
+      });
+      if (saleRollback || (cancelReopen && isElchiRollbackTarget(rawStatus))) {
+        if (remote && isElchiSaleStatus(current) && occurredAt != null) {
+          resale = remote;
+        } else if (!isElchiRollbackTarget(current)) {
+          return skip(saleRollback ? 'Rollback' : 'Bekorni qayta ochish');
+        }
+      } else if (saleReversal) {
+        if (!isElchiCancelFamily(current) && current !== 'closed') {
+          return skip('Sotuv bekori');
+        }
+      } else if (!isElchiSaleStatus(current)) {
+        // Bekordan to'g'ridan-to'g'ri sotuv (oraliq `waiting` yo'qolgan).
+        return skip('Bekordan keyingi sotuv');
       }
+      confirmed = true;
     }
-    const mapping = mapElchiStatus(rawStatus, previousStatus);
+    const mapping = mapElchiStatus(rawStatus, previousStatus, {
+      autoReversal,
+    });
     shipment.elchi_status = rawStatus || shipment.elchi_status;
     /**
      * `occurred_at` — Elchi tomonidagi HAQIQIY o'zgarish vaqti. Webhook
@@ -649,10 +714,12 @@ export class ElchiWebhookService {
     await this.shipmentRepo.save(shipment);
 
     if (!action) {
+      const extraNote = await this.settleExtraCostSafe(config, shipment);
       if (!mapping) {
         return {
           status: 'skipped',
           message: `Status e'tiborga olinmadi: ${rawStatus}`,
+          ...(extraNote ? { note: extraNote } : {}),
         };
       }
       // Oraliq status — buyurtma holatiga TEGMAYMIZ. Sabab: oraliq statuslar
@@ -662,6 +729,7 @@ export class ElchiWebhookService {
       return {
         status: 'success',
         message: `Oraliq status qayd etildi: ${elchiStatusLabel(rawStatus)}`,
+        ...(extraNote ? { note: extraNote } : {}),
       };
     }
 
@@ -706,11 +774,29 @@ export class ElchiWebhookService {
       shipment.order_id,
       config.elchi_courier_user_id,
       payload,
+      {
+        extraCost: isElchiCancelExtraCostEnabled()
+          ? payload.extra_cost
+          : undefined,
+        reverseSale: autoReversal && confirmed,
+        reopenCancelled: autoReversal && confirmed,
+      },
     );
 
     // Aniq natija (qo'llandi / kerak emas / nomuvofiqlik) — belgi tozalanadi.
     // Xato tashlansa bu yerga yetmaymiz va belgi qoladi.
     shipment.elchi_pending_action = null;
+    // Amal ichida yechilgan (yoki operatorga topshirilgan) xarajat — farq
+    // shundan hisoblanadi, ikkinchi marta yechilmaydi (pul-1).
+    if (
+      isElchiCancelExtraCostEnabled() &&
+      result.extra_cost_settled !== undefined
+    ) {
+      shipment.extra_cost_settled = Math.max(
+        0,
+        Math.trunc(Number(result.extra_cost_settled) || 0),
+      ).toFixed(2);
+    }
     if (result.kind === 'mismatch') {
       // Nomuvofiqlikni posilkaga ham yozamiz — admin paneldagi "Nomuvofiqlik"
       // filtri shu maydon orqali topadi.
@@ -719,11 +805,13 @@ export class ElchiWebhookService {
     }
     await this.shipmentRepo.save(shipment);
 
+    const extraNote = await this.settleExtraCostSafe(config, shipment);
+
     if (result.kind === 'mismatch') {
       return {
         status: 'success',
         message: `Nomuvofiqlik qayd etildi: ${result.reason}`,
-        note: result.reason,
+        note: [result.reason, extraNote].filter(Boolean).join(' | '),
       };
     }
 
@@ -740,7 +828,7 @@ export class ElchiWebhookService {
       );
       return {
         status: resold.status,
-        message: `Rollback + qayta sotuv: ${resold.message}`,
+        message: `${action === 'reopen' ? 'Bekor ochildi' : 'Rollback'} + qayta sotuv: ${resold.message}`,
         note: resold.note,
       };
     }
@@ -749,13 +837,14 @@ export class ElchiWebhookService {
       return {
         status: 'skipped',
         message: `Amal bajarilmadi: ${result.reason}`,
-        note: result.reason,
+        note: [result.reason, extraNote].filter(Boolean).join(' | '),
       };
     }
 
     return {
       status: 'success',
       message: `${elchiStatusLabel(rawStatus)} — qo'llanildi`,
+      ...(extraNote ? { note: extraNote } : {}),
     };
   }
 
@@ -765,6 +854,7 @@ export class ElchiWebhookService {
     orderId: string,
     courierId: string,
     payload: ElchiWebhookPayload,
+    ctx: ElchiTerminalContext,
   ) {
     switch (action) {
       case 'sell':
@@ -776,14 +866,174 @@ export class ElchiWebhookService {
             totalPrice: payload.total_price,
             extraCost: payload.extra_cost,
           },
+          ctx,
         );
       case 'cancel':
-        return this.orderService.markCancelledByElchi(orderId, courierId);
+        return this.orderService.markCancelledByElchi(orderId, courierId, ctx);
       case 'rollback':
         return this.orderService.markRolledBackByElchi(orderId, courierId);
+      case 'reopen':
+        return this.orderService.markCancelReopenedByElchi(orderId, courierId);
       default:
-        return this.orderService.markReturnedByElchi(orderId, courierId);
+        return this.orderService.markReturnedByElchi(orderId, courierId, ctx);
     }
+  }
+
+  // ===================== QO'SHIMCHA XARAJAT (pul-1) =====================
+
+  /**
+   * `shipment.extra_cost_applied` — Elchi kechiktirilgan qo'shimcha xarajatni
+   * tasdiqladi (status o'zgarmaydi). `extra_cost` YAKUNIY jami summa;
+   * `null` — xarajat olib tashlandi.
+   */
+  private async applyExtraCostEvent(
+    config: ElchiConfigEntity,
+    shipment: ElchiShipmentEntity,
+    payload: ElchiWebhookPayload,
+    wasLinked: boolean,
+  ): Promise<{ status: ElchiWebhookStatus; message: string; note?: string }> {
+    const raw = payload.extra_cost;
+    if (raw !== null && !Number.isFinite(Number(raw))) {
+      return {
+        status: 'skipped',
+        message: "extra_cost_applied: summa yo'q — e'tiborsiz",
+      };
+    }
+    if (
+      wasLinked &&
+      shipment.order_id &&
+      (await this.isControlReclaimed(shipment.order_id))
+    ) {
+      return {
+        status: 'skipped',
+        message:
+          'Buyurtma boshqaruvi ' +
+          BRAND_NAME +
+          "'ga qaytarilgan — Elchi xarajati qo'llanmadi",
+      };
+    }
+    shipment.extra_cost_reported = Math.max(0, Number(raw ?? 0)).toFixed(2);
+    shipment.last_synced_at = Date.now();
+    await this.shipmentRepo.save(shipment);
+
+    const note = await this.settleExtraCostSafe(config, shipment);
+    return {
+      status: 'success',
+      message: `Qo'shimcha xarajat qayd etildi: ${shipment.extra_cost_reported}`,
+      ...(note ? { note } : {}),
+    };
+  }
+
+  /** `settleExtraCost` — xatosi webhookni yiqitmaydi (nomuvofiqlik bo'ladi). */
+  private async settleExtraCostSafe(
+    config: ElchiConfigEntity,
+    shipment: ElchiShipmentEntity,
+  ): Promise<string | null> {
+    try {
+      return await this.settleExtraCost(config, shipment);
+    } catch (error) {
+      const why = error instanceof Error ? error.message : String(error);
+      const reason = `Elchi xarajati yechilmadi: ${why}`;
+      this.logger.error(`ELCHI EXTRA COST order=${shipment.order_id}: ${why}`);
+      await this.appendMismatch(shipment, reason);
+      return reason;
+    }
+  }
+
+  /**
+   * ELCHI QO'SHIMCHA XARAJATINING FARQINI SOTUVCHIDAN YECHISH (pul-1).
+   *
+   * Ega qarori (2026-12-09): «Sotuvchi to'laydi». Elchi `extra_cost` ni
+   * YAKUNIY summa sifatida beradi; `extra_cost_settled` — Rizo'da
+   * allaqachon hal qilingani. Faqat musbat FARQ yechiladi, idempotent:
+   * shartli `UPDATE ... WHERE extra_cost_settled = <eski>` yechish bilan
+   * bitta tranzaksiyada — takror/parallel hodisa ikki marta yechmaydi.
+   *
+   * Yechilmaydi:
+   *   • `extra_cost_settled` NULL — eski qator (relizdan oldin);
+   *   • buyurtma hali kutilmoqda (sotuv/bekor bo'lganda amalning o'zi yechadi);
+   *   • summa KAMAYGAN — avtomatik qaytarilmaydi, nomuvofiqlik (operator).
+   */
+  private async settleExtraCost(
+    config: ElchiConfigEntity,
+    shipment: ElchiShipmentEntity,
+  ): Promise<string | null> {
+    // `FEATURE_ELCHI_CANCEL_EXTRA_COST` o'chiq (Beepost) — summa faqat qayd.
+    if (!isElchiCancelExtraCostEnabled()) return null;
+    if (!shipment.order_id || !config.elchi_courier_user_id) return null;
+    if (shipment.extra_cost_settled == null) return null;
+    const settled = Math.trunc(Number(shipment.extra_cost_settled) || 0);
+    const reported = Math.max(
+      0,
+      Math.trunc(Number(shipment.extra_cost_reported ?? 0) || 0),
+    );
+    if (reported === settled) return null;
+
+    const order = await this.orderRepo.findOne({
+      where: { id: shipment.order_id },
+      select: ['id', 'status'],
+    });
+    if (!order || !EXTRA_COST_CHARGEABLE.has(order.status)) return null;
+
+    if (reported < settled) {
+      const reason =
+        `Elchi xarajati kamaydi: Rizo'da ${settled} so'm yechilgan, ` +
+        `Elchi'da ${reported} — avtomatik qaytarilmadi, qo'lda tekshiring`;
+      await this.appendMismatch(shipment, reason);
+      return reason;
+    }
+
+    const delta = reported - settled;
+    const outcome = await this.orderService.applyElchiExtraCost({
+      orderId: shipment.order_id,
+      elchiCourierUserId: config.elchi_courier_user_id,
+      amount: delta,
+      comment:
+        `Elchi qo'shimcha xarajati: +${delta} so'm (jami ${reported}) — ` +
+        `sotuvchi to'laydi`,
+      claim: async (queryRunner) => {
+        const res: unknown = await queryRunner.manager.query(
+          `UPDATE "elchi_shipment"
+              SET "extra_cost_settled" = $1
+            WHERE "id" = $2 AND "extra_cost_settled" = $3
+        RETURNING "id"`,
+          [reported.toFixed(2), shipment.id, settled.toFixed(2)],
+        );
+        return updatedRowCount(res) === 1;
+      },
+    });
+
+    if (outcome === 'applied') {
+      shipment.extra_cost_settled = reported.toFixed(2);
+      this.logger.log(
+        `Elchi xarajati yechildi: order=${shipment.order_id} +${delta} (jami ${reported})`,
+      );
+      return `Elchi xarajati sotuvchidan yechildi: +${delta} so'm`;
+    }
+    // Parallel hodisa allaqachon oldi — joriy qiymatni o'qib olamiz.
+    const fresh = await this.shipmentRepo.findOne({
+      where: { id: shipment.id },
+      select: ['id', 'extra_cost_settled'],
+    });
+    if (fresh) shipment.extra_cost_settled = fresh.extra_cost_settled;
+    return null;
+  }
+
+  private async appendMismatch(
+    shipment: ElchiShipmentEntity,
+    reason: string,
+  ): Promise<void> {
+    const prev = shipment.mismatch_reason ?? '';
+    if (prev.includes(reason)) return;
+    shipment.mismatch_at = Date.now();
+    shipment.mismatch_reason = prev ? `${prev} | ${reason}` : reason;
+    await this.shipmentRepo.update(
+      { id: shipment.id },
+      {
+        mismatch_at: shipment.mismatch_at,
+        mismatch_reason: shipment.mismatch_reason,
+      },
+    );
   }
 
   /**

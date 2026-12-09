@@ -13,8 +13,19 @@ import { Order_status } from 'src/common/enums';
  * returned_to_market · paid · partly_paid · cancelled (sent) · closed
  */
 
-/** Terminal status kelganda ishga tushadigan biznes oqimi. */
-export type ElchiTerminalAction = 'sell' | 'cancel' | 'return' | 'rollback';
+/**
+ * Terminal status kelganda ishga tushadigan biznes oqimi.
+ *
+ * `reopen` — Elchi o'z BEKORINI qayta ochdi (`cancelled` → `waiting`,
+ * qaytish-3): Rizo'da bekor qilingan buyurtma WAITING ga qaytadi
+ * (ega qarori 2026-12-09: «Avtomatik qo'llasin»).
+ */
+export type ElchiTerminalAction =
+  | 'sell'
+  | 'cancel'
+  | 'return'
+  | 'rollback'
+  | 'reopen';
 
 export interface ElchiStatusMapping {
   /** Bizda qaysi holatga o'tadi. */
@@ -160,8 +171,29 @@ const SALE_ROLLBACK: ElchiStatusMapping = {
   terminal_action: 'rollback',
 };
 
+/**
+ * BEKORNI QAYTA OCHISH (qaytish-3). Elchi kuryeri adashib bekor qilib, so'ng
+ * rollback bilan `waiting` ga qaytaradi — oddiy `waiting` (rollback) amali
+ * faqat SOTUVNI qaytaradi, shu bois Rizo'da buyurtma bekorligicha qolardi.
+ */
+const CANCEL_REOPEN: ElchiStatusMapping = {
+  order_status: Order_status.WAITING,
+  is_terminal: false,
+  terminal_action: 'reopen',
+};
+
 /** Sotuv oilasi — bulardan keyingi `closed` hisob-kitob yopilishi. */
 const SALE_STATUSES = new Set(['sold', 'paid', 'partly_paid']);
+
+/**
+ * Bekor/qaytish oilasi — Elchi sotuvni shu holatlarga qaytarsa (holat-3 A,
+ * qaytish-4) Rizo avval sotuvni qaytaradi, keyin bekor/qaytishni qo'llaydi.
+ */
+const CANCEL_FAMILY_STATUSES = new Set([
+  'cancelled',
+  'cancelled (sent)',
+  'returned_to_market',
+]);
 
 /**
  * SOTUV BO'LMAGAN statuslar — bularda Elchi'da mijozdan yig'ilgan pul ham,
@@ -198,10 +230,10 @@ const NO_SALE_STATUSES = new Set([
  * `on the road` ni ko'radi — va buyurtma Rizo'da SOLD qolib, pul kassada
  * turardi.
  *
- * `cancelled*` / `returned_to_market` ATAYLAB YO'Q: «sotuvdan bekorga» o'tishni
- * Rizo avtomatik qo'llaydimi — ega qarori kutilmoqda (holat-3), u hozircha
- * nomuvofiqlik bo'lib qoladi. `closed` ham yo'q — sotuvdan keyin u hisob-kitob
- * yopilishi.
+ * `cancelled*` / `returned_to_market` bu ro'yxatda YO'Q: «sotuvdan bekorga»
+ * o'tish rollback emas, alohida — `isElchiSaleReversal` (holat-3 A, ega
+ * qarori 2026-12-09: tasdiqlansa avtomatik). `closed` ham yo'q — sotuvdan
+ * keyin u hisob-kitob yopilishi.
  */
 const ROLLBACK_TARGET_STATUSES = new Set([
   'created',
@@ -237,6 +269,34 @@ export function isElchiSaleRollback(
   return isElchiRollbackTarget(status) && isElchiSaleStatus(previousStatus);
 }
 
+export function isElchiCancelFamily(status?: string | null): boolean {
+  return CANCEL_FAMILY_STATUSES.has(normalizeElchiStatus(status ?? ''));
+}
+
+/**
+ * ELCHI SOTUVNI BEKORGA QAYTARDI (holat-3 A, qaytish-4): oldingi status sotuv
+ * oilasida, yangisi bekor/qaytish oilasida.
+ */
+export function isElchiSaleReversal(
+  status: string,
+  previousStatus?: string | null,
+): boolean {
+  return isElchiCancelFamily(status) && isElchiSaleStatus(previousStatus);
+}
+
+/**
+ * ELCHI BEKORNI QAYTA OCHDI (holat-3 B, qaytish-3): oldingi status
+ * `cancelled`, yangisi rollback maqsadi (`waiting` ...) yoki to'g'ridan-
+ * to'g'ri sotuv (oraliq `waiting` hodisasi yo'qolgan bo'lsa).
+ */
+export function isElchiCancelReopen(
+  status: string,
+  previousStatus?: string | null,
+): boolean {
+  if (normalizeElchiStatus(previousStatus ?? '') !== 'cancelled') return false;
+  return isElchiRollbackTarget(status) || isElchiSaleStatus(status);
+}
+
 export function elchiStatusHasNoSale(status: string): boolean {
   return NO_SALE_STATUSES.has(normalizeElchiStatus(status));
 }
@@ -264,6 +324,11 @@ for (const [status, mapping] of [
   }
 }
 
+/** `FEATURE_ELCHI_AUTO_REVERSAL` — chaqiruvchi flagni beradi (mapper toza). */
+export interface ElchiAutoReversalOption {
+  autoReversal?: boolean;
+}
+
 /**
  * Elchi statusini bizning moslamaga o'giradi.
  *
@@ -273,10 +338,15 @@ for (const [status, mapping] of [
  * `null` — noma'lum yoki ATAYLAB e'tiborga olinmaydigan status (masalan
  * sotuvdan keyingi `closed`). Bunday holatda `skipped` deb qayd etiladi va
  * buyurtma TEGILMAYDI.
+ *
+ * `opts.autoReversal` — `FEATURE_ELCHI_AUTO_REVERSAL` (sukut o'chiq):
+ * bekordan keyingi `waiting` — bekorni ochish (`reopen`). O'chiq bo'lsa
+ * avvalgidek oddiy `waiting` xaritasi.
  */
 export function mapElchiStatus(
   status: string,
   previousStatus?: string | null,
+  opts: ElchiAutoReversalOption = {},
 ): ElchiStatusMapping | null {
   const key = normalizeElchiStatus(status);
   if (key === 'closed') {
@@ -284,6 +354,13 @@ export function mapElchiStatus(
     return SALE_STATUSES.has(prev) ? null : CLOSED_AS_RETURN;
   }
   if (isElchiSaleRollback(key, previousStatus)) return SALE_ROLLBACK;
+  if (
+    opts.autoReversal &&
+    normalizeElchiStatus(previousStatus ?? '') === 'cancelled' &&
+    isElchiRollbackTarget(key)
+  ) {
+    return CANCEL_REOPEN;
+  }
   return MAPPING[key] ?? null;
 }
 
@@ -310,37 +387,52 @@ const ORDER_SOLD_FAMILY = new Set<string>([
  * natijasi Rizo buyurtmasiga hali qo'llanmagan bo'lsa — qaysi amalni qayta
  * bajarish kerakligini qaytaradi, aks holda `null`.
  *
- * FAQAT «oldinga» qo'llanmay qolgan holatlar:
- *   • Elchi sotgan (`sold`/`paid`/`partly_paid`), Rizo'da hali kutilmoqda → `sell`;
- *   • Elchi bekor qilgan (`cancelled`), Rizo'da hali kutilmoqda → `cancel`;
- *   • Elchi qaytargan (`cancelled (sent)`/`returned_to_market`), Rizo'da hali
- *     kutilmoqda yoki faqat bekor → `return`;
- *   • Elchi'da sotuv yo'q (rollback), Rizo'da esa sotilgan → `rollback`.
+ *   • Elchi sotgan (`sold`/`paid`/`partly_paid`), Rizo'da hali kutilmoqda
+ *     yoki BEKOR (Elchi bekorni qayta ochib sotgan) → `sell`;
+ *   • Elchi bekor qilgan (`cancelled`), Rizo'da kutilmoqda yoki SOTILGAN
+ *     (Elchi sotuvni bekorga qaytargan) → `cancel`;
+ *   • Elchi qaytargan (`cancelled (sent)`/`returned_to_market`), Rizo'da
+ *     kutilmoqda, bekor yoki sotilgan → `return`;
+ *   • Elchi'da sotuv yo'q (rollback), Rizo'da sotilgan → `rollback`,
+ *     Rizo'da bekor → `reopen`.
  *
- * «Elchi bekor, Rizo sotilgan» kabi to'qnashuvlar ATAYLAB yo'q — ular
- * nomuvofiqlik va ega qarorini kutmoqda (holat-3). `closed` ham yo'q: uning
- * ma'nosi oldingi statusga bog'liq, teng status ustida uni bilib bo'lmaydi.
+ * Ega qarori (2026-12-09, holat-3/qaytish-3): Elchi'ning sotuvni bekorga
+ * qaytarishi va bekorni qayta ochishi Rizo'da AVTOMATIK qo'llanadi — faqat
+ * `opts.autoReversal` (`FEATURE_ELCHI_AUTO_REVERSAL`) bilan. O'chiq bo'lsa
+ * (sukut, Beepost) to'qnashuvlar avvalgidek `null`: faqat «oldinga»
+ * qo'llanmay qolgan amallar. Xavfsizlik shartlari (posilka jismonan qaytgan
+ * bo'lsa qayta ochilmaydi) OrderService amalining o'zida. `closed` yo'q:
+ * uning ma'nosi oldingi statusga bog'liq, teng status ustida uni bilib
+ * bo'lmaydi.
  */
 export function elchiReapplyAction(
   elchiStatus: string | null | undefined,
   orderStatus: string | null | undefined,
+  opts: ElchiAutoReversalOption = {},
 ): ElchiTerminalAction | null {
   const key = normalizeElchiStatus(elchiStatus ?? '');
   const order = String(orderStatus ?? '');
   if (!key || !order) return null;
+  const orderCancelled = order === String(Order_status.CANCELLED);
+  const auto = !!opts.autoReversal;
+  const sold = ORDER_SOLD_FAMILY.has(order);
   if (SALE_STATUSES.has(key)) {
-    return ORDER_PRE_TERMINAL.has(order) ? 'sell' : null;
+    return ORDER_PRE_TERMINAL.has(order) || (auto && orderCancelled)
+      ? 'sell'
+      : null;
   }
   if (key === 'cancelled') {
-    return ORDER_PRE_TERMINAL.has(order) ? 'cancel' : null;
+    return ORDER_PRE_TERMINAL.has(order) || (auto && sold) ? 'cancel' : null;
   }
   if (key === 'cancelled (sent)' || key === 'returned_to_market') {
-    return ORDER_PRE_TERMINAL.has(order) || order === Order_status.CANCELLED
+    return ORDER_PRE_TERMINAL.has(order) || orderCancelled || (auto && sold)
       ? 'return'
       : null;
   }
   if (ROLLBACK_TARGET_STATUSES.has(key)) {
-    return ORDER_SOLD_FAMILY.has(order) ? 'rollback' : null;
+    if (sold) return 'rollback';
+    if (auto && orderCancelled) return 'reopen';
+    return null;
   }
   return null;
 }

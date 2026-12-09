@@ -293,6 +293,8 @@ describe('ElchiWebhookService — statusni qo‘llash', () => {
       'c-elchi',
       240000,
       { totalPrice: undefined, extraCost: undefined },
+      // Oddiy oldinga oqim — Elchi qarorini o'zgartirmagan (holat-3 emas).
+      expect.objectContaining({ reverseSale: false, reopenCancelled: false }),
     );
     // `cod_collected` — Elchi marketga to'lab bergan qism; faqat qayd etamiz.
     expect(savedShipments[0].cod_collected_reported).toBe('240000.00');
@@ -307,6 +309,7 @@ describe('ElchiWebhookService — statusni qo‘llash', () => {
     expect(svc.orderService.markCancelledByElchi).toHaveBeenCalledWith(
       'o-1',
       'c-elchi',
+      expect.objectContaining({ reverseSale: false, reopenCancelled: false }),
     );
   });
 
@@ -317,6 +320,7 @@ describe('ElchiWebhookService — statusni qo‘llash', () => {
     expect(svc.orderService.markReturnedByElchi).toHaveBeenCalledWith(
       'o-1',
       'c-elchi',
+      expect.objectContaining({ reverseSale: false, reopenCancelled: false }),
     );
   });
 
@@ -369,6 +373,7 @@ describe('ElchiWebhookService — statusni qo‘llash', () => {
     expect(svc.orderService.markReturnedByElchi).toHaveBeenCalledWith(
       'o-1',
       'c-elchi',
+      expect.objectContaining({ reverseSale: false, reopenCancelled: false }),
     );
   });
 

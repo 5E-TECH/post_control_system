@@ -129,6 +129,27 @@ export class ElchiShipmentEntity extends BaseEntity {
   })
   extra_cost_reported: string | null;
 
+  /**
+   * QO'SHIMCHA XARAJATNING RIZO'DA HAL QILINGAN QISMI (pul-1, 2026-12-09).
+   *
+   * Ega qarori: Elchi bekor/sotuvda yozgan qo'shimcha xarajatni SOTUVCHI
+   * to'laydi. Elchi `extra_cost` ni YAKUNIY jami summa sifatida yuboradi
+   * (bekor webhooki, kechiktirilgan tasdiq hodisasi, GET). Rizo shu ustunda
+   * sotuvchidan allaqachon yechilgan (yoki chegaradan oshib operatorga
+   * topshirilgan) summani saqlaydi va faqat FARQNI yechadi — takror yoki
+   * tartibsiz kelgan hodisa ikki marta yechmaydi.
+   *
+   * NULL — eski qator (bu ustundan oldin qo'llangan): avtomatik yechilmaydi,
+   * aks holda reliz paytida o'tgan bekorlar uchun jimgina pul ko'chardi.
+   */
+  @Column({
+    type: 'numeric',
+    precision: 14,
+    scale: 2,
+    nullable: true,
+  })
+  extra_cost_settled: string | null;
+
   // ===== JO'NATISH HOLATI =====
 
   @Column({ type: 'int', default: 0 })
