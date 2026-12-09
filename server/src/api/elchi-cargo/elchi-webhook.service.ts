@@ -9,7 +9,6 @@ import { ElchiShipmentEntity } from 'src/core/entity/elchi-shipment.entity';
 import { ElchiWebhookLogEntity } from 'src/core/entity/elchi-webhook-log.entity';
 import { ElchiSettlementPaymentEntity } from 'src/core/entity/elchi-settlement-payment.entity';
 import { ElchiTerminalContext, OrderService } from '../order/order.service';
-import { Order_status } from 'src/common/enums';
 import { verifyElchiSignature } from './utils/elchi-signature.util';
 import {
   elchiStatusHasNoSale,
@@ -20,6 +19,7 @@ import {
   isElchiSaleReversal,
   isElchiSaleRollback,
   isElchiSaleStatus,
+  isOrderElchiExtraCostChargeable,
   mapElchiStatus,
   normalizeElchiStatus,
   type ElchiTerminalAction,
@@ -50,16 +50,6 @@ export interface ProcessElchiWebhookResult {
 
 /** Kechiktirilgan qo'shimcha xarajat hodisasi (Elchi bilan kelishilgan, pul-1). */
 export const ELCHI_EXTRA_COST_EVENT = 'shipment.extra_cost_applied';
-
-/** Bu holatlarda Elchi xarajati sotuvchidan yechiladi (bekor yoki sotuv bo'lgan). */
-export const EXTRA_COST_CHARGEABLE: ReadonlySet<string> = new Set<string>([
-  Order_status.CANCELLED,
-  Order_status.CANCELLED_SENT,
-  Order_status.CLOSED,
-  Order_status.SOLD,
-  Order_status.PAID,
-  Order_status.PARTLY_PAID,
-]);
 
 /** `UPDATE ... RETURNING` natijasidagi qatorlar soni (pg: `[rows, count]`). */
 function updatedRowCount(res: unknown): number {
@@ -973,7 +963,7 @@ export class ElchiWebhookService {
       where: { id: shipment.order_id },
       select: ['id', 'status'],
     });
-    if (!order || !EXTRA_COST_CHARGEABLE.has(order.status)) return null;
+    if (!order || !isOrderElchiExtraCostChargeable(order.status)) return null;
 
     if (reported < settled) {
       const reason =

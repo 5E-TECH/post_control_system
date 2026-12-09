@@ -12,13 +12,11 @@ import {
   isElchiAutoReversalEnabled,
   isElchiCancelExtraCostEnabled,
 } from './utils/elchi-flags';
-import {
-  ElchiWebhookService,
-  EXTRA_COST_CHARGEABLE,
-} from './elchi-webhook.service';
+import { ElchiWebhookService } from './elchi-webhook.service';
 import {
   elchiReapplyAction,
   elchiStatusHasNoSale,
+  isOrderElchiExtraCostChargeable,
   normalizeElchiStatus,
   type ElchiTerminalAction,
 } from './utils/elchi-status.mapper';
@@ -685,9 +683,7 @@ export class ElchiReconcileService {
       return false;
     }
     if (shipment.mismatch_at) return false;
-    return EXTRA_COST_CHARGEABLE.has(
-      String((await this.orderStatusOf(shipment)) ?? ''),
-    );
+    return isOrderElchiExtraCostChargeable(await this.orderStatusOf(shipment));
   }
 
   private async orderStatusOf(

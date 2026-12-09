@@ -324,6 +324,26 @@ for (const [status, mapping] of [
   }
 }
 
+/**
+ * Bu Rizo holatlarida Elchi qo'shimcha xarajati sotuvchidan yechiladi
+ * (pul-1): bekor/qaytish yoki sotuv bo'lgan. Ochiq buyurtmada yechilmaydi —
+ * bekor yoki sotuv amalining o'zi yechadi.
+ */
+const ORDER_EXTRA_COST_CHARGEABLE = new Set<string>([
+  Order_status.CANCELLED,
+  Order_status.CANCELLED_SENT,
+  Order_status.CLOSED,
+  Order_status.SOLD,
+  Order_status.PAID,
+  Order_status.PARTLY_PAID,
+]);
+
+export function isOrderElchiExtraCostChargeable(
+  orderStatus: string | null | undefined,
+): boolean {
+  return ORDER_EXTRA_COST_CHARGEABLE.has(String(orderStatus ?? ''));
+}
+
 /** `FEATURE_ELCHI_AUTO_REVERSAL` — chaqiruvchi flagni beradi (mapper toza). */
 export interface ElchiAutoReversalOption {
   autoReversal?: boolean;
