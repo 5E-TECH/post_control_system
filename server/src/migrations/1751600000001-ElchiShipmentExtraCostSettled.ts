@@ -7,8 +7,8 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  *
  * Ega qarori (2026-12-09, pul-1): Elchi kuryeri bekor qilingan (yoki
  * sotilgan) posilkaga yozgan qo'shimcha xarajatni SOTUVCHI to'laydi. Elchi
- * summani YAKUNIY jami sifatida yuboradi — bekor webhookida, kechiktirilgan
- * tasdiqdan keyin `shipment.extra_cost_applied` hodisasida va GET javobida.
+ * summani YAKUNIY jami sifatida yuboradi — `sold` / `cancelled` / qaytish
+ * webhookida va GET javobida (alohida xarajat hodisasi yo'q).
  * `extra_cost_settled` Rizo'da allaqachon yechilgan summani saqlaydi, shunda
  * faqat FARQ yechiladi va takroriy hodisa ikki marta yechmaydi.
  *

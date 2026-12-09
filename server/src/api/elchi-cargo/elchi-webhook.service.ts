@@ -48,8 +48,12 @@ export interface ProcessElchiWebhookResult {
   message: string;
 }
 
-/** Kechiktirilgan qo'shimcha xarajat hodisasi (Elchi bilan kelishilgan, pul-1). */
-export const ELCHI_EXTRA_COST_EVENT = 'shipment.extra_cost_applied';
+/**
+ * Status hodisasi. Elchi faqat shu, `settlement.payment` va `webhook.test`
+ * yuboradi (MARKETPLACE_API §6); qo'shimcha xarajat ALOHIDA hodisa bilan
+ * kelmaydi — `sold` / `cancelled` dagi `extra_cost` yakuniy jami.
+ */
+const ELCHI_STATUS_EVENT = 'shipment.status_changed';
 
 /** `UPDATE ... RETURNING` natijasidagi qatorlar soni (pg: `[rows, count]`). */
 function updatedRowCount(res: unknown): number {
@@ -423,6 +427,22 @@ export class ElchiWebhookService {
       return this.recordSettlementPayment(payload);
     }
 
+    /**
+     * NOMA'LUM HODISA TURI — 200 bilan e'tiborsiz (Elchi tavsiyasi).
+     *
+     * Elchi yangi hodisa turi qo'shsa, uni status deb o'qib buyurtmaga
+     * tegmaslik kerak: `status` maydoni bo'lmasa ham pastdagi yo'l pul
+     * maydonlarini tozalab qo'yishi mumkin edi. `event` bo'sh — eski Elchi
+     * versiyasi, status hodisasi deb ishlanadi.
+     */
+    const eventType = String(payload.event ?? '').trim();
+    if (eventType && eventType !== ELCHI_STATUS_EVENT) {
+      return {
+        status: 'skipped',
+        message: `Noma'lum hodisa turi «${eventType}» — e'tiborsiz`,
+      };
+    }
+
     const orderId = String(payload.external_order_id ?? '').trim();
     const remoteId =
       payload.shipment_id != null ? String(payload.shipment_id) : '';
@@ -483,12 +503,6 @@ export class ElchiWebhookService {
     // Backfill: jo'natishda javob yo'qolgan bo'lsa Elchi id'sini endi bog'laymiz.
     if (!shipment.elchi_shipment_id && remoteId) {
       shipment.elchi_shipment_id = remoteId;
-    }
-
-    // KECHIKTIRILGAN QO'SHIMCHA XARAJAT (pul-1) — status hodisasi EMAS:
-    // statusga tegmaydi, faqat xarajat farqi sotuvchidan yechiladi.
-    if (String(payload.event ?? '') === ELCHI_EXTRA_COST_EVENT) {
-      return this.applyExtraCostEvent(config, shipment, payload, wasLinked);
     }
 
     const rawStatus = String(payload.status ?? '');
@@ -705,6 +719,28 @@ export class ElchiWebhookService {
 
     if (!action) {
       const extraNote = await this.settleExtraCostSafe(config, shipment);
+      /**
+       * SOTUVDAN KEYIN `closed` (Elchi #893): tashqi yetkazib beruvchi
+       * posilkani sotuvchiga QAYTARGAN — bu sotuvga zid. Sotuv avtomatik
+       * qaytarilmaydi (pul kassada), operator ko'rishi uchun nomuvofiqlik.
+       * Faqat `FEATURE_ELCHI_AUTO_REVERSAL` bilan; o'chiq — avvalgidek jim.
+       */
+      if (
+        !mapping &&
+        autoReversal &&
+        normalizeElchiStatus(rawStatus) === 'closed' &&
+        isElchiSaleStatus(previousStatus)
+      ) {
+        const reason =
+          `Elchi sotilgan posilkani «closed» qildi (tashqi yetkazib beruvchi ` +
+          `sotuvchiga qaytargan) — sotuv avtomatik qaytarilmadi, qo'lda tekshiring`;
+        await this.appendMismatch(shipment, reason);
+        return {
+          status: 'success',
+          message: `Nomuvofiqlik: ${reason}`,
+          note: [reason, extraNote].filter(Boolean).join(' | '),
+        };
+      }
       if (!mapping) {
         return {
           status: 'skipped',
@@ -871,49 +907,6 @@ export class ElchiWebhookService {
 
   // ===================== QO'SHIMCHA XARAJAT (pul-1) =====================
 
-  /**
-   * `shipment.extra_cost_applied` — Elchi kechiktirilgan qo'shimcha xarajatni
-   * tasdiqladi (status o'zgarmaydi). `extra_cost` YAKUNIY jami summa;
-   * `null` — xarajat olib tashlandi.
-   */
-  private async applyExtraCostEvent(
-    config: ElchiConfigEntity,
-    shipment: ElchiShipmentEntity,
-    payload: ElchiWebhookPayload,
-    wasLinked: boolean,
-  ): Promise<{ status: ElchiWebhookStatus; message: string; note?: string }> {
-    const raw = payload.extra_cost;
-    if (raw !== null && !Number.isFinite(Number(raw))) {
-      return {
-        status: 'skipped',
-        message: "extra_cost_applied: summa yo'q — e'tiborsiz",
-      };
-    }
-    if (
-      wasLinked &&
-      shipment.order_id &&
-      (await this.isControlReclaimed(shipment.order_id))
-    ) {
-      return {
-        status: 'skipped',
-        message:
-          'Buyurtma boshqaruvi ' +
-          BRAND_NAME +
-          "'ga qaytarilgan — Elchi xarajati qo'llanmadi",
-      };
-    }
-    shipment.extra_cost_reported = Math.max(0, Number(raw ?? 0)).toFixed(2);
-    shipment.last_synced_at = Date.now();
-    await this.shipmentRepo.save(shipment);
-
-    const note = await this.settleExtraCostSafe(config, shipment);
-    return {
-      status: 'success',
-      message: `Qo'shimcha xarajat qayd etildi: ${shipment.extra_cost_reported}`,
-      ...(note ? { note } : {}),
-    };
-  }
-
   /** `settleExtraCost` — xatosi webhookni yiqitmaydi (nomuvofiqlik bo'ladi). */
   private async settleExtraCostSafe(
     config: ElchiConfigEntity,
@@ -942,7 +935,14 @@ export class ElchiWebhookService {
    * Yechilmaydi:
    *   • `extra_cost_settled` NULL — eski qator (relizdan oldin);
    *   • buyurtma hali kutilmoqda (sotuv/bekor bo'lganda amalning o'zi yechadi);
-   *   • summa KAMAYGAN — avtomatik qaytarilmaydi, nomuvofiqlik (operator).
+   *   • summa KAMAYGAN, status esa o'sha — avtomatik qaytarilmaydi,
+   *     nomuvofiqlik (operator).
+   *
+   * Orqaga qaytarishda (Elchi #893 §6.5.2: sotuv → `waiting` / `cancelled`,
+   * bekor → `waiting`) `extra_cost` kamayadi (odatda 0) — bu nomuvofiqlik
+   * EMAS: amalning o'zi (rollback / qayta ochish) Rizo'dagi xarajatni
+   * sotuvchiga qaytaradi va `extra_cost_settled` ni 0 qiladi, shu bois bu
+   * yerda farq qolmaydi.
    */
   private async settleExtraCost(
     config: ElchiConfigEntity,

@@ -10,8 +10,13 @@
  *          posilka jismonan qaytgan bo'lsa — faqat nomuvofiqlik.
  *     Har o'tish Elchi'dan GET bilan tasdiqlanadi; eskirgan hodisa o'tmaydi.
  *   • pul-1 — «Sotuvchi to'laydi»: bekor/qaytishdagi `extra_cost` sotuvchi
- *     kassasidan yechiladi, keyin oshgan farq (kechiktirilgan
- *     `shipment.extra_cost_applied`) ham. Takror hodisa ikki marta yechmaydi.
+ *     kassasidan yechiladi, keyin oshgan farq (keyingi status hodisasi yoki
+ *     solishtiruv) ham. Takror hodisa ikki marta yechmaydi. Alohida xarajat
+ *     hodisasi YO'Q (Elchi): noma'lum `event` e'tiborsiz.
+ *   • Elchi #893 §6.5.2 — orqaga qaytarishda `extra_cost` kamayadi: bu
+ *     qaytarish (rollback amali), nomuvofiqlik emas. `closed` (tashqi
+ *     yetkazib beruvchi qaytardi): sotuvdan keyin — nomuvofiqlik, `waiting`
+ *     ga qaytsa — bekordek qayta ochish.
  *
  * Ikkalasi flag orqasida (docs/BEEPOST-RIZO-QOIDALARI.md):
  * `FEATURE_ELCHI_AUTO_REVERSAL`, `FEATURE_ELCHI_CANCEL_EXTRA_COST` — sukut
@@ -23,10 +28,7 @@ import { Order_status, Roles } from 'src/common/enums';
 import { OrderService } from '../order/order.service';
 import { ElchiAdminService } from './elchi-admin.service';
 import { ElchiReconcileService } from './elchi-reconcile.service';
-import {
-  ELCHI_EXTRA_COST_EVENT,
-  ElchiWebhookService,
-} from './elchi-webhook.service';
+import { ElchiWebhookService } from './elchi-webhook.service';
 import {
   elchiReapplyAction,
   isElchiCancelReopen,
@@ -81,6 +83,25 @@ describe('mapper: Elchi qarorini o‘zgartirishi', () => {
     expect(isElchiCancelReopen('sold', 'cancelled')).toBe(true);
     expect(isElchiCancelReopen('waiting', 'sold')).toBe(false);
     expect(isElchiCancelReopen('cancelled (sent)', 'cancelled')).toBe(false);
+  });
+
+  it('`closed` (tashqi yetkazib beruvchi qaytardi): `waiting` ga qaytsa — bekordek qayta ochish', () => {
+    expect(isElchiCancelReopen('waiting', 'closed')).toBe(true);
+    expect(mapElchiStatus('waiting', 'closed', AUTO)?.terminal_action).toBe(
+      'reopen',
+    );
+    expect(mapElchiStatus('waiting', 'closed')?.terminal_action).not.toBe(
+      'reopen',
+    );
+  });
+
+  it('`closed` talqini o‘zgarmagan: bekordan keyin — qaytish, sotuvdan keyin — amal yo‘q', () => {
+    expect(mapElchiStatus('closed', 'cancelled', AUTO)?.terminal_action).toBe(
+      'return',
+    );
+    expect(mapElchiStatus('closed', 'waiting')?.terminal_action).toBe('return');
+    expect(mapElchiStatus('closed', 'sold', AUTO)).toBeNull();
+    expect(isElchiSaleReversal('closed', 'sold')).toBe(false);
   });
 
   it('solishtiruv: Rizo holati Elchi’dan orqada qolsa — qaysi amal (flag bilan)', () => {
@@ -760,16 +781,15 @@ describe('[pul-1] webhook: bekor xarajati — takror yechilmaydi', () => {
   });
 });
 
-describe('[pul-1] `shipment.extra_cost_applied` — kechiktirilgan xarajat', () => {
+describe('[pul-1] status o‘zgarmay xarajat o‘zgardi (alohida hodisa yo‘q)', () => {
   withElchiFlags(true);
 
-  const event = (extra: unknown) => ({
-    event: ELCHI_EXTRA_COST_EVENT,
-    external_order_id: 'o-1',
-    shipment_id: '9001',
-    extra_cost: extra,
-  });
-  const cancelled = (over: Record<string, unknown> = {}) =>
+  /**
+   * Elchi `cancelled` ni yangi `extra_cost` bilan qayta yuboradi (yoki
+   * solishtiruv GET'i shuni ko'radi). Bekor allaqachon qo'llangan —
+   * `markCancelledByElchi` hech narsa qilmaydi, faqat FARQ yechiladi.
+   */
+  const cancelled = (over: Record<string, unknown> = {}, claimRows = 1) =>
     buildWebhook({
       shipment: {
         elchi_status: 'cancelled',
@@ -778,18 +798,26 @@ describe('[pul-1] `shipment.extra_cost_applied` — kechiktirilgan xarajat', () 
         ...over,
       },
       orderStatus: Order_status.CANCELLED,
+      claimRows,
+      terminal: {
+        markCancelledByElchi: jest
+          .fn()
+          .mockResolvedValue({ kind: 'skipped', reason: 'already cancelled' }),
+      },
     });
 
-  it('jami oshdi — faqat farq yechiladi, statusga tegilmaydi', async () => {
+  it('jami oshdi — faqat farq yechiladi', async () => {
     const { svc, shipment, calls, claimSql } = cancelled();
 
-    const res = await svc.applyStatusUpdate(CONFIG, event(7000));
+    const res = await svc.applyStatusUpdate(
+      CONFIG,
+      status('cancelled', { extra_cost: 7000 }),
+    );
 
     expect(calls).toEqual(['extra:2000']);
     expect(claimSql[0]).toEqual(['7000.00', 's-1', '5000.00']);
     expect(shipment.extra_cost_settled).toBe('7000.00');
-    expect(shipment.elchi_status).toBe('cancelled');
-    expect(res.status).toBe('success');
+    expect(res.note).toMatch(/\+2000/);
     expect(
       svc.orderService.applyElchiExtraCost.mock.calls[0][0].comment,
     ).toMatch(/sotuvchi to'laydi/);
@@ -798,36 +826,41 @@ describe('[pul-1] `shipment.extra_cost_applied` — kechiktirilgan xarajat', () 
   it('ayni hodisa takror kelsa — ikkinchi marta yechilmaydi', async () => {
     const { svc, calls } = cancelled();
 
-    await svc.applyStatusUpdate(CONFIG, event(7000));
-    await svc.applyStatusUpdate(CONFIG, event(7000));
+    await svc.applyStatusUpdate(
+      CONFIG,
+      status('cancelled', { extra_cost: 7000 }),
+    );
+    await svc.applyStatusUpdate(
+      CONFIG,
+      status('cancelled', { extra_cost: 7000 }),
+    );
 
     expect(calls).toEqual(['extra:2000']);
   });
 
   it('parallel hodisa allaqachon olgan (claim 0 qator) — yozilmaydi', async () => {
-    const { svc, shipment } = buildWebhook({
-      shipment: {
-        elchi_status: 'cancelled',
-        extra_cost_settled: '5000.00',
-      },
-      orderStatus: Order_status.CANCELLED,
-      claimRows: 0,
-    });
+    const { svc, shipment } = cancelled({}, 0);
     // Parallel hodisa allaqachon 7000 ni yechib qo'ygan.
     svc.shipmentRepo.findOne
       .mockResolvedValueOnce(shipment)
       .mockResolvedValueOnce({ id: 's-1', extra_cost_settled: '7000.00' });
 
-    const res = await svc.applyStatusUpdate(CONFIG, event(7000));
+    const res = await svc.applyStatusUpdate(
+      CONFIG,
+      status('cancelled', { extra_cost: 7000 }),
+    );
 
     expect(shipment.extra_cost_settled).toBe('7000.00');
-    expect(res.note).toBeUndefined();
+    expect(res.note ?? '').not.toMatch(/xarajat/);
   });
 
-  it('jami KAMAYDI — avtomatik qaytarilmaydi, nomuvofiqlik', async () => {
+  it('status o‘sha, jami KAMAYDI — avtomatik qaytarilmaydi, nomuvofiqlik', async () => {
     const { svc, shipment, calls } = cancelled();
 
-    const res = await svc.applyStatusUpdate(CONFIG, event(3000));
+    const res = await svc.applyStatusUpdate(
+      CONFIG,
+      status('cancelled', { extra_cost: 3000 }),
+    );
 
     expect(calls).toEqual([]);
     expect(shipment.mismatch_reason).toMatch(/kamaydi/);
@@ -835,55 +868,32 @@ describe('[pul-1] `shipment.extra_cost_applied` — kechiktirilgan xarajat', () 
     expect(res.note).toMatch(/kamaydi/);
   });
 
-  it('`null` (xarajat olib tashlandi) — ham kamayish: nomuvofiqlik', async () => {
-    const { svc, shipment, calls } = cancelled();
-
-    await svc.applyStatusUpdate(CONFIG, event(null));
-
-    expect(calls).toEqual([]);
-    expect(shipment.mismatch_reason).toMatch(/kamaydi/);
-  });
-
   it('eski qator (`extra_cost_settled` NULL) — avtomatik yechilmaydi', async () => {
     const { svc, calls } = cancelled({ extra_cost_settled: null });
 
-    await svc.applyStatusUpdate(CONFIG, event(9000));
+    await svc.applyStatusUpdate(
+      CONFIG,
+      status('cancelled', { extra_cost: 9000 }),
+    );
 
     expect(calls).toEqual([]);
   });
 
-  it('buyurtma hali ochiq (WAITING) — yechilmaydi (bekor/sotuvda amalning o‘zi yechadi)', async () => {
+  it('boshqaruv Rizo’ga qaytarilgan — yechilmaydi', async () => {
     const { svc, calls } = buildWebhook({
-      shipment: { elchi_status: 'waiting', extra_cost_settled: '0.00' },
-      orderStatus: Order_status.WAITING,
-    });
-
-    await svc.applyStatusUpdate(CONFIG, event(4000));
-
-    expect(calls).toEqual([]);
-  });
-
-  it('boshqaruv Rizo’ga qaytarilgan — qo‘llanmaydi', async () => {
-    const { svc, shipment, calls } = buildWebhook({
       shipment: { elchi_status: 'cancelled', extra_cost_settled: '0.00' },
       orderStatus: Order_status.CANCELLED,
       controlOwner: null,
     });
 
-    const res = await svc.applyStatusUpdate(CONFIG, event(4000));
+    const res = await svc.applyStatusUpdate(
+      CONFIG,
+      status('cancelled', { extra_cost: 4000 }),
+    );
 
     expect(res.status).toBe('skipped');
     expect(calls).toEqual([]);
-    expect(shipment.extra_cost_reported).toBeNull();
-  });
-
-  it('summa yo‘q — e’tiborsiz', async () => {
-    const { svc, calls } = cancelled();
-
-    const res = await svc.applyStatusUpdate(CONFIG, event(undefined));
-
-    expect(res.status).toBe('skipped');
-    expect(calls).toEqual([]);
+    expect(svc.orderService.applyElchiExtraCost).not.toHaveBeenCalled();
   });
 
   it('yechish yiqilsa — webhook yiqilmaydi, nomuvofiqlik yoziladi', async () => {
@@ -892,11 +902,206 @@ describe('[pul-1] `shipment.extra_cost_applied` — kechiktirilgan xarajat', () 
       new Error('kassa topilmadi'),
     );
 
-    const res = await svc.applyStatusUpdate(CONFIG, event(7000));
+    const res = await svc.applyStatusUpdate(
+      CONFIG,
+      status('cancelled', { extra_cost: 7000 }),
+    );
 
-    expect(res.status).toBe('success');
+    expect(res.status).toBe('skipped');
     expect(shipment.mismatch_reason).toMatch(/Elchi xarajati yechilmadi/);
     expect(shipment.extra_cost_settled).toBe('5000.00');
+  });
+});
+
+describe('noma’lum hodisa turi — 200 bilan e’tiborsiz (Elchi tavsiyasi)', () => {
+  withElchiFlags(true);
+
+  it('`shipment.extra_cost_applied` (Elchi yubormaydi) — posilkaga ham, pulga ham tegilmaydi', async () => {
+    const { svc, shipment, calls } = buildWebhook({
+      shipment: {
+        elchi_status: 'cancelled',
+        extra_cost_reported: '5000.00',
+        extra_cost_settled: '5000.00',
+      },
+      orderStatus: Order_status.CANCELLED,
+    });
+
+    const res = await svc.applyStatusUpdate(CONFIG, {
+      event: 'shipment.extra_cost_applied',
+      external_order_id: 'o-1',
+      shipment_id: '9001',
+      extra_cost: 9000,
+    });
+
+    expect(res.status).toBe('skipped');
+    expect(res.message).toMatch(/Noma'lum hodisa turi/);
+    expect(svc.shipmentRepo.findOne).not.toHaveBeenCalled();
+    expect(svc.shipmentRepo.save).not.toHaveBeenCalled();
+    expect(shipment.extra_cost_reported).toBe('5000.00');
+    expect(calls).toEqual([]);
+  });
+
+  it('`event` yo‘q (eski Elchi) — status hodisasi deb ishlanadi', async () => {
+    const { svc } = buildWebhook({
+      shipment: { elchi_status: 'waiting' },
+      orderStatus: Order_status.WAITING,
+    });
+
+    await svc.applyStatusUpdate(CONFIG, {
+      external_order_id: 'o-1',
+      shipment_id: '9001',
+      status: 'cancelled',
+    });
+
+    expect(svc.orderService.markCancelledByElchi).toHaveBeenCalled();
+  });
+});
+
+describe('[Elchi #893 §6.5.2] orqaga qaytarishda xarajat kamayishi — qaytarish, nomuvofiqlik emas', () => {
+  withElchiFlags(true);
+
+  const sold = (over: Record<string, unknown> = {}) => ({
+    shipment: {
+      elchi_status: 'sold',
+      extra_cost_reported: '12000.00',
+      extra_cost_settled: '12000.00',
+      collected_from_customer_reported: '500000.00',
+      elchi_fee_reported: '25000.00',
+      ...over,
+    },
+    orderStatus: Order_status.SOLD,
+  });
+  /** Rollback hodisasi: pul maydonlari `null`, `extra_cost` qaytarishdan keyingi. */
+  const rollbackBody = (to: string) =>
+    status(to, {
+      extra_cost: 0,
+      collected_from_customer: null,
+      elchi_fee: null,
+      market_amount: null,
+      cod_collected: 0,
+    });
+
+  it('⭐ sotuv → `waiting` (12000 → 0), GET tasdiqladi — rollback xarajatni qaytaradi, nomuvofiqlik YO‘Q', async () => {
+    const { svc, shipment, calls } = buildWebhook({
+      ...sold(),
+      elchiNow: { status: 'waiting' },
+    });
+
+    const res = await svc.applyStatusUpdate(CONFIG, rollbackBody('waiting'));
+
+    expect(svc.api.getShipment).toHaveBeenCalledWith('9001');
+    expect(calls).toEqual(['rollback']);
+    expect(shipment.extra_cost_settled).toBe('0.00');
+    expect(shipment.extra_cost_reported).toBe('0.00');
+    expect(shipment.mismatch_reason).toBeNull();
+    expect(svc.orderService.applyElchiExtraCost).not.toHaveBeenCalled();
+    // `null` — «hisoblanmagan», 0 emas: eski sotuv summalari tozalanadi.
+    expect(shipment.collected_from_customer_reported).toBeNull();
+    expect(shipment.elchi_fee_reported).toBeNull();
+    expect(res.status).toBe('success');
+  });
+
+  it('sotuv → `cancelled` (12000 → 0), GET tasdiqladi — sotuv qaytariladi, bekor xarajatsiz, nomuvofiqlik YO‘Q', async () => {
+    const markCancelledByElchi = jest
+      .fn()
+      .mockResolvedValue({ kind: 'applied', extra_cost_settled: 0 });
+    const { svc, shipment } = buildWebhook({
+      ...sold(),
+      elchiNow: { status: 'cancelled' },
+      terminal: { markCancelledByElchi },
+    });
+
+    await svc.applyStatusUpdate(CONFIG, rollbackBody('cancelled'));
+
+    expect(markCancelledByElchi).toHaveBeenCalledWith('o-1', 'c-elchi', {
+      extraCost: 0,
+      reverseSale: true,
+      reopenCancelled: true,
+    });
+    expect(shipment.extra_cost_settled).toBe('0.00');
+    expect(shipment.mismatch_reason).toBeNull();
+  });
+
+  it('solishtiruv (GET) rollback’ni ko‘rsa ham ayni natija — qayta GET yo‘q', async () => {
+    const { svc, shipment, calls } = buildWebhook(sold());
+
+    await svc.applyStatusUpdate(CONFIG, rollbackBody('waiting'), {
+      confirmedByElchi: true,
+    });
+
+    expect(svc.api.getShipment).not.toHaveBeenCalled();
+    expect(calls).toEqual(['rollback']);
+    expect(shipment.mismatch_reason).toBeNull();
+  });
+
+  it('status o‘zgarmagan `sold`, xarajat 12000 → 5000 — nomuvofiqlik (qaytarish emas)', async () => {
+    const { svc, shipment, calls } = buildWebhook({
+      ...sold(),
+      terminal: {
+        markDeliveredByElchi: jest
+          .fn()
+          .mockResolvedValue({ kind: 'skipped', reason: 'already sold' }),
+      },
+    });
+
+    await svc.applyStatusUpdate(CONFIG, status('sold', { extra_cost: 5000 }));
+
+    expect(calls).toEqual([]);
+    expect(shipment.extra_cost_settled).toBe('12000.00');
+    expect(shipment.mismatch_reason).toMatch(/kamaydi/);
+  });
+});
+
+describe('[Elchi #893] `closed` — tashqi yetkazib beruvchi posilkani qaytardi', () => {
+  withElchiFlags(true);
+
+  it('sotuvdan keyin `closed` (solishtiruv GET) — sotuv QAYTARILMAYDI, nomuvofiqlik', async () => {
+    const { svc, shipment, calls } = buildWebhook({
+      shipment: { elchi_status: 'sold' },
+      orderStatus: Order_status.SOLD,
+    });
+
+    const res = await svc.applyStatusUpdate(
+      CONFIG,
+      status('closed', { collected_from_customer: null, elchi_fee: null }),
+      { confirmedByElchi: true },
+    );
+
+    expect(calls).toEqual([]);
+    expect(svc.orderService.markReturnedByElchi).not.toHaveBeenCalled();
+    expect(svc.orderService.markCancelledByElchi).not.toHaveBeenCalled();
+    expect(shipment.elchi_status).toBe('closed');
+    expect(shipment.mismatch_at).toEqual(expect.any(Number));
+    expect(shipment.mismatch_reason).toMatch(/«closed»/);
+    // Solishtiruv buni `mismatch` deb sanaydi (xabarda «nomuvofiq»).
+    expect(res.message).toMatch(/nomuvofiq/i);
+  });
+
+  it('⭐ `closed` → `waiting` (Elchi administratori qaytardi) — terminal `closed` webhookni to‘smaydi, bekordek ochiladi', async () => {
+    const { svc, calls } = buildWebhook({
+      shipment: { elchi_status: 'closed' },
+      orderStatus: Order_status.CANCELLED,
+      elchiNow: { status: 'waiting' },
+    });
+
+    const res = await svc.applyStatusUpdate(CONFIG, status('waiting'));
+
+    expect(svc.api.getShipment).toHaveBeenCalledWith('9001');
+    expect(calls).toEqual(['reopen']);
+    expect(res.status).toBe('success');
+  });
+
+  it('`closed` → `waiting`, lekin Elchi’da hozir boshqa holat — qo‘llanmaydi', async () => {
+    const { svc, calls } = buildWebhook({
+      shipment: { elchi_status: 'closed' },
+      orderStatus: Order_status.CANCELLED,
+      elchiNow: { status: 'closed' },
+    });
+
+    const res = await svc.applyStatusUpdate(CONFIG, status('waiting'));
+
+    expect(calls).toEqual([]);
+    expect(res.status).toBe('skipped');
   });
 });
 
@@ -1123,7 +1328,22 @@ describe('flaglar o‘chiq (sukut, Beepost) — avvalgidek', () => {
     expect(calls).not.toContain('reopen');
   });
 
-  it('`shipment.extra_cost_applied` — faqat qayd etiladi, sotuvchidan yechilmaydi', async () => {
+  it('sotuvdan keyingi `closed` — avvalgidek jim (nomuvofiqlik yo‘q)', async () => {
+    const { svc, shipment, calls } = buildWebhook({
+      shipment: { elchi_status: 'sold' },
+      orderStatus: Order_status.SOLD,
+    });
+
+    const res = await svc.applyStatusUpdate(CONFIG, status('closed'), {
+      confirmedByElchi: true,
+    });
+
+    expect(res.status).toBe('skipped');
+    expect(calls).toEqual([]);
+    expect(shipment.mismatch_reason).toBeNull();
+  });
+
+  it('status o‘zgarmay xarajat oshsa — faqat qayd etiladi, sotuvchidan yechilmaydi', async () => {
     const { svc, shipment, calls } = buildWebhook({
       shipment: {
         elchi_status: 'cancelled',
@@ -1131,17 +1351,20 @@ describe('flaglar o‘chiq (sukut, Beepost) — avvalgidek', () => {
         extra_cost_settled: '5000.00',
       },
       orderStatus: Order_status.CANCELLED,
+      terminal: {
+        markCancelledByElchi: jest
+          .fn()
+          .mockResolvedValue({ kind: 'skipped', reason: 'already cancelled' }),
+      },
     });
 
-    const res = await svc.applyStatusUpdate(CONFIG, {
-      event: ELCHI_EXTRA_COST_EVENT,
-      external_order_id: 'o-1',
-      shipment_id: '9001',
-      extra_cost: 9000,
-    });
+    await svc.applyStatusUpdate(
+      CONFIG,
+      status('cancelled', { extra_cost: 9000 }),
+    );
 
-    expect(res.status).toBe('success');
     expect(shipment.extra_cost_reported).toBe('9000.00');
     expect(calls).toEqual([]);
+    expect(svc.orderService.applyElchiExtraCost).not.toHaveBeenCalled();
   });
 });

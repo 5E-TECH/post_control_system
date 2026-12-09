@@ -8568,7 +8568,8 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
   }
 
   /**
-   * Elchi BEKORNI QAYTA OCHDI (`cancelled` → `waiting`) — `reopen` amali.
+   * Elchi BEKORNI QAYTA OCHDI (`cancelled` / `closed` → `waiting`) — `reopen`
+   * amali.
    * Rizo'da hali ochiq buyurtma — hech narsa qilinmaydi (idempotent).
    */
   async markCancelReopenedByElchi(
@@ -8603,9 +8604,9 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
   /**
    * ELCHI QO'SHIMCHA XARAJATINING FARQINI YECHISH (pul-1).
    *
-   * Elchi xarajatni KEYINROQ yozishi mumkin (kechiktirilgan tasdiq —
-   * `shipment.extra_cost_applied` hodisasi, yoki qaytish bosqichidagi
-   * webhook / GET). Bekor yoki sotuv allaqachon bajarilgan bo'lgani uchun
+   * Elchi yakuniy xarajatni keyingi hodisada oshirib yuborishi mumkin
+   * (masalan `cancelled` dan keyin `cancelled (sent)` yoki solishtiruv
+   * GET'i). Bekor yoki sotuv allaqachon bajarilgan bo'lgani uchun
    * `cancelOrder`/`sellOrder` qayta chaqirilmaydi — farq ATOMIK yo'l bilan
    * (`ExtraCostApplierService.applyAtomic`) yoziladi: sotuvchi kassasidan
    * yechiladi, Elchi vakil-kuryeri kassasiga yoziladi.

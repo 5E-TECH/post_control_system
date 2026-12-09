@@ -168,9 +168,10 @@ export default {
    *
    * Yoqiq: Elchi sotuvni bekor/qaytishga o'zgartirsa Rizo sotuvni qaytaradi
    * va bekor qiladi (qaytishda CANCELLED_SENT — skaner qabul qiladi); Elchi
-   * bekorni qayta ochsa (waiting/sotuv) Rizo CANCELLED → WAITING qiladi
-   * (posilka markazga qabul qilingan yoki qaytish yo'lida bo'lsa — faqat
-   * nomuvofiqlik). Har o'tish Elchi'dan GET bilan tasdiqlanadi.
+   * bekorni (yoki `closed` ni) qayta ochsa (waiting/sotuv) Rizo CANCELLED →
+   * WAITING qiladi (posilka markazga qabul qilingan yoki qaytish yo'lida
+   * bo'lsa — faqat nomuvofiqlik). Sotuvdan keyingi `closed` — sotuv
+   * qaytarilmaydi, nomuvofiqlik. Har o'tish Elchi'dan GET bilan tasdiqlanadi.
    *
    * O'chiq (sukut, Beepost): avvalgidek — bunday o'tish nomuvofiqlik bo'ladi
    * va operator qo'lda hal qiladi.
@@ -182,8 +183,9 @@ export default {
    *
    * Yoqiq: Elchi bekor/qaytishda yozgan `extra_cost` sotuvchi kassasidan
    * yechilib Elchi vakil-kuryeri kassasiga yoziladi; keyin oshgan farq
-   * (`shipment.extra_cost_applied` hodisasi yoki solishtiruv) ham — faqat
-   * farq, takror hodisa ikki marta yechmaydi. Kamayish — nomuvofiqlik.
+   * (keyingi status hodisasi yoki solishtiruv) ham — faqat farq, takror
+   * hodisa ikki marta yechmaydi. Status o'zgarmay kamaysa — nomuvofiqlik;
+   * orqaga qaytarishda xarajatni rollback amalining o'zi qaytaradi.
    *
    * O'chiq (sukut, Beepost): avvalgidek — bekor xarajatsiz, Elchi summasi
    * faqat qayd etiladi. `elchi_shipment.extra_cost_settled` NULL qoladi,

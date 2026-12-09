@@ -134,7 +134,7 @@ export class ElchiShipmentEntity extends BaseEntity {
    *
    * Ega qarori: Elchi bekor/sotuvda yozgan qo'shimcha xarajatni SOTUVCHI
    * to'laydi. Elchi `extra_cost` ni YAKUNIY jami summa sifatida yuboradi
-   * (bekor webhooki, kechiktirilgan tasdiq hodisasi, GET). Rizo shu ustunda
+   * (`sold` / `cancelled` / qaytish webhooki, GET). Rizo shu ustunda
    * sotuvchidan allaqachon yechilgan (yoki chegaradan oshib operatorga
    * topshirilgan) summani saqlaydi va faqat FARQNI yechadi — takror yoki
    * tartibsiz kelgan hodisa ikki marta yechmaydi.

@@ -417,8 +417,8 @@ export class ElchiReconcileService {
       : null;
 
     /**
-     * QO'SHIMCHA XARAJAT O'ZGARGAN (pul-1) — status teng bo'lsa ham. Elchi
-     * kechiktirilgan xarajatni tasdiqlaganda status o'zgarmaydi; webhook
+     * QO'SHIMCHA XARAJAT O'ZGARGAN (pul-1) — status teng bo'lsa ham.
+     * Elchi yakuniy xarajatni status o'zgarmay yangilashi mumkin; webhook
      * yo'qolsa ham farq shu yerda sotuvchidan yechiladi
      * (`applyStatusUpdate` → `settleExtraCost`, idempotent).
      */

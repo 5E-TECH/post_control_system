@@ -141,8 +141,10 @@ const MAPPING: Record<string, ElchiStatusMapping> = {
  * SOLD/PAID/PARTLY_PAID → CLOSED ham, CANCELLED/CANCELLED_SENT → CLOSED ham
  * mumkin):
  *
- *   • sotilgan/to'langan buyurtma yopildi — hisob-kitob tugadi. Bizda
- *     hech narsa qilinmaydi (buyurtma allaqachon SOLD);
+ *   • sotuvdan keyin — Elchi #893 ga ko'ra `closed` = tashqi yetkazib
+ *     beruvchi posilkani sotuvchiga qaytargan; bu sotuvga zid. Mapper
+ *     `null` beradi (sotuv avtomatik QAYTARILMAYDI), webhook servisi
+ *     `FEATURE_ELCHI_AUTO_REVERSAL` bilan nomuvofiqlik yozadi;
  *   • bekor qilingan posilka marketga topshirildi — bu QAYTISH. Elchi
  *     webhookda `returned_to_market` yuboradi, lekin `GET` `closed`
  *     qaytaradi. Ilgari mapper `closed`ni umuman tanimasdi: webhook
@@ -285,15 +287,24 @@ export function isElchiSaleReversal(
 }
 
 /**
+ * Qayta ochilishi mumkin bo'lgan bekor holatlari: `cancelled` (Elchi #893
+ * §6.5.2) va `closed` — Elchi administratori `closed` ni ham `waiting` ga
+ * qaytarishi mumkin. Posilka jismonan qaytgan bo'lsa Rizo baribir ochmaydi
+ * (`OrderService.markCancelReopenedByElchi` sharti) — faqat nomuvofiqlik.
+ */
+const REOPENABLE_STATUSES = new Set(['cancelled', 'closed']);
+
+/**
  * ELCHI BEKORNI QAYTA OCHDI (holat-3 B, qaytish-3): oldingi status
- * `cancelled`, yangisi rollback maqsadi (`waiting` ...) yoki to'g'ridan-
- * to'g'ri sotuv (oraliq `waiting` hodisasi yo'qolgan bo'lsa).
+ * `cancelled` yoki `closed`, yangisi rollback maqsadi (`waiting` ...) yoki
+ * to'g'ridan-to'g'ri sotuv (oraliq `waiting` hodisasi yo'qolgan bo'lsa).
  */
 export function isElchiCancelReopen(
   status: string,
   previousStatus?: string | null,
 ): boolean {
-  if (normalizeElchiStatus(previousStatus ?? '') !== 'cancelled') return false;
+  if (!REOPENABLE_STATUSES.has(normalizeElchiStatus(previousStatus ?? '')))
+    return false;
   return isElchiRollbackTarget(status) || isElchiSaleStatus(status);
 }
 
@@ -376,7 +387,7 @@ export function mapElchiStatus(
   if (isElchiSaleRollback(key, previousStatus)) return SALE_ROLLBACK;
   if (
     opts.autoReversal &&
-    normalizeElchiStatus(previousStatus ?? '') === 'cancelled' &&
+    REOPENABLE_STATUSES.has(normalizeElchiStatus(previousStatus ?? '')) &&
     isElchiRollbackTarget(key)
   ) {
     return CANCEL_REOPEN;
