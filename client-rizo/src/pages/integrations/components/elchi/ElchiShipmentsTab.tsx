@@ -37,6 +37,14 @@ const ORDER_FINISHED = new Set([
 ]);
 
 /**
+ * Elchi posilkani faqat shu holatlarda bekor qiladi (koordinator review SF6).
+ * Boshqa holatda (qabul qilingan, yo'lda, sotilgan...) Elchi 409 qaytaradi —
+ * tugma o'chiq va sababi ko'rsatiladi.
+ */
+const ELCHI_CANCELLABLE = new Set(["new", "waiting"]);
+const elchiKey = (s?: string | null) => String(s ?? "").trim().toLowerCase();
+
+/**
  * Jo'natmalar — Elchi'ga uzatilgan buyurtmalar ro'yxati.
  *
  * Filtr pillalari operatorning kunlik savollariga mos: "nima yetmadi?"
@@ -89,6 +97,8 @@ export const ElchiShipmentsTab = () => {
    * avtomatik «Bekor (yuborilgan)» bo'ladi va skanerdan o'tadi.
    */
   const handleCancelInElchi = (row: ElchiShipmentRow) => {
+    // `new` — posilka Elchi'ga hali topshirilmagan: qaytadigan narsa yo'q (SF7).
+    const notHandedOver = elchiKey(row.elchi_status) === "new";
     Modal.confirm({
       title: "Elchi'da bekor qilish",
       icon: <Ban className="w-5 h-5 text-bp-warn" />,
@@ -98,12 +108,21 @@ export const ElchiShipmentsTab = () => {
             Buyurtma <b>#{row.order_number ?? row.order_id.slice(0, 8)}</b>{" "}
             Elchi'da <b>bekor qilinadi</b> (mijoz bekor qilganda).
           </p>
-          <p>
-            Boshqaruv Elchi'da qoladi: posilka qaytishi avtomatik kuzatiladi va
-            u omborga kelganda skanerdan o'tadi. Elchi bekor qila olmasa
-            (masalan posilka allaqachon yetkazilgan) amal rad etiladi va hech
-            narsa o'zgarmaydi.
-          </p>
+          {notHandedOver ? (
+            <p>
+              Posilka Elchi'ga hali topshirilmagan: bekor qilingach boshqaruv
+              Rizo'ga qaytadi va buyurtmani odatdagidek bekor qilasiz (qaytish
+              kuzatilmaydi). Elchi bekor qila olmasa amal rad etiladi va hech
+              narsa o'zgarmaydi.
+            </p>
+          ) : (
+            <p>
+              Boshqaruv Elchi'da qoladi: posilka qaytishi avtomatik kuzatiladi
+              va u omborga kelganda skanerdan o'tadi. Elchi bekor qila olmasa
+              (masalan posilka allaqachon yetkazilgan) amal rad etiladi va hech
+              narsa o'zgarmaydi.
+            </p>
+          )}
         </div>
       ),
       okText: "Elchi'da bekor qilish",
@@ -115,13 +134,16 @@ export const ElchiShipmentsTab = () => {
             cancelInElchi.mutateAsync(row.order_id) as Promise<{
               idempotent?: boolean;
               elchi_status?: string | null;
+              control_returned?: boolean;
             }>,
           // Elchi uni allaqachon bekor qilgan / sotuvchiga qaytargan bo'lsa
           // (idempotent 200) — holat sinxronlanadi.
           (res) =>
             res?.idempotent
               ? `Elchi'da allaqachon bekor qilingan (${res.elchi_status ?? "-"}) — holat yangilandi`
-              : "Elchi'da bekor qilindi — qaytish kuzatiladi",
+              : res?.control_returned
+                ? "Elchi'da bekor qilindi — posilka topshirilmagan edi, boshqaruv Rizo'ga qaytdi: buyurtmani odatdagidek bekor qiling"
+                : "Elchi'da bekor qilindi — qaytish kuzatiladi",
         ),
     });
   };
@@ -408,20 +430,32 @@ export const ElchiShipmentsTab = () => {
                   )}
                   {r.control_owner === "elchi" &&
                     !!r.elchi_shipment_id &&
-                    !ORDER_FINISHED.has(r.order_status ?? "") && (
-                    <Tooltip title="Mijoz bekor qildi — Elchi'da bekor qilish (qaytish kuzatiladi)">
-                      <Button
-                        size="small"
-                        aria-label="Elchi'da bekor qilish"
-                        icon={<Ban className="w-3.5 h-3.5" />}
-                        loading={
-                          cancelInElchi.isPending &&
-                          cancelInElchi.variables === r.order_id
-                        }
-                        onClick={() => handleCancelInElchi(r)}
-                      />
-                    </Tooltip>
-                  )}
+                    !ORDER_FINISHED.has(r.order_status ?? "") &&
+                    (ELCHI_CANCELLABLE.has(elchiKey(r.elchi_status)) ? (
+                      <Tooltip title="Mijoz bekor qildi — Elchi'da bekor qilish">
+                        <Button
+                          size="small"
+                          aria-label="Elchi'da bekor qilish"
+                          icon={<Ban className="w-3.5 h-3.5" />}
+                          loading={
+                            cancelInElchi.isPending &&
+                            cancelInElchi.variables === r.order_id
+                          }
+                          onClick={() => handleCancelInElchi(r)}
+                        />
+                      </Tooltip>
+                    ) : (
+                      <Tooltip
+                        title={`Elchi faqat «new» / «waiting» holatida bekor qiladi (hozir: ${r.elchi_status ?? "noma'lum — «Sinxronlash»ni bosing"}). Elchi operatori bilan bog'laning yoki «Boshqaruvni qaytarib olish».`}
+                      >
+                        <Button
+                          size="small"
+                          aria-label="Elchi'da bekor qilish"
+                          icon={<Ban className="w-3.5 h-3.5" />}
+                          disabled
+                        />
+                      </Tooltip>
+                    ))}
                   {r.control_owner === "elchi" && (
                     <Tooltip title="Boshqaruvni Rizoga qaytarib olish">
                       <Button

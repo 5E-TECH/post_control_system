@@ -24,6 +24,8 @@ function buildShipmentSvc(
     order?: Record<string, unknown> | null;
     shipment?: Record<string, unknown> | null;
     cancelImpl?: jest.Mock;
+    /** Bekordan OLDIN Elchi'dagi holat (GET). */
+    elchiBefore?: string | Error;
   } = {},
 ) {
   const svc: any = Object.create(ElchiShipmentService.prototype);
@@ -54,6 +56,13 @@ function buildShipmentSvc(
     cancelShipment:
       over.cancelImpl ??
       jest.fn().mockResolvedValue({ shipment_id: '9001', status: 'cancelled' }),
+    getShipment:
+      over.elchiBefore instanceof Error
+        ? jest.fn().mockRejectedValue(over.elchiBefore)
+        : jest.fn().mockResolvedValue({
+            shipment_id: '9001',
+            status: over.elchiBefore ?? 'waiting',
+          }),
   };
   svc.activityLog = { log: jest.fn().mockResolvedValue(undefined) };
   svc.logger = { log: jest.fn(), warn: jest.fn(), error: jest.fn() };
@@ -75,6 +84,63 @@ describe('[qaytish-1] Elchi’da bekor qilish — boshqaruv Elchi’da qoladi', 
         new_value: expect.objectContaining({ control_owner: 'elchi' }),
       }),
     );
+  });
+
+  it('⭐ SF7: Elchi’da `new` (hali topshirilmagan) -> bekor qilingach boshqaruv DARHOL Rizo’ga qaytadi', async () => {
+    const svc = buildShipmentSvc({ elchiBefore: 'new' });
+
+    const res = await svc.cancelInElchi('o-1', { id: 'u-1' });
+
+    expect(svc.api.getShipment).toHaveBeenCalledWith('9001');
+    expect(svc.api.cancelShipment).toHaveBeenCalledWith('9001');
+    expect(res).toEqual({
+      elchi_cancelled: true,
+      elchi_status: 'cancelled',
+      control_returned: true,
+    });
+    expect(svc.orderRepo.update).toHaveBeenCalledWith(
+      { id: 'o-1', control_owner: 'elchi' },
+      { control_owner: null },
+    );
+    expect(svc.activityLog.log).toHaveBeenCalledWith(
+      expect.objectContaining({
+        new_value: expect.objectContaining({
+          control_owner: null,
+          elchi_status_before: 'new',
+        }),
+      }),
+    );
+  });
+
+  it('SF7: holatni o‘qib bo‘lmasa -> boshqaruv Elchi’da qoladi (qaytish kuzatiladi)', async () => {
+    const svc = buildShipmentSvc({ elchiBefore: new Error('timeout') });
+
+    const res = await svc.cancelInElchi('o-1', { id: 'u-1' });
+
+    expect(res).toEqual({ elchi_cancelled: true, elchi_status: 'cancelled' });
+    expect(svc.orderRepo.update).not.toHaveBeenCalled();
+  });
+
+  it('SF7: `new` bo‘lsa ham Elchi rad etsa -> boshqaruv qaytmaydi', async () => {
+    const svc = buildShipmentSvc({
+      elchiBefore: 'new',
+      cancelImpl: jest
+        .fn()
+        .mockRejectedValue(
+          new ElchiApiException(
+            'not cancellable',
+            409,
+            'SHIPMENT_NOT_CANCELLABLE',
+            null,
+            'received',
+          ),
+        ),
+    });
+
+    await expect(
+      svc.cancelInElchi('o-1', { id: 'u-1' }),
+    ).rejects.toBeInstanceOf(ConflictException);
+    expect(svc.orderRepo.update).not.toHaveBeenCalled();
   });
 
   it('Elchi bekor qilmasa (409) -> xato aynan ko‘rsatiladi, hech narsa o‘zgarmaydi', async () => {

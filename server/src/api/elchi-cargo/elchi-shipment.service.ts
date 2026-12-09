@@ -19,6 +19,7 @@ import { ActivityLogService } from '../activity-log/activity-log.service';
 import { ElchiApiException, ElchiApiService } from './elchi-api.service';
 import { ElchiConfigService } from './elchi-config.service';
 import { BRAND_NAME } from 'src/config/brand';
+import { normalizeElchiStatus } from './utils/elchi-status.mapper';
 
 /** Bu provayderning slug'i — `order.control_owner` va `users.external_provider`da. */
 export const ELCHI_PROVIDER = 'elchi';
@@ -935,6 +936,14 @@ export class ElchiShipmentService {
    * Elchi bekor qila olmasa (masalan posilka allaqachon sotilgan yoki
    * qabul qilingan — Elchi 409) xato operatorga aynan ko'rsatiladi, hech
    * narsa o'zgarmaydi.
+   *
+   * ⚠️ ELCHI'DA `new` — POSILKA HALI TOPSHIRILMAGAN (koordinator review SF7).
+   * Elchi uni hali qabul qilmagan, ya'ni qaytadigan narsa yo'q: bekor
+   * muvaffaqiyatli bo'lsa boshqaruv DARHOL Rizo'ga qaytadi
+   * (`control_owner = null`), buyurtma Rizo'da odatdagidek bekor qilinadi va
+   * qaytish kuzatilmaydi. Holat bekordan OLDIN Elchi'dan GET bilan o'qiladi
+   * (bizdagi nusxa eskirgan bo'lishi mumkin); o'qib bo'lmasa — boshqaruv
+   * Elchi'da qoladi (xavfsiz tomon: qaytish kuzatiladi).
    */
   async cancelInElchi(
     orderId: string,
@@ -943,6 +952,7 @@ export class ElchiShipmentService {
     elchi_cancelled: boolean;
     elchi_status: string | null;
     idempotent?: boolean;
+    control_returned?: boolean;
   }> {
     const order = await this.orderRepo.findOne({
       where: { id: orderId },
@@ -974,6 +984,8 @@ export class ElchiShipmentService {
       );
     }
 
+    const statusBefore = await this.readElchiStatus(shipment.elchi_shipment_id);
+
     let response: { status?: string; idempotent?: boolean } | null;
     try {
       response = await this.api.cancelShipment(shipment.elchi_shipment_id);
@@ -994,6 +1006,19 @@ export class ElchiShipmentService {
     }
     const idempotent = response?.idempotent === true;
 
+    /**
+     * Posilka Elchi'ga hali topshirilmagan (`new`) — boshqaruv Rizo'ga
+     * qaytadi. Shartli UPDATE: shu orada operator boshqaruvni boshqa yo'l
+     * bilan olgan bo'lsa ham xato emas.
+     */
+    const controlReturned = !idempotent && statusBefore === 'new';
+    if (controlReturned) {
+      await this.orderRepo.update(
+        { id: orderId, control_owner: 'elchi' },
+        { control_owner: null },
+      );
+    }
+
     await this.activityLog.log({
       entity_type: 'order',
       entity_id: orderId,
@@ -1001,13 +1026,19 @@ export class ElchiShipmentService {
       new_value: {
         elchi_shipment_id: shipment.elchi_shipment_id,
         elchi_status: response?.status ?? null,
-        control_owner: 'elchi',
+        elchi_status_before: statusBefore,
+        control_owner: controlReturned ? null : 'elchi',
       },
       description: idempotent
         ? `Buyurtma #${order.order_number ?? orderId} Elchi'da allaqachon ` +
           `bekor qilingan edi (${response?.status ?? '-'}) — holat sinxronlanadi`
-        : `Buyurtma #${order.order_number ?? orderId} Elchi'da bekor qilindi ` +
-          `(boshqaruv Elchi'da qoldi — qaytish kuzatiladi)`,
+        : controlReturned
+          ? `Buyurtma #${order.order_number ?? orderId} Elchi'da bekor qilindi ` +
+            `— posilka Elchi'ga topshirilmagan edi (new), boshqaruv ` +
+            BRAND_NAME +
+            `'ga qaytdi, qaytish kuzatilmaydi`
+          : `Buyurtma #${order.order_number ?? orderId} Elchi'da bekor qilindi ` +
+            `(boshqaruv Elchi'da qoldi — qaytish kuzatiladi)`,
       user: actor,
     });
 
@@ -1015,6 +1046,25 @@ export class ElchiShipmentService {
       elchi_cancelled: true,
       elchi_status: response?.status ?? null,
       ...(idempotent ? { idempotent: true } : {}),
+      ...(controlReturned ? { control_returned: true } : {}),
     };
+  }
+
+  /** Elchi'dagi joriy holat (normallashtirilgan); o'qib bo'lmasa `null`. */
+  private async readElchiStatus(
+    elchiShipmentId: string,
+  ): Promise<string | null> {
+    try {
+      const remote = await this.api.getShipment(elchiShipmentId);
+      const status = normalizeElchiStatus(String(remote?.status ?? ''));
+      return status || null;
+    } catch (error) {
+      this.logger.warn(
+        `Elchi holati o'qilmadi (bekor oldidan) ${elchiShipmentId}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+      return null;
+    }
   }
 }
