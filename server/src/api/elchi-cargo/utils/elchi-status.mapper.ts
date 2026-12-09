@@ -296,13 +296,6 @@ const ORDER_PRE_TERMINAL = new Set<string>([
   Order_status.WAITING,
 ]);
 
-/** Rizo'da sotilgan (pul kassada). */
-const ORDER_SOLD_FAMILY = new Set<string>([
-  Order_status.SOLD,
-  Order_status.PAID,
-  Order_status.PARTLY_PAID,
-]);
-
 /**
  * ELCHI HOLATI VA RIZO BUYURTMASI AJRALGANMI (holat-1 / pul-7 / qaytish-8).
  *
@@ -310,16 +303,20 @@ const ORDER_SOLD_FAMILY = new Set<string>([
  * natijasi Rizo buyurtmasiga hali qo'llanmagan bo'lsa — qaysi amalni qayta
  * bajarish kerakligini qaytaradi, aks holda `null`.
  *
- * FAQAT «oldinga» qo'llanmay qolgan holatlar:
+ * FAQAT «oldinga» qo'llanmay qolgan holatlar (pul kassadan chiqmaydi):
  *   • Elchi sotgan (`sold`/`paid`/`partly_paid`), Rizo'da hali kutilmoqda → `sell`;
  *   • Elchi bekor qilgan (`cancelled`), Rizo'da hali kutilmoqda → `cancel`;
  *   • Elchi qaytargan (`cancelled (sent)`/`returned_to_market`), Rizo'da hali
- *     kutilmoqda yoki faqat bekor → `return`;
- *   • Elchi'da sotuv yo'q (rollback), Rizo'da esa sotilgan → `rollback`.
+ *     kutilmoqda yoki faqat bekor → `return`.
  *
- * «Elchi bekor, Rizo sotilgan» kabi to'qnashuvlar ATAYLAB yo'q — ular
- * nomuvofiqlik va ega qarorini kutmoqda (holat-3). `closed` ham yo'q: uning
- * ma'nosi oldingi statusga bog'liq, teng status ustida uni bilib bo'lmaydi.
+ * TESKARI YOZISH YO'Q (koordinator review, 2026-12-09): «Elchi'da sotuv yo'q,
+ * Rizo sotilgan» (rollback) kabi tafovut belgisiz ham bo'lishi mumkin —
+ * eski ma'lumot yoki operator pulni qo'lda tuzatib nomuvofiqlikni yopgan.
+ * Uni avtomatik qaytarish pulni IKKINCHI marta qaytarardi. Yiqilgan rollback
+ * `elchi_pending_action` belgisi orqali qayta urinadi (solishtiruv belgini
+ * bu funksiyadan oldin oladi). Xuddi shu sababdan «Elchi bekor, Rizo
+ * sotilgan» kabi to'qnashuvlar ham yo'q. `closed` ham yo'q: uning ma'nosi
+ * oldingi statusga bog'liq, teng status ustida uni bilib bo'lmaydi.
  */
 export function elchiReapplyAction(
   elchiStatus: string | null | undefined,
@@ -338,9 +335,6 @@ export function elchiReapplyAction(
     return ORDER_PRE_TERMINAL.has(order) || order === Order_status.CANCELLED
       ? 'return'
       : null;
-  }
-  if (ROLLBACK_TARGET_STATUSES.has(key)) {
-    return ORDER_SOLD_FAMILY.has(order) ? 'rollback' : null;
   }
   return null;
 }

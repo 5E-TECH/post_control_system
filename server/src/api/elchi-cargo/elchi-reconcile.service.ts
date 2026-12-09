@@ -394,6 +394,9 @@ export class ElchiReconcileService {
      *   • `elchi_pending_action` — amal boshlangan-u, tugamagan;
      *   • `elchiReapplyAction` — belgisiz eski holat: Elchi natijasi Rizo
      *     buyurtmasiga mos emas (masalan Elchi `sold`, Rizo'da «Yo'lda»).
+     *     Belgisiz faqat «oldinga» amal; sotuvni qaytarish kabi teskari
+     *     yozish faqat belgi bilan (eski yoki operator yopgan tafovut pulni
+     *     ikkinchi marta qaytarmasin).
      * Nomuvofiqlik allaqachon belgilangan posilka qayta urinilmaydi — u
      * qo'lda ko'riladi (har tikda takror belgilamaslik uchun).
      */

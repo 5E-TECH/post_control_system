@@ -407,8 +407,11 @@ describe('mapper: rollback va qayta qo‘llash qoidalari', () => {
     expect(elchiReapplyAction('cancelled', 'cancelled')).toBeNull();
     expect(elchiReapplyAction('cancelled (sent)', 'cancelled')).toBe('return');
     expect(elchiReapplyAction('returned_to_market', 'waiting')).toBe('return');
-    expect(elchiReapplyAction('on the road', 'sold')).toBe('rollback');
     expect(elchiReapplyAction('waiting', 'waiting')).toBeNull();
+    // Teskari yozish belgisiz YO'Q: eski yoki operator yopgan tafovut pulni
+    // ikkinchi marta qaytarardi. Yiqilgan rollback belgi orqali qayta urinadi.
+    expect(elchiReapplyAction('on the road', 'sold')).toBeNull();
+    expect(elchiReapplyAction('waiting', 'paid')).toBeNull();
     // To'qnashuvlar — ega qarori (holat-3), avtomatik emas.
     expect(elchiReapplyAction('cancelled', 'sold')).toBeNull();
     expect(elchiReapplyAction('sold', 'cancelled')).toBeNull();
@@ -531,6 +534,48 @@ describe('[holat-1] solishtiruv status teng bo‘lsa ham qo‘llanmagan amalni t
 
     expect(svc.webhookService.applyStatusUpdate).not.toHaveBeenCalled();
     expect(res.unchanged).toBe(1);
+  });
+
+  it('⭐ Elchi `waiting`, Rizo SOTILGAN, belgi YO‘Q (eski yoki operator yopgan) -> avtomatik qaytarilmaydi', async () => {
+    const { svc } = buildReconcile({
+      shipments: [
+        {
+          ...base,
+          elchi_status: 'waiting',
+          elchi_pending_action: null,
+          mismatch_at: null,
+          order: { id: 'o-1', status: 'sold' },
+        },
+      ],
+      remote: { shipment_id: '9001', status: 'waiting' },
+    });
+
+    const res = await svc.reconcileBatch();
+
+    expect(svc.webhookService.applyStatusUpdate).not.toHaveBeenCalled();
+    expect(res.unchanged).toBe(1);
+  });
+
+  it('yiqilgan rollback (`elchi_pending_action = rollback`) -> belgi orqali qayta urinadi', async () => {
+    const { svc } = buildReconcile({
+      shipments: [
+        {
+          ...base,
+          elchi_status: 'waiting',
+          elchi_pending_action: 'rollback',
+          order: { id: 'o-1', status: 'sold' },
+        },
+      ],
+      remote: { shipment_id: '9001', status: 'waiting' },
+    });
+
+    await svc.reconcileBatch();
+
+    expect(svc.webhookService.applyStatusUpdate).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.anything(),
+      { confirmedByElchi: true, reapplyAction: 'rollback' },
+    );
   });
 
   it('nomuvofiqlik allaqachon belgilangan -> har tikda qayta urinilmaydi', async () => {
