@@ -15,6 +15,7 @@ import {
 import { JwtPayload } from 'src/common/utils/types/user.type';
 import { UserService } from './users.service';
 import { UsersController } from './users.controller';
+import { OrderController } from '../order/order.controller';
 
 /**
  * BIRINCHI KIRISHDA PAROLNI MAJBURIY ALMASHTIRISH
@@ -198,7 +199,31 @@ function makeWorld() {
     return out.data;
   };
 
-  return { db, svc, userRepo, manager, call, signIn, issued };
+  /** Haqiqiy controller metodi orqali guard chaqiruvi (metadata o'zinikidan). */
+  const callHandler = async (
+    token: string,
+    cls: { prototype: object },
+    method: string,
+  ) => {
+    const req: Record<string, any> = {
+      headers: { authorization: `Bearer ${token}` },
+    };
+    const context = {
+      switchToHttp: () => ({ getRequest: () => req }),
+      getHandler: () => (cls.prototype as Record<string, unknown>)[method],
+      getClass: () => cls,
+    } as unknown as ExecutionContext;
+    try {
+      await guard.canActivate(context);
+      return { ok: true as const };
+    } catch (e) {
+      const err = e as HttpException;
+      const body = err.getResponse() as { code?: string };
+      return { ok: false as const, status: err.getStatus(), code: body?.code };
+    }
+  };
+
+  return { db, svc, userRepo, manager, call, callHandler, signIn, issued };
 }
 
 const originalFlag = config.FEATURE_FORCE_PASSWORD_CHANGE;
@@ -466,6 +491,53 @@ describe('Majburiy parol almashtirish — flag yoqiq (Rizo)', () => {
       via: 'telegram',
     })) as { data: { must_change_password: boolean } };
     expect(prof.data.must_change_password).toBe(false);
+  });
+
+  /**
+   * ⚠️ WebApp orqali buyurtma berish TO'XTAMASLIGI shart: Telegram WebApp
+   * bergan JWT (`via: 'telegram'`) haqiqiy `POST /order/telegram/bot/create`
+   * handleri orqali ham guard'dan o'tadi — xuddi shu foydalanuvchining
+   * parol sessiyasi esa 403 oladi.
+   */
+  it('Telegram WebApp tokeni bilan buyurtma yaratish (order/telegram/bot/create) ishlaydi', async () => {
+    const w = makeWorld();
+    w.db.set('op-1', {
+      id: 'op-1',
+      name: 'Operator',
+      role: Roles.OPERATOR,
+      status: Status.ACTIVE,
+      is_deleted: false,
+      telegram_id: 888,
+      phone_number: '+998900000077',
+      password: hash('bot-vaqtinchalik'),
+      market_id: 'm-1',
+      must_change_password: true,
+    });
+    w.db.set('m-1', {
+      id: 'm-1',
+      role: Roles.MARKET,
+      status: Status.ACTIVE,
+      is_deleted: false,
+    });
+    (w.svc as any).verifiedTelegramUser = () => ({ id: 888 });
+
+    const tg = (await w.svc.loginTelegram({ data: 'x' } as never)) as {
+      data: { access_token: string };
+    };
+    expect(
+      await w.callHandler(
+        tg.data.access_token,
+        OrderController,
+        'botOrderCreate',
+      ),
+    ).toEqual({ ok: true });
+
+    // Xuddi shu operator parol bilan kirsa — buyurtma yopiq.
+    const pw = await w.signIn('+998900000077', 'bot-vaqtinchalik');
+    expect(pw.must_change_password).toBe(true);
+    expect(
+      await w.callHandler(pw.access_token, OrderController, 'botOrderCreate'),
+    ).toEqual({ ok: false, status: 403, code: PASSWORD_CHANGE_REQUIRED });
   });
 
   it('profil parol sessiyasiga bayroqni qaytaradi (sahifa yangilanganda)', async () => {
