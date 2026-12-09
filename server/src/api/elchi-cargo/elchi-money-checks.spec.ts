@@ -85,6 +85,40 @@ describe('[pul-2] elchiMoneyIssue — umumiy qoida', () => {
     ).toBe(25000);
     expect(elchiExpectedTariff({ courier_tariff: null }, null)).toBeNull();
   });
+
+  /**
+   * Tashqi yetkazib beruvchi yo'li (Elchi #893): sotuv kassa yozuvlarisiz
+   * keladi — `collected_from_customer` va `elchi_fee` ANIQ `null`. Bu «0
+   * yig'ildi» ham, orqaga qaytarish ham EMAS: sotuv qo'llanadi, operator
+   * pulni qo'lda tekshiradi.
+   */
+  it('⭐ sotuvda pul maydonlari aniq `null` -> «pul ma’lumoti yo’q» (tarif noma’lum bo‘lsa ham)', () => {
+    const issue = elchiMoneyIssue({
+      ...base,
+      expectedTariff: null,
+      collectedFromCustomer: null,
+      elchiFee: null,
+    });
+    expect(issue).toMatch(/pul ma'lumoti yo'q/);
+    expect(issue).toMatch(/qo'lda tekshiring/);
+  });
+
+  it('maydonlar umuman yuborilmagan (eski Elchi) -> «pul yo‘q» deyilmaydi', () => {
+    expect(elchiMoneyIssue({ ...base })).toBeNull();
+    expect(
+      elchiMoneyIssue({ ...base, collectedFromCustomer: null }),
+    ).toBeNull();
+  });
+
+  it('narx farqi ham bo‘lsa — ikkalasi bitta sababda', () => {
+    const issue = elchiMoneyIssue({
+      ...base,
+      remoteTotal: 450000,
+      collectedFromCustomer: null,
+      elchiFee: null,
+    });
+    expect(issue).toMatch(/^narx farqi.*; pul ma'lumoti yo'q/);
+  });
 });
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -207,6 +241,27 @@ describe('[pul-2] webhook yo‘lida ham narx/tarif tekshiriladi', () => {
     expect(svc.shipmentRepo.update).not.toHaveBeenCalled();
   });
 
+  it('`sold` webhooki pul maydonlarisiz (`null`) -> «pul ma’lumoti yo’q» nomuvofiqligi', async () => {
+    const { svc } = buildWebhook({});
+
+    const issue = await svc.verifySaleMoney(
+      { elchi_courier_user_id: 'c-elchi' },
+      {
+        status: 'sold',
+        external_order_id: ORDER_ID,
+        total_price: 500000,
+        collected_from_customer: null,
+        elchi_fee: null,
+      },
+    );
+
+    expect(issue).toMatch(/pul ma'lumoti yo'q/);
+    expect(svc.shipmentRepo.update).toHaveBeenCalledWith(
+      { id: 's-1' },
+      expect.objectContaining({ mismatch_at: expect.any(Number) }),
+    );
+  });
+
   it('`paid` webhooki ham tekshiriladi (`sold`dan keyin terminal)', async () => {
     const { svc } = buildWebhook({});
 
@@ -325,6 +380,20 @@ describe('[pul-2] reconcile `elchi_fee` va `order.courier_tariff` bilan solishti
       { id: 'o-1', order_number: 7, total_price: 20000, where_deliver: 'address', courier_tariff: 25000 },
     );
     expect(await verify()).toBeNull();
+  });
+
+  it('⭐ tashqi yetkazib beruvchi: GET `sold`, pul maydonlari `null` -> nomuvofiqlik (0 deb o‘qilmaydi)', async () => {
+    const { verify } = buildReconcile(
+      {
+        status: 'sold',
+        total_price: 500000,
+        cod_amount: null,
+        collected_from_customer: null,
+        elchi_fee: null,
+      },
+      { id: 'o-1', order_number: 7, total_price: 500000, where_deliver: 'address', courier_tariff: 25000 },
+    );
+    expect(await verify()).toMatch(/pul ma'lumoti yo'q/);
   });
 
   it('sotuvda yozilgan `courier_tariff` ustun — kuryerning joriy tarifi o‘zgargan bo‘lsa ham', async () => {

@@ -549,6 +549,7 @@ export class ElchiReconcileService {
       sentPrice: Number(shipment.cod_amount_sent ?? 0),
       remoteTotal: remote.total_price,
       elchiFee: remote.elchi_fee,
+      collectedFromCustomer: remote.collected_from_customer,
       remoteOwed: remote.cod_amount,
       expectedTariff,
     });

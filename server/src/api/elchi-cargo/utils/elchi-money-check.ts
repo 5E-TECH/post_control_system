@@ -27,6 +27,12 @@ export interface ElchiMoneyFacts {
    */
   elchiFee?: number | null;
   /**
+   * Kuryer mijozdan yig'gan naqd (`collected_from_customer`). Faqat
+   * «pul ma'lumoti yo'q» belgisi uchun: `undefined` — maydon yuborilmagan
+   * (eski Elchi), `null` — Elchi aniq «hisoblanmagan» dedi.
+   */
+  collectedFromCustomer?: number | null;
+  /**
    * Elchi bizga qarz (`to_be_paid`). Faqat ZAXIRA: `elchi_fee` kelmasa
    * (eski Elchi versiyasi) tarif `narx − to_be_paid` dan hisoblanadi.
    */
@@ -52,13 +58,30 @@ export function elchiMoneyIssue(facts: ElchiMoneyFacts): string | null {
   const sent = num(facts.sentPrice) ?? 0;
 
   // --- A) Bizning daftarimiz Elchi narxini AKS ETTIRADIMI ---
-  if (remoteTotal != null && Math.abs(remoteTotal - booked) > 0.01) {
-    return (
-      `narx farqi: bizda ${booked}, Elchi'da ${remoteTotal} ` +
-      `(#${facts.orderNumber}, jo'natishda ${sent} edi) — narx ` +
-      `o'zgarishi qo'llanmagan`
-    );
+  const priceIssue =
+    remoteTotal != null && Math.abs(remoteTotal - booked) > 0.01
+      ? `narx farqi: bizda ${booked}, Elchi'da ${remoteTotal} ` +
+        `(#${facts.orderNumber}, jo'natishda ${sent} edi) — narx ` +
+        `o'zgarishi qo'llanmagan`
+      : null;
+
+  /**
+   * --- PUL MA'LUMOTI YO'Q (Elchi #893, 2026-12-09) ---
+   * Elchi posilkani tashqi yetkazib beruvchiga bergan bo'lsa, sotuv kassa
+   * yozuvlarisiz keladi: `collected_from_customer` va `elchi_fee` — `null`
+   * (bu yo'lda webhook ham yo'q, faqat solishtiruv). Sotuv odatdagidek
+   * qo'llanadi, lekin «0 yig'ildi» deb o'qilmaydi — operator ko'rishi kerak.
+   * Ikkalasi ham ANIQ `null` bo'lsagina: yuborilmagan maydon (eski Elchi)
+   * bu emas.
+   */
+  if (facts.collectedFromCustomer === null && facts.elchiFee === null) {
+    const missing =
+      `pul ma'lumoti yo'q: Elchi sotuvni yig'ilgan summa va tarifsiz berdi ` +
+      `(#${facts.orderNumber}) — tashqi yetkazib beruvchi orqali bo'lishi ` +
+      `mumkin, yig'ilgan pulni Elchi bilan qo'lda tekshiring`;
+    return priceIssue ? `${priceIssue}; ${missing}` : missing;
   }
+  if (priceIssue) return priceIssue;
 
   // --- B) Tarif tengmi ---
   const expected = num(facts.expectedTariff);

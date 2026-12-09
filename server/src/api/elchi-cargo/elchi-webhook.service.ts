@@ -420,6 +420,7 @@ export class ElchiWebhookService {
       sentPrice: Number(shipment.cod_amount_sent ?? 0),
       remoteTotal: payload.total_price,
       elchiFee: payload.elchi_fee,
+      collectedFromCustomer: payload.collected_from_customer,
       expectedTariff: elchiExpectedTariff(order, courier),
     });
     if (!issue) return null;
