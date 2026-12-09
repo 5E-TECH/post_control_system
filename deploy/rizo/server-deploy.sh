@@ -75,7 +75,7 @@ echo "4/5 Backend restart ($SERVICE)"
 sudo systemctl restart "$SERVICE"
 ok=""
 for _ in $(seq 1 30); do
-  if curl -fsS -o /dev/null "http://127.0.0.1:$PORT/api/v1/"; then ok=1; break; fi
+  if curl -fsS -o /dev/null "http://127.0.0.1:$PORT/api/v1/health"; then ok=1; break; fi
   sleep 2
 done
 if [[ -z "$ok" ]]; then
