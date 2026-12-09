@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { EntityManager, In, Repository } from 'typeorm';
 import { ElchiConfigEntity } from 'src/core/entity/elchi-config.entity';
 import { ElchiShipmentEntity } from 'src/core/entity/elchi-shipment.entity';
 import { OrderEntity } from 'src/core/entity/order.entity';
@@ -17,6 +17,7 @@ import { JwtPayload } from 'src/common/utils/types/user.type';
 import { ActivityLogService } from '../activity-log/activity-log.service';
 import { ElchiApiException, ElchiApiService } from './elchi-api.service';
 import { ElchiConfigService } from './elchi-config.service';
+import { elchiCustomerProblem } from './utils/elchi-phone';
 import { BRAND_NAME } from 'src/config/brand';
 
 /** Bu provayderning slug'i — `order.control_owner` va `users.external_provider`da. */
@@ -39,6 +40,24 @@ const ELCHI_SKIP_ORDER_STATUSES: Order_status[] = [
 const ELCHI_AUTO_RETRY_MAX_ATTEMPTS = 6;
 const ELCHI_AUTO_RETRY_BATCH_LIMIT = 30;
 const ELCHI_REDISPATCH_DELAY_MS = 300;
+/**
+ * Pochta jo'natilganda oldindan yaratilgan, lekin HALI HECH URINILMAGAN
+ * qator (`send_attempts = 0`, `last_error IS NULL`) auto-retry'ga shuncha
+ * vaqtdan keyin tushadi.
+ *
+ * Sabab: bunday qatorni odatda `dispatchOrdersToElchi` fon tsikli hozir
+ * yuboryapti (500 buyurtma ≈ 5–10 daqiqa). Auto-retry ham shu paytda olsa,
+ * bitta buyurtma Elchi'ga parallel ikki marta ketardi. Tsikl o'lgan bo'lsa
+ * (server qayta ishga tushdi), qator shu vaqtdan keyin auto-retry'ga o'tadi.
+ */
+const ELCHI_PENDING_GRACE_MS = 15 * 60_000;
+/**
+ * Qatorsiz «yetim» buyurtmani faqat shu muddat ichida o'zgargan bo'lsa
+ * avtomatik yuboramiz. Integratsiya yoqilishidan OLDIN vakil-kuryer
+ * pochtasida qolib ketgan eski buyurtmalarni (ular qo'lda yuritilgan bo'lishi
+ * mumkin) to'satdan Elchi'ga jo'natib yubormaslik uchun.
+ */
+const ELCHI_ORPHAN_WINDOW_MS = 7 * 24 * 60 * 60_000;
 
 /**
  * Elchi kunlik qabulni yopganda qaytaradigan kod (`409`).
@@ -120,7 +139,78 @@ export class ElchiShipmentService {
       return { retried: 0, success: 0, failed: 0 };
     }
 
-    const shipments = await this.shipmentRepo
+    /**
+     * XAVFSIZLIK TO'RI — QATORSIZ YETIM BUYURTMALAR (qabul-1, 2026-12-09).
+     *
+     * `sendPost` endi har buyurtma uchun `elchi_shipment` qatorini pochta
+     * tranzaksiyasi ichida yaratadi. Lekin undan oldin jo'natilgan (yoki
+     * boshqa yo'l bilan Elchi pochtasiga tushgan) buyurtmada qator bo'lmasligi
+     * mumkin: pochta Elchi kuryerida, buyurtma «Yo'lda», boshqaruv hali
+     * Elchi'ga o'tmagan — va uni hech kim yubormaydi. Bunday buyurtmalar
+     * `createShipmentForOrder` ga beriladi: u qatorni o'zi yaratadi, xato
+     * bo'lsa `last_error` ga yozadi — shundan keyin oddiy navbatda yuradi.
+     * Faqat oxirgi `ELCHI_ORPHAN_WINDOW_MS` ichida o'zgargan buyurtmalar.
+     */
+    const orphans = await this.orderRepo
+      .createQueryBuilder('o')
+      .innerJoin('o.post', 'p')
+      .leftJoin(ElchiShipmentEntity, 's', 's.order_id = o.id')
+      .select(['o.id'])
+      .where('p.courier_id = :elchiCourier', {
+        elchiCourier: config.elchi_courier_user_id,
+      })
+      .andWhere('o.status = :onTheRoad', {
+        onTheRoad: Order_status.ON_THE_ROAD,
+      })
+      .andWhere('o.control_owner IS NULL')
+      .andWhere('s.id IS NULL')
+      .andWhere('o.updated_at > :orphanSince', {
+        orphanSince: Date.now() - ELCHI_ORPHAN_WINDOW_MS,
+      })
+      .orderBy('o.created_at', 'ASC')
+      .limit(ELCHI_AUTO_RETRY_BATCH_LIMIT)
+      .getMany();
+
+    // ⚠️ `take(0)` TypeORM'da "cheklovsiz" degani — sig'im qolmasa so'ramaymiz.
+    const capacity = ELCHI_AUTO_RETRY_BATCH_LIMIT - orphans.length;
+    const shipments =
+      capacity <= 0 ? [] : await this.findUnsentShipments(config, capacity);
+
+    const orderIds = [
+      ...orphans.map((order) => order.id),
+      ...shipments.map((shipment) => shipment.order_id),
+    ];
+
+    let success = 0;
+    let failed = 0;
+    for (const orderId of orderIds) {
+      try {
+        await this.createShipmentForOrder(orderId);
+        success++;
+      } catch {
+        // Xato `createShipmentForOrder` ichida `last_error`/`send_attempts`
+        // ga allaqachon yozildi — bu yerda jimgina keyingisiga o'tamiz.
+        failed++;
+      }
+      await new Promise((r) => setTimeout(r, ELCHI_REDISPATCH_DELAY_MS));
+    }
+
+    if (orderIds.length > 0) {
+      this.logger.log(
+        `Elchi auto-retry: ${orderIds.length} ta yuborilmagan qayta urinildi ` +
+          `(shundan qatorsiz ${orphans.length} ta), ${success} yuborildi, ` +
+          `${failed} xato`,
+      );
+    }
+    return { retried: orderIds.length, success, failed };
+  }
+
+  /** Elchi'ga hali yetmagan posilka qatorlari (auto-retry navbati). */
+  private findUnsentShipments(
+    config: ElchiConfigEntity,
+    limit: number,
+  ): Promise<ElchiShipmentEntity[]> {
+    return this.shipmentRepo
       .createQueryBuilder('s')
       .leftJoin('s.order', 'o')
       .leftJoin('o.post', 'p')
@@ -141,32 +231,19 @@ export class ElchiShipmentService {
       .andWhere('o.status NOT IN (:...skip)', {
         skip: ELCHI_SKIP_ORDER_STATUSES,
       })
+      /**
+       * Hali hech urinilmagan yangi qatorni fon tsikli yuborayotgan bo'lishi
+       * mumkin — unga `ELCHI_PENDING_GRACE_MS` davomida tegmaymiz
+       * (konstanta izohi).
+       */
+      .andWhere(
+        '(s.send_attempts > 0 OR s.last_error IS NOT NULL OR s.updated_at < :graceBefore)',
+        { graceBefore: Date.now() - ELCHI_PENDING_GRACE_MS },
+      )
       .orderBy('s.send_attempts', 'ASC')
       .addOrderBy('s.created_at', 'ASC')
-      .take(ELCHI_AUTO_RETRY_BATCH_LIMIT)
+      .take(limit)
       .getMany();
-
-    let success = 0;
-    let failed = 0;
-    for (const shipment of shipments) {
-      try {
-        await this.createShipmentForOrder(shipment.order_id);
-        success++;
-      } catch {
-        // Xato `createShipmentForOrder` ichida `last_error`/`send_attempts`
-        // ga allaqachon yozildi — bu yerda jimgina keyingisiga o'tamiz.
-        failed++;
-      }
-      await new Promise((r) => setTimeout(r, ELCHI_REDISPATCH_DELAY_MS));
-    }
-
-    if (shipments.length > 0) {
-      this.logger.log(
-        `Elchi auto-retry: ${shipments.length} ta yuborilmagan qayta urinildi, ` +
-          `${success} yuborildi, ${failed} xato`,
-      );
-    }
-    return { retried: shipments.length, success, failed };
   }
 
   /**
@@ -188,8 +265,9 @@ export class ElchiShipmentService {
 
   /**
    * Elchi'ga jo'natishning YAGONA to'sig'i. Barcha dispatch yo'llari shu
-   * metoddan o'tadi (pochta jo'natish, qo'lda qayta jo'natish, auto-retry) —
-   * shuning uchun o'chirish "toza" bo'ladi: posilka yozuvi ham yaratilmaydi.
+   * metoddan o'tadi (pochta jo'natish darvozasi `assertPostDispatchable`,
+   * qo'lda qayta jo'natish, auto-retry) — integratsiya o'chiq bo'lsa pochta
+   * Elchi kuryeriga umuman jo'natilmaydi.
    *
    * Ierarxiya: sozlama bormi → master kalit yoqilganmi → virtual kuryer
    * bloklanmaganmi.
@@ -272,6 +350,160 @@ export class ElchiShipmentService {
   }
 
   /**
+   * POCHTANI ELCHI'GA JO'NATISH DARVOZASI — `sendPost` tranzaksiyasi ichida,
+   * buyurtmalar `ON_THE_ROAD` bo'lishidan OLDIN (qabul-1, qop-3).
+   *
+   * ⚠️ NIMA BUZILGAN EDI. Pochta faqat tuman darvozasidan o'tardi. Qolgan
+   * tekshiruvlar (integratsiya yoqilganmi, market sozlanganmi, mijoz ismi va
+   * telefoni) commit'dan KEYIN fon rejimida, `createShipmentForOrder` ichida
+   * bajarilardi. Integratsiya o'chiq yoki telefon buzuq bo'lsa ham pochta
+   * jo'natilib, qop yorlig'i chiqardi — posilka esa Elchi'da yaratilmay,
+   * qopda jismonan ketib qolardi («11/12»).
+   *
+   * QOIDA — hammasi yoki hech biri (tuman darvozasi bilan bir xil): bitta
+   * buyurtma o'tmasa butun pochta jo'natilmaydi va sabablar bitta xabarda
+   * ko'rsatiladi.
+   */
+  async assertPostDispatchable(
+    courierId: string,
+    orders: Array<{
+      id: string;
+      order_number?: number | null;
+      district_id?: string | null;
+      district?: { name?: string } | null;
+      customer?: { name?: string | null; phone_number?: string | null } | null;
+    }>,
+  ): Promise<ElchiConfigEntity> {
+    // Kill-switch, vakil-kuryer bloklanmagani va market akkaunti.
+    const config = await this.assertElchiDispatchEnabled();
+
+    /**
+     * Pochta aynan sozlamadagi vakil-kuryerga biriktirilishi shart:
+     * auto-retry (`p.courier_id = elchi_courier_user_id`) va Elchi
+     * holatlarini qo'llash shu kuryerga tayanadi. Boshqa kuryerda yoki
+     * vakil-kuryer biriktirilmagan bo'lsa, posilka yiqilganda uni hech kim
+     * qayta yubormasdi.
+     */
+    if (!config.elchi_courier_user_id) {
+      throw new ServiceUnavailableException(
+        "Elchi vakil-kuryeri biriktirilmagan — avval Elchi sozlamalarida kuryerni ulang",
+      );
+    }
+    if (config.elchi_courier_user_id !== courierId) {
+      throw new BadRequestException(
+        "Tanlangan kuryer Elchi sozlamalaridagi vakil-kuryer emas — Elchi'ga " +
+          "faqat o'sha kuryer orqali jo'natiladi",
+      );
+    }
+
+    await this.assertDistrictsAllowedForPost(orders);
+
+    const invalid = this.findCustomerProblems(orders);
+    if (invalid.length) {
+      throw new BadRequestException(
+        `Elchi'ga jo'natish bloklandi — Elchi bu buyurtmalarni qabul ` +
+          `qilmaydi: ${invalid
+            .map((item) => `${item.label} (${item.reason})`)
+            .join(', ')}. Mijoz ma'lumotini tuzating yoki bu buyurtmalarni ` +
+          `pochtadan chiqaring.`,
+      );
+    }
+
+    return config;
+  }
+
+  /**
+   * Mijoz ismi/telefoni Elchi talabiga mos kelmaydigan buyurtmalar.
+   * Telefon Elchi bilan AYNAN bir xil `+998` qoidasi bilan tekshiriladi
+   * (`utils/elchi-phone.ts`).
+   */
+  private findCustomerProblems(
+    orders: Array<{
+      id: string;
+      order_number?: number | null;
+      customer?: { name?: string | null; phone_number?: string | null } | null;
+    }>,
+  ): Array<{ order_id: string; label: string; reason: string }> {
+    const problems: Array<{ order_id: string; label: string; reason: string }> =
+      [];
+    for (const order of orders) {
+      const reason = elchiCustomerProblem(order.customer);
+      if (reason) {
+        problems.push({
+          order_id: order.id,
+          label: order.order_number ? `#${order.order_number}` : order.id,
+          reason,
+        });
+      }
+    }
+    return problems;
+  }
+
+  /**
+   * POSILKA QATORLARINI OLDINDAN YARATISH — `sendPost` tranzaksiyasi ichida
+   * (qabul-1, P0).
+   *
+   * ⚠️ NIMA BUZILGAN EDI. Qator faqat `createShipmentForOrder` ichida,
+   * fon tsiklida yaratilardi. Tsikl o'rtasida server qayta ishga tushsa
+   * (deploy `systemctl restart`), qolgan buyurtmalar uchun qator hech qachon
+   * paydo bo'lmasdi. Auto-retry, solishtiruv va admin ro'yxati faqat
+   * qatorlardan boshlaydi — ya'ni bu posilkalar Elchi'ga abadiy yetmasdi va
+   * hech qayerda ko'rinmasdi.
+   *
+   * Endi qator pochta bilan BIR tranzaksiyada yoziladi: pochta jo'natildi
+   * degani — har buyurtmaning navbatdagi qatori bor. Fon tsikli o'lsa,
+   * auto-retry ularni o'zi davom ettiradi.
+   *
+   * Eski qator bo'lsa (buyurtma avval boshqa pochtada jo'natilgan) — yangi
+   * urinish: Elchi ma'lumoti tozalanadi va urinishlar 0 dan boshlanadi
+   * (`createShipmentForOrder` ham qayta jo'natishda xuddi shunday tozalaydi).
+   */
+  async prepareShipmentRows(
+    manager: EntityManager,
+    orderIds: string[],
+    postId: string,
+  ): Promise<void> {
+    const ids = Array.from(new Set(orderIds.filter(Boolean)));
+    if (!ids.length) return;
+
+    const existing = await manager.find(ElchiShipmentEntity, {
+      where: { order_id: In(ids) },
+      select: ['id', 'order_id'],
+    });
+    const existingOrderIds = new Set(existing.map((row) => row.order_id));
+
+    if (existing.length) {
+      await manager.update(
+        ElchiShipmentEntity,
+        { id: In(existing.map((row) => row.id)) },
+        {
+          post_id: postId,
+          elchi_shipment_id: null,
+          qr_code_token: null,
+          elchi_status: null,
+          elchi_status_changed_at: null,
+          send_attempts: 0,
+          last_error: null,
+          updated_at: Date.now(),
+        },
+      );
+    }
+
+    const fresh = ids
+      .filter((id) => !existingOrderIds.has(id))
+      .map((orderId) =>
+        manager.create(ElchiShipmentEntity, {
+          order_id: orderId,
+          post_id: postId,
+          send_attempts: 0,
+        }),
+      );
+    if (fresh.length) {
+      await manager.save(ElchiShipmentEntity, fresh);
+    }
+  }
+
+  /**
    * Darvoza tekshiruvining O'ZAGI — ruxsat etilmagan buyurtmalar ro'yxati.
    *
    * `assertDistrictsAllowedForPost` (xato tashlaydi) va UI'ning OLDINDAN
@@ -325,23 +557,34 @@ export class ElchiShipmentService {
     total: number;
     allowed: number;
     blocked: Array<{ order_id: string; label: string; district_name: string }>;
+    /**
+     * Mijoz ismi/telefoni Elchi talabiga mos emas (qop-3). Alohida maydon:
+     * `blocked` ning shakli (tuman) o'zgarmasin — eski klient uni o'qiydi.
+     */
+    invalid_customers: Array<{ order_id: string; label: string; reason: string }>;
   }> {
     const ids = Array.from(new Set((orderIds ?? []).filter(Boolean)));
     if (!ids.length) {
-      return { total: 0, allowed: 0, blocked: [] };
+      return { total: 0, allowed: 0, blocked: [], invalid_customers: [] };
     }
 
     const orders = await this.orderRepo.find({
       where: { id: In(ids) },
       select: ['id', 'order_number', 'district_id'],
-      relations: ['district'],
+      relations: ['district', 'customer'],
     });
 
     const blocked = await this.findBlockedByGate(orders);
+    const invalidCustomers = this.findCustomerProblems(orders);
+    const rejected = new Set([
+      ...blocked.map((item) => item.order_id),
+      ...invalidCustomers.map((item) => item.order_id),
+    ]);
     return {
       total: orders.length,
-      allowed: orders.length - blocked.length,
+      allowed: orders.length - rejected.size,
       blocked,
+      invalid_customers: invalidCustomers,
     };
   }
 
@@ -356,7 +599,15 @@ export class ElchiShipmentService {
   async getDispatchStatusForPost(postId: string): Promise<{
     total: number;
     delivered: number;
+    /** Xato bilan yetmagan (`last_error` bor) — qayta jo'natish kerak. */
     failed: number;
+    /**
+     * Navbatda — qator pochta bilan birga yaratilgan, hali urinilmagan
+     * (qabul-1). Ilgari qator faqat urinishdan keyin paydo bo'lardi, shu bois
+     * bunday holat yo'q edi; endi u `failed` ga qo'shilmasligi kerak —
+     * aks holda UI jo'natilgan zahoti hammasini «yetmagan» deb ko'rsatardi.
+     */
+    pending: number;
     items: Array<{
       order_id: string;
       elchi_shipment_id: string | null;
@@ -379,7 +630,11 @@ export class ElchiShipmentService {
     return {
       total: items.length,
       delivered: items.filter((item) => !!item.elchi_shipment_id).length,
-      failed: items.filter((item) => !item.elchi_shipment_id).length,
+      failed: items.filter((item) => !item.elchi_shipment_id && item.last_error)
+        .length,
+      pending: items.filter(
+        (item) => !item.elchi_shipment_id && !item.last_error,
+      ).length,
       items,
     };
   }
@@ -491,26 +746,15 @@ export class ElchiShipmentService {
       );
     }
 
-    // ===== DARVOZA (bitta buyurtma uchun) =====
-    // Pochta darajasidagi tekshiruv `assertDistrictsAllowedForPost`da, lekin bu
-    // metod boshqa yo'llardan ham chaqiriladi (qo'lda qayta jo'natish, retry) —
-    // shuning uchun darvoza YANA tekshiriladi. Ikki qatlam ataylab.
-    const geo = await this.configService.resolveElchiGeo(
-      String(order.district_id ?? ''),
-    );
-    if (!geo) {
-      throw new BadRequestException(
-        `Buyurtma tumani Elchi'ga jo'natishga ruxsat etilmagan ` +
-          `(${order.district?.name ?? order.district_id})`,
-      );
-    }
-
-    if (!order.customer?.name || !order.customer?.phone_number) {
-      throw new BadRequestException(
-        "Mijoz ismi yoki telefoni yo'q — Elchi posilka yaratolmaydi",
-      );
-    }
-
+    /**
+     * ⚠️ QATOR TEKSHIRUVLARDAN OLDIN (qabul-1, 2026-12-09).
+     *
+     * Ilgari tuman va mijoz tekshiruvi qator yaratilishidan OLDIN xato
+     * tashlardi: posilka hech qayerda ko'rinmasdi, UI esa cheksiz «navbatda»
+     * deb turardi. Endi qator avval yaratiladi va tekshiruv xatosi
+     * `last_error` ga yoziladi — operator sababni ko'radi va tuzatib qayta
+     * jo'natadi.
+     */
     if (!shipment) {
       shipment = this.shipmentRepo.create({ order_id: orderId });
     }
@@ -523,6 +767,27 @@ export class ElchiShipmentService {
     shipment.qr_code_token = null;
     shipment.elchi_status = null;
     shipment.elchi_status_changed_at = null;
+
+    // ===== DARVOZA (bitta buyurtma uchun) =====
+    // Pochta darajasidagi tekshiruv `assertPostDispatchable`da, lekin bu
+    // metod boshqa yo'llardan ham chaqiriladi (qo'lda qayta jo'natish, retry) —
+    // shuning uchun darvoza YANA tekshiriladi. Ikki qatlam ataylab.
+    const geo = await this.configService.resolveElchiGeo(
+      String(order.district_id ?? ''),
+    );
+    const customerProblem = elchiCustomerProblem(order.customer);
+    if (!geo || customerProblem) {
+      const msg = !geo
+        ? `Buyurtma tumani Elchi'ga jo'natishga ruxsat etilmagan ` +
+          `(${order.district?.name ?? order.district_id})`
+        : `Elchi posilka yaratolmaydi — ${customerProblem}`;
+      shipment.last_error = msg.slice(0, 1000);
+      // Doimiy xato — urinish sanaladi: auto-retry 6 urinishdan keyin
+      // to'xtaydi, operator ma'lumotni tuzatib qo'lda qayta jo'natadi.
+      shipment.send_attempts = (shipment.send_attempts ?? 0) + 1;
+      await this.shipmentRepo.save(shipment);
+      throw new BadRequestException(msg);
+    }
 
     /**
      * ⚠️ MIJOZ TO'LAYDIGAN SUMMA = `total_price`, `to_be_paid` EMAS.

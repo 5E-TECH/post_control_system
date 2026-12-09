@@ -416,8 +416,8 @@ describe('ElchiShipmentService — DARVOZA oldindan tekshiruvi (P5b)', () => {
     const { svc } = buildSvc({
       allowedDistricts: new Set(['d-1']),
       ordersForPreview: [
-        { id: 'o-1', order_number: 1, district_id: 'd-1' },
-        { id: 'o-2', order_number: 2, district_id: 'd-1' },
+        { id: 'o-1', order_number: 1, district_id: 'd-1', customer: { name: 'A', phone_number: '+998901234567' } },
+        { id: 'o-2', order_number: 2, district_id: 'd-1', customer: { name: 'A', phone_number: '+998901234567' } },
       ],
     });
 
@@ -433,12 +433,13 @@ describe('ElchiShipmentService — DARVOZA oldindan tekshiruvi (P5b)', () => {
     const { svc } = buildSvc({
       allowedDistricts: new Set(['d-1']),
       ordersForPreview: [
-        { id: 'o-1', order_number: 1, district_id: 'd-1' },
+        { id: 'o-1', order_number: 1, district_id: 'd-1', customer: { name: 'A', phone_number: '+998901234567' } },
         {
           id: 'o-2',
           order_number: 2,
           district_id: 'd-9',
           district: { name: 'Yunusobod' },
+          customer: { name: 'A', phone_number: '+998901234567' },
         },
       ],
     });
@@ -455,7 +456,12 @@ describe('ElchiShipmentService — DARVOZA oldindan tekshiruvi (P5b)', () => {
   it('bo‘sh ro‘yxat -> so‘rov yuborilmaydi', async () => {
     const { svc } = buildSvc();
     const res: any = await svc.previewGate([]);
-    expect(res).toEqual({ total: 0, allowed: 0, blocked: [] });
+    expect(res).toEqual({
+      total: 0,
+      allowed: 0,
+      blocked: [],
+      invalid_customers: [],
+    });
     expect(svc.orderRepo.find).not.toHaveBeenCalled();
   });
 
@@ -850,5 +856,293 @@ describe('createShipmentForOrder — pochta kuryeri va region_id', () => {
     const body = (svc.api.createShipment as jest.Mock).mock.calls[0][0];
     expect(body).not.toHaveProperty('region_id');
     expect(body.district_id).toBe('482');
+  });
+});
+
+/**
+ * qabul-1 (P0) + qop-3 — POCHTA DARVOZASI `sendPost` ichida.
+ *
+ * Ilgari pochta faqat tuman darvozasidan o'tardi; integratsiya o'chiq,
+ * market sozlanmagan yoki mijoz telefoni buzuq bo'lsa ham pochta jo'natilib,
+ * posilka Elchi'da yaratilmay qolardi («11/12»). Endi hammasi jo'natishdan
+ * OLDIN, «hammasi yoki hech biri» qoidasi bilan tekshiriladi.
+ */
+describe('assertPostDispatchable — pochta darvozasi (qabul-1, qop-3)', () => {
+  const readyConfig = {
+    id: 'cfg',
+    is_active: true,
+    elchi_market_id: '500',
+    elchi_courier_user_id: 'elchi-courier',
+  };
+  const okOrder = (over: Record<string, unknown> = {}) => ({
+    id: 'o-1',
+    order_number: 1,
+    district_id: 'd-1',
+    customer: { name: 'Aliyev Vali', phone_number: '+998901234567' },
+    ...over,
+  });
+
+  it('hammasi joyida -> config qaytadi', async () => {
+    const { svc } = buildSvc({
+      config: readyConfig,
+      courier: { id: 'elchi-courier', status: Status.ACTIVE },
+    });
+    await expect(
+      svc.assertPostDispatchable('elchi-courier', [
+        okOrder(),
+        // Elchi qabul qiladigan boshqa shakl ham o'tadi.
+        okOrder({
+          id: 'o-2',
+          order_number: 2,
+          customer: { name: 'Vali', phone_number: '90 123 45 67' },
+        }),
+      ]),
+    ).resolves.toMatchObject({ id: 'cfg' });
+  });
+
+  it("integratsiya o'chiq -> pochta JO'NATILMAYDI (ilgari o'tib ketardi)", async () => {
+    const { svc } = buildSvc({
+      config: { ...readyConfig, is_active: false },
+    });
+    await expect(
+      svc.assertPostDispatchable('elchi-courier', [okOrder()]),
+    ).rejects.toThrow(/o'chirilgan/);
+  });
+
+  it("market akkaunti yo'q -> pochta jo'natilmaydi", async () => {
+    const { svc } = buildSvc({
+      config: { ...readyConfig, elchi_market_id: null },
+      courier: { id: 'elchi-courier', status: Status.ACTIVE },
+    });
+    await expect(
+      svc.assertPostDispatchable('elchi-courier', [okOrder()]),
+    ).rejects.toThrow(/market/);
+  });
+
+  it("vakil-kuryer biriktirilmagan -> jo'natilmaydi (auto-retry ishlamasdi)", async () => {
+    const { svc } = buildSvc({
+      config: { ...readyConfig, elchi_courier_user_id: null },
+    });
+    await expect(
+      svc.assertPostDispatchable('elchi-courier', [okOrder()]),
+    ).rejects.toThrow(/vakil-kuryeri biriktirilmagan/);
+  });
+
+  it("boshqa kuryer tanlangan -> jo'natilmaydi", async () => {
+    const { svc } = buildSvc({
+      config: readyConfig,
+      courier: { id: 'elchi-courier', status: Status.ACTIVE },
+    });
+    await expect(
+      svc.assertPostDispatchable('other-courier', [okOrder()]),
+    ).rejects.toThrow(/vakil-kuryer emas/);
+  });
+
+  // qop-3 holati: 12 buyurtmadan bittasining telefoni '90-123'.
+  it("bitta buzuq telefon BUTUN pochtani bloklaydi va sababi ko'rinadi", async () => {
+    const { svc } = buildSvc({
+      config: readyConfig,
+      courier: { id: 'elchi-courier', status: Status.ACTIVE },
+    });
+    const orders = Array.from({ length: 11 }, (_, i) =>
+      okOrder({ id: `o-${i}`, order_number: 100 + i }),
+    );
+    orders.push(
+      okOrder({
+        id: 'o-bad',
+        order_number: 777,
+        customer: { name: 'Ali', phone_number: '90-123' },
+      }),
+    );
+    await expect(
+      svc.assertPostDispatchable('elchi-courier', orders),
+    ).rejects.toThrow(/#777 \(mijoz telefoni noto'g'ri \(90-123\)/);
+  });
+
+  it("mijoz ismi bo'sh -> bloklanadi", async () => {
+    const { svc } = buildSvc({
+      config: readyConfig,
+      courier: { id: 'elchi-courier', status: Status.ACTIVE },
+    });
+    await expect(
+      svc.assertPostDispatchable('elchi-courier', [
+        okOrder({ customer: { name: ' ', phone_number: '+998901234567' } }),
+      ]),
+    ).rejects.toThrow(/#1 \(mijoz ismi yo'q\)/);
+  });
+
+  it('tuman darvozasi ham shu yerda ishlaydi', async () => {
+    const { svc } = buildSvc({
+      config: readyConfig,
+      courier: { id: 'elchi-courier', status: Status.ACTIVE },
+      allowedDistricts: new Set(['d-1']),
+    });
+    await expect(
+      svc.assertPostDispatchable('elchi-courier', [
+        okOrder({ district_id: 'd-9', district: { name: 'Yunusobod' } }),
+      ]),
+    ).rejects.toThrow(/Yunusobod/);
+  });
+});
+
+/**
+ * qabul-1 (P0) — QATOR POCHTA BILAN BIR TRANZAKSIYADA.
+ *
+ * Holat: 100 buyurtmali pochta, fon tsikli 40-buyurtmada deploy tufayli
+ * to'xtaydi. Ilgari qolgan 60 tasining qatori umuman yo'q edi va ularni
+ * hech kim yubormasdi. Endi hammasining qatori tranzaksiyada yaratiladi —
+ * auto-retry qatorlardan boshlaydi va qolganini o'zi yuboradi.
+ */
+describe('prepareShipmentRows — qator oldindan (qabul-1)', () => {
+  const manager = (existing: Array<{ id: string; order_id: string }>) => {
+    const created: any[] = [];
+    const updates: any[] = [];
+    const m: any = {
+      find: jest.fn().mockResolvedValue(existing),
+      update: jest.fn((_e: unknown, where: unknown, patch: unknown) => {
+        updates.push({ where, patch });
+        return Promise.resolve({ affected: existing.length });
+      }),
+      create: jest.fn((_e: unknown, data: any) => ({ ...data })),
+      save: jest.fn((_e: unknown, rows: any[]) => {
+        created.push(...rows);
+        return Promise.resolve(rows);
+      }),
+    };
+    return { m, created, updates };
+  };
+
+  it('100 buyurtmaning hammasiga navbatdagi qator yaratiladi', async () => {
+    const { svc } = buildSvc();
+    const { m, created } = manager([]);
+    const ids = Array.from({ length: 100 }, (_, i) => `o-${i}`);
+
+    await svc.prepareShipmentRows(m, ids, 'post-new');
+
+    expect(created).toHaveLength(100);
+    expect(created[0]).toEqual({
+      order_id: 'o-0',
+      post_id: 'post-new',
+      send_attempts: 0,
+    });
+    // Hech biri hali "yetdi" emas — auto-retry navbatida (elchi id yo'q).
+    expect(created.every((row) => !row.elchi_shipment_id)).toBe(true);
+  });
+
+  it('eski qator (avvalgi jo`natish) yangi urinish uchun tozalanadi', async () => {
+    const { svc } = buildSvc();
+    const { m, created, updates } = manager([
+      { id: 'row-1', order_id: 'o-1' },
+    ]);
+
+    await svc.prepareShipmentRows(m, ['o-1', 'o-2'], 'post-new');
+
+    expect(updates).toHaveLength(1);
+    expect(updates[0].patch).toMatchObject({
+      post_id: 'post-new',
+      elchi_shipment_id: null,
+      elchi_status: null,
+      send_attempts: 0,
+      last_error: null,
+    });
+    // Faqat qatori yo'q buyurtma uchun yangi qator.
+    expect(created.map((row) => row.order_id)).toEqual(['o-2']);
+  });
+
+  it("bo'sh ro'yxat -> bazaga so'rov yo'q", async () => {
+    const { svc } = buildSvc();
+    const { m } = manager([]);
+    await svc.prepareShipmentRows(m, [], 'post-new');
+    expect(m.find).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * qop-3 — keyin (qayta jo'natish / auto-retry) tekshiruvda yiqilgan
+ * buyurtma ko'rinadi: qator yaratiladi, sabab `last_error` da, urinish
+ * sanaladi. Ilgari xato qatordan OLDIN otilib, buyurtma hech qayerda
+ * ko'rinmasdi va UI cheksiz «navbatda» turardi.
+ */
+describe('createShipmentForOrder — tekshiruv xatosi qatorga yoziladi (qop-3)', () => {
+  it("buzuq telefon -> Elchi'ga so'rov yo'q, sabab qatorda, urinish sanaladi", async () => {
+    const createShipment = jest.fn();
+    const { svc, savedShipments } = buildSvc({
+      createShipmentImpl: createShipment,
+      order: {
+        id: 'o-1',
+        status: Order_status.ON_THE_ROAD,
+        post_id: 'p-1',
+        district_id: 'd-1',
+        customer: { name: 'Ali', phone_number: '90-123' },
+        items: [],
+      },
+    });
+
+    await expect(svc.createShipmentForOrder('o-1')).rejects.toThrow(
+      /mijoz telefoni noto'g'ri/,
+    );
+    expect(createShipment).not.toHaveBeenCalled();
+    expect(savedShipments).toHaveLength(1);
+    expect(savedShipments[0]).toMatchObject({
+      order_id: 'o-1',
+      post_id: 'p-1',
+      elchi_shipment_id: null,
+      send_attempts: 1,
+    });
+    expect(savedShipments[0].last_error).toMatch(/90-123/);
+  });
+
+  it("ruxsatsiz tuman -> sabab qatorda (jo'natish holatida ko'rinadi)", async () => {
+    const { svc, savedShipments } = buildSvc({ geo: null });
+    await expect(svc.createShipmentForOrder('o-1')).rejects.toThrow(
+      /ruxsat etilmagan/,
+    );
+    expect(savedShipments[0].last_error).toMatch(/Chilonzor/);
+  });
+});
+
+describe('DARVOZA oldindan tekshiruvi — mijoz (qop-3)', () => {
+  it('buzuq telefonli buyurtma `invalid_customers` da qaytadi', async () => {
+    const { svc } = buildSvc({
+      ordersForPreview: [
+        {
+          id: 'o-1',
+          order_number: 1,
+          district_id: 'd-1',
+          customer: { name: 'A', phone_number: '+998901234567' },
+        },
+        {
+          id: 'o-2',
+          order_number: 2,
+          district_id: 'd-1',
+          customer: { name: 'B', phone_number: '12345' },
+        },
+      ],
+    });
+
+    const res: any = await svc.previewGate(['o-1', 'o-2']);
+
+    expect(res.total).toBe(2);
+    expect(res.allowed).toBe(1);
+    expect(res.blocked).toEqual([]);
+    expect(res.invalid_customers).toEqual([
+      expect.objectContaining({ order_id: 'o-2', label: '#2' }),
+    ]);
+  });
+});
+
+describe('jo‘natish holati — navbatdagi qator (qabul-1)', () => {
+  it("hali urinilmagan qator 'failed' emas, 'pending' sanaladi", async () => {
+    const { svc } = buildSvc({
+      shipmentsForPost: [
+        { order_id: 'o-1', elchi_shipment_id: '9001', last_error: null },
+        { order_id: 'o-2', elchi_shipment_id: null, last_error: 'Elchi 503' },
+        { order_id: 'o-3', elchi_shipment_id: null, last_error: null },
+      ],
+    });
+
+    const res: any = await svc.getDispatchStatusForPost('p-1');
+
+    expect(res).toMatchObject({ total: 3, delivered: 1, failed: 1, pending: 1 });
   });
 });
