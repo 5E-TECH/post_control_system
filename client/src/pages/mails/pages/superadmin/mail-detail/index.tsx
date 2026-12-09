@@ -1524,7 +1524,7 @@ const MailDetail = () => {
                   </p>
                   <ul className="mt-2 space-y-2 max-h-40 overflow-y-auto">
                     {elchiDispatch?.items
-                      ?.filter((item) => !item.elchi_shipment_id)
+                      ?.filter((item) => !item.elchi_shipment_id && item.last_error)
                       ?.map((item) => (
                         <li
                           key={item.order_id}

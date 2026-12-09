@@ -367,7 +367,10 @@ const MailDetail = () => {
   );
   const isElchiSelected =
     selectedCourier?.external_provider === ELCHI_PROVIDER;
-  const gateBlocked = gatePreview?.blocked?.length ?? 0;
+  const gateDistrictBlocked = gatePreview?.blocked?.length ?? 0;
+  const gateInvalidCustomers = gatePreview?.invalid_customers ?? [];
+  /** Darvozadan o'tmaydigan buyurtmalar — tuman YOKI mijoz ma'lumoti (qop-3). */
+  const gateBlocked = gateDistrictBlocked + gateInvalidCustomers.length;
 
   /**
    * Elchi tanlanganda darvozani OLDINDAN tekshiramiz.
@@ -1421,25 +1424,53 @@ const MailDetail = () => {
                         {gateBlocked} ta buyurtma Elchi darvozasidan o'tmaydi
                       </div>
                       <p className="m-0 text-xs leading-normal">
-                        Tumani ruxsat ro'yxatida yo'q. Qoida — hammasi yoki hech
-                        biri: bittasi to'sib tursa butun pochta jo'natilmaydi.
+                        Qoida — hammasi yoki hech biri: bittasi to'sib tursa
+                        butun pochta jo'natilmaydi.
                       </p>
-                      <ul className="mt-0.5 flex max-h-28 flex-col gap-1 overflow-y-auto">
-                        {gatePreview?.blocked?.map((item) => (
-                          <li
-                            key={item.order_id}
-                            className="flex items-center gap-1.5 text-xs text-bp-text"
-                          >
-                            <XCircle className="size-3 shrink-0 text-bp-bad" />
-                            <span className="font-semibold">{item.label}</span>
-                            <span className="text-bp-faint">·</span>
-                            <span>{item.district_name}</span>
-                          </li>
-                        ))}
-                      </ul>
+                      {gateDistrictBlocked > 0 && (
+                        <>
+                          <p className="m-0 mt-0.5 text-xs font-semibold">
+                            Tumani ruxsat ro'yxatida yo'q:
+                          </p>
+                          <ul className="flex max-h-28 flex-col gap-1 overflow-y-auto">
+                            {gatePreview?.blocked?.map((item) => (
+                              <li
+                                key={item.order_id}
+                                className="flex items-center gap-1.5 text-xs text-bp-text"
+                              >
+                                <XCircle className="size-3 shrink-0 text-bp-bad" />
+                                <span className="font-semibold">{item.label}</span>
+                                <span className="text-bp-faint">·</span>
+                                <span>{item.district_name}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </>
+                      )}
+                      {gateInvalidCustomers.length > 0 && (
+                        <>
+                          <p className="m-0 mt-0.5 text-xs font-semibold">
+                            Elchi mijoz ma'lumotini qabul qilmaydi:
+                          </p>
+                          <ul className="flex max-h-28 flex-col gap-1 overflow-y-auto">
+                            {gateInvalidCustomers.map((item) => (
+                              <li
+                                key={item.order_id}
+                                className="flex items-center gap-1.5 text-xs text-bp-text"
+                              >
+                                <XCircle className="size-3 shrink-0 text-bp-bad" />
+                                <span className="font-semibold">{item.label}</span>
+                                <span className="text-bp-faint">·</span>
+                                <span>{item.reason}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </>
+                      )}
                       <p className="m-0 text-xs text-bp-muted">
-                        Yechim: shu tumanlarni Elchi sozlamalarida yoqing yoki bu
-                        buyurtmalarni tanlovdan chiqaring.
+                        Yechim: tumanni Elchi sozlamalarida yoqing, mijoz ismi va
+                        telefonini (+998XXXXXXXXX) tuzating yoki bu buyurtmalarni
+                        tanlovdan chiqaring.
                       </p>
                     </div>
                   ) : gatePreview ? (
@@ -1564,7 +1595,9 @@ const MailDetail = () => {
                   </p>
                   <ul className="flex max-h-40 flex-col gap-2 overflow-y-auto">
                     {elchiDispatch?.items
-                      ?.filter((item) => !item.elchi_shipment_id)
+                      // Faqat xato bergani — navbatdagisi (`last_error` yo'q)
+                      // hali yuborilmoqda (qabul-1: qator oldindan yaratiladi).
+                      ?.filter((item) => !item.elchi_shipment_id && item.last_error)
                       ?.map((item) => (
                         <li
                           key={item.order_id}

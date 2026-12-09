@@ -19,18 +19,33 @@ export interface ElchiGateBlockedItem {
   district_name: string;
 }
 
+/** Mijoz ismi/telefoni Elchi talabiga mos emas (qop-3). */
+export interface ElchiGateInvalidCustomer {
+  order_id: string;
+  label: string;
+  /** Operator o'qiydigan sabab — masalan «mijoz telefoni noto'g'ri (90-123)». */
+  reason: string;
+}
+
 export interface ElchiGatePreview {
   total: number;
   allowed: number;
   blocked: ElchiGateBlockedItem[];
+  /** Eski server bu maydonni bermaydi — bo'lmasa bo'sh deb olinadi. */
+  invalid_customers?: ElchiGateInvalidCustomer[];
 }
 
 export interface ElchiDispatchStatus {
   total: number;
   /** Elchi'ga yetgan (posilka id'si olingan). */
   delivered: number;
-  /** Yetmagan — qayta jo'natish kerak. */
+  /** Xato bilan yetmagan (`last_error` bor) — qayta jo'natish kerak. */
   failed: number;
+  /**
+   * Navbatda — qator pochta bilan birga yaratilgan, hali urinilmagan
+   * (qabul-1). Eski server bermaydi.
+   */
+  pending?: number;
   items: Array<{
     order_id: string;
     elchi_shipment_id: string | null;
