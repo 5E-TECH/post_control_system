@@ -5,7 +5,12 @@ import { Cron } from '@nestjs/schedule';
 import { ElchiConfigEntity } from 'src/core/entity/elchi-config.entity';
 import { ElchiShipmentEntity } from 'src/core/entity/elchi-shipment.entity';
 import { OrderEntity } from 'src/core/entity/order.entity';
-import { elchiMoneyIssue } from './utils/elchi-money-check';
+import {
+  elchiMoneyIssue,
+  elchiSaleMoneyRecheckNeeded,
+  moneyDiffers,
+  type ElchiSaleMoneyPrior,
+} from './utils/elchi-money-check';
 import { UserEntity } from 'src/core/entity/users.entity';
 import { Where_deliver } from 'src/common/enums';
 import { ElchiApiService } from './elchi-api.service';
@@ -79,31 +84,8 @@ const STATUS_CHUNK = 100;
  */
 const RECONCILE_FALLBACK_LIMIT = 40;
 
-/**
- * Bizdagi pul snapshoti Elchi'dagi KUTILGAN qiymatdan farq qiladimi.
- *
- * `expected`:
- *   • `undefined` → Elchi maydonni bermadi, solishtirilmaydi;
- *   • `null`      → Elchi'da summa yo'q (bizda ham bo'sh bo'lishi kerak);
- *   • son         → tiyingacha teng bo'lishi kerak (DB'da `numeric(…,2)`).
- * Son bo'lmagan axlat qiymat solishtirilmaydi.
- */
-export function moneyDiffers(
-  local: string | number | null | undefined,
-  expected: unknown,
-): boolean {
-  if (expected === undefined) return false;
-  let want: string | null;
-  if (expected === null) {
-    want = null;
-  } else {
-    const n = Number(expected);
-    if (!Number.isFinite(n)) return false;
-    want = n.toFixed(2);
-  }
-  const have = local == null ? null : Number(local).toFixed(2);
-  return have !== want;
-}
+/** Ko'chirildi: `utils/elchi-money-check` (webhook ham ishlatadi). */
+export { moneyDiffers };
 
 export interface ElchiReconcileResult {
   checked: number;
@@ -443,6 +425,13 @@ export class ElchiReconcileService {
         ? Number(remote?.extra_cost)
         : undefined,
     };
+    // Qo'llashdan OLDINGI holat — pulni qayta tekshirish kerakligi uchun.
+    const prior: ElchiSaleMoneyPrior = {
+      elchi_status: shipment.elchi_status,
+      collected_from_customer_reported:
+        shipment.collected_from_customer_reported,
+      elchi_fee_reported: shipment.elchi_fee_reported,
+    };
     const outcome = await this.webhookService.applyStatusUpdate(
       config,
       update,
@@ -458,8 +447,16 @@ export class ElchiReconcileService {
      * Sotilgan posilka Elchi tomonda TERMINAL bo'ladi va boshqa hech qachon
      * so'ralmaydi (`findOpenShipments` terminal statusni chiqarib tashlaydi).
      * Ya'ni tekshirish uchun BITTA imkon bor — o'sha ham hozir.
+     *
+     * Sotuvdan sotuvga o'tish (`sold` → `paid`) pulni o'zgartirmasa qayta
+     * tekshirilmaydi (SF5): operator yopgan nomuvofiqlik qayta ochilmasin.
      */
-    const moneyIssue = await this.verifyMoney(shipment, remote);
+    const moneyIssue = elchiSaleMoneyRecheckNeeded(prior, {
+      collected_from_customer: update.collected_from_customer,
+      elchi_fee: update.elchi_fee,
+    })
+      ? await this.verifyMoney(shipment, remote)
+      : null;
     if (moneyIssue) {
       await this.flagMismatch(shipment.id, moneyIssue);
       this.logger.error(
@@ -587,13 +584,28 @@ export class ElchiReconcileService {
   }
 
   /** Nomuvofiqlikni posilkaga yozadi — admin paneldagi filtr shu maydonlarni o'qiydi. */
+  /**
+   * Nomuvofiqlikni posilkaga QO'SHADI (koordinator review SF5) — webhook
+   * `appendMismatch` kabi. Ilgari sabab USTIDAN yozilardi: amal yozgan
+   * nomuvofiqlik (masalan «narx pasaydi») pul tekshiruvi matni bilan
+   * o'chib ketardi. Ayni matn takror qo'shilmaydi.
+   */
   private async flagMismatch(
     shipmentId: string,
     reason: string,
   ): Promise<void> {
+    const fresh = await this.shipmentRepo.findOne({
+      where: { id: shipmentId },
+      select: ['id', 'mismatch_reason'],
+    });
+    const prev = String(fresh?.mismatch_reason ?? '').trim();
+    if (prev.includes(reason)) return;
     await this.shipmentRepo.update(
       { id: shipmentId },
-      { mismatch_at: Date.now(), mismatch_reason: reason },
+      {
+        mismatch_at: Date.now(),
+        mismatch_reason: prev ? `${prev} | ${reason}` : reason,
+      },
     );
   }
 

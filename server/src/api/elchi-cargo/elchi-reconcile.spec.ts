@@ -754,6 +754,53 @@ describe('[Elchi #893] tashqi yetkazib beruvchi: pulsiz sotuv, keyin to‘ldiris
     expect(res.mismatched).toBe(0);
   });
 
+  it('⭐ SF5: `sold` pulsiz (operator yopgan) → GET `paid` pulsiz — qo‘llanadi, nomuvofiqlik QAYTA OCHILMAYDI', async () => {
+    const { svc, applyCalls, svcShipmentUpdate } = buildSvc({
+      shipments: [
+        { ...soldNoMoney(), mismatch_at: null, mismatch_reason: null },
+      ],
+      getShipmentImpl: jest.fn().mockResolvedValue(remote({ status: 'paid' })),
+    });
+
+    const res = await svc.reconcileBatch();
+
+    expect(applyCalls).toHaveLength(1);
+    expect(res.mismatched).toBe(0);
+    const flagged = svcShipmentUpdate.mock.calls.filter(
+      ([, patch]: any[]) => patch?.mismatch_reason,
+    );
+    expect(flagged).toHaveLength(0);
+  });
+
+  it('SF5: pul tekshiruvi avvalgi sababni USTIDAN yozmaydi — qo‘shadi', async () => {
+    const { svc, svcShipmentUpdate } = buildSvc({
+      shipments: [
+        ship({
+          mismatch_at: 1,
+          mismatch_reason: 'Elchi narxni pasaytirdi',
+        }),
+      ],
+      getShipmentImpl: jest.fn().mockResolvedValue(
+        remote({
+          cod_amount: 480000,
+          collected_from_customer: 500000,
+          elchi_fee: 20000,
+        }),
+      ),
+    });
+
+    await svc.reconcileBatch();
+
+    expect(svcShipmentUpdate).toHaveBeenCalledWith(
+      { id: 's-1' },
+      expect.objectContaining({
+        mismatch_reason: expect.stringMatching(
+          /^Elchi narxni pasaytirdi \| tarif farqi/,
+        ),
+      }),
+    );
+  });
+
   it('to‘ldirilgan tarif bizdagidan farq qilsa -> odatdagi «tarif farqi»', async () => {
     const { svc, svcShipmentUpdate } = buildSvc({
       shipments: [soldNoMoney()],

@@ -1,4 +1,5 @@
 import { Where_deliver } from 'src/common/enums';
+import { normalizeElchiStatus } from './elchi-status.mapper';
 
 /**
  * ELCHI PUL SHARTLARI — narx va tarif solishtiruvi (pul-2, 2026-12-09).
@@ -116,7 +117,10 @@ export function elchiMoneyIssue(facts: ElchiMoneyFacts): string | null {
  */
 export function elchiExpectedTariff(
   order: { courier_tariff?: number | null; where_deliver?: string | null },
-  courier: { tariff_home?: number | null; tariff_center?: number | null } | null,
+  courier: {
+    tariff_home?: number | null;
+    tariff_center?: number | null;
+  } | null,
 ): number | null {
   const booked = num(order.courier_tariff);
   if (booked != null) return booked;
@@ -125,5 +129,67 @@ export function elchiExpectedTariff(
     order.where_deliver === Where_deliver.CENTER
       ? courier.tariff_center
       : courier.tariff_home,
+  );
+}
+
+/**
+ * Bizdagi pul snapshoti Elchi'dagi KUTILGAN qiymatdan farq qiladimi.
+ *
+ * `expected`:
+ *   • `undefined` → Elchi maydonni bermadi, solishtirilmaydi;
+ *   • `null`      → Elchi'da summa yo'q (bizda ham bo'sh bo'lishi kerak);
+ *   • son         → tiyingacha teng bo'lishi kerak (DB'da `numeric(…,2)`).
+ * Son bo'lmagan axlat qiymat solishtirilmaydi.
+ */
+export function moneyDiffers(
+  local: string | number | null | undefined,
+  expected: unknown,
+): boolean {
+  if (expected === undefined) return false;
+  let want: string | null;
+  if (expected === null) {
+    want = null;
+  } else {
+    const n = Number(expected);
+    if (!Number.isFinite(n)) return false;
+    want = n.toFixed(2);
+  }
+  const have = local == null ? null : Number(local).toFixed(2);
+  return have !== want;
+}
+
+const ELCHI_SALE_FAMILY = new Set(['sold', 'paid', 'partly_paid']);
+
+/** Posilkaning Elchi natijasi qo'llanishidan OLDINGI holati. */
+export interface ElchiSaleMoneyPrior {
+  elchi_status?: string | null;
+  collected_from_customer_reported?: string | number | null;
+  elchi_fee_reported?: string | number | null;
+}
+
+/**
+ * SOTUV PULINI QAYTA TEKSHIRISH KERAKMI (koordinator review SF5).
+ *
+ * Tekshiruv sotuvga KIRISHDA (oldingi status sotuv emas) yoki pul faktlari
+ * (`collected_from_customer` / `elchi_fee`) O'ZGARGANDA ishlaydi. Sotuvdan
+ * sotuvga o'tish (`sold` → `paid` / `partly_paid`) pulni o'zgartirmasa —
+ * ayni sotuv, ayni faktlar: qayta tekshirish operator YOPGAN nomuvofiqlikni
+ * qayta ochardi (masalan tashqi yetkazib beruvchi orqali pulsiz sotuv).
+ *
+ * `prior` yo'q (eski chaqiruv) — avvalgidek tekshiriladi.
+ */
+export function elchiSaleMoneyRecheckNeeded(
+  prior: ElchiSaleMoneyPrior | null | undefined,
+  next: { collected_from_customer?: unknown; elchi_fee?: unknown },
+): boolean {
+  if (!prior) return true;
+  if (!ELCHI_SALE_FAMILY.has(normalizeElchiStatus(prior.elchi_status ?? ''))) {
+    return true;
+  }
+  return (
+    moneyDiffers(
+      prior.collected_from_customer_reported,
+      next.collected_from_customer,
+    ) || moneyDiffers(prior.elchi_fee_reported, next.elchi_fee)
   );
 }

@@ -24,6 +24,8 @@ import { Order_status } from 'src/common/enums';
 import {
   elchiExpectedTariff,
   elchiMoneyIssue,
+  elchiSaleMoneyRecheckNeeded,
+  type ElchiSaleMoneyPrior,
 } from './utils/elchi-money-check';
 import {
   ElchiWebhookPayload,
@@ -242,10 +244,13 @@ export class ElchiWebhookService {
 
     // ===== 4. ISHLASH =====
     try {
+      // Qo'llashdan OLDINGI holat — sotuvdan sotuvga o'tishda pulni qayta
+      // tekshirish kerakmi (SF5).
+      const prior = await this.saleMoneyPrior(payload);
       const result = await this.applyStatusUpdate(config, payload);
       // Pul shartlari — webhook yo'lida ham (pul-2). Xatosi webhookni
       // yiqitmaydi: status allaqachon qo'llandi.
-      const moneyIssue = await this.verifySaleMoneySafe(config, payload);
+      const moneyIssue = await this.verifySaleMoneySafe(config, payload, prior);
       await this.logRepo.update(
         { event_id: eventId },
         {
@@ -366,9 +371,24 @@ export class ElchiWebhookService {
   async verifySaleMoney(
     config: ElchiConfigEntity,
     payload: ElchiWebhookPayload,
+    /**
+     * Posilkaning qo'llashdan OLDINGI holati (SF5). Sotuvdan sotuvga o'tish
+     * (`sold` → `paid`) pulni o'zgartirmasa tekshirilmaydi — operator yopgan
+     * nomuvofiqlik qayta ochilmasin. Berilmasa — avvalgidek tekshiriladi.
+     */
+    prior?: ElchiSaleMoneyPrior | null,
   ): Promise<string | null> {
     const status = normalizeElchiStatus(String(payload.status ?? ''));
     if (!['sold', 'paid', 'partly_paid'].includes(status)) return null;
+    if (
+      prior &&
+      !elchiSaleMoneyRecheckNeeded(prior, {
+        collected_from_customer: payload.collected_from_customer,
+        elchi_fee: payload.elchi_fee,
+      })
+    ) {
+      return null;
+    }
 
     const orderId = String(payload.external_order_id ?? '').trim();
     if (
@@ -441,13 +461,56 @@ export class ElchiWebhookService {
     return issue;
   }
 
+  /**
+   * Sotuv hodisasi uchun posilkaning qo'llashdan OLDINGI holati (SF5).
+   * Sotuv statusi bo'lmasa yoki o'qib bo'lmasa — `null` (tekshiruv
+   * avvalgidek ishlaydi).
+   */
+  private async saleMoneyPrior(
+    payload: ElchiWebhookPayload,
+  ): Promise<ElchiSaleMoneyPrior | null> {
+    const status = normalizeElchiStatus(String(payload.status ?? ''));
+    if (!['sold', 'paid', 'partly_paid'].includes(status)) return null;
+    const orderId = String(payload.external_order_id ?? '').trim();
+    if (
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        orderId,
+      )
+    ) {
+      return null;
+    }
+    try {
+      const shipment = await this.shipmentRepo.findOne({
+        where: { order_id: orderId },
+        select: [
+          'id',
+          'elchi_status',
+          'collected_from_customer_reported',
+          'elchi_fee_reported',
+        ],
+      });
+      // Qiymatlar NUSXA — keyingi qo'llash ayni obyektni o'zgartirmasin.
+      return shipment
+        ? {
+            elchi_status: shipment.elchi_status,
+            collected_from_customer_reported:
+              shipment.collected_from_customer_reported,
+            elchi_fee_reported: shipment.elchi_fee_reported,
+          }
+        : null;
+    } catch {
+      return null;
+    }
+  }
+
   /** `verifySaleMoney` — xatosi asosiy oqimni yiqitmaydi. */
   async verifySaleMoneySafe(
     config: ElchiConfigEntity,
     payload: ElchiWebhookPayload,
+    prior?: ElchiSaleMoneyPrior | null,
   ): Promise<string | null> {
     try {
-      return await this.verifySaleMoney(config, payload);
+      return await this.verifySaleMoney(config, payload, prior);
     } catch (error) {
       this.logger.warn(
         `Elchi pul tekshiruvi bajarilmadi: ${
