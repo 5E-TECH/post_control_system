@@ -50,7 +50,7 @@ import { OrderEntity } from 'src/core/entity/order.entity';
 import { OrderRepository } from 'src/core/repository/order.repository';
 import { UserEntity } from 'src/core/entity/users.entity';
 import { UserRepository } from 'src/core/repository/user.repository';
-import { UpdateCashBoxDto } from './dto/update-cash-box.dto';
+import { SpendCashBoxDto, UpdateCashBoxDto } from './dto/update-cash-box.dto';
 import { SalaryDto } from './dto/salary.dto';
 import { PayInvestorDto } from './dto/pay-investor.dto';
 import { UserSalaryEntity } from 'src/core/entity/user-salary.entity';
@@ -69,6 +69,10 @@ import {
   SettlementStatusAction,
 } from '../order/utils/market-settlement.util';
 import { MarketplaceIntegrationEntity } from 'src/core/entity/marketplace-integration.entity';
+import {
+  EXPENSE_CATEGORY_NONE,
+  ExpenseCategoryService,
+} from './expense-category/expense-category.service';
 
 /** Bitta virtual karta bo'yicha ledger (statement) qatori. */
 type CardLedgerKind =
@@ -125,6 +129,7 @@ export class CashBoxService
 
     private readonly dataSource: DataSource,
     private readonly activityLog: ActivityLogService,
+    private readonly expenseCategories: ExpenseCategoryService,
   ) {
     super(cashboxRepo);
   }
@@ -1740,10 +1745,32 @@ export class CashBoxService
 
   // ==================== FINANCIAL BALANCE HISTORY ====================
 
+  /**
+   * Daftar qatoridagi qo'lda chiqim kategoriyasi (yozilgan paytdagi nom
+   * nusxasi), javobga yoyiladigan maydon. Flag o'chiq bo'lsa maydon UMUMAN
+   * qo'shilmaydi — Beepost javobi avvalgidek; kategoriyasiz qatorda `null`.
+   */
+  private expenseCategoryField(h: {
+    expense_category_id?: string | null;
+    expense_category_name?: string | null;
+  }): { expense_category?: { id: string; name: string } | null } {
+    if (!this.expenseCategories.isEnabled()) return {};
+    return {
+      expense_category: h.expense_category_id
+        ? { id: h.expense_category_id, name: h.expense_category_name || '' }
+        : null,
+    };
+  }
+
   async financialBalanceHistory(filters?: {
     fromDate?: string;
     toDate?: string;
     sourceType?: FinancialSource_type;
+    /**
+     * Qo'lda chiqim kategoriyasi (`FEATURE_EXPENSE_CATEGORIES`): uuid yoki
+     * `none` — kategoriyasiz qo'lda chiqimlar. Flag o'chiq bo'lsa e'tiborsiz.
+     */
+    expenseCategoryId?: string;
     page?: number;
     limit?: number;
   }) {
@@ -1786,6 +1813,25 @@ export class CashBoxService
           sourceType: filters.sourceType,
         });
       }
+      const categoryFilter = filters?.expenseCategoryId?.trim();
+      if (categoryFilter && this.expenseCategories.isEnabled()) {
+        qb.andWhere('h.source_type = :manualExpense', {
+          manualExpense: FinancialSource_type.MANUAL_EXPENSE,
+        });
+        if (categoryFilter === EXPENSE_CATEGORY_NONE) {
+          qb.andWhere('h.expense_category_id IS NULL');
+        } else if (
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+            categoryFilter,
+          )
+        ) {
+          qb.andWhere('h.expense_category_id = :expenseCategoryId', {
+            expenseCategoryId: categoryFilter,
+          });
+        } else {
+          throw new BadRequestException("Xarajat kategoriyasi noto'g'ri");
+        }
+      }
 
       const [histories, total] = await qb.getManyAndCount();
 
@@ -1797,6 +1843,7 @@ export class CashBoxService
         balance_before: h.balance_before,
         balance_after: h.balance_after,
         comment: h.comment,
+        ...this.expenseCategoryField(h),
         created_by: h.createdByUser
           ? { id: h.createdByUser.id, name: h.createdByUser.name }
           : null,
@@ -1956,6 +2003,32 @@ export class CashBoxService
 
       const topTransactions = await topQb.getMany();
 
+      // === 6. Qo'lda chiqimlar kategoriya bo'yicha (faqat flag yoqiq) ===
+      let expenseByCategory:
+        | Array<{
+            category_id: string | null;
+            name: string;
+            total_amount: number;
+            transaction_count: number;
+            percentage: number;
+          }>
+        | undefined;
+      if (this.expenseCategories.isEnabled()) {
+        const rows = await this.expenseCategories.breakdown(
+          this.dataSource.manager,
+          fromTs,
+          toTs,
+        );
+        const manualTotal = rows.reduce((sum, r) => sum + r.total_amount, 0);
+        expenseByCategory = rows.map((r) => ({
+          ...r,
+          percentage:
+            manualTotal > 0
+              ? Math.round((r.total_amount / manualTotal) * 10000) / 100
+              : 0,
+        }));
+      }
+
       return successRes(
         {
           currentBalance,
@@ -1967,6 +2040,7 @@ export class CashBoxService
           },
           positiveImpact,
           negativeImpact,
+          ...(expenseByCategory ? { expenseByCategory } : {}),
           topTransactions: topTransactions.map((h) => ({
             id: h.id,
             created_at: h.created_at,
@@ -1975,6 +2049,7 @@ export class CashBoxService
             balance_before: h.balance_before,
             balance_after: h.balance_after,
             comment: h.comment,
+            ...this.expenseCategoryField(h),
             created_by: h.createdByUser
               ? { id: h.createdByUser.id, name: h.createdByUser.name }
               : null,
@@ -2054,6 +2129,7 @@ export class CashBoxService
             balance_before: h.balance_before,
             balance_after: h.balance_after,
             comment: h.comment,
+            ...this.expenseCategoryField(h),
             created_by: h.createdByUser
               ? { id: h.createdByUser.id, name: h.createdByUser.name }
               : null,
@@ -2202,7 +2278,7 @@ export class CashBoxService
     }
   }
 
-  async spendMoney(user: JwtPayload, updateCashboxDto: UpdateCashBoxDto) {
+  async spendMoney(user: JwtPayload, updateCashboxDto: SpendCashBoxDto) {
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
@@ -2220,6 +2296,13 @@ export class CashBoxService
       if (!mainCashbox) {
         throw new NotFoundException('Main cashbox not found');
       }
+
+      // Xarajat kategoriyasi (FEATURE_EXPENSE_CATEGORIES): yoqiq bo'lsa
+      // majburiy va faol bo'lishi shart; o'chiq bo'lsa null — avvalgidek.
+      const expenseCategory = await this.expenseCategories.resolveForExpense(
+        queryRunner.manager,
+        updateCashboxDto.expense_category_id,
+      );
 
       // Kartali chiqim uchun virtual kartani aniqlash (CASH bo'lsa null)
       const spendCardId = await this.resolveCardForOp(
@@ -2261,6 +2344,8 @@ export class CashBoxService
         payment_method: updateCashboxDto.type,
         source_type: Source_type.MANUAL_EXPENSE,
         card_id: spendCardId,
+        expense_category_id: expenseCategory?.id ?? null,
+        expense_category_name: expenseCategory?.name ?? null,
       });
       await queryRunner.manager.save(cashboxHistory);
 
@@ -2276,6 +2361,8 @@ export class CashBoxService
           source_type: FinancialSource_type.MANUAL_EXPENSE,
           comment: updateCashboxDto.comment,
           created_by: user.id,
+          expense_category_id: expenseCategory?.id ?? null,
+          expense_category_name: expenseCategory?.name ?? null,
         }),
       );
 
@@ -2288,8 +2375,11 @@ export class CashBoxService
           amount: updateCashboxDto.amount,
           type: updateCashboxDto.type,
           comment: updateCashboxDto.comment,
+          ...(expenseCategory
+            ? { expense_category: expenseCategory.name }
+            : {}),
         },
-        description: `Qo'lda chiqim: ${updateCashboxDto.amount} so'm — ${updateCashboxDto.comment || ''}`,
+        description: `Qo'lda chiqim: ${updateCashboxDto.amount} so'm${expenseCategory ? ` [${expenseCategory.name}]` : ''} — ${updateCashboxDto.comment || ''}`,
         user,
       });
       return successRes({}, 200, 'Manual expense created');
@@ -3792,6 +3882,7 @@ export class CashBoxService
     headerRow.height = 22;
     r++;
 
+    const showExpenseCategory = this.expenseCategories.isEnabled();
     data.history.forEach((tx, i) => {
       const isIncome = tx.operation_type === Operation_type.INCOME;
       const row = worksheet.getRow(r);
@@ -3803,6 +3894,10 @@ export class CashBoxService
         tx.sourceUser?.name
       ) {
         typeLabel = `${typeLabel} ${isIncome ? '←' : '→'} ${tx.sourceUser.name}`;
+      }
+      // Qo'lda chiqim kategoriyasi (FEATURE_EXPENSE_CATEGORIES)
+      if (showExpenseCategory && tx.expense_category_name) {
+        typeLabel = `${typeLabel} — ${tx.expense_category_name}`;
       }
 
       const values: Array<string | number> = [

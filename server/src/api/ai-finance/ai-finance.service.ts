@@ -15,6 +15,7 @@ import { MyLogger } from 'src/logger/logger.service';
 import { successRes, catchError } from 'src/infrastructure/lib/response';
 import { toUzbekistanTimestamp } from 'src/common/utils/date.util';
 import config from 'src/config';
+import { ExpenseCategoryService } from 'src/api/cash-box/expense-category/expense-category.service';
 
 type Period = 'daily' | 'weekly' | 'monthly' | 'yearly';
 const PERIODS: Period[] = ['daily', 'weekly', 'monthly', 'yearly'];
@@ -470,7 +471,18 @@ export class AiFinanceService implements OnApplicationBootstrap {
     private readonly orderService: OrderService,
     private readonly cashBoxService: CashBoxService,
     private readonly logger: MyLogger,
+    private readonly expenseCategories: ExpenseCategoryService,
   ) {}
+
+  /**
+   * Qo'lda chiqim kategoriyasi qayerdan: `manual` — xodim chiqimda tanlagan
+   * kategoriya (`FEATURE_EXPENSE_CATEGORIES` yoqiq), `ai` — izohdan AI
+   * taxmini (sukut, Beepost). Snapshot shu rejim bilan saqlanadi: flag
+   * almashsa eski snapshot ishlatilmaydi.
+   */
+  private categoryMode(): 'manual' | 'ai' {
+    return this.expenseCategories.isEnabled() ? 'manual' : 'ai';
+  }
 
   // Izoh -> kategoriya indeksi keshi (jarayon hayoti davomida). Bir xil izoh
   // (masalan "benzin") har snapshot/davrда QAYTA AI'ga yuborilmaydi — narx
@@ -497,9 +509,15 @@ export class AiFinanceService implements OnApplicationBootstrap {
         return successRes({ ...report, cached: false });
       }
 
-      // Standart davr — oldindan saqlangan snapshot.
+      // Standart davr — oldindan saqlangan snapshot. Kategoriya rejimi
+      // boshqa bo'lsa (flag almashgan) — eskirgan, qayta hisoblanadi.
+      // Rejimsiz eski snapshot — `ai` (flag'dan oldingi xatti-harakat).
       const snap = await this.readSnapshot(p);
-      if (snap) {
+      if (
+        snap &&
+        ((snap.payload as { categoryMode?: string })?.categoryMode ?? 'ai') ===
+          this.categoryMode()
+      ) {
         return successRes({
           ...snap.payload,
           cached: true,
@@ -648,6 +666,7 @@ export class AiFinanceService implements OnApplicationBootstrap {
       topExpenses,
       narrative,
       aiEnabled: this.claude.isEnabled(),
+      categoryMode: this.categoryMode(),
     };
   }
 
@@ -1378,6 +1397,16 @@ export class AiFinanceService implements OnApplicationBootstrap {
       });
     }
 
+    // MANUAL_EXPENSE (FEATURE_EXPENSE_CATEGORIES yoqiq) — xodim chiqimda
+    // TANLAGAN kategoriya bo'yicha; AI taxmin qilmaydi (pul ham ketmaydi).
+    // Kategoriyasiz eski chiqimlar — bitta «Kategoriyasiz» qatori.
+    if (this.categoryMode() === 'manual') {
+      if (totalsBySource.manual_expense > 0) {
+        cats.push(...(await this.manualExpenseByChosenCategory(fromTs, toTs)));
+      }
+      return cats.sort((a, b) => b.total - a.total);
+    }
+
     // MANUAL_EXPENSE — izohlarni MA'NOSI bo'yicha kategoriyaга ajratamiz.
     // "Qo'lda chiqim" O'ZI HECH QACHON kategoriya bo'lmaydi — har doim izoh
     // mazmuniga qarab (Ovqat, Transport, Ijara...). AI o'chiq/xato bo'lsa
@@ -1442,6 +1471,42 @@ export class AiFinanceService implements OnApplicationBootstrap {
     }
 
     return cats.sort((a, b) => b.total - a.total);
+  }
+
+  // Qo'lda chiqimlar xodim tanlagan kategoriya bo'yicha; har birining ichi —
+  // izoh guruhlari (AI rejimidagi kabi drill-down).
+  private async manualExpenseByChosenCategory(
+    fromTs: number,
+    toTs: number,
+  ): Promise<Category[]> {
+    const rows = await this.expenseCategories.breakdown(
+      this.fbhRepo.manager,
+      fromTs,
+      toTs,
+    );
+    const cats: Category[] = [];
+    for (const r of rows) {
+      const items = await this.commentGroups(
+        fromTs,
+        toTs,
+        'manual_expense',
+        200,
+        'expense',
+        { expenseCategoryId: r.category_id },
+      );
+      cats.push({
+        name: r.name,
+        total: r.total_amount,
+        count: r.transaction_count,
+        source: 'manual_expense',
+        examples: items
+          .filter((i) => i.comment !== '(izohsiz)')
+          .slice(0, 3)
+          .map((i) => i.comment),
+        items,
+      });
+    }
+    return cats;
   }
 
   // Izohlarni YOPIQ taksonomiyaga (CATEGORY_LABELS) ajratadi. Uch bosqich:
@@ -1532,10 +1597,23 @@ export class AiFinanceService implements OnApplicationBootstrap {
     source: string,
     limit = 200,
     direction: 'expense' | 'income' = 'expense',
+    // Qo'lda chiqim kategoriyasi bo'yicha toraytirish: uuid yoki `null`
+    // (kategoriyasiz). Berilmasa — filtr yo'q.
+    filter?: { expenseCategoryId: string | null },
   ): Promise<CategoryItem[]> {
     const amountCond = direction === 'income' ? 'amount > 0' : 'amount < 0';
     const sumExpr =
       direction === 'income' ? 'SUM(amount)::bigint' : 'SUM(-1*amount)::bigint';
+    const params: Array<string | number> = [fromTs, toTs, source, limit];
+    let categoryCond = '';
+    if (filter) {
+      if (filter.expenseCategoryId) {
+        params.push(filter.expenseCategoryId);
+        categoryCond = ` AND expense_category_id = $${params.length}`;
+      } else {
+        categoryCond = ' AND expense_category_id IS NULL';
+      }
+    }
     const rows: Array<{
       comment: string;
       cnt: string | number;
@@ -1545,9 +1623,9 @@ export class AiFinanceService implements OnApplicationBootstrap {
               COUNT(*)::int AS cnt, ${sumExpr} AS total
        FROM financial_balance_history
        WHERE source_type::text = $3 AND ${amountCond}
-         AND created_at >= $1 AND created_at <= $2
+         AND created_at >= $1 AND created_at <= $2${categoryCond}
        GROUP BY 1 ORDER BY total DESC LIMIT $4`,
-      [fromTs, toTs, source, limit],
+      params,
     );
     return rows.map((r) => ({
       comment: r.comment,

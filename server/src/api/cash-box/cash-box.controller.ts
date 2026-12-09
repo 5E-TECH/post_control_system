@@ -21,7 +21,7 @@ import {
   ApiQuery,
 } from '@nestjs/swagger';
 import { CashBoxService } from './cash-box.service';
-import { UpdateCashBoxDto } from './dto/update-cash-box.dto';
+import { SpendCashBoxDto, UpdateCashBoxDto } from './dto/update-cash-box.dto';
 import { SalaryDto } from './dto/salary.dto';
 import { PayInvestorDto } from './dto/pay-investor.dto';
 import { AcceptRoles } from 'src/common/decorator/roles.decorator';
@@ -353,6 +353,13 @@ export class CasheBoxController {
     type: Number,
     description: 'Items per page (default: 20)',
   })
+  @ApiQuery({
+    name: 'expenseCategoryId',
+    required: false,
+    type: String,
+    description:
+      'Qo‘lda chiqim kategoriyasi: uuid yoki `none` (kategoriyasiz). Faqat FEATURE_EXPENSE_CATEGORIES yoqiq serverda.',
+  })
   @ApiResponse({ status: 200, description: 'Financial balance history' })
   @UseGuards(JwtGuard, RolesGuard)
   @AcceptRoles(Roles.SUPERADMIN, Roles.ADMIN)
@@ -363,11 +370,13 @@ export class CasheBoxController {
     @Query('sourceType') sourceType?: FinancialSource_type,
     @Query('page') page?: number,
     @Query('limit') limit?: number,
+    @Query('expenseCategoryId') expenseCategoryId?: string,
   ) {
     return this.cashBoxService.financialBalanceHistory({
       fromDate,
       toDate,
       sourceType,
+      expenseCategoryId,
       page,
       limit,
     });
@@ -434,7 +443,7 @@ export class CasheBoxController {
   @Patch('spend')
   spendMoney(
     @CurrentUser() user: JwtPayload,
-    @Body() updateCashboxDto: UpdateCashBoxDto,
+    @Body() updateCashboxDto: SpendCashBoxDto,
   ) {
     return this.cashBoxService.spendMoney(user, updateCashboxDto);
   }
