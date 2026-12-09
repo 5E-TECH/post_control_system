@@ -8,6 +8,7 @@ import { Roles, Where_deliver } from 'src/common/enums';
 import { JwtPayload } from 'src/common/utils/types/user.type';
 import { UserEntity } from 'src/core/entity/users.entity';
 import * as QRCode from 'qrcode';
+import { orderLabelQrValue } from 'src/common/utils/order-label-qr.util';
 import { BRAND_NAME, BRAND_UPPER } from 'src/config/brand';
 
 const PDFDocument = require('pdfkit');
@@ -172,7 +173,7 @@ export class PrinterService {
           order.where_deliver === Where_deliver.ADDRESS
             ? 'UYGACHA'
             : 'MARKAZGA';
-        const qrCode = order.qr_code_token ?? '';
+        const qrCode = orderLabelQrValue(order);
 
         // Almashtirish (kafolat-swap) banneri — chekning eng tepasida, ko'zga
         // tashlanadigan qilib: kuryer ESKI mahsulotni olib marketga qaytarishi
@@ -581,7 +582,7 @@ ${pages.join('\n')}
         order.order_number != null ? `#${order.order_number}` : '';
       const whereDeliver =
         order.where_deliver === Where_deliver.ADDRESS ? 'UYGACHA' : 'MARKAZGA';
-      const qrCode = order.qr_code_token ?? '';
+      const qrCode = orderLabelQrValue(order);
 
       // Logist ma'lumoti (region orqali) — auto-fetch saqlanadi, hozir chekda ishlatilmaydi
       const logistPdf = (order.customer?.district?.assignedToRegion as any)

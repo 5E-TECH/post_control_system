@@ -19,6 +19,7 @@ import { ElchiApiException, ElchiApiService } from './elchi-api.service';
 import { ElchiConfigService } from './elchi-config.service';
 import { elchiCustomerProblem } from './utils/elchi-phone';
 import { BRAND_NAME } from 'src/config/brand';
+import { orderLabelQrValue } from 'src/common/utils/order-label-qr.util';
 
 /** Bu provayderning slug'i — `order.control_owner` va `users.external_provider`da. */
 export const ELCHI_PROVIDER = 'elchi';
@@ -827,6 +828,8 @@ export class ElchiShipmentService {
     const batchSize = dispatchedPost
       ? await this.resolveBatchSize(order.post_id, batch?.size)
       : undefined;
+    // Yorliqda chop etilgan QR bilan AYNAN bir qiymat (printer ham shuni oladi).
+    const labelToken = orderLabelQrValue(order);
 
     try {
       /**
@@ -917,7 +920,7 @@ export class ElchiShipmentService {
          * bo'lsa 409 qaytadi. PCS tokenlari buyurtma bo'yicha noyob, shu
          * bois bu holat faqat haqiqiy to'qnashuvda yuz beradi.
          */
-        label_token: String(order.qr_code_token ?? '').trim() || undefined,
+        label_token: labelToken || undefined,
         /**
          * QOP — Elchi kiruvchi ekranida guruhlash va qop yorlig'ini
          * skanerlash uchun.
@@ -952,6 +955,29 @@ export class ElchiShipmentService {
 
       shipment.elchi_shipment_id = remoteId;
       shipment.qr_code_token = response?.qr_code_token ?? null;
+
+      /**
+       * QR MOSLIGI. Elchi operatori posilkani bittalab skanerlaganda Rizo'ga
+       * so'rov yubormaydi — Elchi'da saqlangan `qr_code_token` bo'yicha
+       * izlaydi. Elchi bizning `label_token` o'rniga boshqa token saqlagan
+       * bo'lsa (masalan posilka eski kod bilan tokensiz yaratilgan va
+       * takroriy jo'natish uni qaytardi), yorliq Elchi'da «topilmadi»
+       * bo'ladi. Jim o'tmasin — nomuvofiqlik deb belgilanadi.
+       */
+      const remoteQr = String(response?.qr_code_token ?? '').trim();
+      if (labelToken && remoteQr && remoteQr !== labelToken) {
+        const reason =
+          `QR mos emas: yorliqda «${labelToken}», Elchi'da «${remoteQr}» — ` +
+          `Elchi skaneri bu yorliqni topmaydi`;
+        const prev = shipment.mismatch_reason ?? '';
+        shipment.mismatch_at = Date.now();
+        shipment.mismatch_reason = !prev
+          ? reason
+          : prev.includes(reason)
+            ? prev
+            : `${prev} | ${reason}`;
+        this.logger.error(`ELCHI QR MISMATCH order=${order.id}: ${reason}`);
+      }
       shipment.elchi_status = response?.order_status ?? null;
       shipment.cod_amount_sent = cod.toFixed(2);
       shipment.last_request_id = order.id;
