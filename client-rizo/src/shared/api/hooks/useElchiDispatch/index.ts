@@ -19,18 +19,65 @@ export interface ElchiGateBlockedItem {
   district_name: string;
 }
 
+/** Mijoz ismi/telefoni Elchi talabiga mos emas (qop-3). */
+export interface ElchiGateInvalidCustomer {
+  order_id: string;
+  label: string;
+  /** Operator o'qiydigan sabab — masalan «mijoz telefoni noto'g'ri (90-123)». */
+  reason: string;
+}
+
 export interface ElchiGatePreview {
   total: number;
   allowed: number;
   blocked: ElchiGateBlockedItem[];
+  /** Eski server bu maydonni bermaydi — bo'lmasa bo'sh deb olinadi. */
+  invalid_customers?: ElchiGateInvalidCustomer[];
+  /**
+   * Yorliq QR'i Elchi `label_token` formatiga mos emas (SF9) — Elchi
+   * posilkani umuman yaratmaydi. Eski serverda yo'q.
+   */
+  invalid_labels?: ElchiGateInvalidCustomer[];
+  /**
+   * Elchi'da avvalgi posilkasi `new` dan boshqa holatda (masalan bekor
+   * qilingan) — Elchi uni qayta yaratmaydi. Eski serverda yo'q.
+   */
+  previous_shipments?: ElchiGateInvalidCustomer[];
 }
+
+/**
+ * Darvozadan o'tmaydigan buyurtmalar soni — tuman, mijoz ma'lumoti YOKI
+ * yorliq QR'i (koordinator review SF9, SF10). Noyob buyurtmalar sanaladi:
+ * bitta buyurtmada ikki muammo bo'lsa ham bir marta (server `allowed` bilan
+ * bir xil hisob). Eski server yangi maydonlarni bermasa — bo'sh deb olinadi.
+ */
+export const elchiGateBlockedCount = (
+  preview?: ElchiGatePreview | null,
+): number => {
+  if (!preview) return 0;
+  const ids = new Set<string>();
+  for (const item of [
+    ...(preview.blocked ?? []),
+    ...(preview.invalid_customers ?? []),
+    ...(preview.invalid_labels ?? []),
+    ...(preview.previous_shipments ?? []),
+  ]) {
+    ids.add(item.order_id);
+  }
+  return ids.size;
+};
 
 export interface ElchiDispatchStatus {
   total: number;
   /** Elchi'ga yetgan (posilka id'si olingan). */
   delivered: number;
-  /** Yetmagan — qayta jo'natish kerak. */
+  /** Xato bilan yetmagan (`last_error` bor) — qayta jo'natish kerak. */
   failed: number;
+  /**
+   * Navbatda — qator pochta bilan birga yaratilgan, hali urinilmagan
+   * (qabul-1). Eski server bermaydi.
+   */
+  pending?: number;
   items: Array<{
     order_id: string;
     elchi_shipment_id: string | null;

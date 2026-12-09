@@ -41,6 +41,7 @@ function buildSvc(
 
   const qb: any = {
     innerJoin: jest.fn(() => qb),
+    addSelect: jest.fn(() => qb),
     where: jest.fn(() => qb),
     andWhere: jest.fn(() => qb),
     orderBy: jest.fn(() => qb),

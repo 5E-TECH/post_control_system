@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   Logger,
   NotFoundException,
@@ -7,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { EntityManager, In, Repository } from 'typeorm';
 import { ElchiConfigEntity } from 'src/core/entity/elchi-config.entity';
 import { ElchiShipmentEntity } from 'src/core/entity/elchi-shipment.entity';
 import { OrderEntity } from 'src/core/entity/order.entity';
@@ -17,10 +18,33 @@ import { JwtPayload } from 'src/common/utils/types/user.type';
 import { ActivityLogService } from '../activity-log/activity-log.service';
 import { ElchiApiException, ElchiApiService } from './elchi-api.service';
 import { ElchiConfigService } from './elchi-config.service';
+import { elchiCustomerProblem } from './utils/elchi-phone';
+import { elchiLabelTokenProblem } from './utils/elchi-label-token';
 import { BRAND_NAME } from 'src/config/brand';
+import { orderLabelQrValue } from 'src/common/utils/order-label-qr.util';
+import { normalizeElchiStatus } from './utils/elchi-status.mapper';
 
 /** Bu provayderning slug'i — `order.control_owner` va `users.external_provider`da. */
 export const ELCHI_PROVIDER = 'elchi';
+
+/**
+ * Elchi avvalgi posilkani qaytardi (idempotent) va u `new` emas — Elchi
+ * yangi posilka ochmaydi. Qayta urinish o'sha javobni beradi.
+ */
+class ElchiStaleShipmentError extends BadRequestException {}
+
+/** Operator uchun sabab: Elchi'da avvalgi posilka bor va u `new` emas. */
+function previousShipmentReason(
+  elchiShipmentId: string,
+  status: string,
+): string {
+  return (
+    `Elchi'da bu buyurtmaning avvalgi posilkasi bor (№${elchiShipmentId}, ` +
+    `holat «${status}») — Elchi uni qayta yaratmaydi va posilka ` +
+    `yetkazilmay qoladi. Buyurtmani boshqa kuryer bilan yuboring yoki ` +
+    `Elchi bilan gaplashing`
+  );
+}
 
 /**
  * Yakunlangan buyurtma Elchi'ga JO'NATILMAYDI — aks holda darhol nomuvofiqlik
@@ -39,6 +63,13 @@ const ELCHI_SKIP_ORDER_STATUSES: Order_status[] = [
 const ELCHI_AUTO_RETRY_MAX_ATTEMPTS = 6;
 const ELCHI_AUTO_RETRY_BATCH_LIMIT = 30;
 const ELCHI_REDISPATCH_DELAY_MS = 300;
+/**
+ * Qatorsiz «yetim» buyurtmani faqat shu muddat ichida o'zgargan bo'lsa
+ * avtomatik yuboramiz. Integratsiya yoqilishidan OLDIN vakil-kuryer
+ * pochtasida qolib ketgan eski buyurtmalarni (ular qo'lda yuritilgan bo'lishi
+ * mumkin) to'satdan Elchi'ga jo'natib yubormaslik uchun.
+ */
+const ELCHI_ORPHAN_WINDOW_MS = 7 * 24 * 60 * 60_000;
 
 /**
  * Elchi kunlik qabulni yopganda qaytaradigan kod (`409`).
@@ -120,37 +151,70 @@ export class ElchiShipmentService {
       return { retried: 0, success: 0, failed: 0 };
     }
 
-    const shipments = await this.shipmentRepo
-      .createQueryBuilder('s')
-      .leftJoin('s.order', 'o')
-      .leftJoin('o.post', 'p')
-      .where('s.elchi_shipment_id IS NULL')
-      /**
-       * ⚠️ Faqat pochtasi HALI Elchi kuryerida turgan buyurtmalar. Pochta
-       * boshqa kuryerga o'tkazilgan bo'lsa (jo'natish muvaffaqiyatsiz
-       * bo'lgandan keyin), uni Elchi'ga qayta yuborish ikki kuryer bitta
-       * buyurtmani yetkazishiga olib kelardi.
-       */
-      .andWhere('p.courier_id = :elchiCourier', {
+    /**
+     * XAVFSIZLIK TO'RI — QATORSIZ YETIM BUYURTMALAR (qabul-1, 2026-12-09).
+     *
+     * `sendPost` endi har buyurtma uchun `elchi_shipment` qatorini pochta
+     * tranzaksiyasi ichida yaratadi. Lekin undan oldin jo'natilgan (yoki
+     * boshqa yo'l bilan Elchi pochtasiga tushgan) buyurtmada qator bo'lmasligi
+     * mumkin: pochta Elchi kuryerida, buyurtma «Yo'lda», boshqaruv hali
+     * Elchi'ga o'tmagan — va uni hech kim yubormaydi. Bunday buyurtmalar
+     * `createShipmentForOrder` ga beriladi: u qatorni o'zi yaratadi, xato
+     * bo'lsa `last_error` ga yozadi — shundan keyin oddiy navbatda yuradi.
+     * Faqat oxirgi `ELCHI_ORPHAN_WINDOW_MS` ichida o'zgargan buyurtmalar.
+     */
+    const orphans = await this.orderRepo
+      .createQueryBuilder('o')
+      .innerJoin('o.post', 'p')
+      .leftJoin(ElchiShipmentEntity, 's', 's.order_id = o.id')
+      .select(['o.id'])
+      .where('p.courier_id = :elchiCourier', {
         elchiCourier: config.elchi_courier_user_id,
       })
-      .andWhere('s.send_attempts < :max', {
-        max: ELCHI_AUTO_RETRY_MAX_ATTEMPTS,
+      .andWhere('o.status = :onTheRoad', {
+        onTheRoad: Order_status.ON_THE_ROAD,
       })
-      // Faqat faol (yakunlanmagan) buyurtmalar — yopilganni qayta jo'natmaymiz.
-      .andWhere('o.status NOT IN (:...skip)', {
-        skip: ELCHI_SKIP_ORDER_STATUSES,
-      })
-      .orderBy('s.send_attempts', 'ASC')
-      .addOrderBy('s.created_at', 'ASC')
-      .take(ELCHI_AUTO_RETRY_BATCH_LIMIT)
+      .andWhere('o.control_owner IS NULL')
+      .andWhere('s.id IS NULL')
+      /**
+       * ⚠️ Oyna POCHTA vaqti bo'yicha (koordinator review SF11), buyurtmaning
+       * `updated_at` i bo'yicha EMAS: buyurtmaga istalgan tegish (izoh,
+       * cron, hisobot) `updated_at` ni yangilab, integratsiyadan oldin
+       * qolib ketgan eski buyurtmani ham oynaga qaytarardi. Pochta kuryerga
+       * biriktirilgan payt (`courier_assigned_at`, eski pochtada NULL —
+       * `created_at`) esa jo'natish vaqtini aniq beradi.
+       */
+      .andWhere(
+        'COALESCE(p.courier_assigned_at, p.created_at) > :orphanSince',
+        {
+          orphanSince: Date.now() - ELCHI_ORPHAN_WINDOW_MS,
+        },
+      )
+      .orderBy('o.created_at', 'ASC')
+      .limit(ELCHI_AUTO_RETRY_BATCH_LIMIT)
       .getMany();
+
+    // ⚠️ `take(0)` TypeORM'da "cheklovsiz" degani — sig'im qolmasa so'ramaymiz.
+    const capacity = ELCHI_AUTO_RETRY_BATCH_LIMIT - orphans.length;
+    const shipments =
+      capacity <= 0 ? [] : await this.findUnsentShipments(config, capacity);
+
+    const orderIds = [
+      ...orphans.map((order) => order.id),
+      ...shipments.map((shipment) => shipment.order_id),
+    ];
 
     let success = 0;
     let failed = 0;
-    for (const shipment of shipments) {
+    for (const orderId of orderIds) {
+      /**
+       * Shu buyurtmani hozir boshqa yo'l (fon jo'natish tsikli, qo'lda qayta
+       * jo'natish) yuboryapti — tegmaymiz, xato ham sanamaymiz
+       * (`createShipmentForOrder` dagi in-flight to'plami).
+       */
+      if (this.inFlightOrderIds().has(orderId)) continue;
       try {
-        await this.createShipmentForOrder(shipment.order_id);
+        await this.createShipmentForOrder(orderId);
         success++;
       } catch {
         // Xato `createShipmentForOrder` ichida `last_error`/`send_attempts`
@@ -160,13 +224,55 @@ export class ElchiShipmentService {
       await new Promise((r) => setTimeout(r, ELCHI_REDISPATCH_DELAY_MS));
     }
 
-    if (shipments.length > 0) {
+    if (orderIds.length > 0) {
       this.logger.log(
-        `Elchi auto-retry: ${shipments.length} ta yuborilmagan qayta urinildi, ` +
-          `${success} yuborildi, ${failed} xato`,
+        `Elchi auto-retry: ${orderIds.length} ta yuborilmagan qayta urinildi ` +
+          `(shundan qatorsiz ${orphans.length} ta), ${success} yuborildi, ` +
+          `${failed} xato`,
       );
     }
-    return { retried: shipments.length, success, failed };
+    return { retried: orderIds.length, success, failed };
+  }
+
+  /** Elchi'ga hali yetmagan posilka qatorlari (auto-retry navbati). */
+  private findUnsentShipments(
+    config: ElchiConfigEntity,
+    limit: number,
+  ): Promise<ElchiShipmentEntity[]> {
+    return (
+      this.shipmentRepo
+        .createQueryBuilder('s')
+        .leftJoin('s.order', 'o')
+        .leftJoin('o.post', 'p')
+        .where('s.elchi_shipment_id IS NULL')
+        /**
+         * ⚠️ Faqat pochtasi HALI Elchi kuryerida turgan buyurtmalar. Pochta
+         * boshqa kuryerga o'tkazilgan bo'lsa (jo'natish muvaffaqiyatsiz
+         * bo'lgandan keyin), uni Elchi'ga qayta yuborish ikki kuryer bitta
+         * buyurtmani yetkazishiga olib kelardi.
+         */
+        .andWhere('p.courier_id = :elchiCourier', {
+          elchiCourier: config.elchi_courier_user_id,
+        })
+        .andWhere('s.send_attempts < :max', {
+          max: ELCHI_AUTO_RETRY_MAX_ATTEMPTS,
+        })
+        // Faqat faol (yakunlanmagan) buyurtmalar — yopilganni qayta jo'natmaymiz.
+        .andWhere('o.status NOT IN (:...skip)', {
+          skip: ELCHI_SKIP_ORDER_STATUSES,
+        })
+        /**
+         * Hali urinilmagan qator ham DARHOL olinadi (ilgari 15 daqiqa kutardi).
+         * Fon tsikli ayni buyurtmani yuborayotgan bo'lsa, ikki marta ketmasligini
+         * in-flight to'plami ta'minlaydi (`autoRetryUnsentShipments`,
+         * `createShipmentForOrder`); ketma-ket ikkinchi chaqiruv esa «ayni
+         * pochta uchun yuborilgan» qisqa yo'lidan qaytadi.
+         */
+        .orderBy('s.send_attempts', 'ASC')
+        .addOrderBy('s.created_at', 'ASC')
+        .take(limit)
+        .getMany()
+    );
   }
 
   /**
@@ -188,8 +294,9 @@ export class ElchiShipmentService {
 
   /**
    * Elchi'ga jo'natishning YAGONA to'sig'i. Barcha dispatch yo'llari shu
-   * metoddan o'tadi (pochta jo'natish, qo'lda qayta jo'natish, auto-retry) —
-   * shuning uchun o'chirish "toza" bo'ladi: posilka yozuvi ham yaratilmaydi.
+   * metoddan o'tadi (pochta jo'natish darvozasi `assertPostDispatchable`,
+   * qo'lda qayta jo'natish, auto-retry) — integratsiya o'chiq bo'lsa pochta
+   * Elchi kuryeriga umuman jo'natilmaydi.
    *
    * Ierarxiya: sozlama bormi → master kalit yoqilganmi → virtual kuryer
    * bloklanmaganmi.
@@ -272,6 +379,241 @@ export class ElchiShipmentService {
   }
 
   /**
+   * POCHTANI ELCHI'GA JO'NATISH DARVOZASI — `sendPost` tranzaksiyasi ichida,
+   * buyurtmalar `ON_THE_ROAD` bo'lishidan OLDIN (qabul-1, qop-3).
+   *
+   * ⚠️ NIMA BUZILGAN EDI. Pochta faqat tuman darvozasidan o'tardi. Qolgan
+   * tekshiruvlar (integratsiya yoqilganmi, market sozlanganmi, mijoz ismi va
+   * telefoni) commit'dan KEYIN fon rejimida, `createShipmentForOrder` ichida
+   * bajarilardi. Integratsiya o'chiq yoki telefon buzuq bo'lsa ham pochta
+   * jo'natilib, qop yorlig'i chiqardi — posilka esa Elchi'da yaratilmay,
+   * qopda jismonan ketib qolardi («11/12»).
+   *
+   * QOIDA — hammasi yoki hech biri (tuman darvozasi bilan bir xil): bitta
+   * buyurtma o'tmasa butun pochta jo'natilmaydi va sabablar bitta xabarda
+   * ko'rsatiladi.
+   */
+  async assertPostDispatchable(
+    courierId: string,
+    orders: Array<{
+      id: string;
+      order_number?: number | null;
+      district_id?: string | null;
+      district?: { name?: string } | null;
+      customer?: { name?: string | null; phone_number?: string | null } | null;
+      qr_code_token?: string | null;
+    }>,
+  ): Promise<ElchiConfigEntity> {
+    // Kill-switch, vakil-kuryer bloklanmagani va market akkaunti.
+    const config = await this.assertElchiDispatchEnabled();
+
+    /**
+     * Pochta aynan sozlamadagi vakil-kuryerga biriktirilishi shart:
+     * auto-retry (`p.courier_id = elchi_courier_user_id`) va Elchi
+     * holatlarini qo'llash shu kuryerga tayanadi. Boshqa kuryerda yoki
+     * vakil-kuryer biriktirilmagan bo'lsa, posilka yiqilganda uni hech kim
+     * qayta yubormasdi.
+     */
+    if (!config.elchi_courier_user_id) {
+      throw new ServiceUnavailableException(
+        'Elchi vakil-kuryeri biriktirilmagan — avval Elchi sozlamalarida kuryerni ulang',
+      );
+    }
+    if (config.elchi_courier_user_id !== courierId) {
+      throw new BadRequestException(
+        "Tanlangan kuryer Elchi sozlamalaridagi vakil-kuryer emas — Elchi'ga " +
+          "faqat o'sha kuryer orqali jo'natiladi",
+      );
+    }
+
+    await this.assertDistrictsAllowedForPost(orders);
+
+    const invalid = [
+      ...this.findCustomerProblems(orders),
+      ...this.findLabelProblems(orders),
+      ...(await this.findPreviousShipmentProblems(orders)),
+    ];
+    if (invalid.length) {
+      throw new BadRequestException(
+        `Elchi'ga jo'natish bloklandi — Elchi bu buyurtmalarni qabul ` +
+          `qilmaydi: ${invalid
+            .map((item) => `${item.label} (${item.reason})`)
+            .join(', ')}. Mijoz ma'lumotini tuzating yoki bu buyurtmalarni ` +
+          `pochtadan chiqaring.`,
+      );
+    }
+
+    return config;
+  }
+
+  /**
+   * ELCHI'DA AVVALGI POSILKASI BOR BUYURTMALAR (koordinator, #1148).
+   *
+   * ⚠️ NIMA BUZILADI. `external_order_id = order.id` va Elchi shu kalit
+   * bo'yicha idempotent: Elchi'da avval BEKOR qilingan (yoki sotilgan,
+   * qabul qilingan) buyurtma Rizo'da qayta ochilib yangi pochtada
+   * jo'natilsa, Elchi yangi posilka ochmaydi — eskisini qaytaradi. Rizo
+   * uni «yetdi» deb boshqaruvni Elchi'ga berar, solishtiruv esa eski
+   * `cancelled` ni qo'llab buyurtmani yana bekor qilardi — posilka hech
+   * qachon yetkazilmasdi.
+   *
+   * `new` — posilka Elchi'ga hali topshirilmagan, qayta jo'natish uni
+   * yangilaydi (Elchi #899: yangi qop qo'llanadi). Holat noma'lum (NULL)
+   * bo'lsa darvoza to'smaydi — jo'natish javobi baribir tekshiriladi.
+   */
+  private async findPreviousShipmentProblems(
+    orders: Array<{ id: string; order_number?: number | null }>,
+  ): Promise<Array<{ order_id: string; label: string; reason: string }>> {
+    const ids = orders.map((order) => order.id).filter(Boolean);
+    if (!ids.length) return [];
+    const rows = await this.shipmentRepo.find({
+      where: { order_id: In(ids) },
+      select: ['order_id', 'elchi_shipment_id', 'elchi_status'],
+    });
+    const byOrder = new Map(rows.map((row) => [row.order_id, row]));
+
+    const problems: Array<{ order_id: string; label: string; reason: string }> =
+      [];
+    for (const order of orders) {
+      const row = byOrder.get(order.id);
+      const status = normalizeElchiStatus(String(row?.elchi_status ?? ''));
+      if (!row?.elchi_shipment_id || !status || status === 'new') continue;
+      problems.push({
+        order_id: order.id,
+        label: order.order_number ? `#${order.order_number}` : order.id,
+        reason: previousShipmentReason(row.elchi_shipment_id, status),
+      });
+    }
+    return problems;
+  }
+
+  /**
+   * Yorliq QR tokeni Elchi `label_token` formatiga mos kelmaydigan
+   * buyurtmalar (koordinator review SF9, `utils/elchi-label-token.ts`).
+   * Token Elchi'ga AYNAN yorliqdagi qiymat bilan ketadi (`orderLabelQrValue`).
+   */
+  private findLabelProblems(
+    orders: Array<{
+      id: string;
+      order_number?: number | null;
+      qr_code_token?: string | null;
+    }>,
+  ): Array<{ order_id: string; label: string; reason: string }> {
+    const problems: Array<{ order_id: string; label: string; reason: string }> =
+      [];
+    for (const order of orders) {
+      const reason = elchiLabelTokenProblem(orderLabelQrValue(order));
+      if (reason) {
+        problems.push({
+          order_id: order.id,
+          label: order.order_number ? `#${order.order_number}` : order.id,
+          reason,
+        });
+      }
+    }
+    return problems;
+  }
+
+  /**
+   * Mijoz ismi/telefoni Elchi talabiga mos kelmaydigan buyurtmalar.
+   * Telefon Elchi bilan AYNAN bir xil `+998` qoidasi bilan tekshiriladi
+   * (`utils/elchi-phone.ts`).
+   */
+  private findCustomerProblems(
+    orders: Array<{
+      id: string;
+      order_number?: number | null;
+      customer?: { name?: string | null; phone_number?: string | null } | null;
+    }>,
+  ): Array<{ order_id: string; label: string; reason: string }> {
+    const problems: Array<{ order_id: string; label: string; reason: string }> =
+      [];
+    for (const order of orders) {
+      const reason = elchiCustomerProblem(order.customer);
+      if (reason) {
+        problems.push({
+          order_id: order.id,
+          label: order.order_number ? `#${order.order_number}` : order.id,
+          reason,
+        });
+      }
+    }
+    return problems;
+  }
+
+  /**
+   * POSILKA QATORLARINI OLDINDAN YARATISH — `sendPost` tranzaksiyasi ichida
+   * (qabul-1, P0).
+   *
+   * ⚠️ NIMA BUZILGAN EDI. Qator faqat `createShipmentForOrder` ichida,
+   * fon tsiklida yaratilardi. Tsikl o'rtasida server qayta ishga tushsa
+   * (deploy `systemctl restart`), qolgan buyurtmalar uchun qator hech qachon
+   * paydo bo'lmasdi. Auto-retry, solishtiruv va admin ro'yxati faqat
+   * qatorlardan boshlaydi — ya'ni bu posilkalar Elchi'ga abadiy yetmasdi va
+   * hech qayerda ko'rinmasdi.
+   *
+   * Endi qator pochta bilan BIR tranzaksiyada yoziladi: pochta jo'natildi
+   * degani — har buyurtmaning navbatdagi qatori bor. Fon tsikli o'lsa,
+   * auto-retry ularni o'zi davom ettiradi.
+   *
+   * Eski qator bo'lsa (buyurtma avval boshqa pochtada jo'natilgan) — yangi
+   * urinish: Elchi ma'lumoti tozalanadi va urinishlar 0 dan boshlanadi
+   * (`createShipmentForOrder` ham qayta jo'natishda xuddi shunday tozalaydi).
+   */
+  async prepareShipmentRows(
+    manager: EntityManager,
+    orderIds: string[],
+    postId: string,
+  ): Promise<void> {
+    const ids = Array.from(new Set(orderIds.filter(Boolean)));
+    if (!ids.length) return;
+
+    const existing = await manager.find(ElchiShipmentEntity, {
+      where: { order_id: In(ids) },
+      select: ['id', 'order_id'],
+    });
+    const existingOrderIds = new Set(existing.map((row) => row.order_id));
+
+    if (existing.length) {
+      await manager.update(
+        ElchiShipmentEntity,
+        { id: In(existing.map((row) => row.id)) },
+        {
+          post_id: postId,
+          elchi_shipment_id: null,
+          qr_code_token: null,
+          elchi_status: null,
+          elchi_status_changed_at: null,
+          send_attempts: 0,
+          last_error: null,
+          /**
+           * Avvalgi urinishning nomuvofiqligi (masalan «QR mos emas») yangi
+           * urinishga tegishli emas — natijasiga qarab qayta belgilanadi.
+           * `elchi_batch_ref` ATAYLAB qoladi: Elchi'da posilka eski qop
+           * bilan turibdi (SF12).
+           */
+          mismatch_at: null,
+          mismatch_reason: null,
+          updated_at: Date.now(),
+        },
+      );
+    }
+
+    const fresh = ids
+      .filter((id) => !existingOrderIds.has(id))
+      .map((orderId) =>
+        manager.create(ElchiShipmentEntity, {
+          order_id: orderId,
+          post_id: postId,
+          send_attempts: 0,
+        }),
+      );
+    if (fresh.length) {
+      await manager.save(ElchiShipmentEntity, fresh);
+    }
+  }
+
+  /**
    * Darvoza tekshiruvining O'ZAGI — ruxsat etilmagan buyurtmalar ro'yxati.
    *
    * `assertDistrictsAllowedForPost` (xato tashlaydi) va UI'ning OLDINDAN
@@ -325,23 +667,62 @@ export class ElchiShipmentService {
     total: number;
     allowed: number;
     blocked: Array<{ order_id: string; label: string; district_name: string }>;
+    /**
+     * Mijoz ismi/telefoni Elchi talabiga mos emas (qop-3). Alohida maydon:
+     * `blocked` ning shakli (tuman) o'zgarmasin — eski klient uni o'qiydi.
+     */
+    invalid_customers: Array<{
+      order_id: string;
+      label: string;
+      reason: string;
+    }>;
+    /** Yorliq QR'i Elchi `label_token` formatiga mos emas (SF9). */
+    invalid_labels: Array<{ order_id: string; label: string; reason: string }>;
+    /**
+     * Elchi'da avvalgi posilkasi `new` dan boshqa holatda — Elchi uni qayta
+     * yaratmaydi (`findPreviousShipmentProblems`).
+     */
+    previous_shipments: Array<{
+      order_id: string;
+      label: string;
+      reason: string;
+    }>;
   }> {
     const ids = Array.from(new Set((orderIds ?? []).filter(Boolean)));
     if (!ids.length) {
-      return { total: 0, allowed: 0, blocked: [] };
+      return {
+        total: 0,
+        allowed: 0,
+        blocked: [],
+        invalid_customers: [],
+        invalid_labels: [],
+        previous_shipments: [],
+      };
     }
 
     const orders = await this.orderRepo.find({
       where: { id: In(ids) },
-      select: ['id', 'order_number', 'district_id'],
-      relations: ['district'],
+      select: ['id', 'order_number', 'district_id', 'qr_code_token'],
+      relations: ['district', 'customer'],
     });
 
     const blocked = await this.findBlockedByGate(orders);
+    const invalidCustomers = this.findCustomerProblems(orders);
+    const invalidLabels = this.findLabelProblems(orders);
+    const previousShipments = await this.findPreviousShipmentProblems(orders);
+    const rejected = new Set([
+      ...blocked.map((item) => item.order_id),
+      ...invalidCustomers.map((item) => item.order_id),
+      ...invalidLabels.map((item) => item.order_id),
+      ...previousShipments.map((item) => item.order_id),
+    ]);
     return {
       total: orders.length,
-      allowed: orders.length - blocked.length,
+      allowed: orders.length - rejected.size,
       blocked,
+      invalid_customers: invalidCustomers,
+      invalid_labels: invalidLabels,
+      previous_shipments: previousShipments,
     };
   }
 
@@ -356,7 +737,15 @@ export class ElchiShipmentService {
   async getDispatchStatusForPost(postId: string): Promise<{
     total: number;
     delivered: number;
+    /** Xato bilan yetmagan (`last_error` bor) — qayta jo'natish kerak. */
     failed: number;
+    /**
+     * Navbatda — qator pochta bilan birga yaratilgan, hali urinilmagan
+     * (qabul-1). Ilgari qator faqat urinishdan keyin paydo bo'lardi, shu bois
+     * bunday holat yo'q edi; endi u `failed` ga qo'shilmasligi kerak —
+     * aks holda UI jo'natilgan zahoti hammasini «yetmagan» deb ko'rsatardi.
+     */
+    pending: number;
     items: Array<{
       order_id: string;
       elchi_shipment_id: string | null;
@@ -379,7 +768,11 @@ export class ElchiShipmentService {
     return {
       total: items.length,
       delivered: items.filter((item) => !!item.elchi_shipment_id).length,
-      failed: items.filter((item) => !item.elchi_shipment_id).length,
+      failed: items.filter((item) => !item.elchi_shipment_id && item.last_error)
+        .length,
+      pending: items.filter(
+        (item) => !item.elchi_shipment_id && !item.last_error,
+      ).length,
       items,
     };
   }
@@ -423,6 +816,22 @@ export class ElchiShipmentService {
     return count > 0 ? count : undefined;
   }
 
+  /**
+   * Hozir Elchi'ga yuborilayotgan buyurtmalar (jarayon xotirasida).
+   *
+   * Fon jo'natish tsikli, auto-retry va qo'lda qayta jo'natish ayni
+   * buyurtmani BIR VAQTDA yubormasligi uchun (koordinator review nit —
+   * avvalgi 15 daqiqalik kutish o'rniga). Server bitta jarayon (systemd),
+   * shu bois jarayon ichidagi to'plam yetarli.
+   */
+  private inFlightOrders?: Set<string>;
+
+  private inFlightOrderIds(): Set<string> {
+    // Spec'larda servis `Object.create` bilan yasaladi — initsializator yo'q.
+    if (!this.inFlightOrders) this.inFlightOrders = new Set<string>();
+    return this.inFlightOrders;
+  }
+
   async createShipmentForOrder(
     orderId: string,
     actor?: JwtPayload,
@@ -434,6 +843,26 @@ export class ElchiShipmentService {
      * jami nechta" degan ma'lumot YO'Q. Chaqiruvchi (`dispatchOrdersToElchi`)
      * uni biladi — u butun ro'yxatni oladi.
      */
+    batch?: { size?: number },
+  ): Promise<ElchiShipmentEntity> {
+    const inFlight = this.inFlightOrderIds();
+    if (inFlight.has(orderId)) {
+      throw new ConflictException(
+        "Buyurtma hozir Elchi'ga yuborilmoqda — birozdan keyin holatini " +
+          'yangilang',
+      );
+    }
+    inFlight.add(orderId);
+    try {
+      return await this.sendShipmentForOrder(orderId, actor, batch);
+    } finally {
+      inFlight.delete(orderId);
+    }
+  }
+
+  private async sendShipmentForOrder(
+    orderId: string,
+    actor?: JwtPayload,
     batch?: { size?: number },
   ): Promise<ElchiShipmentEntity> {
     const order = await this.orderRepo.findOne({
@@ -491,28 +920,40 @@ export class ElchiShipmentService {
       );
     }
 
-    // ===== DARVOZA (bitta buyurtma uchun) =====
-    // Pochta darajasidagi tekshiruv `assertDistrictsAllowedForPost`da, lekin bu
-    // metod boshqa yo'llardan ham chaqiriladi (qo'lda qayta jo'natish, retry) —
-    // shuning uchun darvoza YANA tekshiriladi. Ikki qatlam ataylab.
-    const geo = await this.configService.resolveElchiGeo(
-      String(order.district_id ?? ''),
-    );
-    if (!geo) {
-      throw new BadRequestException(
-        `Buyurtma tumani Elchi'ga jo'natishga ruxsat etilmagan ` +
-          `(${order.district?.name ?? order.district_id})`,
-      );
-    }
-
-    if (!order.customer?.name || !order.customer?.phone_number) {
-      throw new BadRequestException(
-        "Mijoz ismi yoki telefoni yo'q — Elchi posilka yaratolmaydi",
-      );
-    }
-
+    /**
+     * ⚠️ QATOR TEKSHIRUVLARDAN OLDIN (qabul-1, 2026-12-09).
+     *
+     * Ilgari tuman va mijoz tekshiruvi qator yaratilishidan OLDIN xato
+     * tashlardi: posilka hech qayerda ko'rinmasdi, UI esa cheksiz «navbatda»
+     * deb turardi. Endi qator avval yaratiladi va tekshiruv xatosi
+     * `last_error` ga yoziladi — operator sababni ko'radi va tuzatib qayta
+     * jo'natadi.
+     */
     if (!shipment) {
       shipment = this.shipmentRepo.create({ order_id: orderId });
+    }
+
+    /**
+     * Qo'lda qayta jo'natish: qatorda boshqa pochtaning Elchi posilkasi
+     * turibdi va u `new` emas — Elchi uni idempotent qaytaradi, yangi
+     * posilka ochmaydi (`findPreviousShipmentProblems`). So'rov
+     * yuborilmaydi, qator o'zgarmaydi.
+     */
+    const priorStatus = normalizeElchiStatus(
+      String(shipment.elchi_status ?? ''),
+    );
+    if (
+      shipment.elchi_shipment_id &&
+      shipment.post_id !== (order.post_id ?? null) &&
+      priorStatus &&
+      priorStatus !== 'new'
+    ) {
+      throw new BadRequestException(
+        `Elchi posilka yaratolmaydi — ${previousShipmentReason(
+          shipment.elchi_shipment_id,
+          priorStatus,
+        )}`,
+      );
     }
 
     // Qayta jo'natish — eski Elchi ma'lumotini tozalaymiz, aks holda jo'natish
@@ -523,6 +964,29 @@ export class ElchiShipmentService {
     shipment.qr_code_token = null;
     shipment.elchi_status = null;
     shipment.elchi_status_changed_at = null;
+
+    // ===== DARVOZA (bitta buyurtma uchun) =====
+    // Pochta darajasidagi tekshiruv `assertPostDispatchable`da, lekin bu
+    // metod boshqa yo'llardan ham chaqiriladi (qo'lda qayta jo'natish, retry) —
+    // shuning uchun darvoza YANA tekshiriladi. Ikki qatlam ataylab.
+    const geo = await this.configService.resolveElchiGeo(
+      String(order.district_id ?? ''),
+    );
+    const customerProblem =
+      elchiCustomerProblem(order.customer) ??
+      elchiLabelTokenProblem(orderLabelQrValue(order));
+    if (!geo || customerProblem) {
+      const msg = !geo
+        ? `Buyurtma tumani Elchi'ga jo'natishga ruxsat etilmagan ` +
+          `(${order.district?.name ?? order.district_id})`
+        : `Elchi posilka yaratolmaydi — ${customerProblem}`;
+      shipment.last_error = msg.slice(0, 1000);
+      // Doimiy xato — urinish sanaladi: auto-retry 6 urinishdan keyin
+      // to'xtaydi, operator ma'lumotni tuzatib qo'lda qayta jo'natadi.
+      shipment.send_attempts = (shipment.send_attempts ?? 0) + 1;
+      await this.shipmentRepo.save(shipment);
+      throw new BadRequestException(msg);
+    }
 
     /**
      * ⚠️ MIJOZ TO'LAYDIGAN SUMMA = `total_price`, `to_be_paid` EMAS.
@@ -562,6 +1026,8 @@ export class ElchiShipmentService {
     const batchSize = dispatchedPost
       ? await this.resolveBatchSize(order.post_id, batch?.size)
       : undefined;
+    // Yorliqda chop etilgan QR bilan AYNAN bir qiymat (printer ham shuni oladi).
+    const labelToken = orderLabelQrValue(order);
 
     try {
       /**
@@ -652,7 +1118,7 @@ export class ElchiShipmentService {
          * bo'lsa 409 qaytadi. PCS tokenlari buyurtma bo'yicha noyob, shu
          * bois bu holat faqat haqiqiy to'qnashuvda yuz beradi.
          */
-        label_token: String(order.qr_code_token ?? '').trim() || undefined,
+        label_token: labelToken || undefined,
         /**
          * QOP — Elchi kiruvchi ekranida guruhlash va qop yorlig'ini
          * skanerlash uchun.
@@ -685,8 +1151,115 @@ export class ElchiShipmentService {
         );
       }
 
+      const knownBatch = shipment.elchi_batch_ref ?? null;
+      const idempotent = response?.idempotent === true;
+      const remoteStatus = normalizeElchiStatus(
+        String(response?.order_status ?? ''),
+      );
+      const batchUpdated = response?.batch_updated === true;
+      const batchMismatch = response?.batch_mismatch === true;
+      /** Elchi #899 — qop haqida o'zi xabar beradi. */
+      const elchiReportsBatch =
+        response?.batch_updated !== undefined ||
+        response?.batch_mismatch !== undefined;
+      const remoteBatch = String(response?.batch_ref ?? '').trim() || null;
+      /** Elchi posilkasi HOZIR qaysi qopda (ma'lum bo'lsa). */
+      const elchiBatchNow = batchUpdated
+        ? (batchRef ?? null)
+        : (remoteBatch ?? knownBatch);
+
+      /**
+       * ESKI POSILKA QAYTDI (koordinator, #1148). Idempotent javob, posilka
+       * `new` emas va bizning qopimizda emas — bu avvalgi jo'natishning
+       * posilkasi (masalan Elchi'da bekor qilingan). Boshqaruv Elchi'ga
+       * BERILMAYDI: aks holda solishtiruv eski holatni qo'llab buyurtmani
+       * yana bekor qilardi va posilka yetkazilmasdi. Qator «xato» bo'lib
+       * qoladi, nomuvofiqlik belgilanadi, auto-retry to'xtaydi (javob
+       * baribir shu bo'ladi).
+       *
+       * Ayni qopda bo'lsa — javobi yo'qolgan avvalgi urinish, odatdagidek.
+       */
+      if (
+        idempotent &&
+        remoteStatus &&
+        remoteStatus !== 'new' &&
+        !(batchRef && elchiBatchNow === batchRef)
+      ) {
+        const reason = previousShipmentReason(remoteId, remoteStatus);
+        this.appendMismatch(shipment, `Qayta jo'natilmadi: ${reason}`);
+        this.logger.error(
+          `ELCHI STALE SHIPMENT order=${order.id}: ${remoteId} ${remoteStatus}`,
+        );
+        throw new ElchiStaleShipmentError(
+          `Elchi posilka yaratmadi — ${reason}`,
+        );
+      }
+
       shipment.elchi_shipment_id = remoteId;
       shipment.qr_code_token = response?.qr_code_token ?? null;
+
+      /**
+       * QR MOSLIGI. Elchi operatori posilkani bittalab skanerlaganda Rizo'ga
+       * so'rov yubormaydi — Elchi'da saqlangan `qr_code_token` bo'yicha
+       * izlaydi. Elchi bizning `label_token` o'rniga boshqa token saqlagan
+       * bo'lsa (masalan posilka eski kod bilan tokensiz yaratilgan va
+       * takroriy jo'natish uni qaytardi), yorliq Elchi'da «topilmadi»
+       * bo'ladi. Jim o'tmasin — nomuvofiqlik deb belgilanadi.
+       */
+      const remoteQr = String(response?.qr_code_token ?? '').trim();
+      if (labelToken && remoteQr && remoteQr !== labelToken) {
+        const reason =
+          `QR mos emas: yorliqda «${labelToken}», Elchi'da «${remoteQr}» — ` +
+          `Elchi skaneri bu yorliqni topmaydi`;
+        this.appendMismatch(shipment, reason);
+        this.logger.error(`ELCHI QR MISMATCH order=${order.id}: ${reason}`);
+      }
+
+      /**
+       * QOP MOSLIGI (koordinator review SF12, Elchi #899). Elchi
+       * `external_order_id` bo'yicha idempotent: buyurtma boshqa pochtada
+       * qayta jo'natilsa, Elchi mavjud posilkani qaytaradi.
+       *
+       *  - Elchi #899 `batch_updated` — posilka `new` edi, yangi qop
+       *    qo'llandi: muvaffaqiyat.
+       *  - Elchi #899 `batch_mismatch` — posilka allaqachon qabul qilingan
+       *    (yoki Elchi timeout), qop o'zgarmadi: nomuvofiqlik, sababda
+       *    Elchi'dagi joriy qop.
+       *  - Eski Elchi (maydonlar yo'q) — o'zimiz solishtiramiz:
+       *    `elchi_batch_ref` (Elchi posilkani yaratganda olgan qop) yangi
+       *    qopdan farq qilsa nomuvofiqlik. Noma'lum bo'lsa idempotent javob
+       *    ayni qop deb olinadi (javobi yo'qolgan avvalgi urinish).
+       */
+      if (batchMismatch) {
+        const reason =
+          `Qop mos emas: Elchi posilkani allaqachon qabul qilgan, qop ` +
+          `o'zgarmadi (Elchi'da batch_ref «${remoteBatch ?? '-'}», ` +
+          `batch_label_token «${
+            String(response?.batch_label_token ?? '').trim() || '-'
+          }») — yangi qop yorlig'ida u yo'q, Elchi operatori uni o'z ` +
+          `yorlig'i bo'yicha alohida qabul qilsin`;
+        this.appendMismatch(shipment, reason);
+        this.logger.error(`ELCHI BATCH MISMATCH order=${order.id}: ${reason}`);
+        shipment.elchi_batch_ref = remoteBatch ?? knownBatch;
+      } else if (elchiReportsBatch) {
+        shipment.elchi_batch_ref = batchUpdated
+          ? (batchRef ?? null)
+          : (remoteBatch ?? batchRef ?? null);
+      } else if (
+        idempotent &&
+        batchRef &&
+        knownBatch &&
+        knownBatch !== batchRef
+      ) {
+        const reason =
+          `Qop mos emas: Elchi posilkani avvalgi qop bilan qaytardi ` +
+          `(pochta ${knownBatch.slice(0, 8)}), yangi qop yorlig'ida u yo'q — ` +
+          `Elchi operatori uni o'z yorlig'i bo'yicha alohida qabul qilsin`;
+        this.appendMismatch(shipment, reason);
+        this.logger.error(`ELCHI BATCH MISMATCH order=${order.id}: ${reason}`);
+      } else if (!idempotent || !knownBatch) {
+        shipment.elchi_batch_ref = batchRef ?? null;
+      }
       shipment.elchi_status = response?.order_status ?? null;
       shipment.cod_amount_sent = cod.toFixed(2);
       shipment.last_request_id = order.id;
@@ -730,6 +1303,14 @@ export class ElchiShipmentService {
       if (!intakeNotice) {
         shipment.send_attempts = (shipment.send_attempts ?? 0) + 1;
       }
+      // Eski posilka qaytdi — qayta urinish o'sha javobni beradi:
+      // auto-retry to'xtatiladi, operator qaror qiladi.
+      if (error instanceof ElchiStaleShipmentError) {
+        shipment.send_attempts = Math.max(
+          shipment.send_attempts ?? 0,
+          ELCHI_AUTO_RETRY_MAX_ATTEMPTS,
+        );
+      }
       await this.shipmentRepo.save(shipment);
       this.logger.warn(`Elchi'ga jo'natish xatosi (order=${orderId}): ${msg}`);
       // Qo'lda qayta jo'natgan operator inglizcha Elchi matni o'rniga
@@ -744,6 +1325,17 @@ export class ElchiShipmentService {
       }
       throw error;
     }
+  }
+
+  /** Nomuvofiqlik sababini qo'shadi (takrorlamasdan, avvalgisini saqlab). */
+  private appendMismatch(shipment: ElchiShipmentEntity, reason: string): void {
+    const prev = shipment.mismatch_reason ?? '';
+    shipment.mismatch_at = Date.now();
+    shipment.mismatch_reason = !prev
+      ? reason
+      : prev.includes(reason)
+        ? prev
+        : `${prev} | ${reason}`;
   }
 
   // ===================== QABUL YOPIQ (ORDER_INTAKE_CLOSED) =====================

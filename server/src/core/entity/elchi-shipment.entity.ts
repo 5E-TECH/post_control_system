@@ -36,6 +36,18 @@ export class ElchiShipmentEntity extends BaseEntity {
   @Column({ type: 'varchar', nullable: true })
   elchi_shipment_id: string | null;
 
+  /**
+   * Elchi posilkani YARATGANDA olgan qop (`batch_ref` — pochta id'si).
+   *
+   * ⚠️ Qayta jo'natishda TOZALANMAYDI (`post_id` dan farqi shu). Elchi
+   * `external_order_id` bo'yicha idempotent: ikkinchi pochtada mavjud
+   * posilkani eski qopi bilan qaytaradi. Idempotent javobda bu qiymat yangi
+   * qopdan farq qilsa — nomuvofiqlik (koordinator review SF12). NULL —
+   * noma'lum yoki qopsiz yaratilgan.
+   */
+  @Column({ type: 'varchar', nullable: true })
+  elchi_batch_ref: string | null;
+
   /** Elchi bergan QR token (kuzatuv/solishtirish uchun). */
   @Column({ type: 'varchar', nullable: true })
   qr_code_token: string | null;
@@ -129,6 +141,35 @@ export class ElchiShipmentEntity extends BaseEntity {
   })
   extra_cost_reported: string | null;
 
+  /**
+   * QO'SHIMCHA XARAJATNING RIZO'DA HAL QILINGAN QISMI (pul-1, 2026-12-09).
+   *
+   * Ega qarori: Elchi bekor/sotuvda yozgan qo'shimcha xarajatni SOTUVCHI
+   * to'laydi. Elchi `extra_cost` ni YAKUNIY jami summa sifatida yuboradi
+   * (`sold` / `cancelled` / qaytish webhooki, GET). Rizo shu ustunda
+   * sotuvchidan allaqachon yechilgan (yoki chegaradan oshib operatorga
+   * topshirilgan) summani saqlaydi va faqat FARQNI yechadi — takror yoki
+   * tartibsiz kelgan hodisa ikki marta yechmaydi.
+   *
+   * NULL — eski qator (bu ustundan oldin qo'llangan): avtomatik yechilmaydi,
+   * aks holda reliz paytida o'tgan bekorlar uchun jimgina pul ko'chardi.
+   *
+   * ⚠️ `update: false` (koordinator review, blocker): `save()` va
+   * `repo.update()` bu ustunni YOZMAYDI. Faqat xom SQL bilan, pul yozilgan
+   * tranzaksiyaning o'zida yoziladi — Elchi amali (`recordExtraCostSettled`)
+   * va farqni yechishdagi shartli `claim`. Sabab: hodisa boshida o'qilgan
+   * eski qiymat keyingi to'liq `save()` da qayta yozilib, farq sotuvchidan
+   * ikkinchi marta yechilardi.
+   */
+  @Column({
+    type: 'numeric',
+    precision: 14,
+    scale: 2,
+    nullable: true,
+    update: false,
+  })
+  extra_cost_settled: string | null;
+
   // ===== JO'NATISH HOLATI =====
 
   @Column({ type: 'int', default: 0 })
@@ -157,6 +198,22 @@ export class ElchiShipmentEntity extends BaseEntity {
 
   @Column({ type: 'text', nullable: true })
   mismatch_reason: string | null;
+
+  /**
+   * QO'LLANMAGAN TERMINAL AMAL (holat-1 / pul-7 / qaytish-8, 2026-12-09).
+   *
+   * `elchi_status` Elchi'dan kelgan ZAHOTI yoziladi (`closed` ma'nosi oldingi
+   * statusga bog'liq — uni yo'qotmaslik kerak). Lekin Rizo amali
+   * (`sell` / `cancel` / `return` / `rollback`) yiqilsa, status allaqachon
+   * yangi bo'lib qolardi va solishtiruv «o'zgarmagan» deb qayta urinmasdi.
+   *
+   * Amal boshlanishidan OLDIN shu ustunga yoziladi va faqat aniq natijadan
+   * (qo'llandi / kerak emas / nomuvofiqlik) keyin tozalanadi. Bo'sh bo'lmasa
+   * solishtiruv posilkani (terminal statusda bo'lsa ham) qayta oladi va shu
+   * amalni yana bajaradi.
+   */
+  @Column({ type: 'varchar', length: 16, nullable: true })
+  elchi_pending_action: string | null;
 
   /**
    * Solishtiruvchi CRON bu posilkani Elchi bilan oxirgi marta tekshirgan vaqt.
