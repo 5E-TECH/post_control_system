@@ -61,9 +61,10 @@ PORT=3000
 DB_URL=postgres://rizo:<baza paroli>@localhost:5432/rizo
 BRAND_NAME=Rizo
 
-SUPERADMIN_NAME=<ism>
-SUPERADMIN_PHONE_NUMBER=<+998...>
-SUPERADMIN_PASSWORD=<kuchli parol>
+# Bo'sh qoldiring — pastdagi set-superadmin.sh to'ldiradi.
+SUPERADMIN_NAME=
+SUPERADMIN_PHONE_NUMBER=
+SUPERADMIN_PASSWORD=
 
 ACCESS_TOKEN_KEY=<openssl rand -hex 32>
 ACCESS_TOKEN_TIME=1d
@@ -94,6 +95,17 @@ mkdir -p ~/rizo-data/uploads
 chmod 600 ~/rizo/server/.env
 ```
 
+Superadmin — egasi **o'z kompyuteridan** kiritadi (parol ekranga ham,
+boshqa hech kimga ham chiqmaydi):
+
+```bash
+ssh -t ubuntu@<server-ip> 'bash ~/rizo/deploy/rizo/set-superadmin.sh'
+```
+
+⚠️ Ilova superadmin'ni BIRINCHI ishga tushishda shu qiymatlardan yaratadi
+va keyin qayta yaratmaydi. Shuning uchun `server-deploy.sh` ular bo'sh
+bo'lsa ishlamaydi.
+
 ### 5. Bazani noldan ko'tarish
 
 ```bash
@@ -118,11 +130,23 @@ sudo systemctl enable rizo-api
 
 ```bash
 sudo mkdir -p /var/www/rizo && sudo chown ubuntu:ubuntu /var/www/rizo
-sed 's/RIZO_DOMAIN/<rizo-domen>/' ~/rizo/deploy/rizo/nginx-rizo.conf | sudo tee /etc/nginx/sites-available/rizo
+sed 's/RIZO_DOMAIN/<rizo-domen> www.<rizo-domen>/' ~/rizo/deploy/rizo/nginx-rizo.conf | sudo tee /etc/nginx/sites-available/rizo
 sudo ln -s /etc/nginx/sites-available/rizo /etc/nginx/sites-enabled/rizo
+sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t && sudo systemctl reload nginx
-sudo certbot --nginx -d <rizo-domen>
+sudo certbot --nginx -d <rizo-domen> -d www.<rizo-domen>
 ```
+
+Domen hali tasdiqlanmagan bo'lsa (`.uz` ~1 kun): `server_name` ga vaqtincha
+`localhost` qo'shing va kompyuterdan SSH tunnel orqali kiring — trafik
+shifrlangan, IP orqali esa sayt ochilmaydi:
+
+```bash
+ssh -N -L 8080:localhost:80 ubuntu@<server-ip>
+# brauzerda: http://localhost:8080/admin/
+```
+
+Domen ulangach `localhost` ni olib tashlab, `certbot` ni ishga tushiring.
 
 ### 8. Birinchi reliz (serverda qo'lda)
 
