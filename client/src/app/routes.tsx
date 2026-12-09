@@ -1,4 +1,4 @@
-// Rizo - Client Routes v3
+// Beepost - Client Routes v3
 import { lazy, memo } from "react";
 import { Navigate, useRoutes } from "react-router-dom";
 import RequireRole from "../shared/components/require-role";

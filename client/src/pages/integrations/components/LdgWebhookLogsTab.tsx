@@ -11,22 +11,12 @@ import {
   MinusCircle,
   ShieldAlert,
   XCircle,
-} from "../../../shared/ui/icons";
+} from "lucide-react";
 import {
   useLdgAdmin,
   type LdgWebhookLog,
 } from "../../../shared/api/hooks/useLdgAdmin";
-import { IconTile } from "../../../shared/ui/bp";
 import { FilterPills } from "./FilterPills";
-import { LdgMobileCards } from "./LdgMobileCards";
-
-/**
- * «Okean» jadval qobig'i — `LdgShipmentsTab` bilan bir xil: eski 900 px
- * qoidasi bekor, telefonda jadval tanasi o'rniga kartalar, sahifalash
- * jadvalning o'zida.
- */
-const TABLE_WRAP =
-  "md:overflow-hidden md:rounded-bp-card md:border md:border-bp-border md:bg-bp-card [&_table]:border-separate! [&_th]:table-cell! [&_td]:table-cell! [&_td]:text-bp-text! [&_tr]:border-b-0! [&_.ant-table-thead_th]:text-xs! [&_.ant-table-thead_th]:font-semibold! [&_.ant-table-thead_th]:uppercase [&_.ant-table-thead_th]:tracking-[0.02em] max-md:[&_.ant-table]:hidden! max-md:[&_.ant-spin]:hidden!";
 
 const statusColor = (status: string): string => {
   switch (status) {
@@ -84,7 +74,7 @@ export const LdgWebhookLogsTab = () => {
       key: "received_at",
       width: 160,
       render: (v: number) => (
-        <span className="bp-num whitespace-nowrap text-xs text-bp-muted">
+        <span className="text-xs text-gray-600 dark:text-gray-300 whitespace-nowrap">
           {new Date(v).toLocaleString("uz-UZ")}
         </span>
       ),
@@ -96,7 +86,7 @@ export const LdgWebhookLogsTab = () => {
       width: 170,
       ellipsis: true,
       render: (v: string) => (
-        <span className="font-mono text-xs text-bp-text">
+        <span className="font-mono text-xs text-gray-700 dark:text-gray-200">
           {v}
         </span>
       ),
@@ -124,12 +114,12 @@ export const LdgWebhookLogsTab = () => {
       render: (v: string | null) =>
         v ? (
           <Tooltip title={v}>
-            <span className="line-clamp-2 inline-block text-xs text-bp-bad">
+            <span className="text-red-500 text-xs line-clamp-2 inline-block">
               {v}
             </span>
           </Tooltip>
         ) : (
-          <span className="text-bp-faint">—</span>
+          <span className="text-gray-400">—</span>
         ),
     },
     {
@@ -185,8 +175,8 @@ export const LdgWebhookLogsTab = () => {
   ];
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
+    <div className="space-y-3">
+      <div className="flex items-center justify-between flex-wrap gap-2">
         <FilterPills
           value={status}
           onChange={(v) => {
@@ -205,28 +195,28 @@ export const LdgWebhookLogsTab = () => {
               label: "Success",
               icon: <CheckCircle2 className="w-3.5 h-3.5" />,
               count: w?.success,
-              activeClass: "border-bp-ok bg-bp-ok-soft text-bp-ok",
+              activeClass: "bg-green-600 text-white border-green-600",
             },
             {
               value: "skipped",
               label: "Skipped",
               icon: <MinusCircle className="w-3.5 h-3.5" />,
               count: w?.skipped,
-              activeClass: "border-bp-warn bg-bp-warn-soft text-bp-warn",
+              activeClass: "bg-orange-500 text-white border-orange-500",
             },
             {
               value: "invalid_signature",
               label: "Invalid signature",
               icon: <ShieldAlert className="w-3.5 h-3.5" />,
               count: w?.invalid_signature,
-              activeClass: "border-rose-400 bg-rose-100 text-rose-700 dark:border-rose-400/60 dark:bg-rose-500/15 dark:text-rose-300",
+              activeClass: "bg-pink-600 text-white border-pink-600",
             },
             {
               value: "failed",
               label: "Failed",
               icon: <XCircle className="w-3.5 h-3.5" />,
               count: w?.failed,
-              activeClass: "border-bp-danger bg-bp-bad-soft text-bp-bad",
+              activeClass: "bg-red-600 text-white border-red-600",
             },
           ]}
         />
@@ -234,23 +224,12 @@ export const LdgWebhookLogsTab = () => {
           icon={<RefreshCw className="w-4 h-4" />}
           loading={isFetching}
           onClick={() => refetch()}
-          className="max-md:h-11! max-md:w-full"
         >
           Yangilash
         </Button>
       </div>
 
-      {/* Telefon: kartalar (jadval ustunlarining o'zidan) */}
-      <div className="md:hidden">
-        <LdgMobileCards<LdgWebhookLog>
-          columns={columns}
-          rows={data?.data ?? []}
-          rowKey="delivery_id"
-          loading={isLoading}
-        />
-      </div>
-
-      <div className={TABLE_WRAP}>
+      <div className="rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
         <Table<LdgWebhookLog>
           rowKey="delivery_id"
           loading={isLoading}
@@ -272,8 +251,8 @@ export const LdgWebhookLogsTab = () => {
 
       <Modal
         title={
-          <span className="flex items-center gap-3 text-lg font-bold text-bp-text">
-            <IconTile icon={<Code2 />} tone="brand" /> Webhook payload
+          <span className="flex items-center gap-2">
+            <Code2 className="w-4 h-4" /> Webhook payload
           </span>
         }
         open={!!payloadView}
@@ -282,12 +261,12 @@ export const LdgWebhookLogsTab = () => {
         width={700}
       >
         {payloadView && (
-          <div className="flex flex-col gap-2">
-            <div className="text-xs text-bp-muted">
+          <div className="space-y-2">
+            <div className="text-xs text-gray-500">
               delivery_id:{" "}
-              <span className="font-mono text-bp-text">{payloadView.delivery_id}</span>
+              <span className="font-mono">{payloadView.delivery_id}</span>
             </div>
-            <pre className="m-0 max-h-[400px] overflow-auto rounded-bp-in border border-bp-border bg-bp-card-2 p-3 text-xs leading-normal text-bp-text">
+            <pre className="bg-gray-50 dark:bg-gray-900 p-3 rounded-lg text-xs overflow-auto max-h-[400px]">
               {JSON.stringify(payloadView.raw_payload, null, 2)}
             </pre>
           </div>

@@ -36,7 +36,7 @@ export interface ElchiShipmentRow {
   order_number: number | null;
   order_status: string | null;
   order_total_price: string | number | null;
-  /** `elchi` bo'lsa buyurtma Rizoda bloklangan (ikki marta sotilmasin). */
+  /** `elchi` bo'lsa buyurtma BeePostda bloklangan (ikki marta sotilmasin). */
   control_owner: string | null;
   customer_name: string | null;
   customer_phone: string | null;

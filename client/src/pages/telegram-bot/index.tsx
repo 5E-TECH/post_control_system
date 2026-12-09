@@ -11,12 +11,6 @@ import Suspensee from "../../shared/ui/Suspensee";
 import { buildAdminPath } from "../../shared/const";
 import { useLogin } from "../../shared/api/hooks/useLogin";
 import { Button, Input, message } from "antd";
-import { Card, TONE_SOFT, cx } from "../../shared/ui/bp";
-import { AlertCircle, Lock, Phone, Send } from "../../shared/ui/icons";
-
-/** Xabar ekrani belgisi: 56 px dumaloq, och fon + to'q ikonka. */
-const NOTICE_ICON =
-  "mb-1.5 flex size-14 shrink-0 items-center justify-center rounded-bp-pill [&_svg]:size-[26px]";
 
 type BotState =
   | { status: "loading" }
@@ -182,43 +176,30 @@ const TelegramBot = () => {
 
   if (state.status === "outside-telegram") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-bp-page px-4 py-6 text-bp-text">
-        <Card className="flex w-full max-w-md flex-col items-center gap-2.5 px-5.5 py-8 text-center">
-          <span aria-hidden="true" className={cx(NOTICE_ICON, TONE_SOFT.sky)}>
-            <Send />
-          </span>
-          <h2 className="m-0 text-xl font-bold tracking-[-0.02em] text-bp-text">Telegram WebApp topilmadi</h2>
-          <p className="m-0 text-sm leading-relaxed text-bp-muted">
+      <div className="flex min-h-screen items-center justify-center bg-white p-6">
+        <div className="max-w-md text-center">
+          <h2 className="text-xl font-semibold mb-2">Telegram WebApp topilmadi</h2>
+          <p className="text-gray-600">
             Ushbu sahifa faqat Telegram ilovasi ichidagi bot WebApp tugmasi
             orqali ochilishi kerak.
           </p>
-        </Card>
+        </div>
       </div>
     );
   }
 
   if (state.status === "need-login") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-bp-page px-4 py-6 text-bp-text">
-        <Card className="flex w-full max-w-md flex-col gap-4 px-5 pt-7 pb-6">
-          <div className="flex flex-col items-center gap-2 text-center">
-            <span
-              aria-hidden="true"
-              className="bp-primary mb-1 flex size-13 shrink-0 items-center justify-center rounded-bp-card [&_svg]:size-6"
-            >
-              <Lock />
-            </span>
-            <h2 className="m-0 text-xl font-bold tracking-[-0.02em] text-bp-text">Tizimga kirish</h2>
-            <p className="m-0 text-sm leading-normal text-bp-muted">
-              {state.reason}
-            </p>
-          </div>
+      <div className="flex min-h-screen items-center justify-center bg-white p-6">
+        <div className="w-full max-w-md">
+          <h2 className="text-xl font-semibold mb-2 text-center">Tizimga kirish</h2>
+          <p className="text-gray-600 text-sm mb-5 text-center">
+            {state.reason}
+          </p>
 
-          <div>
+          <div className="mb-4">
             <Input
               size="large"
-              prefix={<Phone size={18} className="mr-1.5 text-bp-faint" />}
-              className="!h-12 !rounded-bp-ctl !text-base"
               placeholder="+998 90 123 45 67"
               value={(function () {
                 if (!phone) return "+998 ";
@@ -244,11 +225,9 @@ const TelegramBot = () => {
             />
           </div>
 
-          <div>
+          <div className="mb-4">
             <Input.Password
               size="large"
-              prefix={<Lock size={18} className="mr-1.5 text-bp-faint" />}
-              className="!h-12 !rounded-bp-ctl !text-base"
               placeholder="Parol"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -261,24 +240,21 @@ const TelegramBot = () => {
             size="large"
             loading={submitting}
             onClick={handlePasswordLogin}
-            className="!h-12 !w-full !rounded-bp-ctl !text-[15px] !font-semibold !shadow-bp-brand"
+            className="!bg-[#8C57FF] !w-full"
           >
             Kirish
           </Button>
-        </Card>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-bp-page px-4 py-6 text-bp-text">
-      <Card className="flex w-full max-w-md flex-col items-center gap-2.5 px-5.5 py-8 text-center">
-        <span aria-hidden="true" className={cx(NOTICE_ICON, TONE_SOFT.red)}>
-          <AlertCircle />
-        </span>
-        <h2 className="m-0 text-xl font-bold tracking-[-0.02em] text-bp-text">Kirish amalga oshmadi</h2>
-        <p className="m-0 whitespace-pre-line text-sm leading-relaxed text-bp-muted">{state.message}</p>
-      </Card>
+    <div className="flex min-h-screen items-center justify-center bg-white p-6">
+      <div className="max-w-md text-center">
+        <h2 className="text-xl font-semibold mb-2">Kirish amalga oshmadi</h2>
+        <p className="text-gray-600 whitespace-pre-line">{state.message}</p>
+      </div>
     </div>
   );
 };

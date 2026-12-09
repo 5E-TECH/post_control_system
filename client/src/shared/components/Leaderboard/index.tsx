@@ -9,8 +9,7 @@ import {
   Star,
   ChevronDown,
   ChevronUp,
-} from "../../ui/icons";
-import { Button, Card, EmptyState, TONE_SOFT, type Tone } from "../../ui/bp";
+} from "lucide-react";
 
 interface LeaderboardItem {
   id?: string;
@@ -28,29 +27,42 @@ interface LeaderboardProps {
   currentUserId?: string | null;
 }
 
-// Podium ranglari: halqa (avatar chegarasi), o'rin belgisi va shohsupa bloki
+// Podium ranglari
 const PODIUM_COLORS = {
   gold: {
-    ring: "border-yellow-500",
-    badge: "bg-yellow-500",
-    block: "bg-amber-200 text-yellow-600 dark:bg-yellow-500/20 dark:text-yellow-400",
+    bg: "from-yellow-400 via-yellow-500 to-amber-600",
+    glow: "shadow-yellow-500/50",
+    text: "text-yellow-900",
+    border: "border-yellow-400",
+    light: "bg-yellow-50 dark:bg-yellow-900/20",
   },
   silver: {
-    ring: "border-zinc-400",
-    badge: "bg-zinc-400",
-    block: "bg-zinc-200 text-zinc-500 dark:bg-zinc-400/20 dark:text-zinc-300",
+    bg: "from-gray-300 via-gray-400 to-gray-500",
+    glow: "shadow-gray-400/50",
+    text: "text-gray-800",
+    border: "border-gray-400",
+    light: "bg-gray-50 dark:bg-gray-800/30",
   },
   bronze: {
-    ring: "border-orange-700",
-    badge: "bg-orange-700",
-    block: "bg-orange-200 text-orange-700 dark:bg-orange-600/20 dark:text-orange-400",
+    bg: "from-amber-600 via-amber-700 to-amber-800",
+    glow: "shadow-amber-600/50",
+    text: "text-amber-900",
+    border: "border-amber-600",
+    light: "bg-amber-50 dark:bg-amber-900/20",
   },
 };
 
-// Avatar ranglari (och fon + to'q harf)
-const AVATAR_COLORS: string[] = (
-  ["violet", "blue", "green", "orange", "violet", "teal", "rose", "amber"] as Tone[]
-).map((tone) => TONE_SOFT[tone]);
+// Avatar ranglari
+const AVATAR_COLORS = [
+  "from-purple-500 to-pink-500",
+  "from-blue-500 to-cyan-500",
+  "from-green-500 to-emerald-500",
+  "from-orange-500 to-red-500",
+  "from-indigo-500 to-purple-500",
+  "from-teal-500 to-green-500",
+  "from-rose-500 to-pink-500",
+  "from-amber-500 to-yellow-500",
+];
 
 // Ism qisqartirish (avatar uchun)
 const getInitials = (name: string) => {
@@ -81,30 +93,32 @@ const PodiumCard = memo(
 
     // Podium balandligi
     const podiumHeight =
-      position === 1 ? "h-[104px] sm:h-[120px]" : position === 2 ? "h-[72px] sm:h-[88px]" : "h-14 sm:h-[68px]";
+      position === 1 ? "h-28 sm:h-32" : position === 2 ? "h-20 sm:h-24" : "h-16 sm:h-20";
     const cardOrder = position === 1 ? "order-2" : position === 2 ? "order-1" : "order-3";
     const cardMarginTop = position === 1 ? "mt-0" : position === 2 ? "mt-6 sm:mt-8" : "mt-10 sm:mt-12";
 
     return (
       <div
-        className={`flex flex-col items-center gap-1 ${cardOrder} ${cardMarginTop} flex-1 min-w-0`}
+        className={`flex flex-col items-center ${cardOrder} ${cardMarginTop} flex-1 min-w-0 px-1`}
       >
         {/* Crown for #1 */}
         {position === 1 && (
-          <div>
-            <Crown className="size-6 sm:size-[26px] text-yellow-500" />
+          <div className="animate-bounce mb-1">
+            <Crown className="w-6 h-6 sm:w-8 sm:h-8 text-yellow-500 drop-shadow-lg" />
           </div>
         )}
 
         {/* Avatar */}
-        <div className="relative mb-1">
+        <div className="relative mb-2">
           <div
             className={`
-              size-12 sm:size-14 rounded-full
-              ${avatarColor}
+              w-12 h-12 sm:w-16 sm:h-16 rounded-full
+              bg-gradient-to-br ${avatarColor}
               flex items-center justify-center
-              font-bold text-sm sm:text-base
-              border-[3px] ${colors.ring}
+              text-white font-bold text-sm sm:text-lg
+              shadow-lg ${colors.glow}
+              border-3 sm:border-4 ${colors.border}
+              transform hover:scale-110 transition-transform duration-300
             `}
           >
             {getInitials(item.name)}
@@ -113,11 +127,11 @@ const PodiumCard = memo(
           <div
             className={`
               absolute -bottom-1 -right-1
-              size-5 sm:size-[22px] rounded-full
-              ${colors.badge}
+              w-5 h-5 sm:w-6 sm:h-6 rounded-full
+              bg-gradient-to-br ${colors.bg}
               flex items-center justify-center
               text-white font-bold text-xs
-              ring-2 ring-bp-card
+              shadow-md
             `}
           >
             {position}
@@ -126,49 +140,50 @@ const PodiumCard = memo(
 
         {/* "Bu siz" badge */}
         {isCurrentUser && (
-          <div className="px-2 py-px bg-blue-600 text-white text-xs font-bold rounded-full">
+          <div className="px-2 py-0.5 bg-blue-500 text-white text-[9px] sm:text-[10px] font-bold rounded-full mb-1 animate-pulse">
             Bu siz!
           </div>
         )}
 
         {/* Ism */}
         <p
-          className={`m-0 font-semibold text-center text-xs sm:text-[13px] max-w-full truncate ${isCurrentUser ? "text-blue-700 dark:text-blue-300" : "text-bp-text"}`}
+          className={`font-semibold text-center text-xs sm:text-sm max-w-full truncate px-1 ${isCurrentUser ? "text-blue-600 dark:text-blue-400" : ""}`}
           title={item.name}
         >
           {item.name}
         </p>
 
         {/* Success rate */}
-        <div className="flex items-center gap-1">
-          <TrendingUp className="size-3 sm:size-3.5 text-bp-ok" />
-          <span className="text-bp-ok font-bold text-xs sm:text-[13px]">
+        <div className="flex items-center gap-1 mt-1">
+          <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4 text-green-500" />
+          <span className="text-green-600 dark:text-green-400 font-bold text-xs sm:text-sm">
             {item.successRate}%
           </span>
         </div>
 
         {/* Stats */}
-        <div className="text-xs text-bp-muted text-center tabular-nums">
+        <div className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 text-center mt-1">
           {item.successfulOrders}/{item.totalOrders} {t("ordersShort")}
         </div>
 
         {/* Podium */}
         <div
           className={`
-            w-full ${podiumHeight} mt-1.5
-            ${colors.block}
-            rounded-t-bp-in
+            w-full ${podiumHeight} mt-2
+            bg-gradient-to-b ${colors.bg}
+            rounded-t-lg
             flex items-center justify-center
+            shadow-lg ${colors.glow}
           `}
         >
           {position === 1 && (
-            <Trophy className="size-[22px] sm:size-6" />
+            <Trophy className="w-6 h-6 sm:w-8 sm:h-8 text-yellow-100 opacity-50" />
           )}
           {position === 2 && (
-            <Medal className="size-[22px] sm:size-6" />
+            <Medal className="w-5 h-5 sm:w-6 sm:h-6 text-gray-100 opacity-50" />
           )}
           {position === 3 && (
-            <Star className="size-[22px] sm:size-6" />
+            <Star className="w-5 h-5 sm:w-6 sm:h-6 text-amber-100 opacity-50" />
           )}
         </div>
       </div>
@@ -198,12 +213,12 @@ const LeaderboardRow = memo(
     return (
       <div
         className={`
-          flex items-center gap-2.5 sm:gap-3 px-2.5 py-2.5 sm:px-3 sm:py-[9px]
-          rounded-bp-in
-          transition-colors duration-300
+          flex items-center gap-2 sm:gap-4 p-2 sm:p-3
+          rounded-xl
+          transition-all duration-300
           ${isCurrentUser
-            ? "bg-blue-100 dark:bg-blue-500/15 border-2 border-blue-600 dark:border-blue-300"
-            : "bg-bp-card-2 border border-bp-border hover:bg-bp-sub"
+            ? "bg-blue-50 dark:bg-blue-900/30 border-2 border-blue-400 dark:border-blue-500 ring-1 ring-blue-300 dark:ring-blue-600"
+            : "bg-white dark:bg-[#3B3656] border border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-[#4B4666]"
           }
           ${isExpanded ? "animate-slideIn" : ""}
         `}
@@ -212,10 +227,10 @@ const LeaderboardRow = memo(
         {/* Position */}
         <div
           className={`
-            size-7 rounded-full
-            bg-bp-sub
+            w-7 h-7 sm:w-8 sm:h-8 rounded-full
+            bg-gray-100 dark:bg-gray-700
             flex items-center justify-center
-            font-bold text-xs text-bp-muted
+            font-bold text-xs sm:text-sm text-gray-600 dark:text-gray-300
             flex-shrink-0
           `}
         >
@@ -225,10 +240,10 @@ const LeaderboardRow = memo(
         {/* Avatar */}
         <div
           className={`
-            size-[34px] sm:size-9 rounded-full
-            ${avatarColor}
+            w-8 h-8 sm:w-10 sm:h-10 rounded-full
+            bg-gradient-to-br ${avatarColor}
             flex items-center justify-center
-            font-bold text-xs
+            text-white font-semibold text-xs sm:text-sm
             flex-shrink-0
           `}
         >
@@ -236,53 +251,53 @@ const LeaderboardRow = memo(
         </div>
 
         {/* Info */}
-        <div className="flex flex-1 min-w-0 flex-col gap-0.5">
-          <div className="flex min-w-0 items-center gap-1.5">
-            <p className={`m-0 text-sm sm:text-[13px] truncate ${isCurrentUser ? "text-blue-700 dark:text-blue-300 font-bold" : "font-semibold text-bp-text"}`}>{item.name}</p>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-1.5">
+            <p className={`font-medium text-sm sm:text-base truncate ${isCurrentUser ? "text-blue-700 dark:text-blue-300 font-bold" : ""}`}>{item.name}</p>
             {isCurrentUser && (
-              <span className="flex-shrink-0 px-1.5 py-px bg-blue-600 text-white text-xs font-bold rounded-full">
+              <span className="flex-shrink-0 px-1.5 py-0.5 bg-blue-500 text-white text-[9px] sm:text-[10px] font-bold rounded-full animate-pulse">
                 Siz
               </span>
             )}
           </div>
-          <p className="m-0 text-xs text-bp-muted tabular-nums">
+          <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400">
             {item.successfulOrders}/{item.totalOrders} {t("ordersShort")}
           </p>
         </div>
 
         {/* Success Rate */}
-        <div className="flex flex-col items-end gap-[5px] flex-shrink-0">
+        <div className="flex flex-col items-end flex-shrink-0">
           <div className="flex items-center gap-1">
             <Flame
-              className={`size-3.5 ${
+              className={`w-3 h-3 sm:w-4 sm:h-4 ${
                 item.successRate >= 80
-                  ? "text-bp-ok"
+                  ? "text-green-500"
                   : item.successRate >= 60
-                  ? "text-bp-warn"
-                  : "text-bp-muted"
+                  ? "text-yellow-500"
+                  : "text-gray-400"
               }`}
             />
             <span
-              className={`font-bold text-sm sm:text-[13px] ${
+              className={`font-bold text-sm sm:text-base ${
                 item.successRate >= 80
-                  ? "text-bp-ok"
+                  ? "text-green-600 dark:text-green-400"
                   : item.successRate >= 60
-                  ? "text-bp-warn"
-                  : "text-bp-muted"
+                  ? "text-yellow-600 dark:text-yellow-400"
+                  : "text-gray-600 dark:text-gray-400"
               }`}
             >
               {item.successRate}%
             </span>
           </div>
           {/* Progress bar */}
-          <div className="w-[52px] sm:w-[60px] h-[5px] bg-bp-sub rounded-full overflow-hidden">
+          <div className="w-12 sm:w-16 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full mt-1 overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-500 ${
                 item.successRate >= 80
-                  ? "bg-bp-ok"
+                  ? "bg-green-500"
                   : item.successRate >= 60
-                  ? "bg-bp-warn"
-                  : "bg-bp-faint"
+                  ? "bg-yellow-500"
+                  : "bg-gray-400"
               }`}
               style={{ width: `${item.successRate}%` }}
             />
@@ -314,30 +329,29 @@ const Leaderboard = memo(
 
     if (formattedData.length === 0) {
       return (
-        <Card className="flex min-w-0 flex-col gap-4 p-4 sm:px-5 sm:py-[18px]">
-          <h3 className="m-0 flex items-center gap-2 text-[15px] font-bold tracking-[-0.02em] text-bp-text">
-            <Trophy className="size-[18px] shrink-0 text-amber-600 dark:text-amber-300" />
+        <div className="bg-white dark:bg-[#2A263D] p-4 sm:p-6 rounded-2xl shadow-lg">
+          <h3 className="text-base sm:text-lg font-semibold mb-4 flex items-center gap-2">
+            <Trophy className="w-5 h-5 text-yellow-500" />
             {title}
           </h3>
-          <EmptyState
-            className="py-8"
-            icon={<Medal />}
-            title={t("noData")}
-          />
-        </Card>
+          <div className="text-center py-8 text-gray-500">
+            <Medal className="w-12 h-12 mx-auto mb-2 opacity-30" />
+            <p>{t("noData")}</p>
+          </div>
+        </div>
       );
     }
 
     return (
-      <Card className="flex min-w-0 flex-col gap-4 p-4 sm:px-5 sm:py-[18px]">
+      <div className="bg-white dark:bg-[#2A263D] p-3 sm:p-6 rounded-2xl shadow-lg">
         {/* Header */}
-        <div className="flex items-center justify-between gap-2.5">
-          <h3 className="m-0 flex min-w-0 items-center gap-2 text-[15px] font-bold tracking-[-0.02em] text-bp-text">
-            <Trophy className="size-[18px] shrink-0 text-amber-600 dark:text-amber-300" />
+        <div className="flex items-center justify-between mb-4 sm:mb-6">
+          <h3 className="text-sm sm:text-lg font-semibold flex items-center gap-2">
+            <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-500" />
             <span className="truncate">{title}</span>
           </h3>
-          <div className="flex h-6 items-center gap-1 text-xs text-bp-muted bg-bp-sub px-2.5 rounded-bp-pill flex-shrink-0">
-            <Flame className="size-3 text-orange-500" />
+          <div className="flex items-center gap-1 text-[10px] sm:text-xs text-gray-500 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-full flex-shrink-0">
+            <Flame className="w-3 h-3 text-orange-500" />
             <span className="hidden sm:inline">{t("last30Days")}</span>
             <span className="sm:hidden">30 {t("daysShort")}</span>
           </div>
@@ -345,7 +359,7 @@ const Leaderboard = memo(
 
         {/* Podium - Top 3 */}
         {showPodium && top3.length >= 3 && (
-          <div className="flex items-end justify-center gap-1.5 sm:gap-2.5 sm:px-3">
+          <div className="flex items-end justify-center gap-1 sm:gap-2 mb-4 sm:mb-6 px-2">
             {/* 2nd place */}
             <PodiumCard item={top3[1]} position={2} isCurrentUser={currentUserId === top3[1].id} />
             {/* 1st place */}
@@ -357,7 +371,7 @@ const Leaderboard = memo(
 
         {/* Mobile: Simplified top 3 cards when less than 3 items */}
         {showPodium && top3.length > 0 && top3.length < 3 && (
-          <div className="flex flex-col gap-2">
+          <div className="space-y-2 mb-4">
             {top3.map((item, idx) => (
               <LeaderboardRow
                 key={item.id || idx}
@@ -371,13 +385,13 @@ const Leaderboard = memo(
 
         {/* Rest of the list */}
         {rest.length > 0 && (
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2.5">
-              <div className="h-px flex-1 bg-bp-border" />
-              <span className="text-xs text-bp-muted">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 mb-2 sm:mb-3">
+              <div className="h-px flex-1 bg-gray-200 dark:bg-gray-700" />
+              <span className="text-[10px] sm:text-xs text-gray-500 px-2">
                 {t("otherParticipants")}
               </span>
-              <div className="h-px flex-1 bg-bp-border" />
+              <div className="h-px flex-1 bg-gray-200 dark:bg-gray-700" />
             </div>
 
             {visibleRest.map((item, idx) => (
@@ -392,10 +406,16 @@ const Leaderboard = memo(
 
             {/* Show more/less button */}
             {rest.length > 4 && (
-              <Button
-                variant="ghost"
+              <button
                 onClick={() => setIsExpanded(!isExpanded)}
-                className="w-full"
+                className={`
+                  w-full py-2 sm:py-3 mt-2
+                  flex items-center justify-center gap-2
+                  text-blue-600 dark:text-blue-400
+                  hover:bg-blue-50 dark:hover:bg-blue-900/20
+                  rounded-xl transition-colors
+                  text-sm font-medium
+                `}
               >
                 {isExpanded ? (
                   <>
@@ -408,33 +428,33 @@ const Leaderboard = memo(
                     {t("showMore")} ({rest.length - 4})
                   </>
                 )}
-              </Button>
+              </button>
             )}
           </div>
         )}
 
         {/* Motivational footer */}
-        <div className="p-3 bg-bp-brand-soft rounded-bp-in">
-          <p className="m-0 text-xs leading-[1.45] sm:text-[13px] text-center text-bp-text">
+        <div className="mt-4 sm:mt-6 p-3 sm:p-4 bg-gradient-to-r from-purple-100 to-blue-100 dark:from-purple-900/30 dark:to-blue-900/30 rounded-xl">
+          <p className="text-xs sm:text-sm text-center text-gray-700 dark:text-gray-300">
             {type === "couriers" ? (
               <>
-                <Star className="size-3.5 inline-block align-[-2px] text-yellow-500 mr-1.5" />
+                <Star className="w-4 h-4 inline-block text-yellow-500 mr-1" />
                 {t("courierMotivation")}
               </>
             ) : type === "operators" ? (
               <>
-                <Flame className="size-3.5 inline-block align-[-2px] text-orange-500 mr-1.5" />
+                <Flame className="w-4 h-4 inline-block text-orange-500 mr-1" />
                 {t("operatorMotivation", "Eng yaxshi operatorlar reytingi!")}
               </>
             ) : (
               <>
-                <TrendingUp className="size-3.5 inline-block align-[-2px] text-bp-ok mr-1.5" />
+                <TrendingUp className="w-4 h-4 inline-block text-green-500 mr-1" />
                 {t("marketMotivation")}
               </>
             )}
           </p>
         </div>
-      </Card>
+      </div>
     );
   }
 );

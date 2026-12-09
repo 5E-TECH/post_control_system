@@ -30,6 +30,7 @@ import {
 } from './utils/marketplace-status.util';
 import { assertOutboundUrlSafe } from './utils/marketplace-url.util';
 import { assertValidIpAllowlist } from './guards/marketplace-api-key.guard';
+import { BRAND_NAME } from 'src/config/brand';
 
 /**
  * ⚠️ SEKRETLAR JAVOBDA HECH QACHON QAYTARILMAYDI.
@@ -711,7 +712,7 @@ export class MarketplaceConfigService {
       sent_at: Date.now(),
       integration: integration.slug,
       actor: { type: 'system' },
-      note: "Rizo sozlash ekranidan yuborilgan imzo sinovi",
+      note: BRAND_NAME + " sozlash ekranidan yuborilgan imzo sinovi",
     };
 
     try {

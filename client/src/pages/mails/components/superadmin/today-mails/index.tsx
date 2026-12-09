@@ -2,22 +2,11 @@ import { memo, useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { usePost, post } from "../../../../../shared/api/hooks/usePost";
 import { useTranslation } from "react-i18next";
-import { MapPin, Package, ChevronRight, Sparkles, Search } from "../../../../../shared/ui/icons";
-import { IconTile, TONE_SOFT, cx } from "../../../../../shared/ui/bp";
+import { MapPin, Package, ChevronRight, Loader2, Sparkles, Search } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "../../../../../shared/api";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../../../../app/store";
-
-/** Viloyat kartalari: kompyuter/planshetda 230px dan, telefonda bitta ustun. */
-const GRID =
-  "grid grid-cols-1 gap-2.5 md:grid-cols-[repeat(auto-fill,minmax(230px,1fr))] md:gap-4";
-/** Karta ichidagi «Buyurtmalar / Summa» bloki. */
-const IN_BOX =
-  "flex flex-col gap-1.5 rounded-bp-in border border-bp-border bg-bp-card-2 px-3 py-2.5 text-[13px]";
-const STAT_PILL_BASE =
-  "inline-flex h-8 items-center gap-1 rounded-bp-pill px-3 tabular-nums";
-const STAT_PILL = cx(STAT_PILL_BASE, "bg-bp-sub text-bp-text");
 
 const TodayMails = () => {
   useTranslation("mails");
@@ -57,40 +46,22 @@ const TodayMails = () => {
   }, [refetch]);
 
   if (loading || isLoading) {
-    // Skelet kartalar — haqiqiy karta o'lchamida (sahifa sakramaydi).
     return (
-      <div className={GRID}>
-        {Array.from({ length: 8 }).map((_, i) => (
-          <div
-            key={i}
-            className="flex animate-pulse flex-col gap-3.5 rounded-bp-card border border-bp-border bg-bp-card p-4 shadow-bp-card max-md:[&:nth-child(n+4)]:hidden"
-          >
-            <div className="flex items-center gap-2">
-              <div className="size-[38px] shrink-0 rounded-[10px] bg-bp-skel" />
-              <div className="h-[22px] w-[72px] rounded-bp-pill bg-bp-skel" />
-            </div>
-            <div className="h-4 w-3/5 rounded-md bg-bp-skel" />
-            <div className="flex flex-col gap-2 rounded-bp-in border border-bp-border bg-bp-card-2 px-3 py-2.5">
-              <div className="h-2.5 w-full rounded-md bg-bp-skel" />
-              <div className="h-2.5 w-full rounded-md bg-bp-skel" />
-            </div>
-          </div>
-        ))}
+      <div className="flex items-center justify-center py-20">
+        <Loader2 className="w-10 h-10 animate-spin text-emerald-500" />
       </div>
     );
   }
 
   if (!posts?.length) {
     return (
-      <div className="rounded-bp-card border border-bp-border bg-bp-card px-5 py-10 shadow-bp-card md:px-6 md:py-16">
-        <div className="flex flex-col items-center gap-2.5 text-center">
-          <span className="flex size-16 items-center justify-center rounded-full bg-bp-sub text-bp-faint">
-            <Package className="size-7" />
-          </span>
-          <h3 className="m-0 text-base font-bold text-bp-text">
+      <div className="flex justify-center items-center py-20">
+        <div className="text-center">
+          <Package className="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
+          <h3 className="text-lg font-semibold text-gray-800 dark:text-white mb-2">
             Yangi pochtalar yo'q
           </h3>
-          <p className="m-0 max-w-md leading-normal text-bp-muted">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             Hozircha jo'natilishi kerak bo'lgan pochtalar mavjud emas
           </p>
         </div>
@@ -112,51 +83,46 @@ const TodayMails = () => {
   const totalPrice = filteredPosts.reduce((sum: number, p: any) => sum + (Number(p.post_total_price) || 0), 0);
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Qidiruv + jami (kompyuterda bir qatorda: qidiruv chapda, jami o'ngda) */}
-      <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
-        {/* Qidiruv */}
-        <div className="relative w-full md:w-80">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-bp-faint md:size-4" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Viloyat nomi bo'yicha qidirish..."
-            className="h-11 w-full rounded-bp-ctl border border-bp-line bg-bp-card pl-10 pr-3.5 text-base text-bp-text placeholder:text-bp-faint outline-none transition hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring md:h-10 md:text-sm"
-          />
-        </div>
+    <div className="h-full overflow-y-auto">
+      {/* Qidiruv */}
+      <div className="relative w-full sm:max-w-md mb-4">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Viloyat nomi bo'yicha qidirish..."
+          className="w-full h-11 pl-10 pr-4 rounded-xl bg-white dark:bg-[#2A263D] border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-white placeholder-gray-400 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-colors text-sm"
+        />
+      </div>
 
-        {/* Stats - simplified */}
-        <div className="flex flex-wrap items-center gap-2 text-[13px]">
-          <span className={STAT_PILL}>
-            <span className="font-bold text-bp-text">{filteredPosts.length}</span> viloyat
+      {/* Stats - simplified */}
+      <div className="flex flex-wrap items-center gap-4 sm:gap-6 mb-6 text-sm">
+        <span className="text-gray-600 dark:text-gray-300">
+          <span className="font-bold text-gray-800 dark:text-white">{filteredPosts.length}</span> viloyat
+        </span>
+        <span className="text-gray-600 dark:text-gray-300">
+          <span className="font-bold text-gray-800 dark:text-white">{totalOrders}</span> buyurtma
+        </span>
+        {canSeePrice && (
+          <span className="text-gray-600 dark:text-gray-300">
+            <span className="font-bold text-emerald-600 dark:text-emerald-400">{totalPrice.toLocaleString()}</span> so'm
           </span>
-          <span className={STAT_PILL}>
-            <span className="font-bold text-bp-text">{totalOrders}</span> buyurtma
-          </span>
-          {canSeePrice && (
-            <span className={cx(STAT_PILL_BASE, TONE_SOFT.emerald)}>
-              <span className="font-bold">{totalPrice.toLocaleString()}</span> so'm
-            </span>
-          )}
-        </div>
+        )}
       </div>
 
       {filteredPosts.length === 0 ? (
-        <div className="px-6 py-14">
-          <div className="flex flex-col items-center gap-2.5 text-center">
-            <span className="flex size-16 items-center justify-center rounded-full bg-bp-sub text-bp-faint">
-              <Search className="size-7" />
-            </span>
-            <p className="m-0 text-bp-muted">
+        <div className="flex justify-center items-center py-16">
+          <div className="text-center">
+            <Search className="w-12 h-12 mx-auto text-gray-300 dark:text-gray-600 mb-3" />
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               "{search}" bo'yicha viloyat topilmadi
             </p>
           </div>
         </div>
       ) : (
       /* Posts Grid */
-      <div className={GRID}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {filteredPosts.map((post: any) => (
           <div
             key={post?.id}
@@ -166,33 +132,34 @@ const TodayMails = () => {
                 state: { regionName: post?.region?.name },
               })
             }
-            className="group grid cursor-pointer grid-cols-[38px_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-3 rounded-bp-card border border-bp-border bg-bp-card px-4 py-3.5 text-bp-text shadow-bp-card transition hover:border-bp-focus hover:shadow-bp-hover md:flex md:flex-col md:items-stretch md:gap-3.5 md:p-4"
+            className="bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl p-5 cursor-pointer hover:shadow-xl hover:shadow-emerald-500/20 transition-all group"
           >
-            {/* Telefonda sarlavha qatori: belgi · nom · «Yangi» · chevron (dizayn «CoreMailsMob») */}
-            <div className="contents md:flex md:items-center md:gap-2">
-              <IconTile icon={<MapPin />} tone="emerald" className="col-start-1 row-start-1" />
-              <div className="col-start-3 row-start-1 flex items-center gap-2.5 md:contents">
-                <span className={cx("inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-bp-pill px-2 text-xs font-semibold md:h-[22px]", TONE_SOFT.emerald)}>
-                  <Sparkles className="size-3" />
+            <div className="flex items-start justify-between mb-4">
+              <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center">
+                <MapPin className="w-6 h-6 text-white" />
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-white/20 text-white">
+                  <Sparkles className="w-3 h-3" />
                   Yangi
                 </span>
-                <ChevronRight className="size-[18px] shrink-0 text-bp-faint transition-transform group-hover:translate-x-0.5 md:ml-auto md:size-4" />
+                <ChevronRight className="w-5 h-5 text-white/70 group-hover:translate-x-1 transition-transform" />
               </div>
             </div>
 
-            <h3 className="col-start-2 row-start-1 m-0 truncate text-base font-bold tracking-[-0.01em] text-bp-text">
+            <h3 className="text-xl font-bold text-white mb-3 line-clamp-1">
               {post?.region?.name}
             </h3>
 
-            <div className={cx(IN_BOX, "col-span-3 row-start-2")}>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-bp-muted">Buyurtmalar:</span>
-                <span className="font-bold text-bp-text tabular-nums">{post?.order_quantity} ta</span>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-white/80 text-sm">Buyurtmalar:</span>
+                <span className="text-white font-semibold text-base">{post?.order_quantity} ta</span>
               </div>
               {canSeePrice && (
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-bp-muted">Summa:</span>
-                  <span className="whitespace-nowrap font-bold text-bp-text tabular-nums">
+                <div className="flex items-center justify-between">
+                  <span className="text-white/80 text-sm">Summa:</span>
+                  <span className="text-white font-bold text-base">
                     {new Intl.NumberFormat("uz-UZ").format(Number(post?.post_total_price) || 0)} so'm
                   </span>
                 </div>

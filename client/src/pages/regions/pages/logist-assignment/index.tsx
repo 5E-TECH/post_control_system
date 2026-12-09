@@ -13,18 +13,7 @@ import {
   Phone,
   Loader2,
   CheckCheck,
-} from "../../../../shared/ui/icons";
-import { Button, TONE_SOFT, cx } from "../../../../shared/ui/bp";
-
-/*
- * «Okean» (dizayn «BLogistAssign»): ichki bloklar `%IN%`, tanlangan logist
- * va viloyat — moviy (teal) chegara + och fon.
- */
-const INNER =
-  "flex flex-col rounded-bp-in border border-bp-border bg-bp-card-2 p-3.5";
-const PICK_ON =
-  "border-teal-600 bg-teal-100 dark:border-teal-300 dark:bg-teal-500/15";
-const PICK_OFF = "border-bp-border bg-bp-card hover:border-bp-line-hover";
+} from "lucide-react";
 
 const LogistAssignment = () => {
   const { t } = useTranslation(["regions"]);
@@ -144,86 +133,85 @@ const LogistAssignment = () => {
 
   if (regionsLoading || logistsLoading) {
     return (
-      <div className="h-full flex items-center justify-center py-16">
-        <Loader2 className="size-8 animate-spin text-bp-brand" />
+      <div className="h-full flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-teal-500" />
       </div>
     );
   }
 
   return (
     <div>
-      <div className="flex flex-col gap-[18px]">
+      <div>
         {/* Header */}
-        <div className="flex items-center gap-3">
-          <div className="bp-primary flex size-10 shrink-0 items-center justify-center rounded-[10px] max-md:size-9">
-            <HeadphonesIcon className="size-5 max-md:size-[18px]" />
+        <div className="flex items-center gap-3 mb-6">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center shadow-lg">
+            <HeadphonesIcon className="w-5 h-5 text-white" />
           </div>
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <h1 className="m-0 text-lg font-bold leading-tight tracking-[-0.02em] text-bp-text">
+          <div>
+            <h1 className="text-xl font-bold text-gray-800 dark:text-white">
               {t("logistTitle")}
             </h1>
-            <p className="m-0 text-[13px] text-bp-muted">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               {t("logistSubtitle")}
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Logistlar ro'yxati */}
-          <div className={cx(INNER, "gap-2.5")}>
-            <h2 className="m-0 flex items-center gap-2 text-sm font-bold text-bp-text">
-              <HeadphonesIcon className="size-4" />
+          <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 p-4">
+            <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-3 flex items-center gap-2">
+              <HeadphonesIcon className="w-4 h-4" />
               {t("logistsHeader")} ({logists.length})
             </h2>
 
             {logists.length === 0 ? (
-              <div className="py-8 text-center">
-                <HeadphonesIcon className="mx-auto mb-3 size-12 text-bp-faint" />
-                <p className="mb-3 text-sm text-bp-muted">
+              <div className="text-center py-8">
+                <HeadphonesIcon className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
+                <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
                   {t("noLogists")}
                 </p>
-                <Button
-                  variant="soft"
+                <button
                   onClick={() => navigate("/all-users/create-user/logist")}
-                  className="max-md:h-12 max-md:w-full"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-teal-600 bg-teal-50 dark:bg-teal-900/30 dark:text-teal-400 rounded-xl hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-colors"
                 >
-                  <UserPlus />
+                  <UserPlus className="w-4 h-4" />
                   {t("createLogist")}
-                </Button>
+                </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-1">
+              <div className="space-y-2">
                 {logists.map((logist: any) => (
                   <button
                     key={logist.id}
                     onClick={() => handleSelectLogist(logist.id)}
-                    className={`bp-focus w-full cursor-pointer rounded-bp-in border-2 px-3 py-2.5 text-left transition-colors max-md:min-h-14 max-md:py-2 ${
+                    className={`w-full text-left p-3 rounded-xl border-2 transition-all ${
                       selectedLogist === logist.id
-                        ? PICK_ON
-                        : PICK_OFF
+                        ? "border-teal-500 bg-teal-50 dark:bg-teal-900/20 dark:border-teal-500"
+                        : "border-gray-100 dark:border-gray-700 hover:border-teal-300 dark:hover:border-teal-600"
                     }`}
                   >
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-3">
                       <div
-                        className={`flex size-9 shrink-0 items-center justify-center rounded-bp-seg ${
+                        className={`w-9 h-9 rounded-lg flex items-center justify-center ${
                           selectedLogist === logist.id
-                            ? "bg-teal-600 text-white dark:bg-teal-300 dark:text-slate-900"
-                            : TONE_SOFT.teal
+                            ? "bg-teal-500 text-white"
+                            : "bg-teal-100 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400"
                         }`}
                       >
-                        <HeadphonesIcon className="size-4" />
+                        <HeadphonesIcon className="w-4 h-4" />
                       </div>
-                      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <p className="m-0 text-[13px] font-bold leading-snug text-bp-text">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-gray-800 dark:text-white truncate">
                           {logist.name}
                         </p>
-                        <p className="m-0 flex items-center gap-1 whitespace-nowrap text-xs text-bp-muted tabular-nums">
-                          <Phone className="size-3" />
+                        <p className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
+                          <Phone className="w-3 h-3" />
                           {formatPhone(logist.phone_number)}
                         </p>
                       </div>
                       {logist.regions?.length > 0 && (
-                        <span className={cx("inline-flex h-5 shrink-0 items-center self-start whitespace-nowrap rounded-full px-2 text-xs font-semibold", TONE_SOFT.teal)}>
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 font-medium">
                           {t("regionCount", { count: logist.regions.length })}
                         </span>
                       )}
@@ -235,25 +223,25 @@ const LogistAssignment = () => {
           </div>
 
           {/* Viloyatlar tanlash */}
-          <div className={cx(INNER, "gap-3")}>
-            <div className="flex flex-wrap items-center justify-between gap-2.5">
-              <h2 className="m-0 flex items-center gap-2 text-sm font-bold text-bp-text">
-                <MapPin className="size-4" />
+          <div className="lg:col-span-2 bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 p-4">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-200 flex items-center gap-2">
+                <MapPin className="w-4 h-4" />
                 {t("regionsHeader")} ({regions.length})
               </h2>
 
               {selectedLogist && (
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-2">
                   <button
                     onClick={selectAllRegions}
-                    className={cx("bp-focus inline-flex h-7 cursor-pointer items-center gap-1 rounded-bp-seg px-2.5 text-xs font-semibold transition hover:brightness-95 max-md:h-10 max-md:px-3", TONE_SOFT.teal)}
+                    className="text-xs px-3 py-1 rounded-lg bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-colors"
                   >
-                    <CheckCheck className="size-[13px]" />
+                    <CheckCheck className="w-3 h-3 inline mr-1" />
                     {t("selectAll")}
                   </button>
                   <button
                     onClick={deselectAllRegions}
-                    className="bp-focus inline-flex h-7 cursor-pointer items-center rounded-bp-seg bg-bp-sub px-2.5 text-xs font-semibold text-bp-muted transition-colors hover:text-bp-text max-md:h-10 max-md:px-3"
+                    className="text-xs px-3 py-1 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
                   >
                     {t("clear")}
                   </button>
@@ -262,15 +250,15 @@ const LogistAssignment = () => {
             </div>
 
             {!selectedLogist ? (
-              <div className="py-12 text-center">
-                <HeadphonesIcon className="mx-auto mb-2.5 size-14 text-bp-faint" />
-                <p className="text-bp-muted">
+              <div className="text-center py-12">
+                <HeadphonesIcon className="w-16 h-16 text-gray-200 dark:text-gray-600 mx-auto mb-3" />
+                <p className="text-gray-500 dark:text-gray-400">
                   {t("selectLogistFirst")}
                 </p>
               </div>
             ) : (
               <>
-                <div className="grid max-h-[500px] grid-cols-1 gap-2 overflow-y-auto pr-1 md:grid-cols-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4 max-h-[500px] overflow-y-auto pr-1">
                   {regions.map((region: any) => {
                     const isSelected = selectedRegions.has(region.id);
                     const hasOtherLogist =
@@ -281,37 +269,37 @@ const LogistAssignment = () => {
                       <div
                         key={region.id}
                         onClick={() => toggleRegion(region.id)}
-                        className={`cursor-pointer rounded-bp-in border-2 px-3 py-2.5 transition-colors max-md:flex max-md:min-h-[52px] max-md:flex-col max-md:justify-center max-md:py-2 ${
+                        className={`p-3 rounded-xl border-2 cursor-pointer transition-all ${
                           isSelected
-                            ? PICK_ON
-                            : PICK_OFF
+                            ? "border-teal-500 bg-teal-50 dark:bg-teal-900/20"
+                            : "border-gray-100 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-500"
                         }`}
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
-                          <div className="flex min-w-0 items-center gap-2">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2 min-w-0">
                             <div
-                              className={`flex size-[18px] shrink-0 items-center justify-center rounded-md border-2 transition-colors ${
+                              className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition-all ${
                                 isSelected
-                                  ? "border-teal-600 bg-teal-600 dark:border-teal-300 dark:bg-teal-300"
-                                  : "border-bp-line bg-bp-card"
+                                  ? "border-teal-500 bg-teal-500"
+                                  : "border-gray-300 dark:border-gray-600"
                               }`}
                             >
                               {isSelected && (
-                                <Check className="size-3 text-white dark:text-slate-900" />
+                                <Check className="w-3 h-3 text-white" />
                               )}
                             </div>
-                            <span className="text-[13px] font-semibold leading-tight text-bp-text">
+                            <span className="text-sm font-medium text-gray-800 dark:text-white truncate">
                               {region.name}
                             </span>
                           </div>
 
                           {region.logist && (
-                            <div className="ml-auto flex items-center gap-1">
+                            <div className="flex items-center gap-1 ml-2">
                               <span
-                                className={`inline-flex h-[22px] items-center whitespace-nowrap rounded-full px-2 text-xs font-semibold ${
+                                className={`text-xs px-2 py-0.5 rounded-full font-medium ${
                                   hasOtherLogist
-                                    ? "bg-bp-warn-soft text-bp-warn"
-                                    : TONE_SOFT.teal
+                                    ? "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300"
+                                    : "bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300"
                                 }`}
                               >
                                 {region.logist.name}
@@ -328,9 +316,9 @@ const LogistAssignment = () => {
                                   e.stopPropagation();
                                   handleRemoveLogist(region.id);
                                 }}
-                                className="bp-focus flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-bp-bad-soft text-bp-danger transition hover:brightness-95 disabled:cursor-not-allowed disabled:bg-bp-dis-bg disabled:text-bp-dis-fg max-md:size-8"
+                                className="w-5 h-5 rounded-full bg-red-100 dark:bg-red-900/30 text-red-500 flex items-center justify-center hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors disabled:opacity-50"
                               >
-                                <X className="size-3 max-md:size-3.5" />
+                                <X className="w-3 h-3" />
                               </button>
                             </div>
                           )}
@@ -341,25 +329,24 @@ const LogistAssignment = () => {
                 </div>
 
                 {hasChanges && (
-                  <div className="sticky bottom-0 border-t border-bp-border bg-bp-card-2 pt-3">
-                    <Button
-                      variant="primary"
+                  <div className="sticky bottom-0 pt-3 border-t border-gray-100 dark:border-gray-700">
+                    <button
                       onClick={handleSave}
                       disabled={isSaving}
-                      className="h-11! w-full max-md:h-12! max-md:text-[15px] max-md:[&_svg]:size-[18px]"
+                      className="w-full h-11 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-600 text-white font-medium flex items-center justify-center gap-2 shadow-lg shadow-teal-500/25 hover:shadow-xl transition-all disabled:opacity-50 cursor-pointer"
                     >
                       {isSaving ? (
                         <>
-                          <Loader2 className="animate-spin" />
+                          <Loader2 className="w-4 h-4 animate-spin" />
                           {t("saving")}
                         </>
                       ) : (
                         <>
-                          <Check />
+                          <Check className="w-4 h-4" />
                           {t("save")} ({selectedRegions.size} {t("regionsHeader").toLowerCase()})
                         </>
                       )}
-                    </Button>
+                    </button>
                   </div>
                 )}
               </>

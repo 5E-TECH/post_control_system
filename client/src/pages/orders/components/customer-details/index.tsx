@@ -7,7 +7,6 @@ import { useParamsHook } from "../../../../shared/hooks/useParams";
 import TableSkeleton from "../ordersTabelSkeleton/ordersTableSkeleton";
 import { useTranslation } from "react-i18next";
 import { setCustomers } from "../../../../shared/lib/features/customerSlice";
-import { Card, TABLE, cx } from "../../../../shared/ui/bp";
 
 const CustomerDetails = () => {
   const { t } = useTranslation("createOrder");
@@ -58,29 +57,43 @@ const CustomerDetails = () => {
   };
 
   return (
-    <Card className="flex w-full flex-col overflow-hidden">
-      <h1 className="m-0 border-b border-bp-border px-5 py-4 text-base font-bold tracking-[-0.02em] text-bp-text">
+    <div className="w-full flex flex-col gap-5 py-5 rounded-md bg-[#ffffff] dark:bg-[#312D48] shadow-lg">
+      <h1 className="px-5 font-medium text-[#2E263DE5] text-[18px] dark:text-[#E7E3FCE5]">
         {t("customerDetails.title")}
       </h1>
 
-      <div className={TABLE.wrap}>
-      <table className={TABLE.table}>
-        <thead>
-          <tr className={TABLE.headRow}>
-            <th className={TABLE.th}>
-              {t("customerDetails.table.customerName")}
+      <table>
+        <thead className="bg-[#F6F7FB] dark:bg-[#3D3759]">
+          <tr>
+            <th className="w-[308px] h-[56px] font-medium text-[13px] pl-[20px] text-left">
+              <div className="flex items-center justify-between pr-[21px]">
+                {t("customerDetails.table.customerName")}
+                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
+              </div>
             </th>
-            <th className={TABLE.th}>
-              {t("customerDetails.table.phoneNumber")}
+            <th className="w-[308px] h-[56px] font-medium text-[13px] pl-[20px] text-left">
+              <div className="flex items-center justify-between pr-[21px]">
+                {t("customerDetails.table.phoneNumber")}
+                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
+              </div>
             </th>
-            <th className={TABLE.th}>
-              {t("customerDetails.table.district")}
+            <th className="w-[308px] h-[56px] font-medium text-[13px] pl-[20px] text-left">
+              <div className="flex items-center justify-between pr-[21px]">
+                {t("customerDetails.table.district")}
+                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
+              </div>
             </th>
-            <th className={cx(TABLE.th, "text-right")}>
-              {t("customerDetails.table.total")}
+            <th className="w-[308px] h-[56px] font-medium text-[13px] pl-[20px] text-left">
+              <div className="flex items-center justify-between pr-[21px]">
+                {t("customerDetails.table.total")}
+                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
+              </div>
             </th>
-            <th className={TABLE.th}>
-              {t("customerDetails.table.comment")}
+            <th className="w-[308px] h-[56px] font-medium text-[13px] pl-[20px] text-left">
+              <div className="flex items-center justify-between pr-[21px]">
+                {t("customerDetails.table.comment")}
+                <div className="w-[2px] h-[14px] bg-[#2E263D1F] dark:bg-[#524B6C]"></div>
+              </div>
             </th>
           </tr>
         </thead>
@@ -89,20 +102,22 @@ const CustomerDetails = () => {
         ) : (
           <tbody>
             {myNewOrders?.map((order: any) => (
-              <tr key={order?.id} className={TABLE.row}>
+              <tr key={order?.id}>
                 <td
-                  className={cx("data-cell", TABLE.td)}
+                  className="data-cell w-[254px] h-[56px] pl-[20px] text-left"
                   data-cell="ISMI"
                 >
-                  <span className="font-semibold text-bp-text">
-                    {order?.customer?.name}
-                  </span>
+                  <div className="flex items-center gap-4">
+                    <span className="font-medium text-[15px] text-[#2E263DE5] dark:text-[#D5D1EB]">
+                      {order?.customer?.name}
+                    </span>
+                  </div>
                 </td>
                 <td
-                  className={cx("data-cell", TABLE.td)}
+                  className="data-cell w-[254px] h-[56px] pl-[20px] text-left"
                   data-cell="TELEFON RAQAMI"
                 >
-                  <span className="whitespace-nowrap text-bp-muted bp-num">
+                  <span className="font-normal text-[15px] text-[#2E263DB2] dark:text-[#B1ADC7]">
                     {order?.customer?.phone_number.replace(
                       /^(\d{3})(\d{2})(\d{3})(\d{2})(\d{2})$/,
                       "+$1 $2 $3 $4 $5"
@@ -110,29 +125,29 @@ const CustomerDetails = () => {
                   </span>
                 </td>
                 <td
-                  className={cx("data-cell", TABLE.td)}
+                  className="data-cell w-[254px] h-[56px] pl-[20px] text-left"
                   data-cell="TUMANI"
                 >
-                  <span className="text-bp-text">
+                  <span className="font-normal text-[15px] text-[#2E263DE5] dark:text-[#D5D1EB]">
                     {order?.district?.name || order?.customer?.district?.name}
                   </span>
                 </td>
 
                 <td
-                  className={cx("data-cell", TABLE.td, TABLE.num)}
+                  className="data-cell w-[254px] h-[56px] pl-[20px] text-left"
                   data-cell="SUMMA"
                 >
-                  <span className="font-semibold text-bp-text">
+                  <span className="font-normal text-[15px] text-[#2E263DE5] dark:text-[#D5D1EB]">
                     {new Intl.NumberFormat("uz-UZ").format(order?.total_price)}{" "}
-                    <span className="text-xs font-medium text-bp-muted">uzs</span>
+                    uzs
                   </span>
                 </td>
 
                 <td
-                  className={cx("data-cell", TABLE.td)}
+                  className="data-cell w-[254px] h-[56px] pl-[20px] text-left"
                   data-cell="IZOH"
                 >
-                  <span className="text-bp-muted">
+                  <span className="font-normal text-[15px] text-[#2E263DE5] dark:text-[#D5D1EB]">
                     {order?.comment ? order?.comment : t("noComment")}
                   </span>
                 </td>
@@ -141,19 +156,17 @@ const CustomerDetails = () => {
           </tbody>
         )}
       </table>
-      </div>
 
-      <div className="flex justify-center border-t border-bp-border px-4 py-3.5">
+      <div className="flex justify-center">
         <Pagination
           showSizeChanger
           current={page}
           total={total}
           pageSize={limit}
           onChange={onChange}
-          className="bp-num [&_.ant-pagination-item-active]:bg-bp-primary! [&_.ant-pagination-item-active]:border-bp-primary! [&_.ant-pagination-item-active_a]:text-white!"
         />
       </div>
-    </Card>
+    </div>
   );
 };
 

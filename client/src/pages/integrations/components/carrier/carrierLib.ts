@@ -301,7 +301,7 @@ export const dataCell =
  * `showCount` li `Input` qobig'i qorong'i rejimda. `index.css` dagi
  * `.dark .ant-input` faqat ichki `<input>` ni bo'yaydi; qobiq
  * (`.ant-input-affix-wrapper`) antd'ning #141414 fonida qolib, maydon ikki
- * rangli ko'rinardi. Qobiq o'sha #113049 / #4b5563 ga bo'yaladi, ichki
+ * rangli ko'rinardi. Qobiq o'sha #312d4b / #4b5563 ga bo'yaladi, ichki
  * input shaffof. Xato holatidagi qizil chegara saqlanadi.
  * (Tailwind `!` — `@layer utilities` ichida, shuning uchun `index.css`
  * dagi qatlamsiz `!important` dan ustun.)
@@ -310,9 +310,9 @@ export const DARK_COUNT_INPUT = {
   // ⚠️ Klasslar to'liq yozilgan: Tailwind manbadan aynan shu satrlarni
   // qidiradi, `${}` bilan yig'ilgan klass CSS'ga tushmaydi.
   rootClassName:
-    "dark:!bg-[#113049] " +
+    "dark:!bg-[#312d4b] " +
     "dark:[&:not(.ant-input-status-error)]:!border-[#4b5563] " +
-    "dark:[&:not(.ant-input-status-error):hover]:!border-[#0E7490] " +
-    "dark:[&:not(.ant-input-status-error):focus-within]:!border-[#0E7490]",
+    "dark:[&:not(.ant-input-status-error):hover]:!border-[#7c3aed] " +
+    "dark:[&:not(.ant-input-status-error):focus-within]:!border-[#7c3aed]",
   classNames: { input: "dark:!bg-transparent" },
 };

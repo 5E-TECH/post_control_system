@@ -10,72 +10,59 @@ import {
   FileText,
   Lock,
   Bot,
-  ChevronDown,
-} from "../../shared/ui/icons";
+} from "lucide-react";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../app/store";
-import { PageHeader, TONE_SOFT, cx } from "../../shared/ui/bp";
 
 /**
- * Sozlamalar sahifa parent — guruhlangan bo'limlar menyusi va nested route
- * content. Bo'limlar rol bo'yicha filtrlanadi: ayrimlari faqat superadmin
- * uchun (Lock belgisi bilan ko'rsatiladi).
- *
- * «Okean» joylashuvi (dizayn: BSettings / BSettingsTab / BSettingsMob):
- *  - kompyuter (≥ 1024): chapda 264 px menyu kartasi, o'ngda bo'lim kartasi;
- *  - planshet (768–1023): menyu tepada — guruhlar bo'yicha ixcham tugmalar;
- *  - telefon (< 768): menyu o'rnida «joriy bo'lim» tugmasi, bosilsa to'liq
- *    ro'yxat ochiladi; bo'lim tarkibi kartasiz, to'g'ridan-to'g'ri sahifada.
+ * Sozlamalar sahifa parent — chap tomonda guruhlangan nav, o'ng tomonda
+ * nested route content. Bo'limlar rol bo'yicha filtrlanadi: ayrimlari faqat
+ * superadmin uchun (Lock belgisi bilan ko'rsatiladi).
  */
 
-// Har bir ohang uchun to'liq (statik) Tailwind klasslari — dinamik
-// generatsiya purge'ga tushmasligi uchun. Belgi — `TONE_SOFT`, tanlangan
-// band — och fon + ichki 1 px chiziq (dizayn: SNAV).
+// Har bir accent uchun to'liq (statik) Tailwind klasslari — dinamik
+// generatsiya purge'ga tushmasligi uchun.
 const ACCENTS: Record<
   string,
   { icon: string; activeWrap: string; activeText: string }
 > = {
   blue: {
-    icon: TONE_SOFT.blue,
+    icon: "bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300",
     activeWrap:
-      "bg-blue-100 ring-1 ring-inset ring-blue-600 dark:bg-blue-500/15 dark:ring-blue-300",
+      "bg-blue-50 dark:bg-blue-950/40 ring-1 ring-blue-200 dark:ring-blue-800/60",
     activeText: "text-blue-700 dark:text-blue-300",
   },
-  sky: {
-    icon: TONE_SOFT.sky,
+  cyan: {
+    icon: "bg-cyan-100 text-cyan-600 dark:bg-cyan-900/40 dark:text-cyan-300",
     activeWrap:
-      "bg-sky-100 ring-1 ring-inset ring-sky-600 dark:bg-sky-500/15 dark:ring-sky-300",
-    activeText: "text-sky-700 dark:text-sky-300",
+      "bg-cyan-50 dark:bg-cyan-950/40 ring-1 ring-cyan-200 dark:ring-cyan-800/60",
+    activeText: "text-cyan-700 dark:text-cyan-300",
   },
   teal: {
-    icon: TONE_SOFT.teal,
+    icon: "bg-teal-100 text-teal-600 dark:bg-teal-900/40 dark:text-teal-300",
     activeWrap:
-      "bg-teal-100 ring-1 ring-inset ring-teal-600 dark:bg-teal-500/15 dark:ring-teal-300",
+      "bg-teal-50 dark:bg-teal-950/40 ring-1 ring-teal-200 dark:ring-teal-800/60",
     activeText: "text-teal-700 dark:text-teal-300",
   },
   emerald: {
-    icon: TONE_SOFT.emerald,
+    icon: "bg-emerald-100 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-300",
     activeWrap:
-      "bg-emerald-100 ring-1 ring-inset ring-emerald-600 dark:bg-emerald-500/15 dark:ring-emerald-300",
+      "bg-emerald-50 dark:bg-emerald-950/40 ring-1 ring-emerald-200 dark:ring-emerald-800/60",
     activeText: "text-emerald-700 dark:text-emerald-300",
   },
   amber: {
-    icon: TONE_SOFT.amber,
+    icon: "bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-300",
     activeWrap:
-      "bg-amber-100 ring-1 ring-inset ring-amber-600 dark:bg-amber-500/15 dark:ring-amber-300",
+      "bg-amber-50 dark:bg-amber-950/40 ring-1 ring-amber-200 dark:ring-amber-800/60",
     activeText: "text-amber-700 dark:text-amber-300",
   },
-  zinc: {
-    icon: TONE_SOFT.zinc,
+  slate: {
+    icon: "bg-slate-100 text-slate-600 dark:bg-slate-700/50 dark:text-slate-300",
     activeWrap:
-      "bg-zinc-100 ring-1 ring-inset ring-zinc-600 dark:bg-zinc-500/25 dark:ring-zinc-300",
-    activeText: "text-zinc-700 dark:text-zinc-300",
+      "bg-slate-100 dark:bg-slate-800/60 ring-1 ring-slate-200 dark:ring-slate-700",
+    activeText: "text-slate-700 dark:text-slate-200",
   },
 };
-
-/** «SA» — faqat superadmin uchun bo'lim belgisi. */
-const SA_TAG =
-  "inline-flex h-[18px] shrink-0 items-center gap-0.5 rounded-[5px] bg-bp-warn-soft px-[5px] text-xs font-bold text-bp-warn";
 
 interface NavItem {
   to: string;
@@ -108,7 +95,7 @@ const GROUPS: NavGroup[] = [
         icon: Bot,
         label: "Telegram botlar",
         description: "Token, yoqish/o'chirish, holat",
-        accent: "sky",
+        accent: "cyan",
         roles: ["superadmin"],
       },
     ],
@@ -121,7 +108,7 @@ const GROUPS: NavGroup[] = [
         icon: UserCog,
         label: "Logist biriktirish",
         description: "Viloyatlarga logist tayinlash",
-        accent: "sky",
+        accent: "cyan",
         roles: ["admin", "superadmin"],
       },
       {
@@ -158,7 +145,7 @@ const GROUPS: NavGroup[] = [
         icon: FileText,
         label: "Tizim jurnallari",
         description: "Audit va tizim loglari",
-        accent: "zinc",
+        accent: "slate",
         roles: ["admin", "superadmin"],
       },
     ],
@@ -186,132 +173,91 @@ export default function SettingsPage() {
     items: g.items.filter((it) => it.roles.includes(role)),
   })).filter((g) => g.items.length > 0);
 
-  // Guruhlangan bo'limlar ro'yxati — kompyuter/planshet menyusida va
-  // telefondagi ochiluvchi ro'yxatda bir xil (o'lcham klasslari bilan).
-  const navGroups = groups.map((group) => (
-    <div key={group.title} className="flex flex-col gap-1 md:gap-1.5 lg:gap-1">
-      <div className="px-1 pt-1 text-xs font-bold uppercase tracking-[0.05em] text-bp-faint md:pt-0 lg:px-2 lg:pb-1">
-        {group.title}
-      </div>
-      <div className="flex flex-col gap-1 md:flex-row md:flex-wrap md:gap-1.5 lg:flex-col lg:gap-1">
-        {group.items.map((item) => {
-          const accent = ACCENTS[item.accent];
-          const superadminOnly =
-            item.roles.length === 1 && item.roles[0] === "superadmin";
-          const Icon = item.icon;
-          return (
-            <NavLink key={item.to} to={item.to} className="bp-focus block rounded-bp-in">
-              {({ isActive }) => (
-                <div
-                  className={cx(
-                    "flex min-h-14 items-center gap-3 rounded-bp-in px-2.5 py-1.5 transition-colors md:min-h-11 md:gap-2 md:py-1 md:pl-1.5 md:pr-3 lg:min-h-0 lg:gap-2.5 lg:px-2.5 lg:py-2",
-                    isActive ? accent.activeWrap : "hover:bg-bp-row-hover",
-                  )}
-                >
-                  <span
-                    className={cx(
-                      "flex size-10 shrink-0 items-center justify-center rounded-bp-in md:size-8 lg:size-9",
-                      accent.icon,
-                    )}
-                  >
-                    <Icon className="size-[18px] md:size-4 lg:size-[18px]" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span
-                        className={cx(
-                          "truncate text-sm font-bold md:text-[13px] md:font-semibold",
-                          isActive ? accent.activeText : "text-bp-text",
-                        )}
-                      >
-                        {item.label}
-                      </span>
-                      {superadminOnly && (
-                        <span
-                          className={SA_TAG}
-                          title="Faqat superadmin"
-                        >
-                          <Lock className="size-2.5" />
-                          SA
-                        </span>
-                      )}
-                    </div>
-                    <div className="truncate text-xs text-bp-muted md:max-lg:hidden">
-                      {item.description}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </NavLink>
-          );
-        })}
-      </div>
-    </div>
-  ));
-
-  // Telefon: joriy bo'lim (menyu o'rnidagi tugmada ko'rinadi).
-  const flatItems = groups.flatMap((g) =>
-    g.items.map((it) => ({ ...it, group: g.title })),
-  );
-  const current =
-    flatItems.find(
-      (it) =>
-        location.pathname === it.to ||
-        location.pathname.startsWith(`${it.to}/`),
-    ) ?? flatItems[0];
-  const CurrentIcon = current?.icon;
-
   return (
-    <div className="flex flex-col gap-4 px-4 pb-6 pt-[18px] md:p-5 lg:gap-5 lg:px-7 lg:pb-8 lg:pt-6">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E] p-4 sm:p-6">
       {/* Header */}
-      <PageHeader
-        icon={<SettingsIcon />}
-        title="Sozlamalar"
-        subtitle="Tizim konfiguratsiyasi va boshqaruvi"
-      />
+      <div className="flex items-center gap-3 mb-5 sm:mb-6">
+        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <SettingsIcon className="w-6 h-6 text-white" />
+        </div>
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-white">
+            Sozlamalar
+          </h1>
+          <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+            Tizim konfiguratsiyasi va boshqaruvi
+          </p>
+        </div>
+      </div>
 
-      {/* Telefon: joriy bo'lim — bosilsa to'liq ro'yxat ochiladi; boshqa
-          bo'limga o'tilganda (key) yana yopiladi. */}
-      {current && CurrentIcon && (
-        <details key={location.pathname} className="group md:hidden">
-          <summary className="bp-focus flex min-h-[60px] cursor-pointer list-none items-center gap-3 rounded-bp-in border border-bp-border bg-bp-card-2 px-3 py-2 text-bp-text [&::-webkit-details-marker]:hidden">
-            <span
-              className={cx(
-                "flex size-10 shrink-0 items-center justify-center rounded-bp-in",
-                ACCENTS[current.accent].icon,
-              )}
-            >
-              <CurrentIcon className="size-[18px]" />
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="text-xs font-bold uppercase tracking-[0.05em] text-bp-faint">
-                {current.group}
-              </span>
-              <b className="truncate text-[15px]">{current.label}</b>
-            </span>
-            <ChevronDown className="size-[18px] shrink-0 text-bp-faint transition-transform group-open:rotate-180" />
-          </summary>
-          <nav
-            aria-label="Sozlamalar bo'limlari"
-            className="mt-2 flex flex-col gap-3 rounded-bp-card border border-bp-border bg-bp-card p-2 shadow-bp-pop"
-          >
-            {navGroups}
-          </nav>
-        </details>
-      )}
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[264px_minmax(0,1fr)] lg:items-start">
-        {/* Sidebar nav — planshetda tepada, kompyuterda chapda */}
-        <aside className="h-fit rounded-bp-card border border-bp-border bg-bp-card px-3.5 py-3 shadow-bp-card max-md:hidden lg:sticky lg:top-4 lg:p-3">
-          <nav aria-label="Sozlamalar bo'limlari" className="flex flex-col gap-2.5 lg:gap-4">
-            {navGroups}
+      <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-4">
+        {/* Sidebar nav */}
+        <aside className="bg-white dark:bg-[#2A263D] rounded-2xl border border-gray-200 dark:border-gray-700/50 p-3 h-fit lg:sticky lg:top-4 shadow-sm">
+          <nav className="flex flex-col gap-4">
+            {groups.map((group) => (
+              <div key={group.title}>
+                <div className="px-2 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                  {group.title}
+                </div>
+                <div className="flex flex-col gap-1">
+                  {group.items.map((item) => {
+                    const accent = ACCENTS[item.accent];
+                    const superadminOnly =
+                      item.roles.length === 1 && item.roles[0] === "superadmin";
+                    const Icon = item.icon;
+                    return (
+                      <NavLink key={item.to} to={item.to} className="block">
+                        {({ isActive }) => (
+                          <div
+                            className={`flex items-center gap-3 px-2.5 py-2 rounded-xl transition-all ${
+                              isActive
+                                ? accent.activeWrap
+                                : "hover:bg-gray-50 dark:hover:bg-[#352F4A]"
+                            }`}
+                          >
+                            <span
+                              className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${accent.icon}`}
+                            >
+                              <Icon className="w-[18px] h-[18px]" />
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5">
+                                <span
+                                  className={`font-semibold text-sm truncate ${
+                                    isActive
+                                      ? accent.activeText
+                                      : "text-gray-800 dark:text-gray-100"
+                                  }`}
+                                >
+                                  {item.label}
+                                </span>
+                                {superadminOnly && (
+                                  <span
+                                    className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 text-[9px] font-bold flex-shrink-0"
+                                    title="Faqat superadmin"
+                                  >
+                                    <Lock className="w-2.5 h-2.5" />
+                                    SA
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                                {item.description}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </NavLink>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </nav>
         </aside>
 
-        <div aria-hidden="true" className="-mx-4 h-px bg-bp-border md:hidden" />
-
-        {/* Content — padding shu yerda (bolalar yalang'och); telefonda kartasiz */}
-        <main className="min-w-0 md:rounded-bp-card md:border md:border-bp-border md:bg-bp-card md:p-5 md:shadow-bp-card lg:px-6 lg:pb-[26px] lg:pt-[22px]">
+        {/* Content — padding shu yerda (bolalar yalang'och) */}
+        <main className="bg-white dark:bg-[#2A263D] rounded-2xl border border-gray-200 dark:border-gray-700/50 p-4 sm:p-6 min-h-[60vh] shadow-sm">
           <Outlet />
         </main>
       </div>

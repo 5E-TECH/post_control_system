@@ -12,8 +12,7 @@ import {
   Gauge,
   Percent,
   Boxes,
-} from "../../../shared/ui/icons";
-import { IconTile, PageHeader, cx } from "../../../shared/ui/bp";
+} from "lucide-react";
 import { useInvestor } from "../../../shared/api/hooks/useInvestor";
 import StatCard from "../components/StatCard";
 import InvestorRevenueChart from "../components/InvestorRevenueChart";
@@ -23,16 +22,6 @@ import { formatMoney } from "../components/format";
 
 type Period = "daily" | "weekly" | "monthly" | "yearly";
 const PERIODS: Period[] = ["daily", "weekly", "monthly", "yearly"];
-
-/**
- * Ko'rsatkichlar to'ri: telefonda 2 ustun (toq sonli ro'yxatning oxirgi
- * kartasi to'liq enli), planshet va kompyuterda 3 ustun.
- */
-const STAT_GRID =
-  "grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3 lg:gap-4 max-md:[&>*:last-child:nth-child(odd)]:col-span-2";
-/** Bo'lim sarlavhasi (dizayn: 32px belgi + 16/700 nom). */
-const SECTION_H2 =
-  "m-0 mb-3 flex items-center gap-2.5 text-base font-bold tracking-[-0.02em] text-bp-text lg:mb-4";
 
 const InvestorFinancials = () => {
   const { t } = useTranslation(["investor"]);
@@ -66,109 +55,109 @@ const InvestorFinancials = () => {
   };
 
   return (
-    <div className="flex flex-col gap-4 lg:gap-5">
-      <div className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-center md:justify-between">
-        <PageHeader
-          icon={<Banknote />}
-          title={t("financialsTitle", "Moliya")}
-          subtitle={t("financialsSubtitle", "Daromad, foyda va naqd pozitsiya")}
-        />
-        <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row md:flex-wrap md:items-center md:gap-2.5">
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-white">
+            {t("financialsTitle", "Moliya")}
+          </h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            {t("financialsSubtitle", "Daromad, foyda va naqd pozitsiya")}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
           <DateRangeFilter from={from} to={to} onChange={(f, tt) => { setFrom(f); setTo(tt); }} />
           <ExportButton scope="business" from={from} to={to} />
         </div>
       </div>
 
       {/* Daromad xulosasi */}
-      <div className={STAT_GRID}>
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
         <StatCard
-          icon={<Banknote />}
+          icon={<Banknote className="w-5 h-5" />}
           label={t("totalProfit", "Jami foyda (davr)")}
           value={formatMoney(summary.totalRevenue)}
-          tone="emerald"
+          gradient="from-emerald-500 to-green-600"
         />
         <StatCard
-          icon={<Store />}
+          icon={<Store className="w-5 h-5" />}
           label={t("totalOrders", "Jami buyurtmalar")}
           value={summary.totalOrders ?? 0}
-          tone="blue"
+          gradient="from-blue-500 to-cyan-500"
         />
         <StatCard
-          icon={<Wallet />}
+          icon={<Wallet className="w-5 h-5" />}
           label={t("avgProfit", "O'rtacha (davr birligi)")}
           value={formatMoney(summary.avgRevenue)}
-          tone="violet"
+          gradient="from-indigo-500 to-violet-600"
         />
       </div>
 
       {/* Sof foyda (P&L) */}
       <div>
-        <h2 className={SECTION_H2}>
-          <IconTile icon={<Target />} size="sm" />
+        <h2 className="text-base font-semibold text-gray-800 dark:text-white mb-3">
           {t("pnlTitle", "Sof foyda (P&L)")}
         </h2>
-        <div className={STAT_GRID}>
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           <StatCard
-            icon={<Target />}
+            icon={<Target className="w-5 h-5" />}
             label={t("grossProfit", "Gross foyda")}
             value={formatMoney(np.grossProfit)}
-            tone="emerald"
+            gradient="from-emerald-500 to-green-600"
           />
           <StatCard
-            icon={<TrendingDown />}
+            icon={<TrendingDown className="w-5 h-5" />}
             label={t("totalOpex", "Umumiy OpEx")}
             value={formatMoney(np.totalOpEx)}
-            tone="rose"
+            gradient="from-rose-500 to-pink-600"
           />
           <StatCard
-            icon={<Wallet />}
+            icon={<Wallet className="w-5 h-5" />}
             label={t("netProfitLabel", "Sof foyda")}
             value={formatMoney(np.netProfit)}
-            tone="violet"
+            gradient="from-indigo-500 to-violet-600"
           />
         </div>
       </div>
 
       {/* Unit-economics */}
       <div>
-        <h2 className={SECTION_H2}>
-          <IconTile icon={<Gauge />} size="sm" />
+        <h2 className="text-base font-semibold text-gray-800 dark:text-white mb-3">
           {t("unitEconomics", "Unit-economics")}
         </h2>
-        <div className={STAT_GRID}>
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           <StatCard
-            icon={<Gauge />}
+            icon={<Gauge className="w-5 h-5" />}
             label={t("revenuePerOrder", "Buyurtmaga foyda")}
             value={ue.revenuePerOrder != null ? formatMoney(ue.revenuePerOrder) : "—"}
-            tone="blue"
+            gradient="from-blue-500 to-cyan-500"
           />
           <StatCard
-            icon={<Percent />}
+            icon={<Percent className="w-5 h-5" />}
             label={t("takeRate", "Take-rate")}
             value={ue.takeRatePct != null ? `${ue.takeRatePct}%` : "—"}
-            tone="amber"
+            gradient="from-amber-500 to-orange-600"
           />
           <StatCard
-            icon={<Boxes />}
+            icon={<Boxes className="w-5 h-5" />}
             label={t("grossSold", "Savdo hajmi (GMV)")}
             value={formatMoney(ue.grossSold)}
-            tone="teal"
+            gradient="from-teal-500 to-cyan-600"
           />
         </div>
       </div>
 
       {/* Period tanlash */}
-      <div className="grid grid-cols-4 gap-1 rounded-bp-ctl border border-bp-border bg-bp-seg-bg p-1 md:flex md:flex-wrap md:self-start">
+      <div className="flex gap-2 flex-wrap">
         {PERIODS.map((p) => (
           <button
             key={p}
             onClick={() => setPeriod(p)}
-            className={cx(
-              "bp-focus h-11 cursor-pointer rounded-bp-seg px-1 text-[13px] font-semibold transition md:h-8 md:px-3.5 md:text-sm",
+            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
               period === p
-                ? "bp-primary shadow-bp-brand"
-                : "text-bp-muted hover:text-bp-text",
-            )}
+                ? "bg-gradient-to-r from-[#ccb5ff] to-[#8247ff] text-white"
+                : "bg-gray-100 dark:bg-[#3B3656] text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#4b3b6a]"
+            }`}
           >
             {periodLabel[p]}
           </button>
@@ -183,46 +172,45 @@ const InvestorFinancials = () => {
 
       {/* Naqd pozitsiya taqsimoti */}
       <div>
-        <h2 className={SECTION_H2}>
-          <IconTile icon={<Wallet />} size="sm" />
+        <h2 className="text-base font-semibold text-gray-800 dark:text-white mb-3">
           {t("cashPosition", "Naqd pozitsiya")} ({t("current", "joriy")})
         </h2>
-        <div className={STAT_GRID}>
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           <StatCard
-            icon={<Wallet />}
+            icon={<Wallet className="w-5 h-5" />}
             label={t("netCash", "Sof naqd pozitsiya")}
             value={formatMoney(cash.netCashPosition)}
-            tone="violet"
+            gradient="from-purple-500 to-fuchsia-600"
           />
           <StatCard
-            icon={<Banknote />}
+            icon={<Banknote className="w-5 h-5" />}
             label={t("cash", "Naqd")}
             value={formatMoney(cash.cash)}
-            tone="green"
+            gradient="from-green-500 to-emerald-600"
           />
           <StatCard
-            icon={<CreditCard />}
+            icon={<CreditCard className="w-5 h-5" />}
             label={t("card", "Karta")}
             value={formatMoney(cash.card)}
-            tone="sky"
+            gradient="from-sky-500 to-blue-600"
           />
           <StatCard
-            icon={<Landmark />}
+            icon={<Landmark className="w-5 h-5" />}
             label={t("mainBalance", "Asosiy kassa")}
             value={formatMoney(cash.mainBalance)}
-            tone="amber"
+            gradient="from-amber-500 to-orange-600"
           />
           <StatCard
-            icon={<Truck />}
+            icon={<Truck className="w-5 h-5" />}
             label={t("couriersTotal", "Kuryerlar (jami)")}
             value={formatMoney(cash.couriersTotal)}
-            tone="teal"
+            gradient="from-teal-500 to-cyan-600"
           />
           <StatCard
-            icon={<Store />}
+            icon={<Store className="w-5 h-5" />}
             label={t("marketsTotal", "Marketlar (jami)")}
             value={formatMoney(cash.marketsTotal)}
-            tone="rose"
+            gradient="from-rose-500 to-pink-600"
           />
         </div>
       </div>

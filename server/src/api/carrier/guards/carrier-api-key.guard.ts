@@ -14,6 +14,7 @@ import {
   CarrierKeyValidation,
 } from '../carrier-account.service';
 import { isIpAllowed, normalizeClientIp } from '../utils/ip-allowlist';
+import { BRAND_NAME } from 'src/config/brand';
 
 /**
  * Kalit yo'q va kalit noma'lum — AYNI matn (kontrakt §3: 401 "X-Api-Key yo'q
@@ -155,7 +156,7 @@ export class CarrierApiKeyGuard implements CanActivate {
     if (!courierActive) {
       throw carrierHttpError(
         403,
-        "Bog'langan kuryer faol emas — Rizo operatoriga murojaat qiling",
+        "Bog'langan kuryer faol emas — " + BRAND_NAME + " operatoriga murojaat qiling",
         CARRIER_ERROR_CODES.COURIER_INACTIVE,
       );
     }

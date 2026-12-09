@@ -16,7 +16,7 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
-} from "../../../../shared/ui/icons";
+} from "lucide-react";
 import { useApiNotification } from "../../../../shared/hooks/useApiNotification";
 import { formatPhone } from "../../../../shared/helpers/formatPhone";
 
@@ -93,30 +93,30 @@ const OrderMeta: FC<IProps> = ({ order, role }) => {
     label: string;
     children: React.ReactNode;
   }) => (
-    <div className="flex min-h-[30px] items-center justify-between gap-2.5">
-      <span className="flex min-w-0 items-center gap-2 text-[13px] text-bp-muted">
-        <Icon className="size-[15px] shrink-0" />
+    <div className="flex items-center justify-between gap-3 py-1">
+      <span className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+        <Icon className="w-4 h-4 flex-shrink-0" />
         {label}
       </span>
-      <span className="bp-num min-w-0 text-right text-[13px] font-semibold text-bp-text">
+      <span className="text-sm font-medium text-gray-800 dark:text-white text-right">
         {children}
       </span>
     </div>
   );
 
   return (
-    <div className="overflow-hidden rounded-bp-card border border-bp-border bg-bp-card text-bp-text shadow-bp-card">
+    <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden">
       {/* Header */}
-      <div className="border-b border-bp-border px-5 py-4 max-md:px-4">
+      <div className="p-5 border-b border-gray-100 dark:border-gray-700/50">
         <div className="flex items-center gap-3">
-          <div className="flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-bp-brand-soft text-bp-brand-ink">
-            <FileText className="size-[18px]" />
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
+            <FileText className="w-5 h-5 text-white" />
           </div>
-          <div className="flex min-w-0 flex-1 flex-col">
-            <h3 className="m-0 text-base font-bold tracking-[-0.02em] text-bp-text">
+          <div className="flex-1">
+            <h3 className="font-semibold text-gray-800 dark:text-white">
               Buyurtma ma'lumotlari
             </h3>
-            <p className="m-0 text-xs text-bp-muted">
+            <p className="text-xs text-gray-500 dark:text-gray-400">
               Umumiy tafsilotlar
             </p>
           </div>
@@ -124,58 +124,58 @@ const OrderMeta: FC<IProps> = ({ order, role }) => {
           {order?.order_number != null && (
             <button
               onClick={() => copy(String(order.order_number), "Raqam")}
-              className="bp-focus bp-num inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-bp-pill bg-bp-brand-soft px-2.5 text-[15px] font-bold text-bp-brand-ink transition-colors hover:bg-bp-brand-press md:h-8"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-300 font-bold text-base hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors cursor-pointer"
               title="Raqamni nusxalash"
             >
               #{order.order_number}
-              <Copy className="size-[13px]" />
+              <Copy className="w-3.5 h-3.5" />
             </button>
           )}
         </div>
       </div>
 
-      <div className="divide-y divide-bp-border px-5 pb-3.5 pt-2 max-md:px-4">
+      <div className="p-5 divide-y divide-gray-100 dark:divide-gray-700/40">
         {/* Identifikatorlar */}
-        <div className="flex flex-col gap-1 py-2">
+        <div className="pb-2 space-y-0.5">
           <Row icon={Hash} label="UUID">
             <button
               onClick={() => copy(order?.id, "UUID")}
-              className="bp-focus inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-bp-seg bg-bp-sub px-2.5 font-mono text-xs font-normal text-bp-text transition-colors hover:bg-bp-brand-soft md:h-[26px] md:px-2"
+              className="inline-flex items-center gap-1.5 font-mono text-xs px-2 py-1 rounded-lg bg-gray-100 dark:bg-gray-700/50 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors cursor-pointer"
               title="Nusxalash"
             >
               {String(order?.id || "").slice(0, 8)}…
-              <Copy className="size-3" />
+              <Copy className="w-3 h-3" />
             </button>
           </Row>
           {order?.external_id && (
             <Row icon={ExternalLink} label="Tashqi ID">
               <button
                 onClick={() => copy(order.external_id, "Tashqi ID")}
-                className="bp-focus inline-flex min-h-9 max-w-full cursor-pointer items-center gap-1.5 break-all rounded-bp-seg bg-bp-sub px-2.5 py-1 text-left font-mono text-xs font-normal text-bp-text transition-colors hover:bg-bp-brand-soft md:min-h-[26px] md:px-2"
+                className="inline-flex items-center gap-1.5 font-mono text-xs px-2 py-1 rounded-lg bg-gray-100 dark:bg-gray-700/50 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors cursor-pointer"
                 title="Nusxalash"
               >
                 {order.external_id}
-                <Copy className="size-3 shrink-0" />
+                <Copy className="w-3 h-3" />
               </button>
             </Row>
           )}
         </div>
 
         {/* Sanalar */}
-        <div className="flex flex-col gap-1 py-2">
+        <div className="py-2 space-y-0.5">
           <Row icon={Calendar} label="Yaratilgan">
             {formatDateTime(order?.created_at)}
           </Row>
           {order?.sold_at && (
             <Row icon={CheckCircle2} label="Sotilgan">
-              <span className="text-emerald-700 dark:text-emerald-300">
+              <span className="text-emerald-600 dark:text-emerald-400">
                 {formatDateTime(order.sold_at)}
               </span>
             </Row>
           )}
           {order?.cancelled_at && (
             <Row icon={XCircle} label="Bekor qilingan">
-              <span className="text-bp-bad">
+              <span className="text-red-600 dark:text-red-400">
                 {formatDateTime(order.cancelled_at)}
               </span>
             </Row>
@@ -184,7 +184,7 @@ const OrderMeta: FC<IProps> = ({ order, role }) => {
 
         {/* Operator */}
         {(order?.operator || order?.operator_phone) && (
-          <div className="flex flex-col gap-1 py-2">
+          <div className="py-2 space-y-0.5">
             {order?.operator && (
               <Row icon={User} label="Operator">
                 {order.operator}
@@ -194,7 +194,7 @@ const OrderMeta: FC<IProps> = ({ order, role }) => {
               <Row icon={Phone} label="Operator tel">
                 <a
                   href={`tel:${order.operator_phone}`}
-                  className="bp-focus text-bp-brand-ink hover:text-bp-link-hover hover:underline"
+                  className="text-purple-600 dark:text-purple-400 hover:underline"
                 >
                   {formatPhone(order.operator_phone)}
                 </a>
@@ -204,7 +204,7 @@ const OrderMeta: FC<IProps> = ({ order, role }) => {
               <Row icon={Phone} label="2-operator tel">
                 <a
                   href={`tel:${order.secondary_operator_phone}`}
-                  className="bp-focus text-bp-brand-ink hover:text-bp-link-hover hover:underline"
+                  className="text-purple-600 dark:text-purple-400 hover:underline"
                 >
                   {formatPhone(order.secondary_operator_phone)}
                 </a>
@@ -214,16 +214,16 @@ const OrderMeta: FC<IProps> = ({ order, role }) => {
         )}
 
         {/* Logistika */}
-        <div className="flex flex-col gap-1 py-2">
+        <div className="py-2 space-y-0.5">
           <Row
             icon={whereDeliver === "address" ? Home : Store}
             label="Yetkazish"
           >
             <span
-              className={`inline-flex h-[22px] items-center gap-1 whitespace-nowrap rounded-bp-pill px-2 text-xs font-semibold ${
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-medium ${
                 whereDeliver === "address"
-                  ? "bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300"
-                  : "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300"
+                  ? "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400"
+                  : "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
               }`}
             >
               {whereDeliver === "address" ? "Uyga" : "Markazga"}
@@ -243,11 +243,11 @@ const OrderMeta: FC<IProps> = ({ order, role }) => {
             <Row icon={Truck} label={tariffLabel}>
               <button
                 onClick={() => setTariffVisible((v) => !v)}
-                className="bp-focus group inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-bp-seg font-semibold text-bp-text md:min-h-0"
+                className="inline-flex items-center gap-1.5 cursor-pointer group"
                 title={tariffVisible ? "Yashirish" : "Ko'rsatish uchun bosing"}
               >
                 <span
-                  className={`whitespace-nowrap transition-all ${
+                  className={`transition-all ${
                     tariffVisible
                       ? ""
                       : "blur-[5px] select-none group-hover:blur-[4px]"
@@ -256,9 +256,9 @@ const OrderMeta: FC<IProps> = ({ order, role }) => {
                   {tariffValue}
                 </span>
                 {tariffVisible ? (
-                  <EyeOff className="size-3.5 shrink-0 text-bp-faint" />
+                  <EyeOff className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
                 ) : (
-                  <Eye className="size-3.5 shrink-0 text-bp-brand-ink" />
+                  <Eye className="w-3.5 h-3.5 text-indigo-400 flex-shrink-0" />
                 )}
               </button>
             </Row>
@@ -268,9 +268,9 @@ const OrderMeta: FC<IProps> = ({ order, role }) => {
         {/* Qaytarish so'rovi */}
         {order?.return_requested && (
           <div className="pt-3">
-            <div className="flex items-center gap-2 rounded-bp-in bg-bp-warn-soft px-3 py-2.5 text-bp-warn">
-              <RotateCcw className="size-3.5 shrink-0" />
-              <p className="m-0 text-xs">
+            <div className="flex items-center gap-2 px-3 py-2 bg-amber-50 dark:bg-amber-900/10 rounded-xl">
+              <RotateCcw className="w-4 h-4 text-amber-500 flex-shrink-0" />
+              <p className="text-xs text-amber-700 dark:text-amber-400">
                 Kurier bu buyurtmani qaytarishni so'ragan
               </p>
             </div>

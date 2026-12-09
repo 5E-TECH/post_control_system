@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { Bell, Camera, ChevronRight } from "../../ui/icons";
+import { Bell, Camera, ChevronRight } from "lucide-react";
 import type { RootState } from "../../../app/store";
 import { useExtraCost } from "../../api/hooks/useExtraCost";
 
@@ -45,34 +45,56 @@ const ExtraCostDecisionBanner = () => {
     <button
       type="button"
       onClick={() => navigate("/my-extra-cost")}
-      className={`bp-focus flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 rounded-bp-in border px-3.5 py-3 text-left transition-colors ${
+      className={`mb-4 flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors ${
         urgent
-          ? "border-orange-600 bg-orange-100 text-orange-700 hover:bg-orange-200/60 dark:border-orange-300 dark:bg-orange-500/15 dark:text-orange-300 dark:hover:bg-orange-500/25"
-          : "border-amber-600 bg-amber-100 text-amber-800 hover:bg-amber-200/60 dark:border-amber-300 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
+          ? "border-orange-300 bg-orange-50 hover:bg-orange-100 dark:border-orange-700 dark:bg-orange-900/20 dark:hover:bg-orange-900/30"
+          : "border-amber-300 bg-amber-50 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-900/20 dark:hover:bg-amber-900/30"
       }`}
     >
-      <div className="flex min-w-0 items-center gap-3">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-bp-card">
+      <div className="flex items-center gap-3">
+        <div
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
+            urgent ? "bg-orange-500/20" : "bg-amber-500/20"
+          }`}
+        >
           {urgent ? (
-            <Camera className="size-[18px]" />
+            <Camera className="h-4 w-4 text-orange-600 dark:text-orange-400" />
           ) : (
-            <Bell className="size-[18px]" />
+            <Bell className="h-4 w-4 text-amber-600 dark:text-amber-400" />
           )}
         </div>
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <div className="text-sm font-semibold">
+        <div>
+          <div
+            className={`text-sm font-medium ${
+              urgent
+                ? "text-orange-800 dark:text-orange-300"
+                : "text-amber-800 dark:text-amber-300"
+            }`}
+          >
             {urgent
               ? `${needProof} ta xarajatga isbot biriktirish kerak`
               : `${unseen} ta qo'shimcha xarajat so'rovingiz bo'yicha qaror bor`}
           </div>
-          <div className="text-xs">
+          <div
+            className={`text-[11px] ${
+              urgent
+                ? "text-orange-700 dark:text-orange-400"
+                : "text-amber-700 dark:text-amber-400"
+            }`}
+          >
             {urgent
               ? "Biriktirilmasa 24 soatdan keyin bekor bo'ladi"
               : "Ko'rish uchun bosing"}
           </div>
         </div>
       </div>
-      <ChevronRight className="size-[18px] shrink-0" />
+      <ChevronRight
+        className={`h-4 w-4 shrink-0 ${
+          urgent
+            ? "text-orange-600 dark:text-orange-400"
+            : "text-amber-600 dark:text-amber-400"
+        }`}
+      />
     </button>
   );
 };

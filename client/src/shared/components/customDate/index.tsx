@@ -1,15 +1,6 @@
 import React, { memo, useState } from "react";
 import dayjs, { Dayjs } from "dayjs";
 import { useTranslation } from "react-i18next";
-import { CalendarDays } from "../../ui/icons";
-
-/** Sana maydoni (brend FIELD ko'rinishi) va ochiladigan oyna uchun klasslar. */
-const INPUT =
-  "w-full h-10 rounded-bp-ctl border border-bp-line bg-bp-card pl-9 pr-3 text-sm text-bp-text placeholder:text-bp-faint outline-none transition cursor-pointer hover:border-bp-focus focus:border-bp-focus focus:shadow-bp-ring";
-const INPUT_ICON =
-  "pointer-events-none absolute left-3 top-5 size-4 -translate-y-1/2 text-bp-faint";
-const NAV_BTN =
-  "w-8 h-8 flex items-center justify-center rounded-bp-seg text-bp-muted hover:bg-bp-sub hover:text-bp-text transition";
 
 type CalendarProps = {
   from: Dayjs | null;
@@ -107,14 +98,13 @@ const CustomCalendar: React.FC<CalendarProps> = memo(
                 onClick={toggleFrom}
                 value={from ? from.format("YYYY-MM-DD") : ""}
                 placeholder={`${t("start")}`}
-                className={INPUT}
+                className="w-full h-10 border border-gray-300 dark:border-gray-600 dark:bg-[#28243D] dark:text-white rounded-xl px-3 py-2 text-sm outline-none hover:border-blue-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition cursor-pointer"
               />
-              <CalendarDays aria-hidden="true" className={INPUT_ICON} />
               {isFromOpen && (
-                <div className="fixed left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 sm:absolute sm:left-0 sm:translate-x-0 sm:top-full sm:translate-y-0 bg-bp-card text-bp-text border border-bp-border mt-0 sm:mt-2 rounded-bp-card shadow-bp-pop z-50 p-4 w-[calc(100vw-32px)] sm:w-[280px] max-w-[320px]">
+                <div className="fixed left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 sm:absolute sm:left-0 sm:translate-x-0 sm:top-full sm:translate-y-0 bg-white border border-gray-200 mt-0 sm:mt-2 rounded-2xl shadow-2xl z-50 p-4 w-[calc(100vw-32px)] sm:w-[280px] max-w-[320px] dark:bg-[#28243D] dark:border-gray-700">
                   {/* Label */}
-                  <div className="text-center mb-3 pb-2 border-b border-bp-border">
-                    <span className="text-sm font-semibold text-bp-brand-ink">
+                  <div className="text-center mb-3 pb-2 border-b border-gray-100 dark:border-gray-700">
+                    <span className="text-sm font-semibold text-blue-600 dark:text-blue-400">
                       Qachondan
                     </span>
                   </div>
@@ -122,24 +112,24 @@ const CustomCalendar: React.FC<CalendarProps> = memo(
                     <button
                       type="button"
                       onClick={() => handlePrevMonth(true)}
-                      className={NAV_BTN}
+                      className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition"
                     >
                       {"<"}
                     </button>
-                    <span className="font-semibold text-bp-text">
+                    <span className="font-semibold text-gray-800 dark:text-white">
                       {currentMonth.format("MMMM YYYY")}
                     </span>
                     <button
                       type="button"
                       onClick={() => handleNextMonth(true)}
-                      className={NAV_BTN}
+                      className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition"
                     >
                       {">"}
                     </button>
                   </div>
                   <div className="grid grid-cols-7 gap-1 text-center text-xs mb-2">
                     {weekDays.map((d) => (
-                      <div key={d} className="font-semibold text-bp-faint py-1">
+                      <div key={d} className="font-medium text-gray-500 dark:text-gray-400 py-1">
                         {d}
                       </div>
                     ))}
@@ -154,12 +144,12 @@ const CustomCalendar: React.FC<CalendarProps> = memo(
                           key={idx}
                           disabled={!day}
                           onClick={() => day && handleDayClick(day, true)}
-                          className={`w-9 h-9 rounded-bp-ctl text-sm font-medium transition relative ${
+                          className={`w-9 h-9 rounded-xl text-sm font-medium transition relative ${
                             isSelected
-                              ? "bp-gradient text-white shadow-bp-brand"
+                              ? "bg-blue-500 text-white shadow-md"
                               : isToday
-                              ? "bg-bp-brand-soft text-bp-brand-ink ring-2 ring-bp-focus"
-                              : day ? "hover:bg-bp-sub text-bp-text" : ""
+                              ? "bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 ring-2 ring-purple-400 dark:ring-purple-500"
+                              : day ? "hover:bg-blue-100 dark:hover:bg-blue-900/30 text-gray-700 dark:text-gray-300" : ""
                           }`}
                         >
                           {day ? day.date() : ""}
@@ -179,14 +169,13 @@ const CustomCalendar: React.FC<CalendarProps> = memo(
                 onClick={toggleTo}
                 value={to ? to.format("YYYY-MM-DD") : ""}
                 placeholder={`${t("end")}`}
-                className={INPUT}
+                className="w-full h-10 border border-gray-300 dark:border-gray-600 dark:bg-[#28243D] dark:text-white rounded-xl px-3 py-2 text-sm outline-none hover:border-blue-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition cursor-pointer"
               />
-              <CalendarDays aria-hidden="true" className={INPUT_ICON} />
               {isToOpen && (
-                <div className="fixed left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 sm:absolute sm:right-0 sm:left-auto sm:translate-x-0 sm:top-full sm:translate-y-0 bg-bp-card text-bp-text border border-bp-border mt-0 sm:mt-2 rounded-bp-card shadow-bp-pop z-50 p-4 w-[calc(100vw-32px)] sm:w-[280px] max-w-[320px]">
+                <div className="fixed left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 sm:absolute sm:right-0 sm:left-auto sm:translate-x-0 sm:top-full sm:translate-y-0 bg-white border border-gray-200 mt-0 sm:mt-2 rounded-2xl shadow-2xl z-50 p-4 w-[calc(100vw-32px)] sm:w-[280px] max-w-[320px] dark:bg-[#28243D] dark:border-gray-700">
                   {/* Label */}
-                  <div className="text-center mb-3 pb-2 border-b border-bp-border">
-                    <span className="text-sm font-semibold text-bp-ok">
+                  <div className="text-center mb-3 pb-2 border-b border-gray-100 dark:border-gray-700">
+                    <span className="text-sm font-semibold text-green-600 dark:text-green-400">
                       Qachongacha
                     </span>
                   </div>
@@ -194,24 +183,24 @@ const CustomCalendar: React.FC<CalendarProps> = memo(
                     <button
                       type="button"
                       onClick={() => handlePrevMonth(false)}
-                      className={NAV_BTN}
+                      className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition"
                     >
                       {"<"}
                     </button>
-                    <span className="font-semibold text-bp-text">
+                    <span className="font-semibold text-gray-800 dark:text-white">
                       {currentMonthTo.format("MMMM YYYY")}
                     </span>
                     <button
                       type="button"
                       onClick={() => handleNextMonth(false)}
-                      className={NAV_BTN}
+                      className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition"
                     >
                       {">"}
                     </button>
                   </div>
                   <div className="grid grid-cols-7 gap-1 text-center text-xs mb-2">
                     {weekDays.map((d) => (
-                      <div key={d} className="font-semibold text-bp-faint py-1">
+                      <div key={d} className="font-medium text-gray-500 dark:text-gray-400 py-1">
                         {d}
                       </div>
                     ))}
@@ -228,12 +217,12 @@ const CustomCalendar: React.FC<CalendarProps> = memo(
                           key={idx}
                           disabled={!day || isBeforeFrom}
                           onClick={() => day && handleDayClick(day, false)}
-                          className={`w-9 h-9 rounded-bp-ctl text-sm font-medium transition ${
+                          className={`w-9 h-9 rounded-xl text-sm font-medium transition ${
                             isSelected
-                              ? "bp-gradient text-white shadow-bp-brand"
+                              ? "bg-blue-500 text-white shadow-md"
                               : isToday && !isBeforeFrom
-                              ? "bg-bp-brand-soft text-bp-brand-ink ring-2 ring-bp-focus"
-                              : day && !isBeforeFrom ? "hover:bg-bp-sub text-bp-text" : "text-bp-faint opacity-40"
+                              ? "bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 ring-2 ring-purple-400 dark:ring-purple-500"
+                              : day && !isBeforeFrom ? "hover:bg-blue-100 dark:hover:bg-blue-900/30 text-gray-700 dark:text-gray-300" : "text-gray-300 dark:text-gray-600"
                           }`}
                         >
                           {day ? day.date() : ""}

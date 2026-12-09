@@ -5,7 +5,7 @@ import {
   Truck,
   Webhook,
   SlidersHorizontal,
-} from "../../../shared/ui/icons";
+} from "lucide-react";
 import { LdgDashboardTab } from "./LdgDashboardTab";
 import { LdgSettingsTab } from "./LdgSettingsTab";
 import { LdgShipmentsTab } from "./LdgShipmentsTab";
@@ -63,7 +63,7 @@ export const LdgCargoTab = () => {
   const activeItem = items.find((i) => i.key === active) ?? items[0];
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="space-y-4">
       <ProviderSubNav items={items} active={active} onChange={setActive} />
 
       {/* Tab kontenti */}

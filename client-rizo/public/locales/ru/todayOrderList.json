@@ -1,0 +1,20 @@
+{
+    "title": "Заказы на сегодня",
+    "placeholder": {
+        "search": "Поиск заказа"
+    },
+    "market": "Маркет",
+    "phone": "Телефон",
+    "totalPrice": "Общая цена",
+    "delivery": "До какого",
+    "customer": "Клиент",
+    "viloyat": "Область",
+    "tuman": "Район",
+    "status": "Статус",
+    "stock":"штук",
+    "price": "Цена",
+    "action": "Действие",
+    "qabulQilish": "Принять",
+    "center":"До центра",
+    "address":"До дома"
+}

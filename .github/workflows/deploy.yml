@@ -145,7 +145,10 @@ jobs:
             BASE=HEAD~1
             echo "⚠️ Oxirgi muvaffaqiyatli deploy topilmadi — baza HEAD~1"
           fi
-          CHANGED_DIRS=$(git diff --name-only "$BASE" HEAD | awk -F/ '{print $1}' | sort -u | tr '\n' ' ')
+          # `client-rizo/` — Rizo loyihasining alohida frontendi (yangi dizayn),
+          # BU serverga TEGISHLI EMAS. Olib tashlanmasa `*'client'*` tekshiruvi
+          # uni `client` deb tanib, Beepost frontendini keraksiz qayta qurardi.
+          CHANGED_DIRS=$(git diff --name-only "$BASE" HEAD | awk -F/ '$1 != "client-rizo" {print $1}' | sort -u | tr '\n' ' ')
           echo "changed=$CHANGED_DIRS" >> $GITHUB_OUTPUT
           echo "🧾 Changed directories: $CHANGED_DIRS"
 

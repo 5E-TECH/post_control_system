@@ -10,7 +10,7 @@ import {
   Empty,
 } from "antd";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle } from "../../../../shared/ui/icons";
+import { AlertTriangle } from "lucide-react";
 import { api } from "../../../../shared/api";
 
 // Bir buyurtma narxi shu summadan katta bo'lsa — ehtimol hisob to'ldirish bilan
@@ -83,14 +83,12 @@ export function AiBalanceContent({ marketId }: { marketId: string }) {
 
   const history = Array.isArray(historyQ.data) ? historyQ.data : [];
 
-  // Okean: holat, balans, to'ldirish va narx — ikki ustunli to'r (telefonda
-  // bitta ustun), tarix pastda to'liq kenglikda.
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div className="space-y-4">
       {/* Holat */}
-      <div className="flex items-center justify-between gap-3 rounded-bp-in border border-bp-border bg-bp-card-2 px-4 py-3.5">
-        <div className="flex flex-col items-start gap-1.5">
-          <div className="text-xs text-bp-muted">AI holati</div>
+      <div className="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-gray-800">
+        <div>
+          <div className="text-xs text-gray-500 mb-1">AI holati</div>
           <Tag color={s.enabled ? "green" : "red"}>
             {s.enabled ? "Yoqilgan" : "O'chirilgan"}
           </Tag>
@@ -103,22 +101,23 @@ export function AiBalanceContent({ marketId }: { marketId: string }) {
       </div>
 
       {/* Balans */}
-      <div className="flex flex-col gap-1 rounded-bp-in bg-bp-brand-soft px-4 py-3.5">
-        <div className="text-xs text-bp-muted">Balans</div>
-        <div className="text-2xl font-bold tracking-[-0.02em] tabular-nums text-bp-brand-ink">
+      <div className="p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20">
+        <div className="text-xs text-gray-500">Balans</div>
+        <div className="text-2xl font-bold text-purple-700 dark:text-purple-300">
           {som(s.balance)} so'm
         </div>
       </div>
 
       {/* To'ldirish + Narx — bir qatorda, ixcham va ajralib turgan */}
-      <div className="contents">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {/* Balansni to'ldirish (yashil — balansga QO'SHILADI) */}
-        <div className="flex flex-col gap-2 rounded-bp-in border border-green-200 bg-green-50 px-3.5 py-3 dark:border-green-500/30 dark:bg-green-500/10">
-          <div className="text-xs font-semibold text-bp-ok">
+        <div className="rounded-lg border border-green-200 dark:border-green-900/40 bg-green-50/40 dark:bg-green-900/10 p-2.5">
+          <div className="text-xs font-medium text-green-700 dark:text-green-400 mb-1.5">
             Balansni to'ldirish
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-1.5">
             <InputNumber
+              size="small"
               min={1}
               value={topup ?? undefined}
               onChange={(v) => setTopup((v as number) ?? null)}
@@ -126,6 +125,7 @@ export function AiBalanceContent({ marketId }: { marketId: string }) {
               style={{ width: "100%" }}
             />
             <Button
+              size="small"
               type="primary"
               loading={topupM.isPending}
               disabled={!topup}
@@ -137,13 +137,14 @@ export function AiBalanceContent({ marketId }: { marketId: string }) {
         </div>
 
         {/* Bir buyurtma narxi (neytral — har buyurtmadan yechiladi) */}
-        <div className="flex flex-col gap-2 rounded-bp-in border border-bp-line px-3.5 py-3">
-          <div className="text-xs font-semibold text-bp-text">
+        <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-2.5">
+          <div className="text-xs font-medium text-gray-600 dark:text-gray-300 mb-1.5">
             Bir buyurtma narxi{" "}
-            <span className="font-medium text-bp-faint tabular-nums">(hozir: {som(s.price)})</span>
+            <span className="text-gray-400">(hozir: {som(s.price)})</span>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-1.5">
             <InputNumber
+              size="small"
               min={0}
               value={price ?? undefined}
               onChange={(v) => setPrice((v as number) ?? null)}
@@ -151,6 +152,7 @@ export function AiBalanceContent({ marketId }: { marketId: string }) {
               style={{ width: "100%" }}
             />
             <Button
+              size="small"
               loading={priceM.isPending}
               disabled={price == null}
               onClick={() => {
@@ -174,8 +176,8 @@ export function AiBalanceContent({ marketId }: { marketId: string }) {
             </Button>
           </div>
           {price != null && price >= PRICE_WARN && (
-            <div className="flex items-start gap-1.5 rounded-bp-seg bg-bp-warn-soft px-2.5 py-2 text-xs leading-normal text-bp-warn">
-              <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
+            <div className="mt-1.5 text-[11px] text-amber-600 dark:text-amber-400 flex items-start gap-1">
+              <AlertTriangle className="w-3 h-3 mt-0.5 flex-shrink-0" />
               Bu HAR BUYURTMA narxi, hisob to'ldirish EMAS. To'ldirish uchun chap
               ustundan foydalaning.
             </div>
@@ -184,18 +186,18 @@ export function AiBalanceContent({ marketId }: { marketId: string }) {
       </div>
 
       {/* Tarix */}
-      <div className="flex flex-col gap-1.5 sm:col-span-2">
-        <div className="text-xs text-bp-muted">Tarix</div>
-        <div className="max-h-52 divide-y divide-bp-border overflow-auto rounded-bp-in border border-bp-border bg-bp-card-2">
+      <div>
+        <div className="text-xs text-gray-500 mb-1">Tarix</div>
+        <div className="max-h-52 overflow-auto rounded-lg border border-gray-100 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700">
           {history.length === 0 ? (
-            <div className="p-3 text-center text-xs text-bp-faint">
+            <div className="p-3 text-center text-xs text-gray-400">
               Hozircha yo'q
             </div>
           ) : (
             history.map((tx: any) => (
               <div
                 key={tx.id}
-                className="flex items-center justify-between gap-2.5 px-3.5 py-2 text-[13px]"
+                className="flex items-center justify-between gap-2 p-2 text-sm"
               >
                 <span className="flex items-center gap-1 min-w-0">
                   <Tag
@@ -209,13 +211,13 @@ export function AiBalanceContent({ marketId }: { marketId: string }) {
                   >
                     {tx.type}
                   </Tag>
-                  <span className="truncate text-xs text-bp-muted">
+                  <span className="truncate text-gray-500 text-xs">
                     {tx.note}
                   </span>
                 </span>
                 <span
-                  className={`whitespace-nowrap tabular-nums ${
-                    tx.type === "usage" ? "text-bp-bad" : "text-bp-ok"
+                  className={`whitespace-nowrap ${
+                    tx.type === "usage" ? "text-red-500" : "text-green-600"
                   }`}
                 >
                   {tx.type === "usage" ? "−" : "+"}

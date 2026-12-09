@@ -12,17 +12,17 @@ import { memo } from "react";
 export type TileTone = "neutral" | "danger" | "good" | "muted";
 
 const toneRing: Record<TileTone, string> = {
-  neutral: "border-bp-border bg-bp-card shadow-bp-card",
-  danger: "border-transparent bg-bp-bad-soft",
-  good: "border-transparent bg-bp-ok-soft",
-  muted: "border-bp-border bg-bp-strip",
+  neutral: "border-gray-200 bg-white dark:border-gray-800 dark:bg-[#2A263D]",
+  danger: "border-red-200 bg-red-50 dark:border-red-900/50 dark:bg-red-900/15",
+  good: "border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-900/15",
+  muted: "border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-[#231F35]",
 };
 
 const toneValue: Record<TileTone, string> = {
-  neutral: "text-bp-text",
-  danger: "text-bp-bad",
-  good: "text-bp-ok",
-  muted: "text-bp-faint",
+  neutral: "text-gray-900 dark:text-white",
+  danger: "text-red-600 dark:text-red-400",
+  good: "text-green-700 dark:text-green-400",
+  muted: "text-gray-700 dark:text-gray-200",
 };
 
 const StatTile = ({
@@ -42,29 +42,27 @@ const StatTile = ({
   emphasis?: boolean;
   badge?: React.ReactNode;
 }) => (
-  <div className={`flex h-full flex-col gap-1 rounded-bp-card border p-3.5 md:px-5 md:py-4 ${toneRing[tone]}`}>
+  <div className={`rounded-2xl border px-4 py-3 ${toneRing[tone]}`}>
     <div className="flex items-center gap-2">
-      <p className="m-0 text-xs font-semibold text-bp-muted">
+      <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
         {label}
       </p>
       {badge}
     </div>
     <p
-      className={`m-0 tabular-nums ${toneValue[tone]} ${
-        emphasis
-          ? "text-[28px] font-extrabold tracking-[-0.02em] md:text-[30px]"
-          : "text-[22px] font-bold md:text-2xl"
+      className={`mt-1 font-bold tabular-nums ${toneValue[tone]} ${
+        emphasis ? "text-2xl sm:text-3xl" : "text-xl"
       }`}
     >
       {value}
       {unit && (
-        <span className="ml-1 text-sm font-medium tracking-normal text-bp-muted">
+        <span className="ml-1 text-sm font-medium text-gray-500 dark:text-gray-400">
           {unit}
         </span>
       )}
     </p>
     {hint && (
-      <p className="m-0 text-xs text-bp-muted">{hint}</p>
+      <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{hint}</p>
     )}
   </div>
 );

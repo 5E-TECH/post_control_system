@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Card, Input, Modal, Table, Tooltip, message } from "antd";
+import { Button, Card, Input, Modal, Table, Tag, Tooltip, message } from "antd";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -9,10 +9,8 @@ import {
   Send,
   ShieldOff,
   XCircle,
-} from "../../../../shared/ui/icons";
+} from "lucide-react";
 import FilterPills from "../FilterPills";
-import { Pill } from "../../../../shared/ui/bp";
-import { dataCell } from "../carrier/carrierLib";
 import {
   useElchiAdmin,
   type ElchiShipmentFilter,
@@ -73,13 +71,13 @@ export const ElchiShipmentsTab = () => {
    * Boshqaruvni qaytarib olish — ZAXIRA yo'li.
    *
    * Tasdiq oynasi ataylab: bu amal Elchi'dagi posilkani BEKOR qiladi va
-   * buyurtmani Rizoga qaytaradi. Tasodifan bosilsa jonli yetkazish
+   * buyurtmani BeePostga qaytaradi. Tasodifan bosilsa jonli yetkazish
    * to'xtardi.
    */
   const handleReclaim = (row: ElchiShipmentRow) => {
     Modal.confirm({
       title: "Boshqaruvni qaytarib olish",
-      icon: <ShieldOff className="w-5 h-5 text-bp-danger" />,
+      icon: <ShieldOff className="w-5 h-5 text-red-500" />,
       content: (
         <div className="space-y-2 text-sm">
           <p>
@@ -100,25 +98,24 @@ export const ElchiShipmentsTab = () => {
       onOk: () =>
         act(
           () => reclaimControl.mutateAsync({ orderId: row.order_id }),
-          "Boshqaruv Rizoga qaytarildi",
+          "Boshqaruv BeePostga qaytarildi",
         ),
     });
   };
 
   return (
-    <div className="flex flex-col gap-3.5">
+    <div className="space-y-4">
       <Card
         title="Jo'natmalar"
-        classNames={{ extra: "max-md:!w-full" }}
         extra={
-          <div className="flex flex-wrap gap-2">
+          <div className="flex gap-2">
             <Input.Search
               allowClear
               placeholder="Buyurtma raqami, telefon yoki posilka id"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               onSearch={() => setPage(1)}
-              className="min-w-0 flex-1 md:!w-[300px] md:flex-none"
+              style={{ width: 300 }}
             />
             <Button
               icon={<RefreshCcwDot className="w-4 h-4" />}
@@ -149,26 +146,26 @@ export const ElchiShipmentsTab = () => {
               label: "Xato",
               count: stats?.shipments.failed,
               icon: <XCircle className="w-3.5 h-3.5" />,
-              activeClass: "border-bp-bad bg-bp-bad-soft text-bp-bad",
+              activeClass: "bg-red-600 text-white border-red-600",
             },
             {
               value: "delivered",
               label: "Yetkazilgan",
               icon: <CheckCircle2 className="w-3.5 h-3.5" />,
-              activeClass: "border-bp-ok bg-bp-ok-soft text-bp-ok",
+              activeClass: "bg-green-600 text-white border-green-600",
             },
             {
               value: "mismatch",
               label: "Nomuvofiqlik",
               count: stats?.shipments.mismatch,
               icon: <AlertTriangle className="w-3.5 h-3.5" />,
-              activeClass: "border-bp-warn bg-bp-warn-soft text-bp-warn",
+              activeClass: "bg-orange-500 text-white border-orange-500",
             },
           ]}
         />
 
         <Table<ElchiShipmentRow>
-          className="!mt-3.5"
+          className="mt-3"
           rowKey="id"
           size="small"
           scroll={{ x: 1100 }}
@@ -185,24 +182,22 @@ export const ElchiShipmentsTab = () => {
             {
               title: "Buyurtma",
               width: 150,
-              onCell: dataCell("Buyurtma"),
               render: (_: unknown, r) => (
                 <div>
-                  <div className="font-bold tabular-nums text-bp-text">
+                  <div className="font-semibold">
                     #{r.order_number ?? r.order_id.slice(0, 8)}
                   </div>
-                  <div className="text-xs text-bp-muted">{r.market_name}</div>
+                  <div className="text-xs text-gray-400">{r.market_name}</div>
                 </div>
               ),
             },
             {
               title: "Mijoz",
               width: 180,
-              onCell: dataCell("Mijoz"),
               render: (_: unknown, r) => (
                 <div>
-                  <div className="font-medium text-bp-text">{r.customer_name ?? "—"}</div>
-                  <div className="text-xs tabular-nums text-bp-muted">
+                  <div>{r.customer_name ?? "—"}</div>
+                  <div className="text-xs text-gray-400">
                     {r.customer_phone ?? ""}
                   </div>
                 </div>
@@ -211,7 +206,6 @@ export const ElchiShipmentsTab = () => {
             {
               title: "Hudud",
               width: 160,
-              onCell: dataCell("Hudud"),
               render: (_: unknown, r) =>
                 `${r.region_name ?? "—"}${
                   r.district_name ? `, ${r.district_name}` : ""
@@ -220,28 +214,23 @@ export const ElchiShipmentsTab = () => {
             {
               title: "Elchi holati",
               width: 160,
-              onCell: dataCell("Elchi holati"),
               render: (_: unknown, r) => (
-                <div className="flex flex-wrap gap-1">
+                <div className="space-y-1">
                   {r.elchi_shipment_id ? (
-                    <Pill tone="blue">{r.elchi_status ?? "yuborilgan"}</Pill>
+                    <Tag color="blue">{r.elchi_status ?? "yuborilgan"}</Tag>
                   ) : r.last_error ? (
-                    <Pill tone="red">yetmadi</Pill>
+                    <Tag color="red">yetmadi</Tag>
                   ) : (
-                    <Pill tone="neutral">navbatda</Pill>
+                    <Tag>navbatda</Tag>
                   )}
                   {r.control_owner === "elchi" && (
-                    <Tooltip title="Buyurtma Elchi boshqaruvida — Rizoda sotish/bekor bloklangan">
-                      <span className="inline-flex">
-                        <Pill tone="violet">boshqaruv: Elchi</Pill>
-                      </span>
+                    <Tooltip title="Buyurtma Elchi boshqaruvida — BeePostda sotish/bekor bloklangan">
+                      <Tag color="purple">boshqaruv: Elchi</Tag>
                     </Tooltip>
                   )}
                   {!!r.mismatch_at && (
                     <Tooltip title={r.mismatch_reason ?? ""}>
-                      <span className="inline-flex">
-                        <Pill tone="orange">nomuvofiqlik</Pill>
-                      </span>
+                      <Tag color="orange">nomuvofiqlik</Tag>
                     </Tooltip>
                   )}
                 </div>
@@ -250,16 +239,15 @@ export const ElchiShipmentsTab = () => {
             {
               title: "Pul (jo'natilgan → yig'ilgan)",
               width: 190,
-              onCell: dataCell("Pul (jo'natilgan → yig'ilgan)"),
               render: (_: unknown, r) => (
-                <div className="text-sm whitespace-nowrap tabular-nums">
+                <div className="text-sm">
                   <span>{money(r.cod_amount_sent)}</span>
-                  <span className="text-bp-faint"> → </span>
+                  <span className="text-gray-400"> → </span>
                   <span
                     className={
                       r.cod_collected_reported == null
-                        ? "text-bp-faint"
-                        : "font-semibold text-bp-text"
+                        ? "text-gray-400"
+                        : "font-semibold"
                     }
                   >
                     {r.cod_collected_reported == null
@@ -272,31 +260,28 @@ export const ElchiShipmentsTab = () => {
             {
               title: "Oxirgi sinxron",
               width: 160,
-              onCell: dataCell("Oxirgi sinxron"),
               render: (_: unknown, r) => (
-                <span className="text-xs tabular-nums">{when(r.last_synced_at)}</span>
+                <span className="text-xs">{when(r.last_synced_at)}</span>
               ),
             },
             {
               title: "Xato",
               width: 220,
-              onCell: dataCell("Xato"),
               render: (_: unknown, r) =>
                 r.last_error ? (
                   <Tooltip title={r.last_error}>
-                    <span className="line-clamp-2 text-xs text-bp-bad">
+                    <span className="text-xs text-red-500 line-clamp-2">
                       {r.last_error}
                     </span>
                   </Tooltip>
                 ) : (
-                  <span className="text-bp-faint">—</span>
+                  <span className="text-gray-300">—</span>
                 ),
             },
             {
               title: "Amallar",
               width: 190,
               fixed: "right",
-              onCell: dataCell("Amallar"),
               render: (_: unknown, r) => (
                 <div className="flex flex-wrap gap-1">
                   {!r.elchi_shipment_id && (
@@ -345,7 +330,7 @@ export const ElchiShipmentsTab = () => {
                     </Tooltip>
                   )}
                   {r.control_owner === "elchi" && (
-                    <Tooltip title="Boshqaruvni Rizoga qaytarib olish">
+                    <Tooltip title="Boshqaruvni BeePostga qaytarib olish">
                       <Button
                         size="small"
                         danger

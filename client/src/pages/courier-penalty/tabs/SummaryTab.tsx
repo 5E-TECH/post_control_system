@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
-import { Info, Layers, TrendingDown, TrendingUp, Undo2, Wallet } from "../../../shared/ui/icons";
+import { Info, Layers, TrendingDown, TrendingUp, Undo2, Wallet } from "lucide-react";
 import { useCourierPenaltyAdmin } from "../../../shared/api/hooks/useCourierPenalty";
 import { formatSum } from "../../../shared/lib/deadlineTone";
 import { TabError, TabLoading } from "../components/TabState";
@@ -35,32 +35,32 @@ const LayerCard = ({
   tone: "real" | "test";
 }) => (
   <div
-    className={`flex flex-col gap-1.5 rounded-bp-card border px-[18px] py-4 ${
+    className={`rounded-2xl border p-4 ${
       tone === "real"
-        ? "border-bp-danger-line bg-bp-bad-soft"
-        : "border-bp-warn bg-bp-warn-soft"
+        ? "border-red-200 bg-red-50 dark:border-red-900/50 dark:bg-red-900/15"
+        : "border-amber-200 bg-amber-50 dark:border-amber-900/50 dark:bg-amber-900/15"
     }`}
   >
     <div
-      className={`flex items-center gap-2 text-xs font-bold uppercase tracking-[0.04em] ${
+      className={`mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide ${
         tone === "real"
-          ? "text-bp-bad"
-          : "text-bp-warn"
+          ? "text-red-700 dark:text-red-300"
+          : "text-amber-700 dark:text-amber-300"
       }`}
     >
       {icon}
       {label}
     </div>
     <div
-      className={`text-[28px] font-extrabold tracking-[-0.02em] tabular-nums md:text-[30px] ${
+      className={`text-3xl font-bold tabular-nums ${
         tone === "real"
-          ? "text-bp-bad"
-          : "text-bp-warn"
+          ? "text-red-700 dark:text-red-300"
+          : "text-amber-700 dark:text-amber-300"
       }`}
     >
       {value}
     </div>
-    <p className="m-0 text-xs text-bp-muted">{hint}</p>
+    <p className="mt-1 text-xs text-gray-600 dark:text-gray-400">{hint}</p>
   </div>
 );
 
@@ -78,19 +78,19 @@ const MiniStat = ({
   tone?: "neutral" | "bad" | "good";
 }) => {
   const palette = {
-    neutral: "text-bp-text",
-    bad: "text-bp-bad",
-    good: "text-bp-ok",
+    neutral: "text-gray-800 dark:text-white",
+    bad: "text-red-600 dark:text-red-400",
+    good: "text-green-600 dark:text-green-400",
   }[tone];
   return (
-    <div className="flex min-w-0 flex-col gap-1.5 rounded-bp-card border border-bp-border bg-bp-card px-4 py-3.5 shadow-bp-card">
-      <div className="flex items-center gap-1.5 text-xs text-bp-muted">
+    <div className="rounded-xl border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-[#2A263D]">
+      <div className="mb-1 flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
         {icon}
         {label}
       </div>
       <div className={`text-xl font-bold tabular-nums ${palette}`}>{value}</div>
       {sub && (
-        <div className="text-xs text-bp-faint">
+        <div className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
           {sub}
         </div>
       )}
@@ -118,17 +118,17 @@ const SummaryTab = () => {
   return (
     <div className="space-y-4">
       {/* ─── Qaror uchun ikki son ─── */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <LayerCard
           tone="real"
-          icon={<Wallet className="size-3.5" />}
+          icon={<Wallet className="h-3.5 w-3.5" />}
           label={t("summary.layerReal")}
           value={`${formatSum(data.real.net)} ${t("currency")}`}
           hint={t("summary.layerRealHint", { count: data.real.count })}
         />
         <LayerCard
           tone="test"
-          icon={<Layers className="size-3.5" />}
+          icon={<Layers className="h-3.5 w-3.5" />}
           label={t("summary.layerShadow")}
           value={`${formatSum(data.shadow.net)} ${t("currency")}`}
           hint={t("summary.layerShadowHint", { count: data.shadow.count })}
@@ -137,33 +137,33 @@ const SummaryTab = () => {
 
       {/* ─── Tafsilot: ikki qatlam BIRGA ─── */}
       <div>
-        <p className="mb-2.5 mt-0 flex items-center gap-2 text-[13px] font-semibold text-bp-muted">
-          <Layers className="size-4" />
+        <p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-gray-500 dark:text-gray-400">
+          <Layers className="h-3.5 w-3.5" />
           {t("summary.breakdownTitle")}
         </p>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <MiniStat
-            icon={<TrendingUp className="size-3.5" />}
+            icon={<TrendingUp className="h-3.5 w-3.5" />}
             label={t("summary.penalty")}
             value={formatSum(data.penalty.sum)}
             sub={t("summary.entries", { count: data.penalty.count })}
             tone="bad"
           />
           <MiniStat
-            icon={<TrendingDown className="size-3.5" />}
+            icon={<TrendingDown className="h-3.5 w-3.5" />}
             label={t("summary.bonus")}
             value={formatSum(data.bonus.sum)}
             sub={t("summary.entries", { count: data.bonus.count })}
             tone="good"
           />
           <MiniStat
-            icon={<Undo2 className="size-3.5" />}
+            icon={<Undo2 className="h-3.5 w-3.5" />}
             label={t("summary.waived")}
             value={formatSum(data.waiver.sum)}
             sub={t("summary.entries", { count: data.waiver.count })}
           />
           <MiniStat
-            icon={<Info className="size-3.5" />}
+            icon={<Info className="h-3.5 w-3.5" />}
             label={t("summary.couriersLabel")}
             value={String(data.couriers)}
             sub={t("summary.shadowEntries", { count: data.shadow_count })}
@@ -173,19 +173,19 @@ const SummaryTab = () => {
 
       {/* ─── Xulosa, nafaqat raqam ─── */}
       <div
-        className={`flex flex-col gap-1 rounded-bp-card border px-4 py-3.5 ${
+        className={`rounded-2xl border px-4 py-3 ${
           cappedShare > 50
-            ? "border-bp-warn bg-bp-warn-soft"
-            : "border-bp-border bg-bp-card shadow-bp-card"
+            ? "border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/20"
+            : "border-gray-200 bg-white dark:border-gray-800 dark:bg-[#2A263D]"
         }`}
       >
-        <div className="text-sm font-bold text-bp-text">
+        <div className="text-sm font-semibold text-gray-800 dark:text-white">
           {t("summary.cappedTitle", {
             count: data.capped_count,
             share: cappedShare,
           })}
         </div>
-        <div className="text-[13px] leading-normal text-bp-muted">
+        <div className="mt-0.5 text-xs text-gray-600 dark:text-gray-400">
           {cappedShare > 50 ? t("summary.cappedHigh") : t("summary.cappedLow")}
         </div>
       </div>

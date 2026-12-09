@@ -49,6 +49,9 @@ describe("Elchi qop yorlig'i", () => {
     expect(opened).toBe(true);
     const html = written.join("");
     expect(html).toContain("ELCHI");
+    // Beepost klienti — boshqa loyiha (Rizo) nomi yorliqqa tushmasin.
+    expect(html).toContain("BEEPOST qopi");
+    expect(html).not.toMatch(/rizo/i);
     expect(html).toContain("12 ta posilka");
     expect(html).toContain("93A4B5");
     expect(html).toContain("&lt;b&gt;Toshkent&lt;/b&gt;");

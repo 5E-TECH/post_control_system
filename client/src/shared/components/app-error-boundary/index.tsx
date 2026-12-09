@@ -1,6 +1,4 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
-import { Button } from "../../ui/bp";
-import { AlertTriangle, RefreshCw } from "../../ui/icons";
 
 /**
  * UMUMIY XATO USHLAGICH (2026-12-03 audit, client-4).
@@ -74,35 +72,25 @@ export default class AppErrorBoundary extends Component<
     if (!this.state.error) return this.props.children;
     const newVersion = isChunkLoadError(this.state.error);
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-bp-page p-6 text-bp-text max-md:px-4">
-        <div className="flex w-[440px] max-w-full flex-col items-center gap-3 rounded-bp-card border border-bp-border bg-bp-card px-8 pt-9 pb-8 text-center shadow-bp-card max-md:px-5 max-md:pt-8 max-md:pb-7">
-          <span
-            className={`flex size-14 shrink-0 items-center justify-center rounded-full ${newVersion ? "bg-bp-brand-soft text-bp-brand-ink" : "bg-bp-warn-soft text-bp-warn"}`}
-          >
-            {newVersion ? (
-              <RefreshCw className="size-[26px]" />
-            ) : (
-              <AlertTriangle className="size-[26px]" />
-            )}
-          </span>
-          <p className="m-0 mt-1 text-lg font-bold tracking-[-0.01em]">
+      <div className="min-h-screen flex items-center justify-center p-6">
+        <div className="max-w-md text-center space-y-3">
+          <p className="text-lg font-semibold text-gray-800 dark:text-white">
             {newVersion
               ? "Tizimning yangi versiyasi chiqdi"
               : "Sahifani ko'rsatishda xatolik yuz berdi"}
           </p>
-          <p className="m-0 text-sm leading-[1.55] text-bp-muted">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             {newVersion
               ? "Davom etish uchun sahifani yangilang. Kiritilgan ma'lumotlaringiz serverda saqlangan."
               : "Sahifani yangilab ko'ring. Xato takrorlansa, administratorga xabar bering."}
           </p>
-          <Button
-            variant="primary"
+          <button
+            type="button"
             onClick={() => window.location.reload()}
-            className="mt-2 max-md:h-12 max-md:w-full max-md:px-5 max-md:text-[15px] max-md:[&_svg]:size-[18px]"
+            className="px-4 py-2 rounded-lg bg-[#8C57FF] text-white font-medium"
           >
-            <RefreshCw />
             Sahifani yangilash
-          </Button>
+          </button>
         </div>
       </div>
     );

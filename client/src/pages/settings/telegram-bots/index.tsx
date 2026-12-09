@@ -1,8 +1,7 @@
 import { useState, type ReactNode } from "react";
-import { Button, Input, Modal, Popconfirm, Spin, Switch, Tooltip, message } from "antd";
+import { Alert, Button, Input, Modal, Popconfirm, Spin, Switch, Tag, Tooltip, message } from "antd";
 import dayjs from "dayjs";
 import {
-  AlertTriangle,
   Bot,
   Copy,
   ExternalLink,
@@ -13,8 +12,7 @@ import {
   ShieldAlert,
   Stethoscope,
   Users,
-  XCircle,
-} from "../../../shared/ui/icons";
+} from "lucide-react";
 import { useTelegramBots } from "../../../shared/api/hooks/useTelegramBots";
 import {
   buildUpdatePayload,
@@ -22,10 +20,8 @@ import {
   errorText,
   statusLook,
   TOKEN_SOURCE_TEXT,
-  type StatusTone,
   type TelegramBotView,
 } from "../../../shared/lib/telegramBotStatus";
-import { Pill, TONE_SOFT, cx, type Tone } from "../../../shared/ui/bp";
 
 /**
  * «Sozlamalar → Telegram botlar» (FAQAT SUPERADMIN).
@@ -61,50 +57,10 @@ const copy = (text: string) => {
     .catch(() => message.error("Nusxa olib bo'lmadi"));
 };
 
-/** Bot holati yorlig'i — «Okean» ohanglari (antd Tag ranglari o'rnida). */
-const STATUS_TONE: Record<StatusTone, Tone> = {
-  success: "green",
-  processing: "blue",
-  default: "neutral",
-  warning: "amber",
-  error: "red",
-};
-
-/** antd Alert o'rnida «Okean» xabar bloki: och fon, belgi, sarlavha va izoh. */
-const BANNER = {
-  info: {
-    box: "bg-blue-100 dark:bg-blue-500/15",
-    icon: "text-blue-600 dark:text-blue-300",
-    title: "text-blue-700 dark:text-blue-300",
-  },
-  warning: { box: "bg-bp-warn-soft", icon: "text-bp-warn", title: "text-bp-warn" },
-  error: { box: "bg-bp-bad-soft", icon: "text-bp-bad", title: "text-bp-bad" },
-} as const;
-
-const Banner = ({
-  type,
-  icon,
-  message: title,
-  description,
-}: {
-  type: keyof typeof BANNER;
-  icon: ReactNode;
-  message: ReactNode;
-  description?: ReactNode;
-}) => (
-  <div role="alert" className={cx("flex gap-3 rounded-bp-in px-4 py-3.5 text-bp-text", BANNER[type].box)}>
-    <span className={cx("mt-px shrink-0 [&_svg]:size-[18px]", BANNER[type].icon)}>{icon}</span>
-    <div className="flex min-w-0 flex-1 flex-col gap-1">
-      <b className={cx("text-sm font-semibold", BANNER[type].title)}>{title}</b>
-      {description ? <div className="text-[13px] leading-normal text-bp-muted">{description}</div> : null}
-    </div>
-  </div>
-);
-
 const Row = ({ label, children }: { label: string; children: ReactNode }) => (
-  <div className="grid grid-cols-[104px_minmax(0,1fr)] gap-2.5 py-[7px] md:grid-cols-[118px_minmax(0,1fr)]">
-    <div className="pt-0.5 text-xs font-semibold text-bp-muted">{label}</div>
-    <div className="min-w-0 break-words text-[13px] text-bp-text">{children}</div>
+  <div className="flex flex-col sm:flex-row sm:items-start gap-0.5 sm:gap-3 py-1.5">
+    <div className="sm:w-40 flex-shrink-0 text-xs font-medium text-gray-500 dark:text-gray-400 pt-0.5">{label}</div>
+    <div className="min-w-0 flex-1 text-sm text-gray-800 dark:text-gray-100 break-words">{children}</div>
   </div>
 );
 
@@ -176,33 +132,33 @@ function BotCard({ bot }: { bot: TelegramBotView }) {
   const Icon = bot.kind === "notify" ? Users : Send;
 
   return (
-    <section className="flex flex-col gap-3.5 rounded-bp-in border border-bp-border bg-bp-card-2 p-3.5 text-bp-text md:px-[18px] md:py-4">
+    <section className="rounded-2xl border border-gray-200 dark:border-gray-700/50 bg-white dark:bg-[#2A263D] p-4 sm:p-5 shadow-sm">
       {/* Sarlavha */}
-      <div className="flex flex-wrap items-start justify-between gap-2.5">
-        <div className="flex min-w-0 items-start gap-2.5">
-          <span className={cx("flex size-10 shrink-0 items-center justify-center rounded-bp-in", TONE_SOFT.sky)}>
-            <Icon className="size-5" />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-start gap-3 min-w-0">
+          <span className="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 dark:bg-sky-900/40 dark:text-sky-300 flex items-center justify-center flex-shrink-0">
+            <Icon className="w-5 h-5" />
           </span>
-          <div className="flex min-w-0 flex-col">
-            <h3 className="m-0 text-base font-bold text-bp-text">{bot.label}</h3>
+          <div className="min-w-0">
+            <h2 className="text-base sm:text-lg font-semibold text-gray-800 dark:text-white">{bot.label}</h2>
             {bot.username ? (
               <a
                 href={bot.bot_url ?? undefined}
                 target="_blank"
                 rel="noreferrer"
-                className="text-[13px] text-sky-700 hover:underline dark:text-sky-300"
+                className="text-sm text-sky-600 dark:text-sky-300 hover:underline"
               >
                 @{bot.username}
               </a>
             ) : (
-              <span className="text-[13px] text-bp-faint">bot nomi hali aniqlanmagan</span>
+              <span className="text-sm text-gray-400">bot nomi hali aniqlanmagan</span>
             )}
           </div>
         </div>
-        <div className="flex items-center gap-2.5">
-          <Pill tone={STATUS_TONE[look.tone]}>
+        <div className="flex items-center gap-3">
+          <Tag color={look.tone} className="!m-0 !text-sm !px-2.5 !py-0.5">
             {look.label}
-          </Pill>
+          </Tag>
           <Tooltip title={bot.is_enabled ? "Bot yoqilgan" : "Bot o'chirilgan"}>
             {bot.is_enabled ? (
               <Popconfirm
@@ -222,45 +178,45 @@ function BotCard({ bot }: { bot: TelegramBotView }) {
         </div>
       </div>
 
-      <p className="m-0 text-[13px] leading-[1.55] text-bp-muted">{DESCRIPTIONS[bot.kind]}</p>
+      <p className="mt-3 text-sm text-gray-600 dark:text-gray-300">{DESCRIPTIONS[bot.kind]}</p>
 
       {/* Holat */}
-      <div className="divide-y divide-bp-border rounded-bp-in bg-bp-sub px-3 py-1">
+      <div className="mt-3 rounded-xl bg-gray-50 dark:bg-[#231F35] px-3 py-2 divide-y divide-gray-100 dark:divide-gray-700/50">
         <Row label="Token">
           {bot.token_set ? (
-            <span className="inline-flex flex-wrap items-center gap-1.5">
-              <Pill tone="green">
+            <span className="inline-flex flex-wrap items-center gap-2">
+              <Tag color="green" className="!m-0">
                 kiritilgan{bot.token_last4 ? ` …${bot.token_last4}` : ""}
-              </Pill>
-              <span className="text-xs text-bp-muted">{TOKEN_SOURCE_TEXT[bot.token_source]}</span>
+              </Tag>
+              <span className="text-xs text-gray-500 dark:text-gray-400">{TOKEN_SOURCE_TEXT[bot.token_source]}</span>
             </span>
           ) : (
-            <Pill tone="orange">
+            <Tag color="orange" className="!m-0">
               kiritilmagan
-            </Pill>
+            </Tag>
           )}
         </Row>
         {bot.first_name || bot.bot_id ? (
           <Row label="Bot">
             {bot.first_name ?? "—"}
-            {bot.bot_id ? <span className="ml-1.5 text-xs text-bp-muted">ID {bot.bot_id}</span> : null}
+            {bot.bot_id ? <span className="ml-2 text-xs text-gray-500">ID {bot.bot_id}</span> : null}
           </Row>
         ) : null}
         <Row label="Ishga tushgan">{formatTime(bot.started_at)}</Row>
         {bot.last_check ? (
           <Row label="Oxirgi tekshiruv">
             {bot.last_check.ok ? (
-              <Pill tone="green">
+              <Tag color="green" className="!m-0">
                 token ishlayapti
-              </Pill>
+              </Tag>
             ) : (
-              <Pill tone="red">
+              <Tag color="red" className="!m-0">
                 o'tmadi
-              </Pill>
+              </Tag>
             )}
-            <span className="ml-1.5 text-xs text-bp-muted">{formatTime(bot.last_check.at)}</span>
+            <span className="ml-2 text-xs text-gray-500">{formatTime(bot.last_check.at)}</span>
             {!bot.last_check.ok ? (
-              <div className="mt-1 text-xs text-bp-bad">{errorText(bot.last_check.error_kind)}</div>
+              <div className="mt-1 text-xs text-red-600 dark:text-red-300">{errorText(bot.last_check.error_kind)}</div>
             ) : null}
           </Row>
         ) : null}
@@ -268,38 +224,40 @@ function BotCard({ bot }: { bot: TelegramBotView }) {
       </div>
 
       {bot.status === "error" && bot.error_kind ? (
-        <Banner
+        <Alert
+          className="!mt-3"
           type="error"
-          icon={<XCircle />}
+          showIcon
           message={errorText(bot.error_kind)}
           description={
-            <div className="flex flex-col gap-1 text-xs">
+            <div className="text-xs">
               {bot.last_error ? (
                 <div>
-                  Texnik sabab: <code className="break-all text-bp-text">{bot.last_error}</code>
+                  Texnik sabab: <code className="break-all">{bot.last_error}</code>
                 </div>
               ) : null}
-              <div>{formatTime(bot.error_at)}</div>
+              <div className="text-gray-500">{formatTime(bot.error_at)}</div>
             </div>
           }
         />
       ) : null}
 
       {bot.status === "no_token" ? (
-        <Banner
+        <Alert
+          className="!mt-3"
           type="warning"
-          icon={<AlertTriangle />}
+          showIcon
           message="Token yo'q — bot ishlamayapti. BotFather bergan tokenni pastga kiriting."
         />
       ) : null}
 
       {/* Token almashtirish */}
-      <div>
-        <label className="mb-1.5 flex items-center gap-1.5 text-[13px] font-semibold text-bp-text">
-          <KeyRound className="size-[15px]" />
+      <div className="mt-4">
+        <label className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-200 mb-1.5">
+          <KeyRound className="w-4 h-4" />
           {bot.token_set ? "Tokenni almashtirish" : "Token kiritish"}
         </label>
-        <div className="flex flex-col gap-2 md:flex-row">
+        <div className="flex flex-col sm:flex-row gap-2">
           <Input.Password
             value={token}
             onChange={(e) => setToken(e.target.value)}
@@ -307,72 +265,46 @@ function BotCard({ bot }: { bot: TelegramBotView }) {
             placeholder={bot.token_set ? "Yangi token (bo'sh qoldirsangiz eski token saqlanadi)" : "123456789:AA..."}
             autoComplete="new-password"
             disabled={isBusy}
-            size="large"
-            className="max-md:min-h-12 max-md:text-base!"
           />
-          <Button
-            type="primary"
-            size="large"
-            className="font-semibold! max-md:h-12! max-md:w-full"
-            onClick={onSaveToken}
-            loading={update.isPending}
-            disabled={!token.trim()}
-          >
+          <Button type="primary" onClick={onSaveToken} loading={update.isPending} disabled={!token.trim()}>
             Saqlash
           </Button>
         </div>
-        <p className="m-0 mt-1.5 text-xs text-bp-muted">
+        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
           Token saqlashdan oldin Telegram'da tekshiriladi. Noto'g'ri token saqlanmaydi va ishlab turgan bot to'xtamaydi.
         </p>
       </div>
 
       {/* Guruhga qo'shish havolasi */}
       {bot.kind === "notify" && bot.add_to_group_url ? (
-        <div>
-          <div className="mb-1.5 text-[13px] font-semibold text-bp-text">Guruhga qo'shish havolasi</div>
-          <div className="flex flex-col gap-2 md:flex-row">
-            <Input readOnly value={bot.add_to_group_url} size="large" className="max-md:min-h-12 max-md:text-base!" />
+        <div className="mt-4">
+          <div className="text-sm font-medium text-gray-700 dark:text-gray-200 mb-1.5">Guruhga qo'shish havolasi</div>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <Input readOnly value={bot.add_to_group_url} />
             <div className="flex gap-2">
-              <Button
-                size="large"
-                className="font-semibold! max-md:h-11! max-md:flex-1"
-                icon={<Copy className="size-[15px]" />}
-                onClick={() => copy(bot.add_to_group_url!)}
-              >
+              <Button icon={<Copy className="w-4 h-4" />} onClick={() => copy(bot.add_to_group_url!)}>
                 Nusxa
               </Button>
-              <Button
-                size="large"
-                className="font-semibold! max-md:h-11! max-md:flex-1"
-                icon={<ExternalLink className="size-[15px]" />}
-                href={bot.add_to_group_url}
-                target="_blank"
-              >
+              <Button icon={<ExternalLink className="w-4 h-4" />} href={bot.add_to_group_url} target="_blank">
                 Ochish
               </Button>
             </div>
           </div>
-          <p className="m-0 mt-1.5 text-xs text-bp-muted">
+          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
             Marketga yuboring: havola orqali bot guruhga qo'shiladi, keyin market platformadagi guruh tokenini guruhga yozadi.
           </p>
         </div>
       ) : null}
 
       {bot.kind === "order" && bot.web_app_url ? (
-        <div className="text-xs text-bp-muted">
-          WebApp manzili: <code className="break-all text-bp-text">{bot.web_app_url}</code>
+        <div className="mt-4 text-xs text-gray-500 dark:text-gray-400">
+          WebApp manzili: <code className="break-all">{bot.web_app_url}</code>
         </div>
       ) : null}
 
       {/* Amallar */}
-      <div className="flex flex-wrap gap-2 pt-0.5 max-md:flex-col">
-        <Button
-          className="h-9! font-semibold! max-md:h-11! max-md:w-full"
-          icon={<Stethoscope className="size-[15px]" />}
-          onClick={onCheck}
-          loading={check.isPending}
-          disabled={!bot.token_set}
-        >
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button icon={<Stethoscope className="w-4 h-4" />} onClick={onCheck} loading={check.isPending} disabled={!bot.token_set}>
           Holatni tekshirish
         </Button>
         <Popconfirm
@@ -383,12 +315,7 @@ function BotCard({ bot }: { bot: TelegramBotView }) {
           onConfirm={onRestart}
           disabled={!canRestart(bot)}
         >
-          <Button
-            className="h-9! font-semibold! max-md:h-11! max-md:w-full"
-            icon={<RotateCcw className="size-[15px]" />}
-            loading={restart.isPending}
-            disabled={!canRestart(bot)}
-          >
+          <Button icon={<RotateCcw className="w-4 h-4" />} loading={restart.isPending} disabled={!canRestart(bot)}>
             Qayta ishga tushirish
           </Button>
         </Popconfirm>
@@ -403,36 +330,31 @@ export default function TelegramBotsSettings() {
   const envDisabled = list.length > 0 && list.every((b) => !b.bots_enabled_env);
 
   return (
-    <div className="flex flex-col gap-[18px] text-bp-text">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="bp-primary flex size-9 shrink-0 items-center justify-center rounded-bp-in md:size-10">
-            <Bot className="size-[18px] md:size-5" />
+        <div className="flex items-center gap-3">
+          <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow">
+            <Bot className="w-5 h-5 text-white" />
           </span>
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <h2 className="m-0 text-[17px] font-bold tracking-[-0.02em] text-bp-text md:text-lg">Telegram botlar</h2>
-            <p className="m-0 text-[13px] leading-snug text-bp-muted">
+          <div>
+            <h1 className="text-lg sm:text-xl font-bold text-gray-800 dark:text-white">Telegram botlar</h1>
+            <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
               Token almashtirish, yoqish/o'chirish va holat — serverni qayta deploy qilmasdan
             </p>
           </div>
         </div>
-        <Button
-          size="large"
-          className="font-semibold! max-md:h-11!"
-          icon={<RefreshCw className="size-4" />}
-          onClick={() => bots.refetch()}
-          loading={bots.isFetching}
-        >
+        <Button icon={<RefreshCw className="w-4 h-4" />} onClick={() => bots.refetch()} loading={bots.isFetching}>
           Yangilash
         </Button>
       </div>
 
-      <Banner
+      <Alert
         type="info"
-        icon={<ShieldAlert />}
+        showIcon
+        icon={<ShieldAlert className="w-4 h-4" />}
         message="Token sizib chiqsa nima qilinadi"
         description={
-          <ol className="m-0 list-decimal pl-[18px] leading-relaxed">
+          <ol className="list-decimal pl-4 text-sm space-y-0.5">
             <li>Telegram'da @BotFather → /mybots → botni tanlang → API Token → Revoke current token.</li>
             <li>Yangi tokenni shu sahifadagi tegishli botga kiriting va «Saqlash»ni bosing.</li>
             <li>Bot o'sha bot bo'lib qoladi: guruhlar va marketlar ulanishi saqlanadi, eski token esa ishlamay qoladi.</li>
@@ -441,9 +363,9 @@ export default function TelegramBotsSettings() {
       />
 
       {envDisabled ? (
-        <Banner
+        <Alert
           type="warning"
-          icon={<AlertTriangle />}
+          showIcon
           message="Bu serverda botlar o'chirilgan (BOTS_ENABLED=false)"
           description="Odatda lokal muhitda shunday. Sozlamalar saqlanadi va token tekshiriladi, lekin bot ishga tushmaydi va xabar yubormaydi."
         />
@@ -454,9 +376,9 @@ export default function TelegramBotsSettings() {
           <Spin />
         </div>
       ) : bots.isError ? (
-        <Banner type="error" icon={<XCircle />} message={errorMessage(bots.error, "Botlar holatini yuklab bo'lmadi")} />
+        <Alert type="error" showIcon message={errorMessage(bots.error, "Botlar holatini yuklab bo'lmadi")} />
       ) : (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(420px,100%),1fr))] items-start gap-3.5">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
           {list.map((bot) => (
             <BotCard key={bot.kind} bot={bot} />
           ))}

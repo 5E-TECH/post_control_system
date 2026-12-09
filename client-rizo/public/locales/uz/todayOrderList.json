@@ -1,0 +1,20 @@
+{
+    "title": "Bugungi buyurtmalar",
+    "placeholder": {
+        "search": "Buyurtma qidirish"
+    },
+    "market": "Bozor",
+    "phone": "Telefon",
+    "totalPrice": "Umumiy narx",
+    "delivery": "Qayergacha",
+    "customer": "Mijoz",
+    "viloyat": "Viloyat",
+    "tuman": "Tuman",
+    "status": "Holat",
+    "stock": "dona",
+    "price": "Narx",
+    "action": "Amal",
+    "qabulQilish": "Qabul qilish",
+    "center":"Markazgacha",
+    "address":"Uygacha"
+}

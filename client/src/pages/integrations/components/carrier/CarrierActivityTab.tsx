@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import { Alert, Table } from "antd";
-import { Activity, History } from "../../../../shared/ui/icons";
-import { EmptyState, Pill, type Tone } from "../../../../shared/ui/bp";
+import { Alert, Empty, Table, Tag } from "antd";
+import { Activity, History } from "lucide-react";
 import {
   CARRIER_ACTIVITY_LIMIT,
   CARRIER_LIST_REFETCH_MS,
@@ -25,16 +24,6 @@ import {
 interface Props {
   account: CarrierAccount;
 }
-
-/** `ACTIVITY_ACTIONS` dagi antd rang nomlari → «Okean» yorliq ohangi. */
-const ACTION_TONE: Record<string, Tone> = {
-  blue: "blue",
-  geekblue: "sky",
-  orange: "orange",
-  green: "green",
-  red: "red",
-  magenta: "rose",
-};
 
 /**
  * «N daqiqa oldin» yangilanib tursin — ro'yxat ham shu oraliqda qayta
@@ -62,20 +51,20 @@ export const CarrierActivityTab = ({ account }: Props) => {
   const now = useNow(CARRIER_LIST_REFETCH_MS);
 
   return (
-    <div className="flex flex-col gap-3.5">
+    <div className="flex flex-col gap-4">
       <CarrierCard title={<CardTitle icon={<Activity className="h-4 w-4" />}>Oxirgi so'rov</CardTitle>}>
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="text-[22px] font-bold tracking-[-0.02em] tabular-nums text-bp-text">
+            <span className="text-2xl font-semibold">
               {last ? formatDateTimeSec(last) : NO_REQUEST_TEXT}
             </span>
             {last && (
-              <span className="text-sm text-bp-muted">
+              <span className="text-sm text-gray-500 dark:text-gray-400">
                 {timeAgo(last, now)}
               </span>
             )}
           </div>
-          <p className="m-0 text-[13px] leading-normal text-bp-muted">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             Kalit, IP va kuryer tekshiruvidan o'tgan oxirgi so'rov vaqti. Bazaga
             daqiqasiga ko'pi bilan bir marta yoziladi.
           </p>
@@ -85,7 +74,7 @@ export const CarrierActivityTab = ({ account }: Props) => {
       <CarrierCard
         title={<CardTitle icon={<History className="h-4 w-4" />}>Akkaunt tarixi</CardTitle>}
         extra={
-          <span className="text-xs font-medium text-bp-faint">
+          <span className="text-xs text-gray-500 dark:text-gray-400">
             Tizim jurnali · CarrierAccount
           </span>
         }
@@ -100,9 +89,9 @@ export const CarrierActivityTab = ({ account }: Props) => {
         ) : !history.isLoading && logs.length === 0 ? (
           // Jadval tashqarisida: ≤900px kartochka ko'rinishida bo'sh qator
           // yorliqsiz ustun bilan chiqmaydi.
-          <EmptyState icon={<History />} title="Tarix yo'q" className="!py-10" />
+          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Tarix yo'q" />
         ) : (
-          <div className="md:overflow-x-auto">
+          <div className="min-[901px]:overflow-x-auto">
             <Table<CarrierActivityLog>
               rowKey="id"
               size="small"
@@ -117,7 +106,7 @@ export const CarrierActivityTab = ({ account }: Props) => {
                   key: "time",
                   onCell: dataCell("Vaqt"),
                   render: (_: unknown, r) => (
-                    <span className="whitespace-nowrap tabular-nums">{formatDateTime(r.created_at)}</span>
+                    <span className="whitespace-nowrap">{formatDateTime(r.created_at)}</span>
                   ),
                 },
                 {
@@ -126,11 +115,7 @@ export const CarrierActivityTab = ({ account }: Props) => {
                   onCell: dataCell("Amal"),
                   render: (_: unknown, r) => {
                     const cfg = ACTIVITY_ACTIONS[r.action];
-                    return (
-                      <Pill tone={(cfg && ACTION_TONE[cfg.color]) || "neutral"}>
-                        {cfg?.label ?? r.action}
-                      </Pill>
-                    );
+                    return <Tag color={cfg?.color}>{cfg?.label ?? r.action}</Tag>;
                   },
                 },
                 {
@@ -143,7 +128,7 @@ export const CarrierActivityTab = ({ account }: Props) => {
                       <div>
                         <div>{r.description ?? "—"}</div>
                         {diff && (
-                          <div className="mt-1 font-mono text-xs text-bp-muted">
+                          <div className="mt-0.5 font-mono text-xs text-gray-500 dark:text-gray-400">
                             {diff}
                           </div>
                         )}
@@ -157,9 +142,9 @@ export const CarrierActivityTab = ({ account }: Props) => {
                   onCell: dataCell("Kim"),
                   render: (_: unknown, r) => (
                     <div className="flex flex-col leading-5">
-                      <span className="font-medium text-bp-text">{r.user_name || "—"}</span>
+                      <span>{r.user_name || "—"}</span>
                       {r.user_role && (
-                        <small className="text-xs text-bp-muted">
+                        <small className="text-xs text-gray-500 dark:text-gray-400">
                           {ROLE_LABEL[r.user_role] || r.user_role}
                         </small>
                       )}
@@ -169,7 +154,7 @@ export const CarrierActivityTab = ({ account }: Props) => {
               ]}
             />
             {total > logs.length && (
-              <p className="m-0 mt-2.5 text-xs text-bp-muted">
+              <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
                 Oxirgi {CARRIER_ACTIVITY_LIMIT} ta yozuv ko'rsatildi (jami {total}). To'liq
                 tarix — Sozlamalar → Tizim jurnallari.
               </p>

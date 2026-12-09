@@ -6,7 +6,7 @@ import {
   SlidersHorizontal,
   Truck,
   Webhook,
-} from "../../../../shared/ui/icons";
+} from "lucide-react";
 import ProviderSubNav, {
   type SubNavItem,
 } from "../providers/ProviderSubNav";
@@ -16,7 +16,6 @@ import { ElchiShipmentsTab } from "./ElchiShipmentsTab";
 import { ElchiWebhookLogsTab } from "./ElchiWebhookLogsTab";
 import { ElchiSettlementTab } from "./ElchiSettlementTab";
 import { ElchiControlTab } from "./ElchiControlTab";
-import { OkeanAntd } from "../carrier/CarrierParts";
 
 /**
  * Elchi Pochta boshqaruv paneli — 6 sub-tab.
@@ -76,12 +75,10 @@ export const ElchiCargoTab = () => {
   const activeItem = items.find((i) => i.key === active) ?? items[0];
 
   return (
-    <OkeanAntd>
-      <div className="flex flex-col gap-3.5">
-        <ProviderSubNav items={items} active={active} onChange={setActive} />
-        <div>{activeItem.content}</div>
-      </div>
-    </OkeanAntd>
+    <div className="space-y-4">
+      <ProviderSubNav items={items} active={active} onChange={setActive} />
+      <div>{activeItem.content}</div>
+    </div>
   );
 };
 

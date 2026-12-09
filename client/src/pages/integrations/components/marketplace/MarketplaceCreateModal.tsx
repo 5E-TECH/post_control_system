@@ -80,12 +80,12 @@ export const MarketplaceCreateModal = ({ open, onClose, onCreated }: Props) => {
       <Alert
         type="info"
         showIcon
-        className="!mb-4"
+        className="mb-4"
         message="Ulanish O'CHIQ holda yaratiladi"
         description="Kalitlar va tarif kiritilmaguncha yoqib bo'lmaydi — yarim sozlangan ulanish birinchi skanda yiqilardi."
       />
 
-      <Form form={form} layout="vertical" requiredMark={false} size="large">
+      <Form form={form} layout="vertical" requiredMark={false}>
         <Form.Item
           name="name"
           label="Nomi"
@@ -140,7 +140,7 @@ export const MarketplaceCreateModal = ({ open, onClose, onCreated }: Props) => {
           <Input placeholder="https://api.uzmarket.uz" maxLength={300} />
         </Form.Item>
 
-        <div className="grid gap-x-4 md:grid-cols-2">
+        <div className="grid md:grid-cols-2 gap-x-4">
           <Form.Item
             name="tariff_center"
             label="Markazgacha tarif"

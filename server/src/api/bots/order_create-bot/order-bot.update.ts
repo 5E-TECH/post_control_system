@@ -33,6 +33,7 @@ import { MyContext, AiOrderDraft } from './session.interface';
 import { ClaudeImageInput } from 'src/infrastructure/ai/claude.service';
 import { MyLogger } from 'src/logger/logger.service';
 import config from 'src/config';
+import { BRAND_NAME } from 'src/config/brand';
 
 const TOKEN_REGEX = /^group_token-.+/i;
 const BUTTON_LABELS = ['➕ Yangi buyurtma', '➕ Add order'];
@@ -161,7 +162,7 @@ export class OrderBotUpdate {
 
       ctx.session.step = 'waiting_for_token';
       await ctx.reply(
-        '👋 Salom! Men Rizo buyurtma boti.\n\n' +
+        '👋 Salom! Men ' + BRAND_NAME + ' buyurtma boti.\n\n' +
           'Boshlash uchun platformadagi *market tokenini* yuboring ' +
           '(format: `group_token-...`).',
         { parse_mode: 'Markdown' },
@@ -171,7 +172,7 @@ export class OrderBotUpdate {
 
     if (ctx.chat?.type === 'group' || ctx.chat?.type === 'supergroup') {
       await ctx.reply(
-        '👋 Salom! Men Rizo buyurtma boti.\n\n' +
+        '👋 Salom! Men ' + BRAND_NAME + ' buyurtma boti.\n\n' +
           'Ushbu guruhni buyurtmalar uchun ulash uchun platformadagi tokenni yuboring ' +
           '(format: `group_token-...`).',
         { parse_mode: 'Markdown' },
@@ -182,7 +183,7 @@ export class OrderBotUpdate {
   @Help()
   async help(@Ctx() ctx: MyContext) {
     await ctx.reply(
-      '🤖 *Rizo Buyurtma Boti*\n\n' +
+      '🤖 *' + BRAND_NAME + ' Buyurtma Boti*\n\n' +
         '*Komandalar:*\n' +
         '/start — botni ishga tushirish\n' +
         '/help — yordam\n\n' +

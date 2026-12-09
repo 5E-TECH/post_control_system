@@ -11,7 +11,7 @@ import {
   XCircle,
   TrendingUp,
   X,
-} from "../../shared/ui/icons";
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useCourierStatCard } from "../../shared/api/hooks/useCourierStatCard";
 import { useMarketStatCard } from "../../shared/api/hooks/useMarketStatCard";
@@ -24,17 +24,12 @@ import Leaderboard from "../../shared/components/Leaderboard";
 import SalesChart from "../../shared/components/SalesChart";
 import AdvancedStatsChart from "../../shared/components/AdvancedStatsChart";
 import HotBalance from "./HotBalance";
-import { Card, IconTile, PageHeader, Pill, type Tone } from "../../shared/ui/bp";
 
 const { RangePicker } = DatePicker;
 
-/** Ikki ustunli kartalar: tor ekranda bitta, keng ekranda yonma-yon. */
-const PAIR_GRID =
-  "grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] items-start gap-4";
-
 const SkeletonBox = ({ className }: { className?: string }) => (
   <div
-    className={`animate-pulse bg-bp-sub rounded-bp-seg ${className}`}
+    className={`animate-pulse bg-gray-300 dark:bg-gray-600 rounded ${className}`}
   />
 );
 
@@ -103,6 +98,8 @@ const Dashboards = () => {
       sotilgan: courier?.soldOrders,
     })) ?? [];
 
+  const couriers = data?.data?.topCouriers?.data ?? [];
+  const markets = data?.data?.topMarkets?.data ?? [];
   const operators = data?.data?.topOperators?.data ?? [];
 
   const visibleMarkets = showAllMarkets ? ordersData : ordersData.slice(0, 10);
@@ -138,26 +135,33 @@ const Dashboards = () => {
   }
 
   return (
-    <div className="flex w-full flex-col gap-4 px-4 pb-6 pt-[18px] sm:gap-5 sm:px-7 sm:pb-8 sm:pt-6">
+    <div className="w-full p-3 sm:p-6 dark:bg-[#312D48] min-h-screen transition">
       {/* Header */}
-      <div className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
         {/* Title */}
-        <PageHeader
-          icon={<TrendingUp />}
-          title={titleText}
-          subtitle={t("dateRange")}
-        />
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg">
+            <TrendingUp className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+          </div>
+          <div>
+            <h1 className="text-lg sm:text-xl font-bold text-gray-800 dark:text-white">
+              {titleText}
+            </h1>
+            <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+              {t("dateRange")}
+            </p>
+          </div>
+        </div>
 
         {/* Date Picker */}
         <div className="w-full sm:w-auto">
           {isLoading ? (
-            <SkeletonBox className="w-full sm:w-72 h-10" />
+            <SkeletonBox className="w-full sm:w-64 h-10" />
           ) : (
             <>
               <div className="flex items-center gap-2">
                 {!isMobile ? (
                   <RangePicker
-                    size="large"
                     value={[
                       fromDate ? dayjs(fromDate) : null,
                       toDate ? dayjs(toDate) : null,
@@ -170,7 +174,11 @@ const Dashboards = () => {
                         dates?.[1] ? dates[1].format("YYYY-MM-DD") : undefined
                       );
                     }}
-                    className="h-10 w-full sm:w-72 [&]:rounded-bp-ctl! [&_.ant-picker-input>input]:text-sm! [&_.ant-picker-suffix]:text-bp-faint! [&_.ant-picker-separator]:text-bp-faint! dark:[&]:border-bp-line! dark:[&]:bg-bp-card! dark:hover:border-bp-focus! dark:[&.ant-picker-focused]:border-bp-focus! dark:[&_.ant-picker-input>input]:text-bp-text! dark:[&_.ant-picker-input>input]:placeholder-bp-faint!"
+                    className="w-full sm:w-64
+                      dark:bg-[#342d4a]!
+                      dark:border-[#4b3b6a]!
+                      dark:[&_.ant-picker-input>input]:text-white!
+                      dark:[&_.ant-picker-input>input]:placeholder-gray-300!"
                   />
                 ) : (
                   <CustomCalendar
@@ -191,9 +199,9 @@ const Dashboards = () => {
                       setFromDate(undefined);
                       setToDate(undefined);
                     }}
-                    className="bp-focus flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl border border-bp-danger-line bg-bp-bad-soft text-bp-danger transition hover:brightness-95"
+                    className="flex-shrink-0 w-10 h-10 rounded-xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center text-red-500 hover:bg-red-200 dark:hover:bg-red-900/50 transition-all cursor-pointer"
                   >
-                    <X className="size-[18px]" />
+                    <X className="w-5 h-5" />
                   </button>
                 )}
               </div>
@@ -203,15 +211,16 @@ const Dashboards = () => {
       </div>
 
       {/* Hot balans — sana filtriga bo'ysunmaydi: doim «hozir» va «bugun». */}
-      <HotBalance role={role ?? ""} />
+      <div className="mb-6">
+        <HotBalance role={role ?? ""} />
+      </div>
 
       {/* Stat Cards */}
-      <div className={`grid grid-cols-2 ${role === "registrator" || role === "logist" || role === "operator" ? "lg:grid-cols-3" : "lg:grid-cols-4"} gap-3 sm:gap-4`}>
+      <div className={`grid grid-cols-2 ${role === "registrator" || role === "logist" || role === "operator" ? "sm:grid-cols-3" : "sm:grid-cols-4"} gap-3 sm:gap-4 mb-6`}>
         {isLoading ? (
           [...Array(4)].map((_, i) => (
-            <div key={i} className="flex flex-col gap-3 rounded-bp-card border border-bp-border bg-bp-card p-4 shadow-bp-card sm:p-[18px]">
-              <SkeletonBox className="size-[38px]" />
-              <SkeletonBox className="w-20 h-4" />
+            <div key={i} className="bg-white dark:bg-[#2A263D] p-4 sm:p-6 rounded-2xl">
+              <SkeletonBox className="w-20 h-4 mb-3" />
               <SkeletonBox className="w-16 h-8" />
             </div>
           ))
@@ -223,26 +232,26 @@ const Dashboards = () => {
                   icon={<ShoppingCart className="w-5 h-5" />}
                   label={t("totalOrders")}
                   value={aboutCourier?.totalOrders || 0}
-                  tone="blue"
+                  gradient="from-blue-500 to-cyan-500"
                 />
                 <StatCard
                   icon={<CheckCircle className="w-5 h-5" />}
                   label={t("solded")}
                   value={aboutCourier?.soldOrders || 0}
-                  tone="green"
+                  gradient="from-green-500 to-emerald-500"
                 />
                 <StatCard
                   icon={<XCircle className="w-5 h-5" />}
                   label={t("cancelled")}
                   value={aboutCourier?.canceledOrders || 0}
-                  tone="red"
+                  gradient="from-red-500 to-rose-500"
                 />
                 <StatCard
                   icon={<DollarSign className="w-5 h-5" />}
                   label={t("profit")}
                   value={`${Number(aboutCourier?.profit || 0).toLocaleString()}`}
                   suffix="UZS"
-                  tone="amber"
+                  gradient="from-amber-500 to-yellow-500"
                 />
               </>
             )}
@@ -253,19 +262,19 @@ const Dashboards = () => {
                   icon={<ShoppingCart className="w-5 h-5" />}
                   label={t("totalOrders")}
                   value={aboutMarket?.totalOrders || 0}
-                  tone="blue"
+                  gradient="from-blue-500 to-cyan-500"
                 />
                 <StatCard
                   icon={<CheckCircle className="w-5 h-5" />}
                   label={t("solded")}
                   value={aboutMarket?.soldOrders || 0}
-                  tone="green"
+                  gradient="from-green-500 to-emerald-500"
                 />
                 <StatCard
                   icon={<XCircle className="w-5 h-5" />}
                   label={t("cancelled")}
                   value={aboutMarket?.canceledOrders || 0}
-                  tone="red"
+                  gradient="from-red-500 to-rose-500"
                 />
                 {role === "market" && (
                   <StatCard
@@ -273,7 +282,7 @@ const Dashboards = () => {
                     label={t("profit")}
                     value={`${Number(aboutMarket?.profit || 0).toLocaleString()}`}
                     suffix="UZS"
-                    tone="amber"
+                    gradient="from-amber-500 to-yellow-500"
                   />
                 )}
               </>
@@ -285,20 +294,20 @@ const Dashboards = () => {
                   icon={<ShoppingCart className="w-5 h-5" />}
                   label={t("totalOrders")}
                   value={dashboard?.acceptedCount || 0}
-                  tone="blue"
+                  gradient="from-blue-500 to-cyan-500"
                 />
                 <StatCard
                   icon={<CheckCircle className="w-5 h-5" />}
                   label={t("solded")}
                   value={dashboard?.soldAndPaid || 0}
-                  tone="green"
+                  gradient="from-green-500 to-emerald-500"
                   badge={`${successRate}%`}
                 />
                 <StatCard
                   icon={<XCircle className="w-5 h-5" />}
                   label={t("cancelled")}
                   value={dashboard?.cancelled || 0}
-                  tone="red"
+                  gradient="from-red-500 to-rose-500"
                 />
                 {(role === "superadmin" || role === "admin") && (
                   <StatCard
@@ -306,7 +315,7 @@ const Dashboards = () => {
                     label={t("profit")}
                     value={`${Number(dashboard?.profit || 0).toLocaleString()}`}
                     suffix="UZS"
-                    tone="amber"
+                    gradient="from-amber-500 to-yellow-500"
                   />
                 )}
               </>
@@ -320,13 +329,13 @@ const Dashboards = () => {
         <>
           {/* Advanced Stats Chart - Full Width (faqat admin/superadmin) */}
           {(role === "superadmin" || role === "admin") && (
-            <div>
+            <div className="mb-6">
               <AdvancedStatsChart startDate={fromDate} endDate={toDate} />
             </div>
           )}
 
           {/* Charts Grid */}
-          <div className={PAIR_GRID}>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mb-6">
             <SalesChart
               title={t("marketStatistics")}
               data={visibleMarkets}
@@ -342,32 +351,100 @@ const Dashboards = () => {
               setShowAll={setShowAllCouriers}
             />
           </div>
+
+          {/* Leaderboards Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+            <Leaderboard
+              title={t("topMarkets")}
+              data={markets}
+              type="markets"
+              currentUserId={currentUserId}
+            />
+            <Leaderboard
+              title={t("topCouriers")}
+              data={couriers}
+              type="couriers"
+              currentUserId={currentUserId}
+            />
+          </div>
         </>
       )}
 
-      {/* Logist — kuryerlar statistikasi */}
+      {/* Logist - kurierlar statistikasi va top 10 */}
       {role === "logist" && (
-        <div>
-          <SalesChart
-            title={t("courierStatistics")}
-            data={visibleCouriers}
-            type="couriers"
-            showAll={showAllCouriers}
-            setShowAll={setShowAllCouriers}
+        <>
+          <div className="mb-6">
+            <SalesChart
+              title={t("courierStatistics")}
+              data={visibleCouriers}
+              type="couriers"
+              showAll={showAllCouriers}
+              setShowAll={setShowAllCouriers}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+            <Leaderboard
+              title={t("topCouriers")}
+              data={couriers}
+              type="couriers"
+              currentUserId={currentUserId}
+            />
+            <Leaderboard
+              title={t("topMarkets")}
+              data={markets}
+              type="markets"
+              currentUserId={currentUserId}
+            />
+          </div>
+        </>
+      )}
+
+      {/* Market faqat marketlar reytingi va o'z statistikasini ko'radi */}
+      {role === "market" && (
+        <div className="space-y-4 sm:space-y-6">
+          <Leaderboard
+            title={t("topMarkets")}
+            data={markets}
+            type="markets"
+            currentUserId={currentUserId}
           />
+          {operators.length > 0 && (
+            <Leaderboard
+              title={t("topOperators", "Top operatorlar")}
+              data={operators}
+              type="operators"
+              currentUserId={currentUserId}
+            />
+          )}
         </div>
       )}
 
-      {/*
-        «Top 10 Marketlar / Kuryerlar» olib tashlandi (ega, 2026-12-06).
-        Market va operator o'z jamoasining operatorlar reytingini ko'radi.
-      */}
-      {(role === "market" || role === "operator") && operators.length > 0 && (
-        <div className={PAIR_GRID}>
+      {/* Operator - top marketlar va shu marketning top operatorlarini ko'radi */}
+      {role === "operator" && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+          <Leaderboard
+            title={t("topMarkets")}
+            data={markets}
+            type="markets"
+            currentUserId={currentUserId}
+          />
           <Leaderboard
             title={t("topOperators", "Top operatorlar")}
             data={operators}
             type="operators"
+            currentUserId={currentUserId}
+          />
+        </div>
+      )}
+
+      {/* Courier faqat kuryerlar reytingi va o'z statistikasini ko'radi */}
+      {role === "courier" && (
+        <div className="space-y-4 sm:space-y-6">
+          <Leaderboard
+            title={t("topCouriers")}
+            data={couriers}
+            type="couriers"
             currentUserId={currentUserId}
           />
         </div>
@@ -381,47 +458,54 @@ const StatCard = ({
   icon,
   label,
   value,
-  tone,
+  gradient,
   suffix,
   badge,
 }: {
   icon: React.ReactNode;
   label: string;
   value: string | number;
-  tone: Tone;
+  gradient: string;
   suffix?: string;
   badge?: string;
 }) => (
-  <Card className="flex min-w-0 flex-col gap-2.5 p-4 sm:gap-3 sm:p-[18px]">
-    <div className="flex items-center justify-between gap-2">
-      {/* Icon */}
-      <IconTile icon={icon} tone={tone} />
+  <div className="relative bg-white dark:bg-[#2A263D] p-4 sm:p-5 rounded-2xl shadow-sm hover:shadow-md transition-shadow overflow-hidden group">
+    {/* Gradient accent */}
+    <div
+      className={`absolute top-0 left-0 w-full h-1 bg-gradient-to-r ${gradient}`}
+    />
 
-      {/* Badge */}
-      {badge && (
-        <Pill tone="green">
-          {badge}
-        </Pill>
-      )}
+    {/* Icon */}
+    <div
+      className={`w-10 h-10 rounded-xl bg-gradient-to-br ${gradient} flex items-center justify-center text-white mb-3 shadow-lg group-hover:scale-105 transition-transform`}
+    >
+      {icon}
     </div>
 
     {/* Label */}
-    <p className="m-0 truncate text-xs text-bp-muted sm:text-[13px]">
+    <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mb-1 truncate">
       {label}
     </p>
 
     {/* Value */}
-    <div className="flex min-w-0 items-baseline gap-1">
-      <h2 className="m-0 truncate text-[21px] font-bold leading-tight tracking-[-0.02em] tabular-nums text-bp-text sm:text-2xl">
+    <div className="flex items-baseline gap-1">
+      <h2 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-white truncate">
         {value}
       </h2>
       {suffix && (
-        <span className="shrink-0 text-xs font-medium text-bp-muted sm:text-[13px]">
+        <span className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
           {suffix}
         </span>
       )}
     </div>
-  </Card>
+
+    {/* Badge */}
+    {badge && (
+      <div className="absolute top-3 right-3 px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 text-xs font-semibold rounded-full">
+        {badge}
+      </div>
+    )}
+  </div>
 );
 
 export default memo(Dashboards);

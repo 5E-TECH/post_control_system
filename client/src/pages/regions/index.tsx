@@ -8,17 +8,9 @@ import type { RootState } from "../../app/store";
 import RegionMap from "./components/regionMap";
 import StatisticsMap from "./components/statistics-map";
 import RegionStatisticsModal from "./components/region-statistics-modal";
-import { Settings, MapPin, Calendar, HeadphonesIcon } from "../../shared/ui/icons";
-import { PageHeader, TONE_SOFT, cx } from "../../shared/ui/bp";
+import { Settings, MapPin, Calendar, HeadphonesIcon } from "lucide-react";
 
 const { RangePicker } = DatePicker;
-
-/**
- * «Okean» (dizayn «BRegions»): Tumanlar / SATO kodlari / Logist biriktirish
- * — och fonli 40 px tugmalar; telefonda 44 px, qator bo'ylab cho'ziladi.
- */
-const NAV_BTN =
-  "bp-focus inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-bp-ctl px-3.5 text-sm font-semibold transition hover:brightness-95 max-md:h-11 max-md:flex-auto max-md:text-[13px] max-md:[&_svg]:size-5";
 
 // Mahalliy (O'zbekiston) kalendar sanasini YYYY-MM-DD ko'rinishida qaytaradi.
 // MUHIM: `Date.toISOString()` ishlatib BO'LMAYDI — u sanani UTC'ga o'tkazadi va
@@ -104,37 +96,30 @@ const Regions = () => {
   };
 
   const isAdminOrSuperadmin = role === "admin" || role === "superadmin" || role === "logist";
-  // Faqat ko'rinish uchun: logistda bo'lim tugmalari yo'q (dizayn «RegionsLogist»).
-  const isLogist = role === "logist";
 
   return (
-    <div className="px-4 pb-6 pt-[18px] md:p-5 lg:px-7 lg:pb-8 lg:pt-6">
-      <div className="flex flex-col gap-4 lg:gap-5">
-        {/* Header — sarlavha, ostida davr va bo'lim tugmalari.
-            Logist (dizayn «RegionsLogist»): kompyuterda davr sarlavha yonida, o'ngda. */}
-        <div
-          className={cx(
-            "flex flex-col gap-4",
-            isLogist && "lg:flex-row lg:flex-wrap lg:items-center lg:justify-between",
-          )}
-        >
-          <PageHeader
-            icon={<MapPin />}
-            title={t("title")}
-            subtitle={t("subtitle")}
-          />
+    <div className="h-full overflow-auto">
+      <div className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        {/* Header */}
+        <div className="mb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-800 dark:text-white flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
+                  <MapPin className="w-5 h-5 text-white" />
+                </div>
+                {t("title")}
+              </h1>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 ml-13">
+                {t("subtitle")}
+              </p>
+            </div>
 
             {/* Controls */}
-            <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:gap-2.5">
+            <div className="flex flex-wrap items-center gap-3">
               {isAdminOrSuperadmin && (
-                <div
-                  className={cx(
-                    "flex flex-col md:flex-row md:items-center md:gap-1 md:rounded-bp-ctl md:border md:border-bp-border md:bg-bp-seg-bg md:p-1",
-                    isLogist ? "gap-2" : "gap-3",
-                  )}
-                >
-                  <div className="grid grid-cols-4 gap-1 rounded-bp-ctl border border-bp-border bg-bp-seg-bg p-1 md:flex md:items-center md:border-0 md:bg-transparent md:p-0">
-                  <Calendar className="ml-2 mr-1 hidden size-4 shrink-0 text-bp-faint md:block" />
+                <div className="flex items-center gap-1 bg-white dark:bg-[#2A263D] rounded-xl p-1 shadow-sm border border-gray-100 dark:border-gray-700/50">
+                  <Calendar className="w-4 h-4 text-gray-400 ml-2" />
                   {(
                     [
                       { value: "today", label: t("today") },
@@ -146,19 +131,16 @@ const Regions = () => {
                     <button
                       key={option.value}
                       onClick={() => setDateRange(option.value)}
-                      className={cx(
-                        "bp-focus h-8 cursor-pointer whitespace-nowrap rounded-bp-seg px-3.5 text-sm font-semibold transition max-md:px-1",
-                        isLogist ? "max-md:h-11 max-md:text-[13px]" : "max-md:h-10",
+                      className={`px-3 py-1.5 text-sm rounded-lg transition-all ${
                         dateRange === option.value
-                          ? "bp-primary shadow-bp-brand"
-                          : "text-bp-muted hover:text-bp-text",
-                      )}
+                          ? "bg-indigo-500 text-white"
+                          : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                      }`}
                     >
                       {option.label}
                     </button>
                   ))}
-                  </div>
-                  <div aria-hidden="true" className="mx-1 hidden h-[22px] w-px bg-bp-border md:block" />
+                  <div className="mx-1 h-6 w-px bg-gray-200 dark:bg-gray-600" />
                   <RangePicker
                     value={
                       dateRange === "custom"
@@ -176,32 +158,32 @@ const Regions = () => {
                       }
                     }}
                     placeholder={[t("dateFrom"), t("dateTo")]}
-                    className="h-11 w-full rounded-bp-ctl! md:h-8 md:w-[220px] md:border-0! md:bg-transparent! md:shadow-none!
+                    className="border-0! bg-transparent! shadow-none!
                       [&_.ant-picker-input>input]:text-sm!
-                      [&_.ant-picker-input>input]:text-bp-text!
-                      max-md:[&_.ant-picker-input>input]:text-base!
-                      [&_.ant-picker-input>input]:placeholder:text-bp-faint!
-                      [&_.ant-picker-suffix]:text-bp-faint!
-                      [&_.ant-picker-separator]:text-bp-faint!
-                      [&_.ant-picker-clear]:text-bp-faint!"
+                      [&_.ant-picker-input>input]:text-gray-600!
+                      dark:[&_.ant-picker-input>input]:text-gray-300!
+                      [&_.ant-picker-suffix]:text-gray-400!
+                      [&_.ant-picker-separator]:text-gray-400!
+                      [&_.ant-picker-clear]:text-gray-400!"
+                    style={{ width: 220 }}
                   />
                 </div>
               )}
 
               {(role === "admin" || role === "superadmin") && (
-                <div className="flex flex-wrap gap-2 md:gap-2.5">
+                <div className="flex flex-wrap gap-2">
                   {role === "superadmin" && (
                     <>
                       <button
                         onClick={() => navigate("districts")}
-                        className={cx(NAV_BTN, TONE_SOFT.violet)}
+                        className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 rounded-xl hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors"
                       >
                         <MapPin size={16} />
                         {t("districts")}
                       </button>
                       <button
                         onClick={() => navigate("sato-management")}
-                        className={cx(NAV_BTN, TONE_SOFT.emerald)}
+                        className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 rounded-xl hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors"
                       >
                         <Settings size={16} />
                         {t("satoCode")}
@@ -210,7 +192,7 @@ const Regions = () => {
                   )}
                   <button
                     onClick={() => navigate("logist-assignment")}
-                    className={cx(NAV_BTN, TONE_SOFT.teal)}
+                    className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/30 rounded-xl hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-colors"
                   >
                     <HeadphonesIcon size={16} />
                     {t("assignLogist")}
@@ -218,6 +200,7 @@ const Regions = () => {
                 </div>
               )}
             </div>
+          </div>
         </div>
 
         {/* Map Content */}
@@ -230,12 +213,12 @@ const Regions = () => {
             endDate={endDate}
           />
         ) : (
-          <div className="rounded-bp-card border border-bp-border bg-bp-card px-6 py-14 text-center shadow-bp-card">
-            <MapPin className="mx-auto mb-4 size-16 text-bp-faint" />
-            <h3 className="mb-2 text-base font-bold text-bp-text">
+          <div className="bg-white dark:bg-[#2A263D] rounded-2xl p-8 text-center">
+            <MapPin className="w-16 h-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-gray-600 dark:text-gray-300 mb-2">
               {t("noAccess")}
             </h3>
-            <p className="text-bp-muted">
+            <p className="text-gray-500 dark:text-gray-400">
               {t("noAccessDesc")}
             </p>
           </div>

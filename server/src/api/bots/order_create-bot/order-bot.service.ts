@@ -32,6 +32,7 @@ import { OrderEntity } from 'src/core/entity/order.entity';
 import { OrderRepository } from 'src/core/repository/order.repository';
 import { MyLogger } from 'src/logger/logger.service';
 import { randomBytes } from 'crypto';
+import { BRAND_NAME } from 'src/config/brand';
 
 const MARKDOWN_ESCAPE_REGEX = /[_*`\[\]]/g;
 const RATE_LIMIT_WINDOW_MS = 60_000;
@@ -453,7 +454,7 @@ export class OrderBotService implements OnModuleInit {
       return successRes(
         { id: operator.id, role: operator.role },
         201,
-        "Siz Rizo platformasida muvaffaqiyatli ro'yxatdan o'tdingiz! Buyurtma yaratishingiz mumkin.",
+        "Siz " + BRAND_NAME + " platformasida muvaffaqiyatli ro'yxatdan o'tdingiz! Buyurtma yaratishingiz mumkin.",
       );
     } catch (error) {
       await queryRunner.rollbackTransaction();

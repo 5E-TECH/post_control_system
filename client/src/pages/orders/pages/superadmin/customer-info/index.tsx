@@ -14,16 +14,7 @@ import {
   MapPin,
   Home,
   Building2,
-  ListChecks,
-} from "../../../../../shared/ui/icons";
-import {
-  Button,
-  Card,
-  PageHeader,
-  Pill,
-  TONE_SOFT,
-  cx,
-} from "../../../../../shared/ui/bp";
+} from "lucide-react";
 import { memo, useCallback } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -148,48 +139,51 @@ const CustomerInfoOrder = () => {
     (user.role === "market" || user.role === "operator") ? (marketdata?.phone_number || "") : market?.phone_number;
 
   return (
-    <div className="px-4 pb-6 pt-[18px] sm:px-7 sm:pb-8 sm:pt-6">
-      <div className="mx-auto flex max-w-screen-2xl flex-col gap-4 md:gap-5">
+    <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-purple-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E]">
+      <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Page Header */}
-        <PageHeader
-          icon={<ListChecks />}
-          title={t("process")}
-          subtitle="Buyurtma yaratish uchun qadamlarni bajaring"
-        />
+        <div className="mb-6">
+          <h1 className="text-2xl font-bold text-gray-800 dark:text-white">
+            {t("process")}
+          </h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            Buyurtma yaratish uchun qadamlarni bajaring
+          </p>
+        </div>
 
-        <div className="flex flex-col gap-4 md:gap-5 lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start">
+        <div className="flex gap-6 max-[1100px]:flex-col">
           {/* Steps Sidebar */}
-          <div className="min-w-0 lg:sticky lg:top-6">
-            <Card className="px-5 pt-5">
+          <div className="w-full max-w-xs max-[1100px]:max-w-full flex-shrink-0">
+            <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-5 sticky top-6">
               {/* Step 1 - Completed (faqat admin/registrator/superadmin uchun) */}
               {user.role !== "market" && user.role !== "operator" && (
-              <div className="flex gap-3.5">
-                <div className="flex w-10 shrink-0 flex-col items-center">
-                  <div className={cx("flex size-10 items-center justify-center rounded-[10px]", TONE_SOFT.green)}>
-                    <Check className="size-5" />
+              <div className="flex items-start gap-4">
+                <div className="flex flex-col items-center">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-lg">
+                    <Check className="w-5 h-5 text-white" />
                   </div>
-                  <div className="my-2 w-0.5 flex-[1_0_28px] rounded-sm bg-green-700 dark:bg-green-300"></div>
+                  <div className="w-0.5 h-12 bg-gradient-to-b from-green-500 to-purple-500 mt-2"></div>
                 </div>
-                <div className="flex min-w-0 flex-1 flex-col gap-1 pb-5 pt-0.5">
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex h-[22px] items-center rounded-full bg-bp-ok-soft px-2 text-xs font-semibold text-bp-ok">
+                <div className="flex-1 pt-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-xs font-medium text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30 px-2 py-0.5 rounded-full">
                       1-qadam
                     </span>
-                    <Check className="size-4 text-bp-ok" />
+                    <Check className="w-4 h-4 text-green-500" />
                   </div>
-                  <h3 className="m-0 text-sm font-semibold text-bp-text">
+                  <h3 className="font-semibold text-gray-800 dark:text-white text-sm">
                     Market tanlandi
                   </h3>
-                  <div className="mt-2 rounded-bp-in border border-transparent bg-bp-sub px-3 py-2.5">
-                    <div className="flex items-center gap-2.5">
-                      <div className={cx("flex size-8 shrink-0 items-center justify-center rounded-[10px]", TONE_SOFT.green)}>
-                        <Store className="size-4" />
+                  <div className="mt-2 p-3 bg-gray-50 dark:bg-gray-800/50 rounded-xl">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+                        <Store className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                       </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="m-0 truncate text-[13px] font-semibold capitalize text-bp-text">
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-gray-800 dark:text-white text-sm capitalize truncate">
                           {marketName}
                         </p>
-                        <p className="m-0 text-xs text-bp-muted bp-num">
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
                           {marketPhone}
                         </p>
                       </div>
@@ -200,42 +194,42 @@ const CustomerInfoOrder = () => {
               )}
 
               {/* Step 2 - Current (operator/market uchun 1-qadam) */}
-              <div className="flex gap-3.5">
-                <div className="flex w-10 shrink-0 flex-col items-center">
-                  <div className="bp-primary flex size-10 items-center justify-center rounded-[10px] ring-4 ring-bp-brand-soft">
-                    <User className="size-5" />
+              <div className="flex items-start gap-4">
+                <div className="flex flex-col items-center">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg ring-4 ring-purple-100 dark:ring-purple-900/30">
+                    <User className="w-5 h-5 text-white" />
                   </div>
-                  <div className="my-2 w-0.5 flex-[1_0_28px] rounded-sm bg-bp-border"></div>
+                  <div className="w-0.5 h-12 bg-gray-200 dark:bg-gray-700 mt-2"></div>
                 </div>
-                <div className="flex min-w-0 flex-1 flex-col gap-1 pb-5 pt-0.5">
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex h-[22px] items-center rounded-full bg-bp-brand-soft px-2 text-xs font-semibold text-bp-brand-ink">
+                <div className="flex-1 pt-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-xs font-medium text-purple-600 dark:text-purple-400 bg-purple-100 dark:bg-purple-900/30 px-2 py-0.5 rounded-full">
                       {(user.role === "market" || user.role === "operator") ? "1-qadam" : "2-qadam"}
                     </span>
-                    <span className="text-xs font-semibold text-bp-brand-ink">
+                    <span className="text-xs text-purple-500 dark:text-purple-400">
                       Hozirgi
                     </span>
                   </div>
-                  <h3 className="m-0 text-sm font-semibold text-bp-text">
+                  <h3 className="font-semibold text-gray-800 dark:text-white text-sm">
                     {t("step.two.title")}
                   </h3>
-                  <p className="m-0 text-xs text-bp-muted">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                     {t("step.two.description")}
                   </p>
 
                   {/* Customer Preview */}
                   {customerData?.name && customerData?.phone_number && (
-                    <div className="mt-2 rounded-bp-in border border-bp-focus bg-bp-brand-soft px-3 py-2.5">
-                      <div className="flex items-center gap-2.5">
-                        <div className="bp-primary flex size-8 shrink-0 items-center justify-center rounded-[10px]">
-                          <User className="size-4" />
+                    <div className="mt-2 p-3 bg-purple-50 dark:bg-purple-900/20 rounded-xl border border-purple-200 dark:border-purple-800">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-lg bg-purple-500 flex items-center justify-center">
+                          <User className="w-4 h-4 text-white" />
                         </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="m-0 truncate text-[13px] font-semibold text-bp-text">
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-gray-800 dark:text-white text-sm truncate">
                             {customerData.name}
                           </p>
-                          <p className="m-0 flex items-center gap-1 text-xs text-bp-muted bp-num">
-                            <Phone className="size-3" />
+                          <p className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
+                            <Phone className="w-3 h-3" />
                             {customerData.phone_number}
                           </p>
                         </div>
@@ -246,88 +240,91 @@ const CustomerInfoOrder = () => {
               </div>
 
               {/* Step 3 - Pending */}
-              <div className="flex gap-3.5">
-                <div className="flex w-10 shrink-0 flex-col items-center">
-                  <div className="flex size-10 items-center justify-center rounded-[10px] border border-bp-border bg-bp-sub text-bp-faint">
-                    <ShoppingCart className="size-5" />
+              <div className="flex items-start gap-4">
+                <div className="flex flex-col items-center">
+                  <div className="w-10 h-10 rounded-xl bg-gray-100 dark:bg-gray-700 flex items-center justify-center border-2 border-gray-200 dark:border-gray-600">
+                    <ShoppingCart className="w-5 h-5 text-gray-400 dark:text-gray-500" />
                   </div>
                 </div>
-                <div className="flex min-w-0 flex-1 flex-col gap-1 pb-5 pt-0.5">
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex h-[22px] items-center rounded-full bg-bp-sub px-2 text-xs font-semibold text-bp-faint">
+                <div className="flex-1 pt-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-xs font-medium text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-gray-800 px-2 py-0.5 rounded-full">
                       {(user.role === "market" || user.role === "operator") ? "2-qadam" : "3-qadam"}
                     </span>
                   </div>
-                  <h3 className="m-0 text-sm font-medium text-bp-faint">
+                  <h3 className="font-medium text-gray-400 dark:text-gray-500 text-sm">
                     {t("step.three.title")}
                   </h3>
-                  <p className="m-0 text-xs text-bp-muted">
+                  <p className="text-xs text-gray-400 dark:text-gray-600 mt-0.5">
                     {t("step.three.description")}
                   </p>
                 </div>
               </div>
-            </Card>
+            </div>
           </div>
 
           {/* Main Content */}
-          <div className="flex min-w-0 flex-col gap-4 md:gap-5" onKeyDown={handleKeyDown}>
+          <div className="flex-1 space-y-5" onKeyDown={handleKeyDown}>
             {/* Customer Info Form */}
             <CustomerInfo />
 
             {/* Navigation Buttons */}
-            <div className="flex justify-between gap-2.5 md:gap-3">
+            <div className="flex justify-between">
               {user.role !== "market" && user.role !== "operator" && (
-                <Button
+                <button
                   onClick={handleBack}
-                  className="max-md:h-12 max-md:flex-1 md:h-11"
+                  className="h-11 px-5 rounded-xl flex items-center gap-2 text-sm font-medium bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all cursor-pointer"
                 >
-                  <ArrowLeft className="size-4" />
+                  <ArrowLeft className="w-4 h-4" />
                   Orqaga
-                </Button>
+                </button>
               )}
-              <Button
-                variant="primary"
+              <button
                 disabled={createUser.isPending}
                 onClick={handleClick}
-                className="ml-auto max-md:h-12 max-md:flex-1 max-md:px-3 md:h-11 md:px-[22px]"
+                className={`h-11 px-6 rounded-xl flex items-center gap-2 text-sm font-medium transition-all ml-auto ${
+                  createUser.isPending
+                    ? "bg-gray-300 dark:bg-gray-700 text-gray-500 cursor-not-allowed"
+                    : "bg-gradient-to-r from-purple-600 to-indigo-600 text-white hover:shadow-lg hover:shadow-purple-500/25 cursor-pointer"
+                }`}
               >
                 {createUser.isPending ? (
                   <>
-                    <Loader2 className="size-4 animate-spin" />
+                    <Loader2 className="w-4 h-4 animate-spin" />
                     Yuklanmoqda...
                   </>
                 ) : (
                   <>
                     {t("next")}
-                    <ArrowRight className="size-4" />
+                    <ArrowRight className="w-4 h-4" />
                   </>
                 )}
-              </Button>
+              </button>
             </div>
 
             {/* Marketning yangi buyurtmalari ro'yxati */}
             {market_id && (
-              <Card className="overflow-hidden border-[1.5px]! border-emerald-600/70! dark:border-emerald-400/50!">
+              <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden border-2 border-emerald-200 dark:border-emerald-800/50">
                 {/* Header */}
-                <div className="border-b border-bp-border bg-emerald-100 px-4 py-4 md:px-5 dark:bg-emerald-500/15">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-bp-card text-emerald-600 dark:text-emerald-300">
-                        <Package className="size-[18px]" />
+                <div className="p-4 border-b border-emerald-100 dark:border-emerald-800/30 bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-900/20 dark:to-teal-900/20">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg">
+                        <Package className="w-5 h-5 text-white" />
                       </div>
-                      <div className="min-w-0">
-                        <h2 className="m-0 text-base font-bold tracking-[-0.02em] text-bp-text">
+                      <div>
+                        <h2 className="text-base font-semibold text-gray-800 dark:text-white">
                           Yangi qo'shilgan buyurtmalar
                         </h2>
-                        <p className="m-0 text-xs text-bp-muted">
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
                           Hali jo'natilmagan buyurtmalar ro'yxati
                         </p>
                       </div>
                     </div>
                     {marketNewOrders.length > 0 && (
-                      <div className="inline-flex h-[30px] shrink-0 items-center gap-1 rounded-full bg-bp-card px-3 text-emerald-700 dark:text-emerald-300">
-                        <AlertCircle className="size-3.5" />
-                        <span className="text-xs font-semibold bp-num">
+                      <div className="flex items-center gap-2 px-3 py-1.5 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg">
+                        <AlertCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                        <span className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
                           {marketNewOrders.length} ta
                         </span>
                       </div>
@@ -336,94 +333,94 @@ const CustomerInfoOrder = () => {
                 </div>
 
                 {/* Orders List */}
-                <div className="p-3 md:p-4">
+                <div className="p-4">
                   {newOrdersLoading ? (
                     <div className="flex items-center justify-center py-8">
-                      <Loader2 className="size-6 animate-spin text-emerald-600 dark:text-emerald-300" />
+                      <Loader2 className="w-6 h-6 animate-spin text-emerald-500" />
                     </div>
                   ) : marketNewOrders.length === 0 ? (
-                    <div className="flex flex-col items-center gap-1 p-5 text-center text-bp-muted">
-                      <Package className="size-9 opacity-35" />
-                      <p className="m-0 text-sm">Yangi buyurtmalar yo'q</p>
-                      <p className="m-0 text-xs text-bp-faint">Qo'shilgan buyurtmalar shu yerda ko'rinadi</p>
+                    <div className="py-6 text-center text-gray-500 dark:text-gray-400">
+                      <Package className="w-10 h-10 mx-auto mb-2 opacity-30" />
+                      <p className="text-sm">Yangi buyurtmalar yo'q</p>
+                      <p className="text-xs text-gray-400 mt-1">Qo'shilgan buyurtmalar shu yerda ko'rinadi</p>
                     </div>
                   ) : (
-                    <div className="flex max-h-[400px] flex-col gap-2.5 overflow-y-auto">
+                    <div className="space-y-2 max-h-[400px] overflow-y-auto">
                       {marketNewOrders.map((order: any) => (
                         <div
                           key={order.id}
-                          className="flex flex-col gap-2 rounded-bp-in border border-bp-border bg-bp-card-2 px-3.5 py-3"
+                          className="p-3 bg-emerald-50 dark:bg-emerald-900/10 rounded-xl hover:bg-emerald-100 dark:hover:bg-emerald-900/20 transition-all border border-emerald-100 dark:border-emerald-800/30"
                         >
                           {/* Top row: badges and date */}
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-1.5">
-                              <Pill tone="sky">
-                                <Clock />
+                          <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center gap-2">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-400">
+                                <Clock className="w-3 h-3" />
                                 Yangi
-                              </Pill>
+                              </span>
                               {order.where_deliver === "address" ? (
-                                <Pill tone="orange">
-                                  <Home />
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400">
+                                  <Home className="w-3 h-3" />
                                   Uyga
-                                </Pill>
+                                </span>
                               ) : (
-                                <Pill tone="blue">
-                                  <Building2 />
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
+                                  <Building2 className="w-3 h-3" />
                                   Markazga
-                                </Pill>
+                                </span>
                               )}
                             </div>
-                            <span className="text-xs text-bp-faint bp-num">
+                            <span className="text-xs text-gray-500 dark:text-gray-400">
                               {formatDate(order.created_at)}
                             </span>
                           </div>
 
                           {/* Main row: customer info (horizontal) + price */}
-                          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1">
+                          <div className="flex items-center justify-between gap-4">
+                            <div className="flex items-center gap-4 flex-1 min-w-0 flex-wrap">
                               {/* Name */}
-                              <span className="whitespace-nowrap text-sm font-semibold text-bp-text">
+                              <span className="text-sm font-semibold text-gray-800 dark:text-white whitespace-nowrap">
                                 {order.customer?.name || "Noma'lum mijoz"}
                               </span>
                               {/* Phone */}
-                              <span className="flex items-center gap-1 whitespace-nowrap text-[13px] text-bp-muted bp-num">
-                                <Phone className="size-[13px]" />
+                              <span className="text-sm text-gray-600 dark:text-gray-300 flex items-center gap-1 whitespace-nowrap">
+                                <Phone className="w-3.5 h-3.5" />
                                 {formatPhone(order.customer?.phone_number)}
                               </span>
                               {/* Location */}
-                              <span className="flex items-center gap-1 whitespace-nowrap text-[13px] text-bp-faint">
-                                <MapPin className="size-[13px]" />
+                              <span className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1 whitespace-nowrap">
+                                <MapPin className="w-3.5 h-3.5" />
                                 {order.district?.region?.name || order.customer?.district?.region?.name || "-"},{" "}
                                 {order.district?.name || order.customer?.district?.name || "-"}
                               </span>
                             </div>
                             {/* Price and view */}
-                            <div className="ml-auto flex shrink-0 items-center gap-3.5">
-                              <p className="m-0 whitespace-nowrap text-sm font-bold text-bp-text bp-num">
+                            <div className="flex items-center gap-3 flex-shrink-0">
+                              <p className="text-sm font-bold text-gray-800 dark:text-white whitespace-nowrap">
                                 {order.total_price?.toLocaleString()} so'm
                               </p>
                               <button
                                 onClick={() => handleViewOrder(order.id)}
-                                className="bp-focus inline-flex h-[30px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-bp-ctl px-2.5 text-[13px] font-semibold text-emerald-700 transition-colors hover:bg-emerald-100 max-md:h-10 max-md:px-3 dark:text-emerald-300 dark:hover:bg-emerald-500/15"
+                                className="inline-flex items-center gap-1 text-sm text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer whitespace-nowrap"
                               >
-                                <Eye className="size-3.5" />
+                                <Eye className="w-4 h-4" />
                                 Ko'rish
                               </button>
                             </div>
                           </div>
 
                           {/* Products row */}
-                          <div className="flex flex-wrap gap-1">
+                          <div className="flex flex-wrap gap-1 mt-2">
                             {order.items?.slice(0, 4).map((item: any, idx: number) => (
                               <span
                                 key={idx}
-                                className="inline-flex h-[22px] items-center gap-1 rounded-md bg-bp-sub px-2 text-xs text-bp-muted"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 bg-white dark:bg-gray-800 rounded text-xs text-gray-600 dark:text-gray-300"
                               >
                                 {item.product?.name || item.product_name} x{item.quantity}
                               </span>
                             ))}
                             {order.items?.length > 4 && (
-                              <span className="self-center text-xs text-bp-faint">+{order.items.length - 4}</span>
+                              <span className="text-xs text-gray-500">+{order.items.length - 4}</span>
                             )}
                           </div>
                         </div>
@@ -431,7 +428,7 @@ const CustomerInfoOrder = () => {
                     </div>
                   )}
                 </div>
-              </Card>
+              </div>
             )}
           </div>
         </div>

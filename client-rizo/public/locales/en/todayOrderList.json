@@ -1,0 +1,20 @@
+{
+    "title": "Today's Orders",
+    "placeholder": {
+        "search": "Search Order"
+    },
+    "market": "Market",
+    "phone": "Phone",
+    "totalPrice": "Total Price",
+    "delivery": "Where",
+    "customer": "Customer",
+    "viloyat": "Region",
+    "tuman": "District",
+    "status": "Status",
+    "stock": "pcs",
+    "price": "Price",
+    "action": "Action",
+    "qabulQilish": "Accept",
+    "center":"To the center",
+    "address":"Up to home"
+}

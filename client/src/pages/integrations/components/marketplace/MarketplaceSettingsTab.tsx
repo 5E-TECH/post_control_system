@@ -5,6 +5,7 @@ import {
   Alert,
   Button,
   Card,
+  Empty,
   Form,
   Input,
   InputNumber,
@@ -13,6 +14,7 @@ import {
   Spin,
   Switch,
   Table,
+  Tag,
   Tooltip,
   Typography,
   message,
@@ -27,11 +29,9 @@ import {
   Plus,
   RefreshCcwDot,
   Scale,
-  Store,
   Users,
   XCircle,
-} from "../../../../shared/ui/icons";
-import { EmptyState, Pill } from "../../../../shared/ui/bp";
+} from "lucide-react";
 import {
   MARKETPLACE_CHECKLIST_LABELS,
   useMarketplaceConfig,
@@ -40,7 +40,6 @@ import {
 } from "../../../../shared/api/hooks/useMarketplaceConfig";
 import { MarketplaceCreateModal } from "./MarketplaceCreateModal";
 import { MarketplaceStatusMapCard } from "./MarketplaceStatusMapCard";
-import { dataCell } from "../carrier/carrierLib";
 
 const money = (v: number | null | undefined) =>
   typeof v === "number" ? v.toLocaleString("ru-RU") : "—";
@@ -79,16 +78,15 @@ const SecretOnceModal = ({
     maskClosable={false}
     title="Yangi sekret — faqat shu yerda"
   >
-    <Alert type="warning" showIcon className="!mb-3.5" message={warning} />
-    <div className="flex items-start gap-2">
+    <Alert type="warning" showIcon className="mb-3" message={warning} />
+    <div className="flex gap-2">
       <Input.TextArea
         value={secret ?? ""}
         readOnly
         autoSize
-        className="!rounded-bp-ctl !bg-bp-card-2 !font-mono !text-xs [word-break:break-all]"
+        className="font-mono text-xs"
       />
       <Button
-        size="large"
         icon={<Copy className="w-4 h-4" />}
         onClick={() => {
           navigator.clipboard?.writeText(secret ?? "");
@@ -129,13 +127,13 @@ const ChecklistRow = ({
   hint?: string;
 }) => (
   <Tooltip title={ok ? undefined : hint}>
-    <div className="flex items-start gap-2 text-[13px] leading-snug">
+    <div className="flex items-center gap-2 text-sm">
       {ok ? (
-        <CheckCircle2 className="mt-px size-4 shrink-0 text-bp-ok" />
+        <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0" />
       ) : (
-        <XCircle className="mt-px size-4 shrink-0 text-bp-bad" />
+        <XCircle className="w-4 h-4 text-red-500 shrink-0" />
       )}
-      <span className={ok ? "text-bp-text" : "font-semibold text-bp-text"}>{label}</span>
+      <span className={ok ? "text-gray-500" : "font-medium"}>{label}</span>
     </div>
   </Tooltip>
 );
@@ -225,21 +223,18 @@ export const MarketplaceSettingsTab = ({ slug, onCreated }: Props) => {
     return (
       <>
         <Card>
-          <EmptyState
-            icon={<Store />}
-            title="Marketplace ulanishi hali yaratilmagan"
-            className="!py-10"
-            action={
-              <Button
-                type="primary"
-                size="large"
-                icon={<Plus className="w-4 h-4" />}
-                onClick={() => setCreateOpen(true)}
-              >
-                Ulanish yaratish
-              </Button>
-            }
-          />
+          <Empty
+            description="Marketplace ulanishi hali yaratilmagan"
+            image={Empty.PRESENTED_IMAGE_SIMPLE}
+          >
+            <Button
+              type="primary"
+              icon={<Plus className="w-4 h-4" />}
+              onClick={() => setCreateOpen(true)}
+            >
+              Ulanish yaratish
+            </Button>
+          </Empty>
         </Card>
         <MarketplaceCreateModal
           open={createOpen}
@@ -446,35 +441,27 @@ export const MarketplaceSettingsTab = ({ slug, onCreated }: Props) => {
     {
       title: "Versiya",
       dataIndex: "version",
-      onCell: dataCell("Versiya"),
       render: (v: number, r: MarketplaceTariffRow) => (
-        <span className="inline-flex items-center gap-1.5 font-bold text-bp-text">
-          v{v} {r.effective_to === null && <Pill tone="green">joriy</Pill>}
+        <span className="font-mono text-xs">
+          v{v} {r.effective_to === null && <Tag color="green">joriy</Tag>}
         </span>
       ),
     },
     {
       title: "Markaz",
       dataIndex: "tariff_center",
-      onCell: dataCell("Markaz"),
-      render: (v: number) => (
-        <span className="whitespace-nowrap tabular-nums">{`${money(v)} so'm`}</span>
-      ),
+      render: (v: number) => `${money(v)} so'm`,
     },
     {
       title: "Uy",
       dataIndex: "tariff_home",
-      onCell: dataCell("Uy"),
-      render: (v: number) => (
-        <span className="whitespace-nowrap tabular-nums">{`${money(v)} so'm`}</span>
-      ),
+      render: (v: number) => `${money(v)} so'm`,
     },
     {
       title: "Amal qilgan",
       dataIndex: "effective_from",
-      onCell: dataCell("Amal qilgan"),
       render: (v: number, r: MarketplaceTariffRow) => (
-        <span className="text-xs tabular-nums text-bp-muted">
+        <span className="text-xs text-gray-500">
           {when(v)} → {r.effective_to ? when(r.effective_to) : "hozirgacha"}
         </span>
       ),
@@ -482,16 +469,15 @@ export const MarketplaceSettingsTab = ({ slug, onCreated }: Props) => {
     {
       title: "Izoh",
       dataIndex: "note",
-      onCell: dataCell("Izoh"),
       render: (v: string | null) => (
-        <span className="text-xs text-bp-faint">{v ?? "—"}</span>
+        <span className="text-xs text-gray-400">{v ?? "—"}</span>
       ),
     },
   ];
 
   return (
-    <div className="flex flex-col gap-3.5">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="space-y-4">
+      <div className="flex items-center gap-3 flex-wrap">
         <Button
           icon={<Plus className="w-4 h-4" />}
           onClick={() => setCreateOpen(true)}
@@ -525,7 +511,7 @@ export const MarketplaceSettingsTab = ({ slug, onCreated }: Props) => {
           description={
             <div className="space-y-2">
               <div>{errText(detail.error, "Server javob bermadi.")}</div>
-              <div className="text-xs text-bp-muted">
+              <div className="text-xs text-gray-500">
                 Sozlash formasi shu sabab ko'rinmayapti. Tez-tez uchraydigan
                 sabab: serverda `SECRET_ENC_KEY` o'rnatilmagan yoki almashgan —
                 u holda sekretlar deshifrlanmaydi va so'rov 500 qaytaradi.
@@ -571,15 +557,15 @@ export const MarketplaceSettingsTab = ({ slug, onCreated }: Props) => {
                     disabled={!cfg.ready && !cfg.is_active}
                     onChange={toggleActive}
                   />
-                  <span className="text-sm font-semibold text-bp-text">
+                  <span className="text-sm">
                     {cfg.is_active ? "Yoqilgan" : "O'chirilgan"}
                   </span>
                 </span>
               </Tooltip>
             }
           >
-            <div className="grid gap-4 md:grid-cols-3">
-              <div className="flex flex-col gap-2">
+            <div className="grid md:grid-cols-3 gap-4">
+              <div className="space-y-2">
                 {(
                   Object.keys(cfg.checklist) as Array<keyof MarketplaceChecklist>
                 ).map((k) => (
@@ -592,56 +578,56 @@ export const MarketplaceSettingsTab = ({ slug, onCreated }: Props) => {
                 ))}
               </div>
 
-              <div className="flex flex-col gap-1.5 text-[13px] text-bp-muted">
+              <div className="text-sm space-y-1">
                 {/*
                   ⚠️ BIRIKTIRILGAN MARKET — eng muhim bog'lanish: marketplace
                   puli AYNAN shu marketning kassasida yuradi (sotuvda oshadi,
                   to'laganda kamayadi).
                 */}
-                <div>
+                <div className="text-gray-500">
                   Market:{" "}
                   {cfg.market ? (
-                    <span className="font-semibold text-bp-text">
+                    <span className="font-medium text-gray-700 dark:text-gray-200">
                       {cfg.market.name}
                     </span>
                   ) : (
-                    <Pill tone="red">biriktirilmagan</Pill>
+                    <Tag color="red">biriktirilmagan</Tag>
                   )}
                 </div>
                 {cfg.market?.cashbox_balance != null && (
-                  <div>
+                  <div className="text-gray-500">
                     Kassasi:{" "}
-                    <span className="font-bold tabular-nums text-bp-text">
+                    <span className="font-medium">
                       {money(cfg.market.cashbox_balance)} so'm
                     </span>
                   </div>
                 )}
-                <div>
-                  Slug: <span className="font-mono text-xs text-bp-text">{cfg.slug}</span>
+                <div className="text-gray-500">
+                  Slug: <span className="font-mono text-xs">{cfg.slug}</span>
                 </div>
-                <div className="flex items-center gap-1.5">
+                <div className="text-gray-500">
                   Rejim:{" "}
                   {cfg.is_sandbox ? (
-                    <Pill tone="amber">sinov</Pill>
+                    <Tag color="orange">sinov</Tag>
                   ) : (
-                    <Pill tone="blue">jangovar</Pill>
+                    <Tag color="blue">jangovar</Tag>
                   )}
                 </div>
-                <div className="text-xs tabular-nums text-bp-faint">
+                <div className="text-xs text-gray-400">
                   Oxirgi ping: {when(cfg.last_ping_at)}
                 </div>
-                <div className="text-xs tabular-nums text-bp-faint">
+                <div className="text-xs text-gray-400">
                   Oxirgi solishtiruv: {when(cfg.last_reconcile_at)}
                 </div>
-                <div className="text-xs tabular-nums text-bp-faint">
+                <div className="text-xs text-gray-400">
                   Oxirgi hisob-kitob: {when(cfg.last_settlement_at)}
                 </div>
               </div>
 
               <div>
                 {cfg.tariff ? (
-                  <div className="flex flex-col gap-1.5 text-[13px] tabular-nums text-bp-text">
-                    <div className="font-bold">
+                  <div className="text-sm space-y-1">
+                    <div className="font-semibold">
                       Joriy tarif (v{cfg.tariff.version})
                     </div>
                     <div>Markazgacha: {money(cfg.tariff.tariff_center)} so'm</div>
@@ -657,7 +643,7 @@ export const MarketplaceSettingsTab = ({ slug, onCreated }: Props) => {
               <Alert
                 type="warning"
                 showIcon
-                className="!mt-3.5"
+                className="mt-3"
                 message="Ulanishni yoqib bo'lmaydi"
                 description={`Yetishmayotgani: ${missing
                   .map((k) => MARKETPLACE_CHECKLIST_LABELS[k])
@@ -688,13 +674,13 @@ export const MarketplaceSettingsTab = ({ slug, onCreated }: Props) => {
                 icon={<AlertTriangle className="w-4 h-4" />}
                 message="INVARIANT BUZILGAN — avtomatik tuzatilmaydi"
                 description={
-                  <div className="text-[13px] tabular-nums">
+                  <div className="text-sm">
                     <div>Kassa: {money(cfg.invariant.cashbox_balance)} so'm</div>
                     <div>Daftar: {money(cfg.invariant.ledger_sum)} so'm</div>
-                    <div className="font-bold">
+                    <div className="font-semibold">
                       Farq: {money(cfg.invariant.diff)} so'm
                     </div>
-                    <div className="mt-3 text-xs text-bp-muted">
+                    <div className="mt-3 text-xs text-gray-500 dark:text-gray-400">
                       Qaysi tomoni to'g'ri ekanini faqat odam aniqlay oladi.
                       Avtomatik "tuzatish" xatoni yashirib, yo'qolgan pulni
                       abadiy ko'rinmas qilardi.
@@ -713,7 +699,7 @@ export const MarketplaceSettingsTab = ({ slug, onCreated }: Props) => {
               </span>
             }
             extra={
-              <div className="flex flex-wrap gap-2">
+              <div className="flex gap-2">
                 <Button
                   icon={<PlugZap className="w-4 h-4" />}
                   loading={testConnection.isPending}
@@ -750,8 +736,8 @@ export const MarketplaceSettingsTab = ({ slug, onCreated }: Props) => {
               </div>
             }
           >
-            <Form form={connForm} layout="vertical" requiredMark={false} size="large">
-              <div className="grid gap-x-4 md:grid-cols-2">
+            <Form form={connForm} layout="vertical" requiredMark={false}>
+              <div className="grid md:grid-cols-2 gap-x-4">
                 <Form.Item name="name" label="Nomi">
                   <Input maxLength={120} />
                 </Form.Item>
@@ -804,7 +790,7 @@ export const MarketplaceSettingsTab = ({ slug, onCreated }: Props) => {
             <Alert
               type="info"
               showIcon
-              className="!mb-3.5"
+              className="mb-3"
               message="Kalitlar hech qachon ko'rsatilmaydi"
               description="Server faqat oxirgi 4 belgini qaytaradi. Aylantirilganda yangi qiymat bir marta chiqadi — o'sha zahoti marketplace'ga uzating."
             />
@@ -817,8 +803,8 @@ export const MarketplaceSettingsTab = ({ slug, onCreated }: Props) => {
               pastdagi izohda ochiq aytilgan, aks holda admin qolgan ikki
               maydonni izlab vaqt yo'qotadi.
             */}
-            <Form form={secretForm} layout="vertical" requiredMark={false} size="large">
-              <div className="grid items-start gap-x-3 md:grid-cols-[minmax(0,1fr)_auto]">
+            <Form form={secretForm} layout="vertical" requiredMark={false}>
+              <div className="grid md:grid-cols-2 gap-x-4 items-end">
                 <Form.Item
                   name="api_key"
                   label="Ularning API kaliti (ular → biz beramiz)"
@@ -827,7 +813,7 @@ export const MarketplaceSettingsTab = ({ slug, onCreated }: Props) => {
                       ? `Kiritilgan (${cfg.secrets.api_key.hint}). Yangisini kiritsangiz almashadi.`
                       : "Hali kiritilmagan. Bu kalitni marketplace sizga beradi."
                   }
-                  className="!mb-3.5"
+                  className="mb-3"
                 >
                   <Input.Password
                     placeholder="o'zgartirmasangiz bo'sh qoldiring"
@@ -837,8 +823,7 @@ export const MarketplaceSettingsTab = ({ slug, onCreated }: Props) => {
                   />
                 </Form.Item>
 
-                {/* Tugma maydon bilan bir qatorda (yorliq balandligicha pastda). */}
-                <Form.Item className="!mb-3.5 md:!pt-[30px]">
+                <Form.Item className="mb-3">
                   <Button
                     type="primary"
                     loading={update.isPending}
@@ -850,14 +835,14 @@ export const MarketplaceSettingsTab = ({ slug, onCreated }: Props) => {
               </div>
             </Form>
 
-            <div className="mb-3.5 border-t border-bp-border" />
+            <div className="border-t border-gray-200 dark:border-gray-700 my-3" />
 
             <Alert
               type="info"
               showIcon={false}
-              className="!mb-3.5"
+              className="mb-3"
               message={
-                <span className="text-xs leading-normal text-bp-info">
+                <span className="text-xs">
                   Quyidagi ikki kalit <b>qo'lda kiritilmaydi</b> — ularni server
                   o'zi yaratadi. Shuning uchun bu yerda kiritish maydoni emas,
                   «Kalit yaratish» tugmasi turibdi.
@@ -869,26 +854,26 @@ export const MarketplaceSettingsTab = ({ slug, onCreated }: Props) => {
               <Alert
                 type="warning"
                 showIcon
-                className="!mb-3.5"
+                className="mb-3"
                 message="Kalit aylantirish faqat SUPERADMIN uchun"
                 description="Noto'g'ri paytda aylantirilgan kalit integratsiyani to'xtatib qo'yadi, shuning uchun bu amal cheklangan."
               />
             )}
 
-            <div className="grid gap-4 md:grid-cols-2">
-              <div className="flex flex-col gap-1.5">
-                <div className="text-sm font-bold text-bp-text">Imzo sekreti (biz → ular)</div>
-                <div className="text-xs text-bp-faint">
+            <div className="grid md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <div className="font-medium">Imzo sekreti (biz → ular)</div>
+                <div className="text-xs text-gray-400">
                   {cfg.secrets.signing_secret.set
                     ? `Joriy: ${cfg.secrets.signing_secret.hint}`
                     : "Kiritilmagan"}
                 </div>
-                <div className="text-xs leading-normal text-bp-faint">
+                <div className="text-xs text-gray-400">
                   {cfg.secrets.signing_secret_previous.set
                     ? `Eski (hali ishlaydi): ${cfg.secrets.signing_secret_previous.hint}`
                     : "Eski sekret yo'q"}
                 </div>
-                <div className="mt-0.5 flex flex-wrap gap-2">
+                <div className="flex gap-2">
                   <Popconfirm
                     title="Imzo sekretini aylantirish"
                     description="Eskisi ham vaqtincha ishlaydi — uzilish bo'lmaydi."
@@ -896,7 +881,7 @@ export const MarketplaceSettingsTab = ({ slug, onCreated }: Props) => {
                     cancelText="Bekor"
                     onConfirm={doRotateSigning}
                   >
-                    <Button loading={rotateSigning.isPending} disabled={!canRotate}>
+                    <Button size="small" loading={rotateSigning.isPending} disabled={!canRotate}>
                       {cfg.secrets.signing_secret.set
                         ? "Aylantirish"
                         : "Kalit yaratish"}
@@ -911,7 +896,7 @@ export const MarketplaceSettingsTab = ({ slug, onCreated }: Props) => {
                       cancelText="Bekor"
                       onConfirm={doClearPrevious}
                     >
-                      <Button danger disabled={!canRotate}>
+                      <Button size="small" danger disabled={!canRotate}>
                         Eskisini tozalash
                       </Button>
                     </Popconfirm>
@@ -919,14 +904,14 @@ export const MarketplaceSettingsTab = ({ slug, onCreated }: Props) => {
                 </div>
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <div className="text-sm font-bold text-bp-text">Kiruvchi kalit (ular → biz)</div>
-                <div className="text-xs text-bp-faint">
+              <div className="space-y-2">
+                <div className="font-medium">Kiruvchi kalit (ular → biz)</div>
+                <div className="text-xs text-gray-400">
                   {cfg.secrets.inbound_api_key.set
                     ? `Joriy: ${cfg.secrets.inbound_api_key.hint}`
                     : "Kiritilmagan"}
                 </div>
-                <div className="text-xs leading-normal text-bp-faint">
+                <div className="text-xs text-gray-400">
                   Faqat o'qish endpointlari uchun — ular bizga hech narsa yoza
                   olmaydi.
                 </div>
@@ -937,11 +922,7 @@ export const MarketplaceSettingsTab = ({ slug, onCreated }: Props) => {
                   cancelText="Bekor"
                   onConfirm={doRotateInbound}
                 >
-                  <Button
-                    className="mt-0.5 self-start"
-                    loading={rotateInbound.isPending}
-                    disabled={!canRotate}
-                  >
+                  <Button size="small" loading={rotateInbound.isPending} disabled={!canRotate}>
                     {cfg.secrets.inbound_api_key.set
                       ? "Aylantirish"
                       : "Kalit yaratish"}
@@ -959,13 +940,13 @@ export const MarketplaceSettingsTab = ({ slug, onCreated }: Props) => {
             <Alert
               type="info"
               showIcon
-              className="!mb-3.5"
+              className="mb-3"
               message="Yangi tarif yo'ldagi posilkalarga ta'sir qilmaydi"
               description="Har posilkaning tarifi qabul paytida muzlatiladi. Aks holda tarif o'zgarishi allaqachon hisoblangan pulni qayta yozib, ikki tomonning daftari ajralib ketardi."
             />
 
-            <Form form={tariffForm} layout="vertical" requiredMark={false} size="large">
-              <div className="grid gap-x-4 md:grid-cols-3">
+            <Form form={tariffForm} layout="vertical" requiredMark={false}>
+              <div className="grid md:grid-cols-3 gap-x-4">
                 <Form.Item
                   name="tariff_center"
                   label="Markazgacha"
@@ -993,19 +974,17 @@ export const MarketplaceSettingsTab = ({ slug, onCreated }: Props) => {
               </Button>
             </Form>
 
-            <Typography.Paragraph className="!mt-3.5 !mb-2 !text-[13px] !text-bp-muted">
+            <Typography.Paragraph className="mt-3 mb-2 text-sm text-gray-500">
               Tarif tarixi
             </Typography.Paragraph>
-            <div className="md:overflow-x-auto">
-              <Table<MarketplaceTariffRow>
-                size="small"
-                rowKey="id"
-                pagination={false}
-                loading={tariffHistory.isLoading}
-                dataSource={tariffHistory.data ?? []}
-                columns={tariffColumns}
-              />
-            </div>
+            <Table<MarketplaceTariffRow>
+              size="small"
+              rowKey="id"
+              pagination={false}
+              loading={tariffHistory.isLoading}
+              dataSource={tariffHistory.data ?? []}
+              columns={tariffColumns}
+            />
           </Card>
         </>
       )}

@@ -13,7 +13,7 @@ import {
   User,
   X,
   XCircle,
-} from "../../../shared/ui/icons";
+} from "lucide-react";
 import {
   EXTRA_COST_STATUS_LABEL,
   useExtraCost,
@@ -22,7 +22,6 @@ import {
 } from "../../../shared/api/hooks/useExtraCost";
 import { useApiNotification } from "../../../shared/hooks/useApiNotification";
 import ProofMedia from "../../../shared/components/ProofMedia";
-import { PageHeader, TONE_SOFT } from "../../../shared/ui/bp";
 
 type TabKey = "pending" | "overdue" | "approved" | "rejected";
 
@@ -64,29 +63,17 @@ const daysAgo = (ts?: number | null): number => {
   return Math.floor((Date.now() - Number(ts)) / 86_400_000);
 };
 
-/** Holat yorlig'i — «Okean» holat jadvali (`TONE_SOFT`). */
 const statusChip: Record<ExtraCostStatus, string> = {
-  awaiting_proof: TONE_SOFT.orange,
-  pending: TONE_SOFT.amber,
-  approved: TONE_SOFT.emerald,
-  rejected: TONE_SOFT.red,
-  void: TONE_SOFT.neutral,
-  reversed: TONE_SOFT.neutral,
+  awaiting_proof:
+    "bg-orange-100 text-orange-700 dark:bg-orange-900/20 dark:text-orange-400",
+  pending:
+    "bg-amber-100 text-amber-700 dark:bg-amber-900/20 dark:text-amber-400",
+  approved:
+    "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400",
+  rejected: "bg-red-100 text-red-700 dark:bg-red-900/20 dark:text-red-400",
+  void: "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400",
+  reversed: "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400",
 };
-
-/*
- * «Okean» bo'laklari (dizayn «MkExtraCost» / «MkExtraCostMob»): qahrabo
- * (javob kutilayotgan) blok, kichik yorliq va kartadagi meta qator.
- */
-const AMBER_BOX =
-  "rounded-bp-card border border-amber-200 bg-amber-100 dark:border-amber-500/35 dark:bg-amber-500/15";
-const AMBER_INK = "text-amber-800 dark:text-amber-300";
-const AMBER_FG = "text-amber-600 dark:text-amber-300";
-const PILL =
-  "inline-flex h-[22px] items-center gap-1 whitespace-nowrap rounded-bp-pill px-2 text-xs font-semibold";
-const META = "inline-flex items-center gap-[5px]";
-/** antd tugmasi — dizayndagi balandlik (telefonda 44). */
-const ANT_BTN = "h-11! rounded-bp-ctl! px-4! font-semibold!";
 
 /**
  * MARKET — QO'SHIMCHA XARAJAT SO'ROVLARI.
@@ -236,34 +223,43 @@ const MarketExtraCostRequests = () => {
         : "So'rov yo'q";
 
   return (
-    <div className="flex flex-col gap-4 px-4 pb-6 pt-[18px] text-bp-text md:p-5 lg:gap-5 lg:px-7 lg:pb-8 lg:pt-6">
+    <div className="p-4 md:p-6">
       {/* ─────────── Sarlavha ─────────── */}
-      <PageHeader
-        icon={<Receipt />}
-        title="Qo'shimcha xarajatlar"
-        subtitle="Kuryerlar yozgan xarajatlarni ko'rib chiqing — tasdiqlanmaguncha pul hisobdan yechilmaydi"
-      />
+      <div className="mb-5 flex items-center gap-3">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-900/25">
+          <Receipt className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+        </div>
+        <div>
+          <h1 className="text-lg font-semibold text-gray-800 dark:text-white">
+            Qo'shimcha xarajatlar
+          </h1>
+          <p className="text-xs text-gray-500 dark:text-gray-400">
+            Kuryerlar yozgan xarajatlarni ko'rib chiqing — tasdiqlanmaguncha
+            pul hisobdan yechilmaydi
+          </p>
+        </div>
+      </div>
 
       {/* ─────────── Qisqacha holat ─────────── */}
       {(openCount > 0 || overdueCount > 0) && (
-        <div className="grid gap-2.5 md:grid-cols-2 md:gap-4">
-          <div className={`flex flex-col gap-1 px-[18px] py-4 ${AMBER_BOX} ${AMBER_INK}`}>
-            <div className="text-xs">
+        <div className="mb-4 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 dark:border-amber-800/40 dark:bg-amber-900/15">
+            <div className="text-[11px] text-amber-700 dark:text-amber-400">
               Javobingizni kutmoqda
             </div>
-            <div className="text-[22px] font-bold leading-tight tabular-nums">
+            <div className="text-xl font-bold text-amber-700 dark:text-amber-300">
               {openCount} ta · {money(openAmount)}
             </div>
           </div>
           {overdueCount > 0 && (
-            <div className="flex flex-col gap-1 rounded-bp-card border border-bp-danger-line bg-bp-bad-soft px-[18px] py-4 text-bp-bad">
-              <div className="text-xs">
+            <div className="rounded-xl border border-red-200 bg-red-50 p-3 dark:border-red-800/40 dark:bg-red-900/15">
+              <div className="text-[11px] text-red-700 dark:text-red-400">
                 Muddati o'tgan
               </div>
-              <div className="text-[22px] font-bold leading-tight tabular-nums">
+              <div className="text-xl font-bold text-red-700 dark:text-red-300">
                 {overdueCount} ta
               </div>
-              <p className="m-0 text-xs leading-snug">
+              <p className="mt-0.5 text-[11px] leading-snug text-red-700 dark:text-red-400">
                 Javob berilmasa bu so'rovlar avtomatik tasdiqlanadi.
               </p>
             </div>
@@ -271,31 +267,25 @@ const MarketExtraCostRequests = () => {
         </div>
       )}
 
-      {/* ─────────── Tablar ─────────── telefonda 2 × 2 */}
-      <div
-        role="tablist"
-        aria-label="So'rov holati"
-        className="grid grid-cols-2 gap-1 rounded-bp-ctl border border-bp-border bg-bp-seg-bg p-1 md:flex md:flex-wrap md:self-start"
-      >
+      {/* ─────────── Tablar ─────────── */}
+      <div className="mb-4 flex flex-wrap gap-2">
         {TABS.map((t) => (
           <button
             key={t.key}
-            role="tab"
-            aria-selected={tab === t.key}
             onClick={() => switchTab(t.key)}
-            className={`bp-focus flex h-10 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-bp-seg px-2.5 text-sm font-semibold transition md:h-9 md:px-3.5 ${
+            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-colors ${
               tab === t.key
-                ? "bg-bp-seg-on text-bp-seg-on-ink shadow-bp-seg"
-                : "text-bp-muted hover:text-bp-text"
+                ? "bg-amber-500 text-white"
+                : "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-[#2A263D] dark:text-gray-300 dark:hover:bg-[#332F47]"
             }`}
           >
             {t.label}
             {!!t.badge && t.badge > 0 && (
               <span
-                className={`inline-flex h-[18px] min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-bold tabular-nums text-white ${
+                className={`rounded-full px-1.5 text-[10px] font-semibold ${
                   tab === t.key
-                    ? "bg-amber-700"
-                    : "bg-bp-danger-fill"
+                    ? "bg-white/25 text-white"
+                    : "bg-red-500 text-white"
                 }`}
               >
                 {t.badge > 99 ? "99+" : t.badge}
@@ -307,11 +297,10 @@ const MarketExtraCostRequests = () => {
 
       {/* ─────────── Bulk panel ─────────── */}
       {isOpenTab && selectableIds.length > 0 && (
-        <div className={`flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5 px-3.5 py-1.5 md:px-4 md:py-2.5 ${AMBER_BOX}`}>
-          <label className={`flex min-h-11 cursor-pointer items-center gap-2.5 text-sm md:min-h-8 ${AMBER_INK}`}>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 dark:border-amber-800/40 dark:bg-amber-900/15">
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-amber-800 dark:text-amber-300">
             <input
               type="checkbox"
-              className="size-[22px] shrink-0 cursor-pointer accent-amber-600 md:size-5"
               checked={allSelected}
               onChange={() =>
                 setSelected(allSelected ? new Set() : new Set(selectableIds))
@@ -322,14 +311,13 @@ const MarketExtraCostRequests = () => {
               : "Hammasini tanlash"}
           </label>
           {selected.size > 0 && (
-            <div className="grid basis-full grid-cols-2 gap-2 max-md:mb-2 md:flex md:basis-auto">
-              <Button size="small" className={`${ANT_BTN} md:h-[34px]! md:px-3!`} onClick={() => setSelected(new Set())}>
+            <div className="flex gap-2">
+              <Button size="small" onClick={() => setSelected(new Set())}>
                 Bekor qilish
               </Button>
               <Button
                 size="small"
                 type="primary"
-                className={`${ANT_BTN} md:h-[34px]! md:px-3.5!`}
                 loading={bulkApprove.isPending}
                 onClick={onBulk}
               >
@@ -343,14 +331,14 @@ const MarketExtraCostRequests = () => {
       {/* ─────────── Ro'yxat ─────────── */}
       {isLoading ? (
         <div className="flex justify-center py-16">
-          <Loader2 className="size-6 animate-spin text-bp-brand" />
+          <Loader2 className="h-6 w-6 animate-spin text-amber-500" />
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-bp-card border border-dashed border-bp-border px-6 py-14 text-center text-sm text-bp-muted">
+        <div className="rounded-xl border border-dashed border-gray-300 py-16 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
           {emptyText}
         </div>
       ) : (
-        <div className={`grid gap-3 transition-opacity ${isFetching ? "opacity-60" : ""}`}>
+        <div className={`grid gap-3 ${isFetching ? "opacity-60" : ""}`}>
           {items.map((r) => {
             const atLimit = r.limit_max > 0 && r.amount >= r.limit_max;
             const overdue = !!r.escalated_at;
@@ -358,97 +346,93 @@ const MarketExtraCostRequests = () => {
             return (
               <div
                 key={r.id}
-                className={`flex flex-col gap-3 rounded-bp-card border bg-bp-card p-3.5 text-bp-text shadow-bp-card md:px-5 md:py-[18px] ${
+                className={`rounded-xl border bg-white p-4 dark:bg-[#2A263D] ${
                   overdue
-                    ? "border-bp-danger-line"
-                    : "border-bp-border"
+                    ? "border-red-300 dark:border-red-800/60"
+                    : "border-gray-200 dark:border-gray-800"
                 }`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="flex min-w-0 flex-[1_1_100%] items-start md:flex-1 md:gap-3">
+                  <div className="flex min-w-0 items-start gap-3">
                     {isOpenTab && r.status === "pending" && (
-                      // Telefonda bosish maydoni 40 × 40.
-                      <label className="flex size-10 shrink-0 cursor-pointer items-start md:size-auto md:pt-0.5">
-                        <input
-                          type="checkbox"
-                          aria-label="Tanlash"
-                          checked={selected.has(r.id)}
-                          onChange={() => toggle(r.id)}
-                          className="size-[22px] shrink-0 cursor-pointer accent-amber-600 md:size-5"
-                        />
-                      </label>
+                      <input
+                        type="checkbox"
+                        checked={selected.has(r.id)}
+                        onChange={() => toggle(r.id)}
+                        className="mt-1.5 shrink-0"
+                      />
                     )}
-                    <div className="flex min-w-0 flex-col gap-2">
+                    <div className="min-w-0">
                       {/* Qator 1 — buyurtma va holat */}
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[15px] font-bold tabular-nums">
+                        <span className="font-semibold text-gray-800 dark:text-white">
                           #{r.order_number}
                         </span>
                         <span
-                          className={`${PILL} ${statusChip[r.status]}`}
+                          className={`rounded px-2 py-0.5 text-[11px] ${statusChip[r.status]}`}
                         >
                           {EXTRA_COST_STATUS_LABEL[r.status]}
                         </span>
                         {overdue && (
-                          <span className={`${PILL} bg-bp-bad-soft text-bp-bad`}>
-                            <AlertTriangle className="size-3" />
+                          <span className="flex items-center gap-1 rounded bg-red-100 px-2 py-0.5 text-[11px] text-red-700 dark:bg-red-900/25 dark:text-red-300">
+                            <AlertTriangle className="h-3 w-3" />
                             Muddati o'tgan
                           </span>
                         )}
                       </div>
 
-                      {/* Qator 2 — KIM va QAYERGA (band 2); telefonda ustma-ust */}
-                      <div className="flex flex-col items-start gap-1.5 text-[13px] md:flex-row md:flex-wrap md:gap-x-[18px]">
-                        <span className={META}>
-                          <User className="size-[13px] shrink-0 text-bp-faint" />
+                      {/* Qator 2 — KIM va QAYERGA (band 2) */}
+                      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600 dark:text-gray-300">
+                        <span className="flex items-center gap-1">
+                          <User className="h-3 w-3 shrink-0" />
                           Kuryer: <b>{r.courier_name ?? "—"}</b>
                         </span>
                         {r.customer_name && (
-                          <span className={META}>
-                            <User className="size-[13px] shrink-0 text-bp-faint" />
+                          <span className="flex items-center gap-1">
+                            <User className="h-3 w-3 shrink-0" />
                             Mijoz: {r.customer_name}
                           </span>
                         )}
                         {r.customer_phone && (
                           <a
                             href={`tel:${r.customer_phone}`}
-                            className={`${META} tabular-nums text-bp-info hover:underline max-md:h-10 max-md:gap-1.5 max-md:rounded-bp-pill max-md:bg-bp-sub max-md:px-3.5 max-md:font-semibold`}
+                            className="flex items-center gap-1 text-blue-600 hover:underline dark:text-blue-400"
                           >
-                            <Phone className="size-[13px] shrink-0" />
+                            <Phone className="h-3 w-3 shrink-0" />
                             {r.customer_phone}
                           </a>
                         )}
                       </div>
 
                       {/* Qator 3 — manzil va sanalar */}
-                      <div className="flex flex-wrap gap-x-[18px] gap-y-1.5 text-xs text-bp-muted">
-                        <span className={META}>
-                          <Truck className="size-[13px] shrink-0" />
+                      <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
+                        <span className="flex items-center gap-1">
+                          <Truck className="h-3 w-3 shrink-0" />
                           {r.where_deliver === "center"
                             ? "Markazga"
                             : "Uyga yetkazish"}
                         </span>
                         {(r.region_name || r.district_name) && (
-                          <span className={META}>
-                            <MapPin className="size-[13px] shrink-0" />
+                          <span className="flex items-center gap-1">
+                            <MapPin className="h-3 w-3 shrink-0" />
                             {[r.region_name, r.district_name]
                               .filter(Boolean)
                               .join(", ")}
                           </span>
                         )}
-                        <span className={META}>
-                          <Calendar className="size-[13px] shrink-0" />
+                        <span className="flex items-center gap-1">
+                          <Calendar className="h-3 w-3 shrink-0" />
                           Sotuv: {day(r.order_action_at)}
                         </span>
-                        <span className={`${META} tabular-nums`}>
-                          <Clock className="size-[13px] shrink-0" />
+                        <span className="flex items-center gap-1">
+                          <Clock className="h-3 w-3 shrink-0" />
                           So'rov: {dayTime(r.created_at)}
                           {r.status === "pending" && waited >= 1 && (
                             <b
                               className={
                                 waited >= 5
-                                  ? "text-bp-bad"
-                                  : "text-bp-text"
+                                  ? "text-red-600 dark:text-red-400"
+                                  : ""
                               }
                             >
                               ({waited} kun kutmoqda)
@@ -458,37 +442,32 @@ const MarketExtraCostRequests = () => {
                       </div>
 
                       {/* Qator 4 — pul konteksti */}
-                      <div className="text-xs text-bp-muted">
+                      <div className="mt-1.5 text-xs text-gray-600 dark:text-gray-300">
                         Buyurtma {money(r.order_total_price)} · kuryer tarifi{" "}
                         {money(r.courier_tariff_snapshot)} · ruxsat etilgan
-                        maksimum <b className="text-bp-text">{money(r.limit_max)}</b>
+                        maksimum <b>{money(r.limit_max)}</b>
                       </div>
 
                       {r.reason && (
-                        <p className="m-0 text-[13px]">
+                        <p className="mt-1.5 text-xs text-gray-700 dark:text-gray-300">
                           Sabab: {r.reason}
                         </p>
                       )}
                       {r.review_note && (
-                        <p className="m-0 text-[13px] text-bp-muted">
+                        <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
                           Izoh: {r.review_note}
                         </p>
                       )}
                     </div>
                   </div>
 
-                  {/* Summa — telefonda matn ostida, belgilash katakchasi kengligicha surilgan */}
-                  <div
-                    className={`flex flex-wrap items-baseline gap-x-2.5 gap-y-1 md:flex-col md:items-end md:text-right ${
-                      isOpenTab && r.status === "pending" ? "max-md:pl-10" : ""
-                    }`}
-                  >
-                    <div className={`whitespace-nowrap text-xl font-bold tabular-nums ${AMBER_FG}`}>
+                  <div className="text-right">
+                    <div className="text-lg font-bold text-amber-600 dark:text-amber-400">
                       {money(r.amount)}
                     </div>
                     {atLimit && (
-                      <div className={`flex items-center gap-1 text-xs ${AMBER_FG}`}>
-                        <AlertTriangle className="size-3" />
+                      <div className="mt-0.5 flex items-center justify-end gap-1 text-[11px] text-amber-600 dark:text-amber-400">
+                        <AlertTriangle className="h-3 w-3" />
                         maksimumga teng
                       </div>
                     )}
@@ -497,8 +476,8 @@ const MarketExtraCostRequests = () => {
 
                 {/* Dublikat isbot — qizil signal */}
                 {r.dup_proof_count > 1 && (
-                  <div className="flex items-center gap-2 rounded-bp-in bg-bp-bad-soft px-3 py-2 text-xs text-bp-bad">
-                    <AlertTriangle className="size-3.5 shrink-0" />
+                  <div className="mt-2 flex items-center gap-1.5 rounded-lg bg-red-50 px-2.5 py-1.5 text-[11px] text-red-700 dark:bg-red-900/20 dark:text-red-300">
+                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                     Bu isbot yana {r.dup_proof_count - 1} ta so'rovda
                     ishlatilgan
                   </div>
@@ -506,13 +485,13 @@ const MarketExtraCostRequests = () => {
 
                 {/* Isbot — rasm yoki video */}
                 {r.proof_ids?.length > 0 ? (
-                  <div className="flex flex-wrap gap-2">
+                  <div className="mt-3 flex flex-wrap gap-2">
                     {r.proof_ids.map((pid) => (
                       <button
                         key={pid}
                         type="button"
                         onClick={() => setLightbox(`${r.id}/${pid}`)}
-                        className="bp-focus size-[72px] cursor-zoom-in overflow-hidden rounded-bp-in border border-bp-border bg-bp-sub md:size-16"
+                        className="h-16 w-16 overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700"
                       >
                         <ProofMedia
                           requestId={r.id}
@@ -523,7 +502,7 @@ const MarketExtraCostRequests = () => {
                     ))}
                   </div>
                 ) : (
-                  <div className="text-xs text-bp-faint">
+                  <div className="mt-3 text-[11px] text-gray-400 dark:text-gray-500">
                     Isbot biriktirilmagan
                   </div>
                 )}
@@ -531,11 +510,10 @@ const MarketExtraCostRequests = () => {
                 {/* Amallar — FAQAT `pending`. `awaiting_proof` bu yerga
                     umuman tushmaydi, qolgan holatlar esa yakunlangan. */}
                 {r.status === "pending" && (
-                  <div className="grid grid-cols-2 gap-2.5 md:flex">
+                  <div className="mt-3 flex gap-2">
                     <Button
                       type="primary"
-                      className={`${ANT_BTN} border-0! bg-bp-ok! text-bp-card! shadow-none! hover:bg-bp-ok/90! md:h-[38px]!`}
-                      icon={<CheckCircle2 className="size-4" />}
+                      icon={<CheckCircle2 className="h-4 w-4" />}
                       loading={approve.isPending}
                       onClick={() => onApprove(r)}
                     >
@@ -543,8 +521,7 @@ const MarketExtraCostRequests = () => {
                     </Button>
                     <Button
                       danger
-                      className={`${ANT_BTN} md:h-[38px]!`}
-                      icon={<XCircle className="size-4" />}
+                      icon={<XCircle className="h-4 w-4" />}
                       onClick={() => {
                         setRejecting(r);
                         setRejectNote("");
@@ -562,7 +539,7 @@ const MarketExtraCostRequests = () => {
 
       {/* Sahifalash — market kuniga yuzlab so'rov ko'rishi mumkin */}
       {total > PAGE_SIZE && (
-        <div className="flex justify-center overflow-x-auto">
+        <div className="mt-4 flex justify-center overflow-x-auto">
           <Pagination
             current={page}
             pageSize={PAGE_SIZE}
@@ -590,7 +567,7 @@ const MarketExtraCostRequests = () => {
           loading: reject.isPending,
         }}
       >
-        <p className="mb-3 text-sm leading-normal text-bp-muted">
+        <p className="mb-2 text-sm text-gray-600 dark:text-gray-300">
           Kuryer sababni ko'radi — aks holda u xuddi shu xatoni takrorlaydi.
         </p>
         <Input.TextArea
@@ -608,10 +585,10 @@ const MarketExtraCostRequests = () => {
           onClick={() => setLightbox(null)}
         >
           <button
-            className="bp-focus absolute right-4 top-4 flex size-11 cursor-pointer items-center justify-center rounded-full bg-white/20 text-white transition-colors hover:bg-white/30"
+            className="absolute right-4 top-4 rounded-full bg-white/20 p-2 text-white"
             onClick={() => setLightbox(null)}
           >
-            <X className="size-5" />
+            <X className="h-5 w-5" />
           </button>
           <div onClick={(e) => e.stopPropagation()}>
             <ProofMedia

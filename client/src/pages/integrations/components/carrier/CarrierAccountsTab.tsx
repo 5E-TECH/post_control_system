@@ -1,6 +1,5 @@
-import { Alert, Button, Table } from "antd";
-import { Cable, Plus } from "../../../../shared/ui/icons";
-import { EmptyState, Pill } from "../../../../shared/ui/bp";
+import { Alert, Button, Empty, Table, Tag } from "antd";
+import { Cable, Plus } from "lucide-react";
 import type { CarrierAccount } from "../../../../shared/api/hooks/useCarrierAccounts";
 import { CarrierCard, CardTitle, Code, StatusTag, StepList } from "./CarrierParts";
 import {
@@ -60,13 +59,7 @@ export const CarrierAccountsTab = ({ accounts, onCreate, onOpen }: Props) => {
   const title = (
     <CardTitle
       icon={<Cable className="h-4 w-4" />}
-      extra={
-        accounts.length > 0 ? (
-          <Pill tone="neutral" className="tabular-nums">
-            {accounts.length} ta
-          </Pill>
-        ) : undefined
-      }
+      extra={accounts.length > 0 ? <Tag>{accounts.length} ta</Tag> : undefined}
     >
       Carrier akkauntlari
     </CardTitle>
@@ -75,23 +68,16 @@ export const CarrierAccountsTab = ({ accounts, onCreate, onOpen }: Props) => {
   if (accounts.length === 0) {
     return (
       <CarrierCard title={title}>
-        <EmptyState
-          icon={<Cable />}
-          title="Carrier akkauntlari hali yo'q"
-          className="!pt-8 !pb-6"
-          action={
-            <Button
-              type="primary"
-              size="large"
-              icon={<Plus className="size-4" />}
-              onClick={onCreate}
-            >
-              Akkaunt yaratish
-            </Button>
-          }
-        />
-        <div className="mt-2 rounded-bp-in border border-bp-border bg-bp-card-2 px-4 py-3.5">
-          <h3 className="m-0 mb-3 text-sm font-bold text-bp-text">Ulanish tartibi</h3>
+        <Empty
+          image={Empty.PRESENTED_IMAGE_SIMPLE}
+          description="Carrier akkauntlari hali yo'q"
+        >
+          <Button type="primary" icon={<Plus className="h-4 w-4" />} onClick={onCreate}>
+            Akkaunt yaratish
+          </Button>
+        </Empty>
+        <div className="mt-6 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-700 dark:bg-gray-800/50">
+          <h3 className="mb-3 text-sm font-semibold">Ulanish tartibi</h3>
           <StepList items={CONNECT_STEPS} />
         </div>
       </CarrierCard>
@@ -102,16 +88,16 @@ export const CarrierAccountsTab = ({ accounts, onCreate, onOpen }: Props) => {
     <CarrierCard
       title={title}
       extra={
-        <Button type="primary" icon={<Plus className="size-4" />} onClick={onCreate}>
+        <Button type="primary" icon={<Plus className="h-4 w-4" />} onClick={onCreate}>
           Yangi akkaunt
         </Button>
       }
     >
-      <div className="flex flex-col gap-3.5">
+      <div className="flex flex-col gap-3">
         <Alert
           type="info"
           showIcon
-          message="Tashqi kompaniya Rizoda bitta kuryer bo'lib ishlaydi"
+          message="Tashqi kompaniya BeePost'da bitta kuryer bo'lib ishlaydi"
           description={
             <>
               Pochtalar unga oddiy kuryerga jo'natilgandek jo'natiladi. Kompaniya
@@ -125,7 +111,7 @@ export const CarrierAccountsTab = ({ accounts, onCreate, onOpen }: Props) => {
           }
         />
 
-        <div className="md:overflow-x-auto">
+        <div className="min-[901px]:overflow-x-auto">
           <Table<CarrierAccount>
             rowKey="id"
             size="small"
@@ -145,7 +131,7 @@ export const CarrierAccountsTab = ({ accounts, onCreate, onOpen }: Props) => {
                     >
                       {a.name}
                     </Button>
-                    <small className="text-xs tabular-nums text-bp-muted">
+                    <small className="text-xs text-gray-500 dark:text-gray-400">
                       yaratilgan {formatDate(a.created_at)}
                     </small>
                   </div>
@@ -158,13 +144,13 @@ export const CarrierAccountsTab = ({ accounts, onCreate, onOpen }: Props) => {
                 render: (_: unknown, a) =>
                   a.courier ? (
                     <div className="flex flex-col leading-5">
-                      <span className="font-medium text-bp-text">{a.courier.name}</span>
-                      <small className="text-xs tabular-nums text-bp-muted">
+                      <span>{a.courier.name}</span>
+                      <small className="text-xs text-gray-500 dark:text-gray-400">
                         {a.courier.phone_number}
                       </small>
                     </div>
                   ) : (
-                    <span className="text-bp-faint">—</span>
+                    <span className="text-gray-500 dark:text-gray-400">—</span>
                   ),
               },
               {
@@ -182,7 +168,7 @@ export const CarrierAccountsTab = ({ accounts, onCreate, onOpen }: Props) => {
                   return count ? (
                     `${count} ta qoida`
                   ) : (
-                    <span className="text-bp-muted">
+                    <span className="text-gray-500 dark:text-gray-400">
                       cheklov yo'q
                     </span>
                   );
@@ -196,13 +182,13 @@ export const CarrierAccountsTab = ({ accounts, onCreate, onOpen }: Props) => {
                   <div>
                     <StatusTag account={a} />
                     {accountState(a) === "courier_blocked" && (
-                      <div className="mt-1 text-xs text-bp-muted">
+                      <div className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
                         so'rovlar 403 oladi
                       </div>
                     )}
                     {/* Sukut o'chiq — faqat yoqilganda ko'rinadi (jadval to'lmasin). */}
                     {isRollbackEnabled(a) && (
-                      <div className="mt-1 text-xs text-bp-muted">
+                      <div className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
                         rollback yoqilgan
                       </div>
                     )}
@@ -215,14 +201,14 @@ export const CarrierAccountsTab = ({ accounts, onCreate, onOpen }: Props) => {
                 onCell: dataCell("Oxirgi so'rov"),
                 render: (_: unknown, a) =>
                   a.last_used_at ? (
-                    <div className="flex flex-col leading-5 tabular-nums">
+                    <div className="flex flex-col leading-5">
                       <span>{formatDate(a.last_used_at)}</span>
-                      <small className="text-xs text-bp-muted">
+                      <small className="text-xs text-gray-500 dark:text-gray-400">
                         {formatTime(a.last_used_at)}
                       </small>
                     </div>
                   ) : (
-                    <span className="text-bp-muted">
+                    <span className="text-gray-500 dark:text-gray-400">
                       {NO_REQUEST_TEXT}
                     </span>
                   ),

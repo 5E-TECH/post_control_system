@@ -17,7 +17,7 @@ import {
   ChevronRight,
   ShoppingBag,
   Loader2,
-  DollarSign,
+  TrendingUp,
   QrCode,
   AlertCircle,
   CheckCircle,
@@ -34,19 +34,7 @@ import {
   RefreshCw,
   Link2,
   RotateCcw,
-} from "../../shared/ui/icons";
-import {
-  Button,
-  Card,
-  EmptyState,
-  IconTile,
-  PageHeader,
-  Pill,
-  TABLE,
-  TONE_SOFT,
-  cx,
-} from "../../shared/ui/bp";
-import Skeleton from "./components/search/skeleton";
+} from "lucide-react";
 import { message, Modal } from "antd";
 import {
   transliterateLatin,
@@ -552,10 +540,10 @@ const ExternalOrdersTab = () => {
       title: "Sinxronlangan buyurtmalar sonini 0 ga tushirish",
       content: (
         <div className="py-2">
-          <p className="text-bp-muted">
-            <strong className="text-bp-text">{integration.name}</strong> integratsiyasi uchun sinxronlangan buyurtmalar soni 0 ga tushiriladi.
+          <p className="text-gray-600 dark:text-gray-300">
+            <strong>{integration.name}</strong> integratsiyasi uchun sinxronlangan buyurtmalar soni 0 ga tushiriladi.
           </p>
-          <p className="mt-2 text-sm font-semibold text-bp-warn">
+          <p className="text-amber-600 mt-2 text-sm">
             ⚠️ Bu amal qaytarilmaydi!
           </p>
         </div>
@@ -982,82 +970,80 @@ const ExternalOrdersTab = () => {
   // Integratsiyalar ro'yxati
   if (!selectedIntegration) {
     return (
-      <div className="flex flex-col gap-4 md:gap-5">
-        <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <IconTile icon={<Globe />} tone="emerald" size="lg" className="max-md:size-10 max-md:[&_svg]:size-5" />
-            <div className="min-w-0">
-              <h2 className="m-0 text-base font-bold tracking-[-0.02em] text-bp-text md:text-lg">Integratsiyalar</h2>
-              <p className="m-0 text-[13px] leading-snug text-bp-muted">
+      <div className="space-y-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+          <div className="flex items-center gap-3">
+            <Globe className="w-10 h-10 text-emerald-500" />
+            <div>
+              <h2 className="text-xl font-bold text-gray-800 dark:text-white">Integratsiyalar</h2>
+              <p className="text-sm text-gray-500 dark:text-gray-400">
                 QR kod orqali tashqi buyurtmalarni qidirish uchun integratsiyani tanlang
               </p>
             </div>
           </div>
-          <div className="flex w-full items-center gap-2 md:w-auto">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
             {/* Search Input */}
-            <div className="relative flex-1 md:flex-initial">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-bp-faint" />
+            <div className="relative flex-1 sm:flex-initial">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
                 type="text"
                 placeholder="Market qidirish..."
                 value={integrationSearch}
                 onChange={(e) => setIntegrationSearch(e.target.value)}
-                className="h-12 w-full rounded-bp-ctl border border-bp-line bg-bp-card pl-10 pr-3.5 text-base text-bp-text outline-none transition placeholder:text-bp-faint hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring md:h-10 md:w-56 md:text-sm"
+                className="w-full sm:w-56 pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#2A263D] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all"
               />
             </div>
             <button
               onClick={() => refetchIntegrations()}
               disabled={integrationsLoading}
-              aria-label="Yangilash"
-              title="Yangilash"
-              className="bp-focus flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl border border-bp-line bg-bp-card text-bp-muted transition-colors hover:border-bp-line-hover hover:bg-bp-strip hover:text-bp-text disabled:cursor-not-allowed disabled:bg-bp-dis-bg disabled:text-bp-dis-fg md:size-10"
+              className="w-10 h-10 rounded-xl bg-white dark:bg-[#2A263D] border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#352F4A] transition-all disabled:opacity-50 cursor-pointer flex-shrink-0"
             >
-              <RefreshCw className={`size-[18px] ${integrationsLoading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${integrationsLoading ? 'animate-spin' : ''}`} />
             </button>
           </div>
         </div>
 
         {integrationsLoading ? (
           <div className="flex items-center justify-center py-20">
-            <Loader2 className="size-9 animate-spin text-bp-brand-ink" />
+            <Loader2 className="w-10 h-10 animate-spin text-emerald-500" />
           </div>
         ) : filteredIntegrations.length === 0 ? (
-          <Card>
-            <EmptyState
-              icon={<Link2 />}
-              title={integrationSearch ? "Integratsiya topilmadi" : "Faol integratsiya yo'q"}
-              description={
-                integrationSearch
-                  ? `"${integrationSearch}" bo'yicha hech qanday market topilmadi`
-                  : "Sozlamalar → Integratsiyalar bo'limidan yangi integratsiya qo'shing"
-              }
-            />
-          </Card>
+          <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-12 text-center border border-gray-100 dark:border-gray-700/50">
+            <Link2 className="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
+            <h3 className="text-lg font-semibold text-gray-800 dark:text-white mb-2">
+              {integrationSearch ? "Integratsiya topilmadi" : "Faol integratsiya yo'q"}
+            </h3>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+              {integrationSearch
+                ? `"${integrationSearch}" bo'yicha hech qanday market topilmadi`
+                : "Sozlamalar → Integratsiyalar bo'limidan yangi integratsiya qo'shing"}
+            </p>
+          </div>
         ) : (
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {/* ── MARKETPLACE ulanishlari ── */}
             {marketplaces.map((mp) => (
               <div
                 key={mp.id}
                 onClick={() => setSelectedMarketplace(mp.slug)}
-                className="cursor-pointer rounded-bp-card border border-bp-border bg-bp-card p-4 shadow-bp-card transition hover:border-bp-focus hover:shadow-bp-hover"
+                className="p-4 bg-white dark:bg-[#2A263D] rounded-xl border border-indigo-200 dark:border-indigo-700/50 cursor-pointer transition-all hover:shadow-lg hover:border-indigo-400"
               >
-                <div className="flex items-center gap-3.5">
-                  <div className={cx("flex size-12 shrink-0 items-center justify-center rounded-[10px] text-2xl", TONE_SOFT.violet)}>
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-2xl shadow-lg flex-shrink-0">
                     🏬
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="m-0 truncate text-base font-bold text-bp-text">
+                    <h3 className="text-lg font-bold text-gray-800 dark:text-white truncate">
                       {mp.name}
                     </h3>
-                    <p className="m-0 text-[13px] font-semibold text-bp-brand-ink">
+                    <p className="text-sm text-indigo-600 dark:text-indigo-400">
                       Marketplace — skan va qabul
                     </p>
-                    <p className="m-0 mt-0.5 text-xs text-bp-muted">
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                       Ko'p sotuvchili · qop bilan qabul qilinadi
                     </p>
                   </div>
-                  <ChevronRight className="size-5 shrink-0 text-bp-faint" />
+                  <ChevronRight className="w-5 h-5 text-gray-400 flex-shrink-0" />
                 </div>
               </div>
             ))}
@@ -1066,34 +1052,34 @@ const ExternalOrdersTab = () => {
               <div
                 key={integration.id}
                 onClick={() => handleSelectIntegration(integration)}
-                className="cursor-pointer rounded-bp-card border border-bp-border bg-bp-card p-4 shadow-bp-card transition hover:border-bp-focus hover:shadow-bp-hover"
+                className="p-4 bg-white dark:bg-[#2A263D] rounded-xl border border-gray-200 dark:border-gray-700/50 cursor-pointer transition-all hover:shadow-lg hover:border-emerald-300 dark:hover:border-emerald-700"
               >
-                <div className="flex items-center gap-3.5">
-                  <div className={cx("flex size-12 shrink-0 items-center justify-center rounded-[10px] text-2xl", TONE_SOFT.emerald)}>
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-emerald-500 to-green-600 flex items-center justify-center text-2xl shadow-lg flex-shrink-0">
                     🔗
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="m-0 truncate text-base font-bold text-bp-text">{integration.name}</h3>
-                    <p className="m-0 truncate text-[13px] text-bp-muted">
+                    <h3 className="text-lg font-bold text-gray-800 dark:text-white truncate">{integration.name}</h3>
+                    <p className="text-sm text-gray-500 dark:text-gray-400 truncate">
                       Market: {integration.market?.name || 'Noma\'lum'}
                     </p>
                     {integration.total_synced_orders && integration.total_synced_orders > 0 && (
-                      <div className="mt-1 flex items-center gap-2">
-                        <p className="m-0 text-xs font-semibold text-bp-ok">
+                      <div className="flex items-center gap-2 mt-1">
+                        <p className="text-xs text-emerald-600 dark:text-emerald-400">
                           ✓ {integration.total_synced_orders} ta sinxronlangan
                         </p>
                         <button
                           onClick={(e) => handleResetSyncedOrders(integration, e)}
                           disabled={resetSyncedOrders.isPending}
-                          className="cursor-pointer rounded-bp-seg p-1 text-bp-faint transition-colors hover:bg-bp-bad-soft hover:text-bp-bad disabled:cursor-not-allowed disabled:opacity-50"
+                          className="p-1 rounded-md hover:bg-red-100 dark:hover:bg-red-900/30 text-gray-400 hover:text-red-500 transition-all cursor-pointer disabled:opacity-50"
                           title="0 ga tushirish"
                         >
-                          <RotateCcw className={`size-3.5 ${resetSyncedOrders.isPending ? 'animate-spin' : ''}`} />
+                          <RotateCcw className={`w-3.5 h-3.5 ${resetSyncedOrders.isPending ? 'animate-spin' : ''}`} />
                         </button>
                       </div>
                     )}
                   </div>
-                  <ChevronRight className="size-5 shrink-0 text-bp-faint" />
+                  <ChevronRight className="w-5 h-5 text-gray-400 flex-shrink-0" />
                 </div>
               </div>
             ))}
@@ -1105,43 +1091,43 @@ const ExternalOrdersTab = () => {
 
   // Tanlangan integratsiya interfeysi
   return (
-    <div className="flex flex-col gap-4">
+    <div className="space-y-4">
       {/* Header */}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button
+      <div className="flex items-center gap-3 flex-wrap">
+        <button
           onClick={handleBack}
-          className="max-md:h-11"
+          className="h-10 px-4 rounded-xl bg-white dark:bg-[#2A263D] border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 text-sm font-medium flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-[#352F4A] transition-all cursor-pointer"
         >
-          <ArrowLeft />
+          <ArrowLeft className="w-4 h-4" />
           <span className="hidden sm:inline">Orqaga</span>
-        </Button>
+        </button>
         <div className="flex items-center gap-3 flex-1 min-w-0">
-          <div className={cx("flex size-10 shrink-0 items-center justify-center rounded-[10px] text-xl", TONE_SOFT.emerald)}>
+          <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-emerald-500 to-green-600 flex items-center justify-center text-xl shadow-md flex-shrink-0">
             🔗
           </div>
           <div className="min-w-0">
-            <h2 className="m-0 truncate text-lg font-bold tracking-[-0.02em] text-bp-text">{selectedIntegration.name}</h2>
-            <p className="m-0 truncate text-[13px] text-bp-muted">
+            <h2 className="text-lg font-bold text-gray-800 dark:text-white truncate">{selectedIntegration.name}</h2>
+            <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
               Market: {selectedIntegration.market?.name || 'Noma\'lum'}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
           {isReady && (
-            <Pill tone="emerald">
-              <CheckCircle /> Ulangan
-            </Pill>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
+              <CheckCircle className="w-3.5 h-3.5" /> Ulangan
+            </span>
           )}
           {selectedIntegration.total_synced_orders && selectedIntegration.total_synced_orders > 0 && (
-            <div className={cx("hidden h-6 items-center gap-1.5 rounded-bp-pill px-2.5 text-xs font-semibold sm:inline-flex", TONE_SOFT.blue)}>
+            <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
               <span>{selectedIntegration.total_synced_orders} ta sinxronlangan</span>
               <button
                 onClick={(e) => handleResetSyncedOrders(selectedIntegration, e)}
                 disabled={resetSyncedOrders.isPending}
-                className="cursor-pointer rounded p-0.5 transition-colors hover:bg-bp-bad-soft hover:text-bp-bad disabled:cursor-not-allowed disabled:opacity-50"
+                className="p-0.5 rounded hover:bg-red-200 dark:hover:bg-red-800/50 text-blue-600 hover:text-red-600 dark:text-blue-400 dark:hover:text-red-400 transition-all cursor-pointer disabled:opacity-50"
                 title="0 ga tushirish"
               >
-                <RotateCcw className={`size-3.5 ${resetSyncedOrders.isPending ? 'animate-spin' : ''}`} />
+                <RotateCcw className={`w-3.5 h-3.5 ${resetSyncedOrders.isPending ? 'animate-spin' : ''}`} />
               </button>
             </div>
           )}
@@ -1150,70 +1136,69 @@ const ExternalOrdersTab = () => {
 
       {/* Auth loading */}
       {authLoading && (
-        <Card className="p-8 text-center">
-          <Loader2 className="mx-auto size-9 animate-spin text-bp-brand-ink" />
-          <p className="m-0 mt-4 text-bp-muted">Ulanmoqda...</p>
-        </Card>
+        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-8 text-center border border-gray-100 dark:border-gray-700/50">
+          <Loader2 className="w-10 h-10 animate-spin text-emerald-500 mx-auto" />
+          <p className="mt-4 text-gray-500 dark:text-gray-400">Ulanmoqda...</p>
+        </div>
       )}
 
       {/* Auth error - qayta urinish */}
       {!isReady && !authLoading && (
-        <Card className="p-8 text-center">
-          <AlertCircle className="mx-auto mb-3 size-12 text-bp-bad" />
-          <p className="m-0 mb-2 font-bold text-bp-bad">Ulanishda xatolik!</p>
-          {error && <p className="m-0 mb-4 text-sm text-bp-muted">{error}</p>}
-          <Button
-            variant="primary"
+        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-8 text-center border border-gray-100 dark:border-gray-700/50">
+          <AlertCircle className="w-12 h-12 mx-auto text-red-500 mb-3" />
+          <p className="text-red-600 dark:text-red-400 font-medium mb-2">Ulanishda xatolik!</p>
+          {error && <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">{error}</p>}
+          <button
             onClick={() => handleSelectIntegration(selectedIntegration)}
-            className="max-md:h-11"
+            className="h-10 px-6 rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 text-white text-sm font-medium hover:shadow-lg hover:shadow-emerald-500/25 transition-all cursor-pointer"
           >
             Qayta urinish
-          </Button>
-        </Card>
+          </button>
+        </div>
       )}
 
       {/* Scanner holati va QR kod qidirish */}
       {isReady && !authLoading && (
         <>
           {/* Scanner Status Card */}
-          <div className={`rounded-bp-card border-2 p-6 transition-colors ${
+          <div className={`rounded-2xl shadow-sm p-6 border-2 transition-all ${
             loading
-              ? 'border-bp-warn/40 bg-bp-warn-soft'
-              : 'border-bp-ok/40 bg-bp-ok-soft'
+              ? 'border-amber-400 bg-amber-50 dark:bg-amber-900/10 dark:border-amber-700'
+              : 'border-emerald-400 bg-emerald-50 dark:bg-emerald-900/10 dark:border-emerald-700'
           }`}>
             <div className="text-center">
               {loading ? (
                 <>
-                  <Loader2 className="mx-auto size-12 animate-spin text-bp-warn" />
-                  <p className="m-0 mt-4 text-lg font-bold text-bp-warn">
+                  <Loader2 className="w-12 h-12 animate-spin text-amber-500 mx-auto" />
+                  <p className="mt-4 text-lg font-medium text-amber-700 dark:text-amber-400">
                     Qidirilmoqda...
                   </p>
                 </>
               ) : (
                 <>
-                  <div className="mx-auto mb-4 flex size-20 animate-pulse items-center justify-center rounded-full bg-bp-card">
-                    <QrCode className="size-10 text-bp-ok" />
+                  <div className="w-20 h-20 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mb-4 animate-pulse">
+                    <QrCode className="w-10 h-10 text-emerald-600 dark:text-emerald-400" />
                   </div>
-                  <p className="m-0 text-lg font-bold text-bp-ok">
+                  <p className="text-lg font-medium text-emerald-700 dark:text-emerald-400">
                     Scanner tayyor!
                   </p>
-                  <p className="m-0 mt-1 text-sm text-bp-muted">
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
                     QR kodni skanerlang - avtomatik qidiriladi
                   </p>
 
                   {/* Network Status */}
                   {!isOnline && (
-                    <div className="mt-3 inline-flex items-center gap-2 rounded-bp-pill bg-bp-warn-soft px-3 py-1.5">
-                      <div className="size-2 animate-pulse rounded-full bg-bp-warn" />
-                      <span className="text-sm font-semibold text-bp-warn">Offline rejim</span>
+                    <div className="mt-3 px-3 py-1.5 bg-amber-100 dark:bg-amber-900/30 rounded-lg inline-flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                      <span className="text-sm font-medium text-amber-700 dark:text-amber-400">Offline rejim</span>
                     </div>
                   )}
 
                   {/* Queue Status Indicator */}
                   {queueLength > 0 && (
-                    <div className="mt-4 inline-flex items-center gap-2 rounded-bp-in border border-bp-border bg-bp-card p-3">
-                      <Loader2 className="size-4 animate-spin text-bp-info" />
-                      <span className="text-sm font-semibold text-bp-info">
+                    <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800 inline-flex items-center gap-2">
+                      <Loader2 className="w-4 h-4 text-blue-500 animate-spin" />
+                      <span className="text-sm font-medium text-blue-700 dark:text-blue-400">
                         Navbatda: {queueLength} ta buyurtma
                       </span>
                     </div>
@@ -1221,24 +1206,24 @@ const ExternalOrdersTab = () => {
 
                   {/* Failed Scans Count */}
                   {failedScans.length > 0 && (
-                    <div className="mt-2 inline-flex items-center gap-2 rounded-bp-pill bg-bp-bad-soft px-3 py-1.5">
-                      <AlertCircle className="size-4 text-bp-bad" />
-                      <span className="text-sm font-semibold text-bp-bad">
+                    <div className="mt-2 px-3 py-1.5 bg-red-100 dark:bg-red-900/30 rounded-lg inline-flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4 text-red-500" />
+                      <span className="text-sm font-medium text-red-700 dark:text-red-400">
                         {failedScans.length} ta muvaffaqiyatsiz
                       </span>
                     </div>
                   )}
 
                   {scannerBuffer && (
-                    <div className="mt-4 inline-block rounded-bp-in border border-bp-border bg-bp-card p-3">
-                      <p className="m-0 mb-1 text-xs text-bp-faint">Skanerlanmoqda:</p>
-                      <p className="m-0 font-mono text-lg font-bold text-bp-text">{scannerBuffer}</p>
+                    <div className="mt-4 p-3 bg-white dark:bg-[#2A263D] rounded-lg border border-gray-200 dark:border-gray-700 inline-block">
+                      <p className="text-xs text-gray-400 mb-1">Skanerlanmoqda:</p>
+                      <p className="text-lg font-mono font-bold text-gray-800 dark:text-white">{scannerBuffer}</p>
                     </div>
                   )}
 
                   {capsLockOn && (
-                    <div className="mx-auto mt-3 flex max-w-md items-center justify-center gap-2 rounded-bp-in border border-bp-warn/30 bg-bp-warn-soft px-4 py-2 text-sm text-bp-warn">
-                      <AlertCircle className="size-4 flex-shrink-0" />
+                    <div className="mt-3 mx-auto max-w-md px-4 py-2 rounded-lg bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 flex items-center justify-center gap-2 text-sm text-yellow-800 dark:text-yellow-200">
+                      <AlertCircle className="w-4 h-4 flex-shrink-0" />
                       <span>
                         Caps Lock yoqiq — skaner harflari avtomatik to'g'rilanadi.
                         QR topilmasa, Caps Lock'ni o'chirib qayta skanerlang.
@@ -1251,10 +1236,10 @@ const ExternalOrdersTab = () => {
           </div>
 
           {error && (
-            <div className="rounded-bp-card border-l-[3px] border-bp-bad bg-bp-bad-soft p-4">
+            <div className="rounded-xl p-4 bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800/50">
               <div className="flex items-start gap-2">
-                <AlertCircle className="mt-0.5 size-5 flex-shrink-0 text-bp-bad" />
-                <div className="text-sm text-bp-bad">{error}</div>
+                <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
+                <div className="text-red-700 dark:text-red-400 text-sm">{error}</div>
               </div>
             </div>
           )}
@@ -1263,17 +1248,17 @@ const ExternalOrdersTab = () => {
 
       {/* Buyurtmalar ro'yxati */}
       {orders.length > 0 && (
-        <div className="flex max-h-[80vh] flex-col overflow-hidden rounded-bp-card border border-bp-border bg-bp-card shadow-bp-card">
+        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden flex flex-col border border-gray-100 dark:border-gray-700/50 max-h-[80vh]">
           {/* Select all header */}
-          <div className="flex flex-shrink-0 flex-wrap items-center justify-between gap-2 border-b border-bp-border bg-bp-strip px-4 py-2 md:px-5">
+          <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-700/50 bg-gray-50 dark:bg-[#252139] flex items-center justify-between flex-shrink-0 flex-wrap gap-2">
             <button
               onClick={toggleAllOrders}
-              className="bp-focus flex h-11 cursor-pointer items-center gap-2 rounded-bp-seg text-sm text-bp-text transition-colors hover:text-bp-brand-ink md:h-8"
+              className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
             >
               {orders.every(o => o.selected) ? (
-                <CheckSquare className="size-5 text-bp-brand-ink" />
+                <CheckSquare className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
               ) : (
-                <Square className="size-5 text-bp-faint" />
+                <Square className="w-5 h-5" />
               )}
               <span className="hidden sm:inline">
                 {orders.every(o => o.selected)
@@ -1282,13 +1267,13 @@ const ExternalOrdersTab = () => {
               </span>
             </button>
             <div className="flex items-center gap-3">
-              <span className="text-[13px] text-bp-muted">
+              <span className="text-sm text-gray-500 dark:text-gray-400">
                 {orders.filter(o => o.selected).length} ta tanlangan
               </span>
               {canSeePrice && (
                 <>
-                  <span className="text-bp-faint">•</span>
-                  <span className="text-sm font-bold text-bp-text bp-num">
+                  <span className="text-gray-300 dark:text-gray-600">•</span>
+                  <span className="text-sm font-semibold text-gray-800 dark:text-white">
                     {orders.reduce((sum, o) => sum + (o.total_price || 0) + (o.delivery_price || 0), 0).toLocaleString()} so'm
                   </span>
                 </>
@@ -1297,20 +1282,20 @@ const ExternalOrdersTab = () => {
           </div>
 
           {/* Orders list - scrollable */}
-          <div className="flex-1 space-y-2.5 overflow-y-auto p-3 md:space-y-3 md:p-4">
+          <div className="p-4 space-y-3 overflow-y-auto flex-1">
             {orders.map((order, index) => (
               <div
                 key={order.id || order.qrCode || index}
                 onClick={() => toggleOrderSelection(order.id)}
-                className={`cursor-pointer rounded-bp-in border p-3 transition-colors sm:px-4 sm:py-3.5 ${
+                className={`p-3 sm:p-4 rounded-xl transition-all border cursor-pointer ${
                   order.selected
-                    ? "border-bp-focus bg-bp-card-2 shadow-bp-ring"
-                    : "border-bp-border bg-bp-card-2 hover:border-bp-line-hover"
+                    ? "bg-emerald-50 dark:bg-emerald-900/10 border-emerald-200 dark:border-emerald-800/50"
+                    : "bg-gray-50 dark:bg-gray-800/30 border-gray-100 dark:border-gray-700/30 hover:bg-emerald-50 dark:hover:bg-emerald-900/10"
                 }`}
               >
                 {/* Top row: checkbox, index, badges and date */}
-                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
+                  <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
                     {/* Checkbox */}
                     <div
                       onClick={(e) => {
@@ -1320,46 +1305,46 @@ const ExternalOrdersTab = () => {
                       className="flex-shrink-0"
                     >
                       {order.selected ? (
-                        <CheckSquare className="size-[22px] text-bp-brand-ink" />
+                        <CheckSquare className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-600 dark:text-emerald-400" />
                       ) : (
-                        <Square className="size-[22px] text-bp-faint" />
+                        <Square className="w-5 h-5 sm:w-6 sm:h-6 text-gray-400" />
                       )}
                     </div>
-                    <span className="text-[13px] font-bold text-bp-muted bp-num">
+                    <span className="text-xs sm:text-sm font-semibold text-gray-500 dark:text-gray-400">
                       #{order.id || index + 1}
                     </span>
-                    <span className={cx("inline-flex h-6 items-center gap-1 rounded-bp-pill px-2 text-xs font-semibold sm:px-2.5", TONE_SOFT.sky)}>
-                      <Clock className="size-3" />
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-xs sm:text-sm font-medium bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-400">
+                      <Clock className="w-3 h-3 sm:w-4 sm:h-4" />
                       <span className="hidden sm:inline">{order.status || 'Yangi'}</span>
                     </span>
                     {selectedIntegration?.market?.default_tariff === "address" ? (
-                      <span className={cx("inline-flex h-6 items-center gap-1 rounded-bp-pill px-2 text-xs font-semibold sm:px-2.5", TONE_SOFT.orange)}>
-                        <Home className="size-3" />
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-xs sm:text-sm font-medium bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400">
+                        <Home className="w-3 h-3 sm:w-4 sm:h-4" />
                         <span className="hidden sm:inline">Uyga</span>
                       </span>
                     ) : (
-                      <span className={cx("inline-flex h-6 items-center gap-1 rounded-bp-pill px-2 text-xs font-semibold sm:px-2.5", TONE_SOFT.blue)}>
-                        <Building2 className="size-3" />
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-xs sm:text-sm font-medium bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
+                        <Building2 className="w-3 h-3 sm:w-4 sm:h-4" />
                         <span className="hidden sm:inline">Markazga</span>
                       </span>
                     )}
                   </div>
-                  <span className="whitespace-nowrap text-xs text-bp-faint bp-num">
+                  <span className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
                     {order.created_at || new Date().toLocaleDateString('uz-UZ')}
                   </span>
                 </div>
 
                 {/* Main row: customer info + price + actions */}
-                <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center sm:gap-4">
-                  <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 flex-1 min-w-0">
                     {/* Name */}
-                    <span className="truncate text-sm font-bold text-bp-text sm:text-[15px]">
+                    <span className="text-sm sm:text-base font-semibold text-gray-800 dark:text-white truncate">
                       {order.full_name || 'Mijoz'}
                     </span>
                     {/* Phone */}
                     {order.phone && (
-                      <span className="flex items-center gap-1.5 text-[13px] text-bp-muted bp-num">
-                        <Phone className="size-3.5 text-bp-faint" />
+                      <span className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 flex items-center gap-1.5">
+                        <Phone className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400" />
                         {(() => {
                           const cleanPhone = order.phone.replace(/\D/g, '');
                           if (cleanPhone.length === 9) {
@@ -1374,15 +1359,15 @@ const ExternalOrdersTab = () => {
                     )}
                     {/* Location */}
                     {order.address && (
-                      <span className="flex items-center gap-1.5 truncate text-[13px] text-bp-muted">
-                        <MapPin className="size-3.5 flex-shrink-0 text-bp-faint" />
+                      <span className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1.5 truncate">
+                        <MapPin className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400 flex-shrink-0" />
                         <span className="truncate">{order.address}</span>
                       </span>
                     )}
                   </div>
                   {/* Price and actions */}
-                  <div className="flex flex-shrink-0 items-center justify-between gap-3 border-t border-bp-border pt-2 sm:justify-end sm:gap-4 sm:border-t-0 sm:pt-0">
-                    <p className="m-0 whitespace-nowrap text-sm font-bold text-bp-text bp-num sm:text-[15px]">
+                  <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 flex-shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100 dark:border-gray-700/30">
+                    <p className="text-sm sm:text-base font-bold text-gray-800 dark:text-white whitespace-nowrap">
                       {((order.total_price || 0) + (order.delivery_price || 0)).toLocaleString()} so'm
                     </p>
                     <button
@@ -1390,22 +1375,22 @@ const ExternalOrdersTab = () => {
                         e.stopPropagation();
                         removeOrder(order.id);
                       }}
-                      className="bp-focus flex size-11 cursor-pointer items-center justify-center rounded-bp-ctl text-bp-faint transition-colors hover:bg-bp-bad-soft hover:text-bp-bad sm:size-8"
+                      className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 transition-all cursor-pointer"
                       title="O'chirish"
                     >
-                      <Trash2 className="size-4" />
+                      <Trash2 className="w-4 h-4 sm:w-5 sm:h-5" />
                     </button>
                   </div>
                 </div>
 
                 {/* Products row */}
                 {order.items && (
-                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-1.5 mt-3">
                     {typeof order.items === 'string' ? (
                       order.items.split(',').slice(0, 4).map((item: string, idx: number) => (
                         <span
                           key={idx}
-                          className="inline-flex h-[26px] items-center rounded-bp-seg border border-bp-border bg-bp-card px-2.5 text-[13px] text-bp-muted"
+                          className="px-2.5 py-1 bg-white dark:bg-gray-700 rounded-lg text-sm text-gray-600 dark:text-gray-300"
                         >
                           {item.trim()}
                         </span>
@@ -1414,14 +1399,14 @@ const ExternalOrdersTab = () => {
                       order.items.slice(0, 4).map((item: any, idx: number) => (
                         <span
                           key={idx}
-                          className="inline-flex h-[26px] items-center rounded-bp-seg border border-bp-border bg-bp-card px-2.5 text-[13px] text-bp-muted"
+                          className="px-2.5 py-1 bg-white dark:bg-gray-700 rounded-lg text-sm text-gray-600 dark:text-gray-300"
                         >
                           {item.name || item.product_name || item.title} x{item.quantity || item.count || 1}
                         </span>
                       ))
                     ) : null}
                     {Array.isArray(order.items) && order.items.length > 4 && (
-                      <span className="self-center text-[13px] text-bp-faint">+{order.items.length - 4}</span>
+                      <span className="text-sm text-gray-500 py-1">+{order.items.length - 4}</span>
                     )}
                   </div>
                 )}
@@ -1430,23 +1415,25 @@ const ExternalOrdersTab = () => {
           </div>
 
           {/* Accept button - fixed at bottom */}
-          <div className="flex-shrink-0 border-t border-bp-border bg-bp-strip px-4 py-4 md:px-5">
-            <Button
-              variant="primary"
-              size="lg"
+          <div className="p-4 border-t border-gray-100 dark:border-gray-700/50 bg-gray-50 dark:bg-[#252139] flex-shrink-0">
+            <button
               onClick={() => setIsAcceptConfirmOpen(true)}
               disabled={orders.filter(o => o.selected).length === 0 || receiveExternalOrders.isPending || batchProgress.isProcessing}
-              className="w-full"
+              className={`w-full h-12 rounded-xl flex items-center justify-center gap-2 text-base font-medium transition-all ${
+                orders.filter(o => o.selected).length === 0 || receiveExternalOrders.isPending || batchProgress.isProcessing
+                  ? "opacity-50 cursor-not-allowed bg-gray-300 dark:bg-gray-700 text-gray-500"
+                  : "bg-gradient-to-r from-emerald-500 to-green-600 text-white hover:shadow-lg hover:shadow-emerald-500/25 cursor-pointer"
+              }`}
             >
               {receiveExternalOrders.isPending ? (
-                <Loader2 className="animate-spin" />
+                <Loader2 className="w-5 h-5 animate-spin" />
               ) : (
-                <CheckCircle />
+                <CheckCircle className="w-5 h-5" />
               )}
               {receiveExternalOrders.isPending
                 ? "Qabul qilinmoqda..."
                 : `Qabul qilish (${orders.filter(o => o.selected).length} ta buyurtma)`}
-            </Button>
+            </button>
           </div>
         </div>
       )}
@@ -1460,60 +1447,59 @@ const ExternalOrdersTab = () => {
         closable={false}
         width={400}
       >
-        <div className="py-4 text-center">
-          <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-bp-ok-soft">
-            <CheckCircle className="size-8 text-bp-ok" />
+        <div className="text-center py-4">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
+            <CheckCircle className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <h3 className="m-0 mb-2 text-lg font-bold text-bp-text">
+          <h3 className="text-lg font-semibold text-gray-800 dark:text-white mb-2">
             Buyurtmalarni qabul qilishni tasdiqlaysizmi?
           </h3>
-          <p className="m-0 mb-6 text-sm text-bp-muted">
+          <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
             {orders.filter(o => o.selected).length} ta tanlangan buyurtma qabul qilinadi.
           </p>
           <div className="flex gap-3">
-            <Button
-              size="lg"
+            <button
               onClick={() => setIsAcceptConfirmOpen(false)}
-              className="flex-1"
+              className="flex-1 h-11 rounded-xl bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-200 dark:hover:bg-gray-600 transition-all cursor-pointer"
             >
               Bekor qilish
-            </Button>
-            <Button
-              variant="primary"
-              size="lg"
+            </button>
+            <button
               onClick={() => {
                 setIsAcceptConfirmOpen(false);
                 handleAcceptOrders();
               }}
-              className="flex-1"
+              className="flex-1 h-11 rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 text-white font-medium hover:shadow-lg hover:shadow-emerald-500/25 transition-all cursor-pointer"
             >
               Ha, qabul qilish
-            </Button>
+            </button>
           </div>
         </div>
       </Modal>
 
       {/* Bo'sh holat */}
       {orders.length === 0 && isReady && !loading && !queueLength && (
-        <Card>
-          <EmptyState
-            icon={<Package />}
-            title="Skanerlangan buyurtmalar yo'q"
-            description="QR kodni skanerlang - buyurtmalar avtomatik qo'shiladi"
-          />
-        </Card>
+        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-8 sm:p-12 text-center border border-gray-100 dark:border-gray-700/50">
+          <Package className="w-12 h-12 sm:w-16 sm:h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
+          <h3 className="text-base sm:text-lg font-semibold text-gray-800 dark:text-white mb-2">
+            Skanerlangan buyurtmalar yo'q
+          </h3>
+          <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+            QR kodni skanerlang - buyurtmalar avtomatik qo'shiladi
+          </p>
+        </div>
       )}
 
       {/* Navbat qayta ishlanmoqda */}
       {orders.length === 0 && isReady && queueLength > 0 && (
-        <div className="rounded-bp-card border border-bp-border bg-bp-card p-8 text-center shadow-bp-card sm:p-12">
-          <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-bp-info-soft sm:size-16">
-            <Loader2 className="size-8 animate-spin text-bp-info" />
+        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-8 sm:p-12 text-center border border-blue-200 dark:border-blue-800">
+          <div className="w-12 h-12 sm:w-16 sm:h-16 mx-auto rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center mb-4">
+            <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
           </div>
-          <h3 className="m-0 mb-2 text-base font-bold text-bp-info sm:text-lg">
+          <h3 className="text-base sm:text-lg font-semibold text-blue-700 dark:text-blue-400 mb-2">
             Navbat qayta ishlanmoqda...
           </h3>
-          <p className="m-0 text-sm text-bp-muted">
+          <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
             {queueLength} ta buyurtma navbatda kutmoqda
           </p>
         </div>
@@ -1521,62 +1507,63 @@ const ExternalOrdersTab = () => {
 
       {/* Failed Scans - Internet uzilganda saqlanganlar */}
       {failedScans.length > 0 && isReady && (
-        <div className="overflow-hidden rounded-bp-card border border-bp-danger-line bg-bp-bad-soft">
+        <div className="bg-red-50 dark:bg-red-900/20 rounded-2xl shadow-sm border border-red-200 dark:border-red-800 overflow-hidden mb-4">
           {/* Header */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-bp-danger-line p-4">
+          <div className="p-4 border-b border-red-200 dark:border-red-800 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <AlertCircle className="size-5 text-bp-bad" />
-              <h3 className="m-0 text-[15px] font-bold text-bp-bad">
+              <AlertCircle className="w-5 h-5 text-red-500" />
+              <h3 className="font-semibold text-red-700 dark:text-red-400">
                 Muvaffaqiyatsiz skanlar ({failedScans.length})
               </h3>
               {!isOnline && (
-                <span className="rounded-full bg-bp-card px-2 py-0.5 text-xs font-semibold text-bp-bad">
+                <span className="px-2 py-0.5 bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-400 text-xs rounded-full">
                   Offline
                 </span>
               )}
             </div>
             <div className="flex items-center gap-2">
-              <Button
-                size="sm"
+              <button
                 onClick={retryAllFailedScans}
                 disabled={!isOnline}
-                className="max-md:h-11"
+                className={`px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 transition-all ${
+                  isOnline
+                    ? 'bg-blue-500 text-white hover:bg-blue-600 cursor-pointer'
+                    : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                }`}
               >
-                <RefreshCw />
+                <RefreshCw className="w-4 h-4" />
                 Barchasini qayta urinish
-              </Button>
-              <Button
-                variant="danger"
-                size="sm"
+              </button>
+              <button
                 onClick={clearFailedScans}
-                className="max-md:h-11"
+                className="px-3 py-1.5 rounded-lg text-sm font-medium bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 transition-all cursor-pointer"
               >
                 Tozalash
-              </Button>
+              </button>
             </div>
           </div>
 
           {/* Failed scans list */}
-          <div className="max-h-40 divide-y divide-bp-danger-line overflow-y-auto">
+          <div className="divide-y divide-red-200 dark:divide-red-800 max-h-40 overflow-y-auto">
             {failedScans.map((scan) => (
-              <div key={scan.code} className="flex items-center justify-between p-3">
+              <div key={scan.code} className="p-3 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <QrCode className="size-4 text-bp-bad" />
+                  <QrCode className="w-4 h-4 text-red-400" />
                   <div>
-                    <span className="font-mono font-semibold text-bp-text">{scan.code}</span>
-                    <p className="m-0 text-xs text-bp-bad">{scan.error} ({scan.attempts} urinish)</p>
+                    <span className="font-mono font-medium text-gray-800 dark:text-white">{scan.code}</span>
+                    <p className="text-xs text-red-500">{scan.error} ({scan.attempts} urinish)</p>
                   </div>
                 </div>
                 <button
                   onClick={() => retrySingleFailedScan(scan.code)}
                   disabled={!isOnline}
-                  className={`bp-focus flex size-11 items-center justify-center rounded-bp-ctl transition-colors md:size-9 ${
+                  className={`p-2 rounded-lg transition-all ${
                     isOnline
-                      ? 'cursor-pointer bg-bp-card text-bp-brand-ink hover:bg-bp-brand-soft'
-                      : 'cursor-not-allowed bg-bp-dis-bg text-bp-dis-fg'
+                      ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 hover:bg-blue-200 cursor-pointer'
+                      : 'bg-gray-200 text-gray-400 cursor-not-allowed'
                   }`}
                 >
-                  <RefreshCw className="size-4" />
+                  <RefreshCw className="w-4 h-4" />
                 </button>
               </div>
             ))}
@@ -1586,13 +1573,13 @@ const ExternalOrdersTab = () => {
 
       {/* Network Status Banner */}
       {!isOnline && isReady && (
-        <div className="flex items-center gap-3 rounded-bp-card border-l-[3px] border-bp-warn bg-bp-warn-soft p-4">
-          <div className="flex size-10 flex-shrink-0 items-center justify-center rounded-full bg-bp-card">
-            <AlertCircle className="size-5 text-bp-warn" />
+        <div className="bg-amber-50 dark:bg-amber-900/20 rounded-xl p-4 mb-4 border border-amber-200 dark:border-amber-800 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center flex-shrink-0">
+            <AlertCircle className="w-5 h-5 text-amber-600" />
           </div>
           <div>
-            <h4 className="m-0 font-bold text-bp-warn">Internet uzilgan</h4>
-            <p className="m-0 text-sm text-bp-warn">
+            <h4 className="font-semibold text-amber-800 dark:text-amber-400">Internet uzilgan</h4>
+            <p className="text-sm text-amber-600 dark:text-amber-500">
               Skanerlashni davom ettiring - buyurtmalar saqlanadi va internet qaytganda avtomatik yuklanadi
             </p>
           </div>
@@ -1603,34 +1590,34 @@ const ExternalOrdersTab = () => {
       {batchProgress.isProcessing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           {/* Backdrop */}
-          <div className="absolute inset-0 bg-bp-scrim backdrop-blur-sm" />
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
 
           {/* Modal */}
-          <div className="relative w-full max-w-md rounded-bp-card bg-bp-card p-6 text-bp-text shadow-bp-pop">
+          <div className="relative bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-full max-w-md p-6">
             {/* Icon */}
-            <div className="mx-auto mb-4 flex size-20 items-center justify-center rounded-full bg-bp-info-soft">
-              <Loader2 className="size-10 animate-spin text-bp-info" />
+            <div className="w-20 h-20 mx-auto rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center mb-4">
+              <Loader2 className="w-10 h-10 text-blue-600 dark:text-blue-400 animate-spin" />
             </div>
 
             {/* Title */}
-            <h3 className="m-0 mb-2 text-center text-lg font-bold text-bp-text">
+            <h3 className="text-lg font-bold text-center text-gray-800 dark:text-white mb-2">
               Buyurtmalar qabul qilinmoqda...
             </h3>
 
             {/* Progress info */}
-            <div className="mb-4 text-center">
-              <p className="m-0 text-sm text-bp-muted bp-num">
-                Batch: <span className="font-semibold text-bp-text">{batchProgress.currentBatch}</span> / {batchProgress.totalBatches}
+            <div className="text-center mb-4">
+              <p className="text-sm text-gray-600 dark:text-gray-300">
+                Batch: <span className="font-semibold">{batchProgress.currentBatch}</span> / {batchProgress.totalBatches}
               </p>
-              <p className="m-0 text-sm text-bp-muted bp-num">
-                Buyurtmalar: <span className="font-semibold text-bp-text">{batchProgress.processedOrders}</span> / {batchProgress.totalOrders}
+              <p className="text-sm text-gray-600 dark:text-gray-300">
+                Buyurtmalar: <span className="font-semibold">{batchProgress.processedOrders}</span> / {batchProgress.totalOrders}
               </p>
             </div>
 
             {/* Progress bar */}
-            <div className="mb-4 h-3 w-full overflow-hidden rounded-full bg-bp-sub">
+            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3 mb-4 overflow-hidden">
               <div
-                className="bp-primary h-full rounded-full transition-all duration-500 ease-out"
+                className="h-full bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full transition-all duration-500 ease-out"
                 style={{ width: `${(batchProgress.processedOrders / batchProgress.totalOrders) * 100}%` }}
               />
             </div>
@@ -1638,19 +1625,19 @@ const ExternalOrdersTab = () => {
             {/* Stats */}
             <div className="flex justify-center gap-6 text-sm">
               <div className="flex items-center gap-1.5">
-                <CheckCircle className="size-4 text-bp-ok" />
-                <span className="font-semibold text-bp-ok bp-num">{batchProgress.successCount}</span>
+                <CheckCircle className="w-4 h-4 text-green-500" />
+                <span className="text-green-600 dark:text-green-400 font-medium">{batchProgress.successCount}</span>
               </div>
               {batchProgress.failedCount > 0 && (
                 <div className="flex items-center gap-1.5">
-                  <AlertCircle className="size-4 text-bp-bad" />
-                  <span className="font-semibold text-bp-bad bp-num">{batchProgress.failedCount}</span>
+                  <AlertCircle className="w-4 h-4 text-red-500" />
+                  <span className="text-red-600 dark:text-red-400 font-medium">{batchProgress.failedCount}</span>
                 </div>
               )}
             </div>
 
             {/* Warning */}
-            <p className="m-0 mt-4 text-center text-xs text-bp-faint">
+            <p className="text-xs text-center text-gray-500 dark:text-gray-400 mt-4">
               Iltimos, sahifani yopmang va kuting...
             </p>
           </div>
@@ -1662,40 +1649,40 @@ const ExternalOrdersTab = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           {/* Backdrop */}
           <div
-            className="absolute inset-0 bg-bp-scrim backdrop-blur-sm"
+            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
             onClick={handleConfirmReject}
           />
 
           {/* Modal */}
-          <div className="relative w-full max-w-md rounded-bp-card bg-bp-card p-6 text-bp-text shadow-bp-pop">
+          <div className="relative bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-full max-w-md p-6">
             {/* Icon */}
-            <div className={`mx-auto mb-4 flex size-16 items-center justify-center rounded-full ${
+            <div className={`w-16 h-16 mx-auto rounded-full flex items-center justify-center mb-4 ${
               confirmModal.type === 'not_found'
-                ? 'bg-bp-bad-soft'
-                : 'bg-bp-warn-soft'
+                ? 'bg-red-100 dark:bg-red-900/30'
+                : 'bg-amber-100 dark:bg-amber-900/30'
             }`}>
-              <AlertCircle className={`size-8 ${
+              <AlertCircle className={`w-8 h-8 ${
                 confirmModal.type === 'not_found'
-                  ? 'text-bp-bad'
-                  : 'text-bp-warn'
+                  ? 'text-red-600 dark:text-red-400'
+                  : 'text-amber-600 dark:text-amber-400'
               }`} />
             </div>
 
             {/* Title */}
-            <h3 className="m-0 mb-2 text-center text-lg font-bold text-bp-text">
+            <h3 className="text-lg font-bold text-center text-gray-800 dark:text-white mb-2">
               {confirmModal.type === 'not_found' ? 'Buyurtma topilmadi!' : 'Dublikat buyurtma!'}
             </h3>
 
             {/* Message */}
-            <p className="m-0 mb-6 text-center text-sm text-bp-muted">
+            <p className="text-sm text-center text-gray-600 dark:text-gray-300 mb-6">
               {confirmModal.message}
             </p>
 
             {/* QR Code */}
-            <div className="mb-6 rounded-bp-in bg-bp-sub p-3">
+            <div className="bg-gray-100 dark:bg-gray-800 rounded-xl p-3 mb-6">
               <div className="flex items-center justify-center gap-2">
-                <QrCode className="size-5 text-bp-faint" />
-                <span className="font-mono font-semibold text-bp-text">
+                <QrCode className="w-5 h-5 text-gray-500" />
+                <span className="font-mono font-semibold text-gray-800 dark:text-white">
                   {confirmModal.qrCode}
                 </span>
               </div>
@@ -1704,30 +1691,26 @@ const ExternalOrdersTab = () => {
             {/* Buttons */}
             <div className="flex gap-3">
               {confirmModal.type === 'not_found' ? (
-                <Button
-                  size="lg"
+                <button
                   onClick={handleConfirmReject}
-                  className="flex-1"
+                  className="flex-1 h-12 rounded-xl bg-gradient-to-r from-gray-500 to-gray-600 text-white font-medium hover:shadow-lg transition-all cursor-pointer"
                 >
                   Tushunarli
-                </Button>
+                </button>
               ) : (
                 <>
-                  <Button
-                    size="lg"
+                  <button
                     onClick={handleConfirmReject}
-                    className="flex-1"
+                    className="flex-1 h-12 rounded-xl bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-200 dark:hover:bg-gray-600 transition-all cursor-pointer"
                   >
                     Bekor qilish
-                  </Button>
-                  <Button
-                    variant="primary"
-                    size="lg"
+                  </button>
+                  <button
                     onClick={handleConfirmAccept}
-                    className="flex-1"
+                    className="flex-1 h-12 rounded-xl text-white font-medium transition-all cursor-pointer bg-gradient-to-r from-amber-500 to-orange-600 hover:shadow-lg hover:shadow-amber-500/25"
                   >
                     Baribir qo'shish
-                  </Button>
+                  </button>
                 </>
               )}
             </div>
@@ -1883,133 +1866,151 @@ const TodayOrders = () => {
   const totalOrders = markets.reduce((sum: number, m: any) => sum + (Number(m.length) || 0), 0);
   const totalPrice = markets.reduce((sum: number, m: any) => sum + (Number(m.orderTotalPrice) || 0), 0);
 
-  // Qidiruv faqat «Marketlar» tabida — dizaynda sarlavha qatorida turadi
-  const marketsSearch = (
-    <div className="relative w-full md:w-72">
-      <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-bp-faint" />
-      <input
-        value={searchValue}
-        onChange={handleSearchChange}
-        className="h-12 w-full rounded-bp-ctl border border-bp-line bg-bp-card pl-10 pr-3.5 text-base text-bp-text outline-none transition placeholder:text-bp-faint hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring md:h-10 md:text-sm"
-        type="text"
-        placeholder={t("placeholder.search")}
-      />
-    </div>
-  );
-
   // Markets content (useMemo bilan - focus yo'qolmasligi uchun)
   const marketsContent = (
     <>
+      {/* Search */}
+      <div className="mb-6 flex justify-end">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <input
+            value={searchValue}
+            onChange={handleSearchChange}
+            className="w-full sm:w-72 h-11 pl-10 pr-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#2A263D] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all"
+            type="text"
+            placeholder={t("placeholder.search")}
+          />
+        </div>
+      </div>
+
       {/* Stats Cards */}
       {!isLoading && markets.length > 0 && (
-        <div className={`grid grid-cols-2 gap-2.5 md:gap-4 ${canSeeTotal ? "lg:grid-cols-3" : "lg:grid-cols-2"}`}>
-          <Card className="min-w-0 p-3.5 md:px-[18px] md:py-4 lg:p-[18px]">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 md:flex-nowrap md:gap-3.5">
-              <IconTile icon={<Store />} tone="violet" className="md:size-11 md:[&_svg]:size-5" />
-              <div className="flex min-w-0 flex-[1_1_110px] flex-col gap-0.5">
-                <p className="m-0 whitespace-nowrap text-xs text-bp-muted md:text-[13px]">Marketlar</p>
-                <p className="m-0 whitespace-nowrap text-lg font-bold tracking-[-0.02em] text-bp-text bp-num md:text-[22px]">{markets.length} <span className="text-xs font-medium text-bp-muted md:text-[13px]">ta</span></p>
+        <div className={`grid grid-cols-1 ${canSeeTotal ? "sm:grid-cols-3" : "sm:grid-cols-2"} gap-4 mb-6`}>
+          <div className="bg-white dark:bg-[#2A263D] rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-700/50">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+                <Store className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+              </div>
+              <div>
+                <p className="text-xs text-gray-500 dark:text-gray-400">Marketlar</p>
+                <p className="text-lg font-bold text-gray-800 dark:text-white">{markets.length} ta</p>
               </div>
             </div>
-          </Card>
-          <Card className="min-w-0 p-3.5 md:px-[18px] md:py-4 lg:p-[18px]">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 md:flex-nowrap md:gap-3.5">
-              <IconTile icon={<ShoppingBag />} tone="blue" className="md:size-11 md:[&_svg]:size-5" />
-              <div className="flex min-w-0 flex-[1_1_110px] flex-col gap-0.5">
-                <p className="m-0 whitespace-nowrap text-xs text-bp-muted md:text-[13px]">Jami buyurtmalar</p>
-                <p className="m-0 whitespace-nowrap text-lg font-bold tracking-[-0.02em] text-bp-text bp-num md:text-[22px]">{totalOrders} <span className="text-xs font-medium text-bp-muted md:text-[13px]">ta</span></p>
+          </div>
+          <div className="bg-white dark:bg-[#2A263D] rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-700/50">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
+                <Package className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+              </div>
+              <div>
+                <p className="text-xs text-gray-500 dark:text-gray-400">Jami buyurtmalar</p>
+                <p className="text-lg font-bold text-gray-800 dark:text-white">{totalOrders} ta</p>
               </div>
             </div>
-          </Card>
+          </div>
           {canSeeTotal && (
-            <Card className="col-span-2 min-w-0 p-3.5 md:px-[18px] md:py-4 lg:col-span-1 lg:p-[18px]">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 md:flex-nowrap md:gap-3.5">
-                <IconTile icon={<DollarSign />} tone="emerald" className="md:size-11 md:[&_svg]:size-5" />
-                <div className="flex min-w-0 flex-[1_1_110px] flex-col gap-0.5">
-                  <p className="m-0 whitespace-nowrap text-xs text-bp-muted md:text-[13px]">Umumiy summa</p>
-                  <p className="m-0 whitespace-nowrap text-lg font-bold tracking-[-0.02em] text-bp-text bp-num md:text-[22px]">{totalPrice.toLocaleString()} <span className="text-xs font-medium text-bp-muted md:text-[13px]">so'm</span></p>
+            <div className="bg-white dark:bg-[#2A263D] rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-700/50">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
+                  <TrendingUp className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">Umumiy summa</p>
+                  <p className="text-lg font-bold text-gray-800 dark:text-white">{totalPrice.toLocaleString()} so'm</p>
                 </div>
               </div>
-            </Card>
+            </div>
           )}
         </div>
       )}
 
       {/* Content */}
       {isLoading ? (
-        <Skeleton stats={canSeeTotal ? 3 : 2} />
+        <div className="flex items-center justify-center py-20">
+          <Loader2 className="w-10 h-10 animate-spin text-purple-500" />
+        </div>
       ) : markets.length === 0 ? (
-        <Card>
+        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-12 text-center">
           {searchData ? (
-            <EmptyState
-              icon={<Search />}
-              title="Natija topilmadi"
-              description={<>"{searchValue}" bo'yicha hech qanday market topilmadi</>}
-            />
+            <>
+              <Search className="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
+              <h3 className="text-lg font-semibold text-gray-800 dark:text-white mb-2">
+                Natija topilmadi
+              </h3>
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                "{searchValue}" bo'yicha hech qanday market topilmadi
+              </p>
+            </>
           ) : (
-            <EmptyState
-              icon={<Package />}
-              title="Yangi buyurtmalar yo'q"
-              description="Hozircha hech qanday market yangi buyurtmalarga ega emas"
-            />
+            <>
+              <Package className="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
+              <h3 className="text-lg font-semibold text-gray-800 dark:text-white mb-2">
+                Yangi buyurtmalar yo'q
+              </h3>
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                Hozircha hech qanday market yangi buyurtmalarga ega emas
+              </p>
+            </>
           )}
-        </Card>
+        </div>
       ) : (
-        <Card className="overflow-hidden">
+        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden">
           {/* Desktop Table */}
-          <div className={cx("hidden md:block", TABLE.wrap)}>
-            <table className={TABLE.table}>
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full">
               <thead>
-                <tr className={TABLE.headRow}>
-                  <th className={cx(TABLE.th, "w-10 max-lg:px-2.5")}>#</th>
-                  <th className={cx(TABLE.th, "max-lg:px-2.5")}>{t("market")}</th>
-                  <th className={cx(TABLE.th, "max-lg:px-2.5")}>{t("phone")}</th>
-                  {canSeeTotal && <th className={cx(TABLE.th, TABLE.num, "max-lg:px-2.5")}>{t("totalPrice")}</th>}
-                  <th className={cx(TABLE.th, "text-center max-lg:px-2.5")}>Buyurtmalar</th>
-                  <th className={cx(TABLE.th, "w-10 max-lg:px-2.5")}></th>
+                <tr className="bg-gradient-to-r from-purple-500 to-indigo-600">
+                  <th className="px-6 py-4 text-left text-sm font-medium text-white">#</th>
+                  <th className="px-6 py-4 text-left text-sm font-medium text-white">{t("market")}</th>
+                  <th className="px-6 py-4 text-left text-sm font-medium text-white">{t("phone")}</th>
+                  {canSeeTotal && <th className="px-6 py-4 text-left text-sm font-medium text-white">{t("totalPrice")}</th>}
+                  <th className="px-6 py-4 text-left text-sm font-medium text-white">Buyurtmalar</th>
+                  <th className="px-6 py-4 text-center text-sm font-medium text-white"></th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-gray-100 dark:divide-gray-700/50">
                 {markets.map((item: any, inx: number) => (
                   <tr
                     key={item?.market?.id}
                     onClick={() => handleProps(item?.market?.id)}
-                    className={cx(TABLE.row, "cursor-pointer")}
+                    className="hover:bg-purple-50 dark:hover:bg-purple-900/10 cursor-pointer transition-colors"
                   >
-                    <td className={cx(TABLE.td, "max-lg:px-2.5")}>
-                      <span className="text-bp-faint bp-num">
+                    <td className="px-6 py-4">
+                      <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
                         {inx + 1}
                       </span>
                     </td>
-                    <td className={cx(TABLE.td, "max-lg:px-2.5")}>
-                      <div className="flex items-center gap-2.5">
-                        <IconTile icon={<Store />} tone="violet" size="sm" />
-                        <span className="whitespace-nowrap font-semibold text-bp-text">
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center flex-shrink-0">
+                          <Store className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                        </div>
+                        <span className="text-sm font-semibold text-gray-800 dark:text-white">
                           {item?.market?.name}
                         </span>
                       </div>
                     </td>
-                    <td className={cx(TABLE.td, "max-lg:px-2.5")}>
-                      <span className="flex items-center gap-1.5 whitespace-nowrap text-bp-muted bp-num">
-                        <Phone className="size-3.5 shrink-0 text-bp-faint" />
+                    <td className="px-6 py-4">
+                      <span className="text-sm text-gray-600 dark:text-gray-300 flex items-center gap-1">
+                        <Phone className="w-4 h-4 text-gray-400" />
                         {formatPhone(item?.market?.phone_number)}
                       </span>
                     </td>
                     {canSeeTotal && (
-                      <td className={cx(TABLE.td, TABLE.num, "max-lg:px-2.5")}>
-                        <span className="font-semibold text-bp-text">
-                          {item?.orderTotalPrice?.toLocaleString()} <span className="text-xs font-medium text-bp-muted">so'm</span>
+                      <td className="px-6 py-4">
+                        <span className="text-sm font-semibold text-gray-800 dark:text-white">
+                          {item?.orderTotalPrice?.toLocaleString()} so'm
                         </span>
                       </td>
                     )}
-                    <td className={cx(TABLE.td, "text-center max-lg:px-2.5")}>
-                      <Pill tone="emerald">
-                        <Package />
+                    <td className="px-6 py-4">
+                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
+                        <Package className="w-4 h-4" />
                         {item?.length} ta
-                      </Pill>
+                      </span>
                     </td>
-                    <td className={cx(TABLE.td, "text-bp-faint max-lg:px-2.5")}>
-                      <ChevronRight className="inline-block size-4" />
+                    <td className="px-6 py-4 text-center">
+                      <ChevronRight className="w-5 h-5 text-gray-400 inline-block" />
                     </td>
                   </tr>
                 ))}
@@ -2018,84 +2019,96 @@ const TodayOrders = () => {
           </div>
 
           {/* Mobile Cards */}
-          <div className="divide-y divide-bp-border md:hidden">
+          <div className="md:hidden divide-y divide-gray-100 dark:divide-gray-700/50">
             {markets.map((item: any) => (
               <div
                 key={item?.market?.id}
                 onClick={() => handleProps(item?.market?.id)}
-                className="flex cursor-pointer flex-col gap-2.5 px-4 py-3.5 transition-colors hover:bg-bp-row-hover"
+                className="p-4 hover:bg-purple-50 dark:hover:bg-purple-900/10 cursor-pointer transition-colors"
               >
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <IconTile icon={<Store />} tone="violet" />
-                    <div className="min-w-0">
-                      <p className="m-0 truncate text-[15px] font-semibold text-bp-text">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg">
+                      <Store className="w-6 h-6 text-white" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-gray-800 dark:text-white">
                         {item?.market?.name}
                       </p>
-                      <p className="m-0 mt-0.5 flex items-center gap-1.5 text-[13px] text-bp-muted bp-num">
-                        <Phone className="size-3 shrink-0" />
+                      <p className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1 mt-0.5">
+                        <Phone className="w-3 h-3" />
                         {formatPhone(item?.market?.phone_number)}
                       </p>
                     </div>
                   </div>
-                  <ChevronRight className="size-[18px] shrink-0 text-bp-faint" />
+                  <ChevronRight className="w-5 h-5 text-gray-400" />
                 </div>
-                <div className="flex items-center justify-between gap-2.5 pl-[50px]">
+                <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100 dark:border-gray-700/50">
                   <div className="flex items-center gap-4">
-                    <Pill tone="emerald">
-                      <Package />
+                    <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
+                      <Package className="w-3 h-3" />
                       {item?.length} ta
-                    </Pill>
+                    </span>
                   </div>
                   {canSeeTotal && (
-                    <span className="whitespace-nowrap font-bold text-bp-text bp-num">
-                      {item?.orderTotalPrice?.toLocaleString()} <span className="text-xs font-medium text-bp-muted">so'm</span>
+                    <span className="text-sm font-bold text-gray-800 dark:text-white">
+                      {item?.orderTotalPrice?.toLocaleString()} so'm
                     </span>
                   )}
                 </div>
               </div>
             ))}
           </div>
-        </Card>
+        </div>
       )}
     </>
   );
 
-  // «Tashqi buyurtmalar» tabi ochiqmi — kontent va qidiruv shu bitta shartga bog'liq
-  const isExternalTab =
-    activeTab === "external" && (role.role === "superadmin" || role.role === "admin" || role.role === "registrator");
-
   return (
     <div>
-      <div className="flex w-full flex-col gap-4 px-4 pb-6 pt-[18px] sm:px-7 sm:pb-8 sm:pt-6 md:gap-5">
+      <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         {/* Header */}
-        <div className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-center md:justify-between">
-          <PageHeader
-            icon={<ShoppingBag />}
-            title={t("title")}
-            subtitle="Yangi buyurtmalar mavjud marketlar ro'yxati"
-          />
-          {!isExternalTab && marketsSearch}
+        <div className="mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-800 dark:text-white flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg">
+                  <ShoppingBag className="w-5 h-5 text-white" />
+                </div>
+                {t("title")}
+              </h1>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 ml-13">
+                Yangi buyurtmalar mavjud marketlar ro'yxati
+              </p>
+            </div>
+          </div>
         </div>
 
         {/* Custom Tabs - faqat superadmin, admin, registrator uchun */}
         {(role.role === "superadmin" || role.role === "admin" || role.role === "registrator") && (
-          <div className="flex gap-1 rounded-bp-ctl border border-bp-border bg-bp-seg-bg p-1 md:self-start">
+          <div className="grid grid-cols-2 gap-2 mb-6">
             {/* Markets Tab */}
             <button
               onClick={() => setActiveTab("markets")}
-              className={`bp-focus flex h-10 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-bp-seg px-2.5 text-sm font-semibold transition md:h-9 md:flex-none md:px-4 ${
+              className={`flex items-center justify-center gap-2 py-2.5 lg:py-3 rounded-xl font-medium transition-all cursor-pointer ${
                 activeTab === "markets"
-                  ? "bg-bp-seg-on text-bp-seg-on-ink shadow-bp-seg"
-                  : "text-bp-muted hover:text-bp-text"
+                  ? "bg-gradient-to-r from-purple-500 to-indigo-600 text-white shadow-lg shadow-purple-500/25"
+                  : "bg-white dark:bg-[#2A263D] text-gray-700 dark:text-gray-300 hover:bg-purple-50 dark:hover:bg-purple-900/20 border border-gray-200 dark:border-gray-700"
               }`}
             >
-              <span>Marketlar</span>
+              <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                activeTab === "markets"
+                  ? "bg-white/20"
+                  : "bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400"
+              }`}>
+                <Store className="w-4 h-4" />
+              </div>
+              <span className="text-sm hidden sm:inline">Marketlar</span>
               {markets.length > 0 && (
-                <span className={`inline-flex h-5 min-w-[22px] items-center justify-center rounded-full px-1.5 text-xs bp-num ${
+                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                   activeTab === "markets"
-                    ? "bp-primary"
-                    : "bg-bp-sub text-bp-muted"
+                    ? "bg-white/20 text-white"
+                    : "bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400"
                 }`}>
                   {markets.length}
                 </span>
@@ -2105,19 +2118,26 @@ const TodayOrders = () => {
             {/* External Orders Tab */}
             <button
               onClick={() => setActiveTab("external")}
-              className={`bp-focus flex h-10 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-bp-seg px-2.5 text-sm font-semibold transition md:h-9 md:flex-none md:px-4 ${
+              className={`flex items-center justify-center gap-2 py-2.5 lg:py-3 rounded-xl font-medium transition-all cursor-pointer ${
                 activeTab === "external"
-                  ? "bg-bp-seg-on text-bp-seg-on-ink shadow-bp-seg"
-                  : "text-bp-muted hover:text-bp-text"
+                  ? "bg-gradient-to-r from-emerald-500 to-green-600 text-white shadow-lg shadow-emerald-500/25"
+                  : "bg-white dark:bg-[#2A263D] text-gray-700 dark:text-gray-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 border border-gray-200 dark:border-gray-700"
               }`}
             >
-              <span>Tashqi buyurtmalar</span>
+              <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                activeTab === "external"
+                  ? "bg-white/20"
+                  : "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400"
+              }`}>
+                <QrCode className="w-4 h-4" />
+              </div>
+              <span className="text-sm hidden sm:inline">Tashqi buyurtmalar</span>
             </button>
           </div>
         )}
 
         {/* Tab Content */}
-        {isExternalTab
+        {activeTab === "external" && (role.role === "superadmin" || role.role === "admin" || role.role === "registrator")
           ? <ExternalOrdersTab />
           : marketsContent}
       </div>

@@ -18,38 +18,7 @@ import {
   Eye,
   EyeOff,
   ChevronDown,
-} from "../../../../shared/ui/icons";
-import { Button, TONE_SOFT, cx } from "../../../../shared/ui/bp";
-
-/**
- * «Okean» forma ko'rinishi (dizayn «CreateCourier», «…Tab», «…Mob»): yorliq maydon
- * ustida 13/600, majburiy «*» qizil; maydon 40 px (telefonda 48 px / 16 px
- * shrift); xato maydon ostida, chegara qizil. Pul qiymati o'ngga tekis.
- */
-const LABEL = "mb-1.5 block text-[13px] font-semibold text-bp-text";
-const ICON =
-  "pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-bp-faint";
-const INPUT =
-  "h-10 w-full rounded-bp-ctl border bg-bp-card pl-10 text-sm text-bp-text outline-none transition placeholder:text-bp-faint max-md:h-12 max-md:text-base";
-const OK =
-  "border-bp-line hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring";
-const BAD = "border-bp-danger shadow-bp-ring-bad";
-const MONEY = "bp-num text-right";
-const EYE =
-  "bp-focus absolute right-1 top-1/2 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-bp-seg text-bp-faint transition-colors hover:text-bp-text max-md:size-10";
-const ERR = "mb-0 mt-1.5 text-xs font-medium text-bp-danger";
-/** Ochiladigan ro'yxat paneli va varianti (tanlangani — brandSoft). */
-const PANEL =
-  "absolute z-20 mt-1.5 flex w-full flex-col gap-0.5 rounded-bp-in border border-bp-line bg-bp-card p-1.5 shadow-bp-pop";
-const OPT =
-  "flex min-h-9 cursor-pointer items-center rounded-bp-seg px-3 text-sm transition-colors max-md:min-h-11";
-const OPT_ON = "bg-bp-brand-soft font-semibold text-bp-brand-ink";
-const OPT_OFF = "font-medium text-bp-text hover:bg-bp-sub";
-/** Super kuryer: har viloyat uchun kichik tarif maydoni (36 px, telefonda 44 px / 16 px). */
-const SUB_ICON =
-  "pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-bp-faint";
-const SUB_INPUT =
-  "h-9 w-full rounded-bp-seg border border-bp-line bg-bp-card pl-8 pr-2.5 text-xs text-bp-text outline-none transition placeholder:text-bp-faint hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring max-md:h-11 max-md:text-base";
+} from "lucide-react";
 
 const CreateCourier = () => {
   const { t } = useTranslation("users");
@@ -247,29 +216,29 @@ const CreateCourier = () => {
   return (
     <div>
       {/* Header */}
-      <div className="mb-4 flex items-center gap-3">
-        <div className={cx("flex size-11 shrink-0 items-center justify-center rounded-[10px]", TONE_SOFT.amber)}>
-          <Truck className="size-5" />
+      <div className="flex items-center gap-3 mb-4 sm:mb-6">
+        <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
+          <Truck className="w-5 h-5 text-amber-600 dark:text-amber-400" />
         </div>
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <h2 className="m-0 text-base font-bold tracking-[-0.01em] text-bp-text">
+        <div>
+          <h2 className="text-base sm:text-lg font-bold text-gray-800 dark:text-white">
             {t("courierTitle")}
           </h2>
-          <p className="m-0 text-[13px] text-bp-muted">
+          <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
             {t("courierDescription")}
           </p>
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
         {/* Super kuryer rejimi */}
-        <div className="flex flex-col gap-3 rounded-bp-in border border-amber-200 bg-amber-50 px-3.5 py-3 dark:border-amber-500/35 dark:bg-amber-500/[0.08]">
-          <label className="flex cursor-pointer items-center justify-between gap-3">
-            <div className="flex min-w-0 flex-col gap-0.5">
-              <span className="text-sm font-semibold text-bp-text">
+        <div className="rounded-xl border border-amber-200 dark:border-amber-800/60 bg-amber-50/50 dark:bg-amber-900/10 p-3 space-y-3">
+          <label className="flex items-center justify-between cursor-pointer">
+            <div>
+              <span className="text-sm font-medium text-gray-800 dark:text-white">
                 Super kuryer
               </span>
-              <p className="m-0 text-xs text-bp-muted">
+              <p className="text-xs text-gray-500 dark:text-gray-400">
                 Bir nechta viloyatga xizmat qiladi
               </p>
             </div>
@@ -277,17 +246,17 @@ const CreateCourier = () => {
               type="checkbox"
               checked={isSuper}
               onChange={(e) => setIsSuper(e.target.checked)}
-              className="size-5 shrink-0 cursor-pointer accent-amber-500"
+              className="w-5 h-5 accent-amber-500"
             />
           </label>
 
           {isSuper && (
-            <label className="flex cursor-pointer items-center justify-between gap-3 border-t border-amber-200 pt-2.5 dark:border-amber-500/35">
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-sm font-semibold text-bp-text">
+            <label className="flex items-center justify-between cursor-pointer pt-2 border-t border-amber-200/60 dark:border-amber-800/40">
+              <div>
+                <span className="text-sm font-medium text-gray-800 dark:text-white">
                   Barcha viloyatlar
                 </span>
-                <p className="m-0 text-xs text-bp-muted">
+                <p className="text-xs text-gray-500 dark:text-gray-400">
                   Istalgan viloyat pochtasini ola oladi
                 </p>
               </div>
@@ -295,7 +264,7 @@ const CreateCourier = () => {
                 type="checkbox"
                 checked={servesAll}
                 onChange={(e) => setServesAll(e.target.checked)}
-                className="size-5 shrink-0 cursor-pointer accent-amber-500"
+                className="w-5 h-5 accent-amber-500"
               />
             </label>
           )}
@@ -304,27 +273,35 @@ const CreateCourier = () => {
         {/* Region — oddiy kuryer uchun bitta viloyat */}
         {!isSuper && (
           <div>
-            <label className={LABEL}>
-              Viloyat <span className="text-bp-danger">*</span>
+            <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+              Viloyat <span className="text-red-500">*</span>
             </label>
             <div className="relative" ref={regionDropdownRef}>
-              <MapPin className={cx(ICON, "z-10")} />
+              <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 z-10" />
               <button
                 type="button"
                 onClick={() => setRegionDropdownOpen(!regionDropdownOpen)}
-                className={cx(INPUT, "flex cursor-pointer items-center justify-between gap-2.5 pr-3.5 text-left", errors.region_id ? BAD : regionDropdownOpen ? "border-bp-focus shadow-bp-ring" : OK)}
+                className={`w-full h-10 sm:h-11 pl-10 pr-10 text-sm sm:text-base rounded-lg sm:rounded-xl border ${
+                  errors.region_id
+                    ? "border-red-300 dark:border-red-700"
+                    : "border-gray-200 dark:border-gray-700"
+                } bg-white dark:bg-[#312D4B] text-left flex items-center justify-between cursor-pointer hover:border-amber-300 dark:hover:border-amber-600 transition-colors`}
               >
                 <span
-                  className={cx("min-w-0 truncate", selectedRegion ? "text-bp-text" : "text-bp-faint")}
+                  className={
+                    selectedRegion
+                      ? "text-gray-800 dark:text-white"
+                      : "text-gray-400"
+                  }
                 >
                   {selectedRegion?.label || t("selectLocation")}
                 </span>
                 <ChevronDown
-                  className={`size-4 shrink-0 text-bp-faint transition-transform ${regionDropdownOpen ? "rotate-180" : ""}`}
+                  className={`w-4 h-4 text-gray-400 transition-transform ${regionDropdownOpen ? "rotate-180" : ""}`}
                 />
               </button>
               {regionDropdownOpen && (
-                <div className={cx(PANEL, "max-h-48 overflow-y-auto")}>
+                <div className="absolute z-20 w-full mt-1 bg-white dark:bg-[#312D4B] rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg max-h-48 overflow-y-auto">
                   {regions.map((region: any) => (
                     <div
                       key={region.value}
@@ -335,7 +312,11 @@ const CreateCourier = () => {
                         }));
                         setRegionDropdownOpen(false);
                       }}
-                      className={cx(OPT, formData.region_id === region.value ? OPT_ON : OPT_OFF)}
+                      className={`px-4 py-2.5 text-sm cursor-pointer transition-colors ${
+                        formData.region_id === region.value
+                          ? "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300"
+                          : "hover:bg-amber-50 dark:hover:bg-amber-900/20 text-gray-700 dark:text-gray-300"
+                      }`}
                     >
                       {region.label}
                     </div>
@@ -344,7 +325,7 @@ const CreateCourier = () => {
               )}
             </div>
             {errors.region_id && (
-              <p className={ERR}>{errors.region_id}</p>
+              <p className="text-red-500 text-xs mt-1">{errors.region_id}</p>
             )}
           </div>
         )}
@@ -352,17 +333,17 @@ const CreateCourier = () => {
         {/* Multi-region — super kuryer uchun (Barcha viloyatlar yoqilmaganda) */}
         {isSuper && !servesAll && (
           <div>
-            <label className={LABEL}>
-              Viloyatlar <span className="text-bp-danger">*</span>
-              <span className="ml-1 font-normal text-bp-faint">
+            <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+              Viloyatlar <span className="text-red-500">*</span>
+              <span className="text-gray-400 font-normal ml-1">
                 ({selectedRegionIds.length} tanlandi)
               </span>
             </label>
-            <p className="mb-1.5 mt-0 text-xs text-bp-faint">
+            <p className="text-xs text-gray-400 dark:text-gray-500 mb-1.5">
               Har viloyat uchun alohida tarif (ixtiyoriy). Bo'sh qoldirilsa
               umumiy tarif ishlatiladi.
             </p>
-            <div className="flex max-h-64 flex-col gap-1 overflow-y-auto rounded-bp-in border border-bp-line p-1">
+            <div className="rounded-xl border border-gray-200 dark:border-gray-700 max-h-64 overflow-y-auto p-1 space-y-1">
               {regions.map((region: any) => {
                 const checked = selectedRegionIds.includes(region.value);
                 const tr = regionTariffs[region.value] || {
@@ -372,25 +353,31 @@ const CreateCourier = () => {
                 return (
                   <div
                     key={region.value}
-                    className={`rounded-bp-seg transition-colors ${checked ? "bg-amber-100 dark:bg-amber-500/15" : ""}`}
+                    className={`rounded-lg transition-colors ${
+                      checked ? "bg-amber-100/60 dark:bg-amber-900/20" : ""
+                    }`}
                   >
                     <label
-                      className={`flex cursor-pointer items-center gap-2.5 rounded-bp-seg px-3 py-2 transition-colors max-md:min-h-11 ${checked ? "" : "hover:bg-bp-sub"}`}
+                      className={`flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer transition-colors ${
+                        checked
+                          ? ""
+                          : "hover:bg-amber-50 dark:hover:bg-amber-900/20"
+                      }`}
                     >
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleRegion(region.value)}
-                        className="size-4 shrink-0 cursor-pointer accent-amber-500"
+                        className="w-4 h-4 accent-amber-500"
                       />
-                      <span className="text-sm text-bp-text">
+                      <span className="text-sm text-gray-700 dark:text-gray-300">
                         {region.label}
                       </span>
                     </label>
                     {checked && (
                       <div className="grid grid-cols-2 gap-2 px-3 pb-2.5 pt-0.5">
                         <div className="relative">
-                          <Home className={SUB_ICON} />
+                          <Home className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
                           <input
                             type="text"
                             value={tr.home}
@@ -402,11 +389,11 @@ const CreateCourier = () => {
                               )
                             }
                             placeholder={`Uyga: ${formData.tariff_home || "umumiy"}`}
-                            className={cx(SUB_INPUT, MONEY)}
+                            className="w-full h-9 pl-8 pr-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
                           />
                         </div>
                         <div className="relative">
-                          <Building2 className={SUB_ICON} />
+                          <Building2 className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
                           <input
                             type="text"
                             value={tr.center}
@@ -418,7 +405,7 @@ const CreateCourier = () => {
                               )
                             }
                             placeholder={`Markazga: ${formData.tariff_center || "umumiy"}`}
-                            className={cx(SUB_INPUT, MONEY)}
+                            className="w-full h-9 pl-8 pr-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
                           />
                         </div>
                       </div>
@@ -428,73 +415,85 @@ const CreateCourier = () => {
               })}
             </div>
             {errors.region_id && (
-              <p className={ERR}>{errors.region_id}</p>
+              <p className="text-red-500 text-xs mt-1">{errors.region_id}</p>
             )}
           </div>
         )}
 
         {/* Name */}
         <div>
-          <label className={LABEL}>
-            Ism <span className="text-bp-danger">*</span>
+          <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+            Ism <span className="text-red-500">*</span>
           </label>
           <div className="relative">
-            <User className={ICON} />
+            <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               value={formData.name}
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, name: e.target.value }))
               }
-              className={cx(INPUT, "pr-3.5", errors.name ? BAD : OK)}
+              className={`w-full h-10 sm:h-11 pl-10 pr-4 text-sm sm:text-base rounded-lg sm:rounded-xl border ${
+                errors.name
+                  ? "border-red-300 dark:border-red-700"
+                  : "border-gray-200 dark:border-gray-700 focus:ring-amber-500/20 focus:border-amber-500"
+              } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
               placeholder={t("enterName")}
             />
           </div>
           {errors.name && (
-            <p className={ERR}>{errors.name}</p>
+            <p className="text-red-500 text-xs mt-1">{errors.name}</p>
           )}
         </div>
 
         {/* Phone */}
         <div>
-          <label className={LABEL}>
-            Telefon raqam <span className="text-bp-danger">*</span>
+          <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+            Telefon raqam <span className="text-red-500">*</span>
           </label>
           <div className="relative">
-            <Phone className={ICON} />
+            <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               value={formData.phone_number}
               onChange={(e) => handlePhoneChange(e.target.value)}
-              className={cx(INPUT, "pr-3.5", errors.phone_number ? BAD : OK)}
+              className={`w-full h-10 sm:h-11 pl-10 pr-4 text-sm sm:text-base rounded-lg sm:rounded-xl border ${
+                errors.phone_number
+                  ? "border-red-300 dark:border-red-700"
+                  : "border-gray-200 dark:border-gray-700 focus:ring-amber-500/20 focus:border-amber-500"
+              } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
               placeholder={t("enterPhoneNumber")}
             />
           </div>
           {errors.phone_number && (
-            <p className={ERR}>{errors.phone_number}</p>
+            <p className="text-red-500 text-xs mt-1">{errors.phone_number}</p>
           )}
         </div>
 
         {/* Password */}
         <div>
-          <label className={LABEL}>
-            Parol <span className="text-bp-danger">*</span>
+          <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+            Parol <span className="text-red-500">*</span>
           </label>
           <div className="relative">
-            <Lock className={ICON} />
+            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type={showPassword ? "text" : "password"}
               value={formData.password}
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, password: e.target.value }))
               }
-              className={cx(INPUT, "pr-10 max-md:pr-12", errors.password ? BAD : OK)}
+              className={`w-full h-10 sm:h-11 pl-10 pr-10 text-sm sm:text-base rounded-lg sm:rounded-xl border ${
+                errors.password
+                  ? "border-red-300 dark:border-red-700"
+                  : "border-gray-200 dark:border-gray-700 focus:ring-amber-500/20 focus:border-amber-500"
+              } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
               placeholder={t("enterPassword")}
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className={EYE}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
             >
               {showPassword ? (
                 <EyeOff className="w-4 h-4" />
@@ -504,53 +503,61 @@ const CreateCourier = () => {
             </button>
           </div>
           {errors.password && (
-            <p className={ERR}>{errors.password}</p>
+            <p className="text-red-500 text-xs mt-1">{errors.password}</p>
           )}
         </div>
 
         {/* Tariffs */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-3">
+        <div className="grid grid-cols-2 gap-3">
           {/* Home Tariff */}
           <div>
-            <label className={LABEL}>
-              Uyga <span className="text-bp-danger">*</span>
+            <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+              Uyga <span className="text-red-500">*</span>
             </label>
             <div className="relative">
-              <Home className={ICON} />
+              <Home className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
                 type="text"
                 value={formData.tariff_home}
                 onChange={(e) =>
                   handleTariffChange("tariff_home", e.target.value)
                 }
-                className={cx(INPUT, "pr-3.5", errors.tariff_home ? BAD : OK, MONEY)}
+                className={`w-full h-10 sm:h-11 pl-10 pr-4 text-sm sm:text-base rounded-lg sm:rounded-xl border ${
+                  errors.tariff_home
+                    ? "border-red-300 dark:border-red-700"
+                    : "border-gray-200 dark:border-gray-700 focus:ring-amber-500/20 focus:border-amber-500"
+                } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
                 placeholder={t("enterHomeTariff")}
               />
             </div>
             {errors.tariff_home && (
-              <p className={ERR}>{errors.tariff_home}</p>
+              <p className="text-red-500 text-xs mt-1">{errors.tariff_home}</p>
             )}
           </div>
 
           {/* Center Tariff */}
           <div>
-            <label className={LABEL}>
-              Markazga <span className="text-bp-danger">*</span>
+            <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+              Markazga <span className="text-red-500">*</span>
             </label>
             <div className="relative">
-              <Building2 className={ICON} />
+              <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
                 type="text"
                 value={formData.tariff_center}
                 onChange={(e) =>
                   handleTariffChange("tariff_center", e.target.value)
                 }
-                className={cx(INPUT, "pr-3.5", errors.tariff_center ? BAD : OK, MONEY)}
+                className={`w-full h-10 sm:h-11 pl-10 pr-4 text-sm sm:text-base rounded-lg sm:rounded-xl border ${
+                  errors.tariff_center
+                    ? "border-red-300 dark:border-red-700"
+                    : "border-gray-200 dark:border-gray-700 focus:ring-amber-500/20 focus:border-amber-500"
+                } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
                 placeholder={t("enterCenterTariff")}
               />
             </div>
             {errors.tariff_center && (
-              <p className={ERR}>
+              <p className="text-red-500 text-xs mt-1">
                 {errors.tariff_center}
               </p>
             )}
@@ -558,11 +565,10 @@ const CreateCourier = () => {
         </div>
 
         {/* Submit Button */}
-        <Button
+        <button
           type="submit"
-          variant="primary"
           disabled={isLoading || createUser.isPending}
-          className="mt-1 w-full max-md:h-12 max-md:text-[15px]"
+          className="w-full h-10 sm:h-11 rounded-lg sm:rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-white text-sm sm:text-base font-medium flex items-center justify-center gap-2 shadow-lg shadow-amber-500/25 hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer mt-4 sm:mt-6"
         >
           {isLoading || createUser.isPending ? (
             <>
@@ -575,7 +581,7 @@ const CreateCourier = () => {
               <ArrowRight className="w-4 h-4" />
             </>
           )}
-        </Button>
+        </button>
       </form>
     </div>
   );

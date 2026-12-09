@@ -22,7 +22,7 @@ import {
   Clock,
   Sparkles,
   Cpu,
-} from "../../../../shared/ui/icons";
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useCashBox } from "../../../../shared/api/hooks/useCashbox";
 import { useHistory } from "../../../../shared/api/hooks/useHistory";
@@ -44,35 +44,6 @@ import {
 import AiExpenseReport from "./AiExpenseReport";
 import AiFinanceChat from "./AiFinanceChat";
 import AiDashboard from "../../../ai-dashboard";
-import { Button, EmptyState, IconTile, TONE_SOFT, cx } from "../../../../shared/ui/bp";
-
-/** Okean karta: chegara, yengil soya; `CARD` — oq fonli, `CARD_BASE` — rangli fon o'zi beriladi. */
-const CARD_BASE = "rounded-bp-card border border-bp-border text-bp-text shadow-bp-card";
-const CARD = `${CARD_BASE} bg-bp-card`;
-/** Karta ichki chekkasi: telefonda 14, kattaroqda 18 × 20 (dizayn). */
-const CARD_PAD = "p-3.5 md:px-5 md:py-[18px]";
-/** Karta sarlavhasi (pastida ajratgich). */
-const CARD_HEAD =
-  "flex flex-wrap items-center justify-between gap-3 border-b border-bp-border px-3.5 py-4 md:px-5";
-/** Segment (davr / bo'lim tanlash) qutisi. */
-const SEG = "flex flex-wrap gap-1 rounded-bp-ctl border border-bp-border bg-bp-seg-bg p-1";
-/** Grafik tooltipi: karta foni, chegara, burchak 10, soya — tungi rejimda o'zi almashadi. */
-const CHART_TIP = {
-  backgroundColor: "var(--bp-card)",
-  border: "1px solid var(--bp-border)",
-  borderRadius: "10px",
-  color: "var(--bp-text)",
-  boxShadow: "var(--bp-shadow-pop)",
-};
-/** Okean sahifalash (Buyurtmalar / Pochta ro'yxatidagi bilan bir xil). */
-const PAGINATION_CLS =
-  "cursor-pointer tabular-nums max-md:flex-wrap max-md:justify-center max-md:gap-y-2.5 [&_.ant-pagination-item]:rounded-bp-seg! [&_.ant-pagination-item]:border-bp-line! [&_.ant-pagination-item]:font-semibold [&_.ant-pagination-item-link]:rounded-bp-seg! [&_.ant-pagination-item-link]:border-bp-line! [&_.ant-pagination-item.ant-pagination-item-active]:border-transparent! [&_.ant-pagination-item-active]:bp-primary! [&_.ant-pagination-item-active_a]:text-white!";
-/**
- * Tarix: kompyuterda (≥ 1024) 6 ustunli jadval; planshet va telefonda
- * (dizayn «BrFinancialHistoryTab/Mob») kartalar — belgi | manba, izoh,
- * sana | summa, oldin, keyin. Bitta DOM, faqat joylashuv almashadi.
- */
-const HIST_COLS = "lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr_1.2fr]";
 
 const financialSourceLabels: Record<string, string> = {
   sell_profit: "Pochta foydasi",
@@ -90,21 +61,18 @@ const financialSourceLabels: Record<string, string> = {
   courier_penalty: "Kuryer shtrafi",
 };
 
-// Okean ohanglari (dizayn: sell_profit green, manual_expense red,
-// manual_income blue, salary violet, correction orange, bills sky,
-// courier_penalty amber).
 const financialSourceColors: Record<string, string> = {
-  sell_profit: TONE_SOFT.green,
-  manual_expense: TONE_SOFT.red,
-  manual_income: TONE_SOFT.blue,
-  salary: TONE_SOFT.violet,
-  correction: TONE_SOFT.orange,
-  bills: TONE_SOFT.sky,
-  courier_penalty: TONE_SOFT.amber,
+  sell_profit: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
+  manual_expense: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
+  manual_income: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
+  salary: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400",
+  correction: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400",
+  bills: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400",
+  courier_penalty: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
 };
 
 const SkeletonBox = ({ className }: { className?: string }) => (
-  <div className={`animate-pulse bg-bp-skel rounded-bp-in ${className}`} />
+  <div className={`animate-pulse bg-gray-200 dark:bg-gray-700 rounded-lg ${className}`} />
 );
 
 type Tab = "overview" | "history" | "analytics" | "aiReport" | "aiUsage";
@@ -126,86 +94,84 @@ const DetailPopup = ({ item, onClose }: { item: any; onClose: () => void }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-end justify-center md:items-center md:p-6" onClick={onClose}>
-      <div className="absolute inset-0 bg-bp-scrim backdrop-blur-[3px]" />
-      {/* Kompyuterda markazdagi oyna (440), telefonda pastki varaqa */}
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" onClick={onClose}>
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
       <div
-        className="relative flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-[20px] bg-bp-card text-bp-text shadow-bp-pop md:max-w-[440px] md:rounded-2xl md:border md:border-bp-border"
+        className="relative bg-white dark:bg-[#2A263D] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <span aria-hidden="true" className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-bp-border md:hidden" />
         {/* Header */}
-        <div className="flex shrink-0 items-start gap-3 border-b border-bp-border px-4 py-3 md:px-6 md:pt-5 md:pb-4">
-          <IconTile icon={<Scale />} tone="brand" className="max-md:size-9" />
-          <span className="min-w-0 flex-1 self-center truncate text-[17px] font-bold leading-tight tracking-[-0.02em] md:text-lg">
-            {financialSourceLabels[item.source_type] || item.source_type}
-          </span>
-          <button onClick={onClose} className="bp-focus flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl border border-bp-line bg-bp-card text-bp-muted transition-colors hover:border-bp-line-hover hover:text-bp-text md:size-9">
-            <X size={16} />
-          </button>
+        <div className={`px-6 py-5 ${isPositive ? "bg-gradient-to-r from-green-500 to-emerald-600" : "bg-gradient-to-r from-red-500 to-rose-600"} text-white`}>
+          <div className="flex items-center justify-between mb-3">
+            <span className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${isPositive ? "bg-white/20" : "bg-white/20"}`}>
+              {financialSourceLabels[item.source_type] || item.source_type}
+            </span>
+            <button onClick={onClose} className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors">
+              <X size={16} />
+            </button>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center">
+              {isPositive ? <ArrowUpRight size={24} /> : <ArrowDownLeft size={24} />}
+            </div>
+            <div>
+              <p className="text-3xl font-bold">
+                {isPositive ? "+" : ""}{formatNum(item.amount)} so'm
+              </p>
+              <p className="text-white/70 text-sm">Moliyaviy taroziga ta'sir</p>
+            </div>
+          </div>
         </div>
 
         {/* Body */}
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pt-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] md:px-6 md:py-5">
-          <div className="flex items-center gap-3">
-            <div className={cx("flex size-12 shrink-0 items-center justify-center rounded-[10px]", isPositive ? "bg-bp-ok-soft text-bp-ok" : "bg-bp-bad-soft text-bp-bad")}>
-              {isPositive ? <ArrowUpRight size={24} /> : <ArrowDownLeft size={24} />}
-            </div>
-            <div className="flex flex-col gap-0.5">
-              <p className={cx("m-0 text-2xl font-extrabold leading-tight tracking-[-0.02em] tabular-nums", isPositive ? "text-bp-ok" : "text-bp-bad")}>
-                {isPositive ? "+" : ""}{formatNum(item.amount)} so'm
-              </p>
-              <p className="m-0 text-[13px] text-bp-muted">Moliyaviy taroziga ta'sir</p>
-            </div>
-          </div>
-
+        <div className="px-6 py-5 space-y-4">
           {/* Balans o'zgarishi */}
-          <div className="flex flex-col gap-2.5 rounded-bp-in border border-bp-border bg-bp-card-2 px-3.5 py-3">
-            <p className="m-0 text-xs font-semibold uppercase tracking-[.04em] text-bp-muted">Balans o'zgarishi</p>
-            <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 tabular-nums">
-              <div className="flex flex-col gap-0.5">
-                <p className="m-0 text-xs text-bp-faint">Oldin</p>
-                <p className="m-0 text-[15px] font-bold text-bp-text">{formatNum(item.balance_before)}</p>
+          <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-2 font-medium">Balans o'zgarishi</p>
+            <div className="flex items-center justify-between">
+              <div className="text-center">
+                <p className="text-xs text-gray-400">Oldin</p>
+                <p className="text-lg font-bold text-gray-700 dark:text-gray-200">{formatNum(item.balance_before)}</p>
               </div>
-              <div className={cx("inline-flex h-[26px] items-center whitespace-nowrap rounded-bp-pill px-2.5 text-xs font-bold", isPositive ? "bg-bp-ok-soft text-bp-ok" : "bg-bp-bad-soft text-bp-bad")}>
+              <div className={`px-3 py-1 rounded-full text-sm font-bold ${isPositive ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"}`}>
                 {isPositive ? "+" : ""}{formatNum(item.amount)}
               </div>
-              <div className="flex flex-col items-end gap-0.5">
-                <p className="m-0 text-xs text-bp-faint">Keyin</p>
-                <p className="m-0 text-[15px] font-bold text-bp-text">{formatNum(item.balance_after)}</p>
+              <div className="text-center">
+                <p className="text-xs text-gray-400">Keyin</p>
+                <p className="text-lg font-bold text-gray-900 dark:text-white">{formatNum(item.balance_after)}</p>
               </div>
             </div>
           </div>
 
           {/* Tafsilotlar */}
-          <div className="flex flex-col [&>div]:border-t [&>div]:border-bp-border [&>div]:py-2.5">
-            <div className="flex items-start gap-3">
-              <Clock size={16} className="mt-0.5 shrink-0 text-bp-faint" />
-              <div className="flex flex-col gap-0.5">
-                <p className="m-0 text-xs text-bp-muted">Sana</p>
-                <p className="m-0 text-sm font-semibold tabular-nums">{formatDt(item.created_at)}</p>
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <Clock size={16} className="text-gray-400 flex-shrink-0" />
+              <div>
+                <p className="text-xs text-gray-400">Sana</p>
+                <p className="text-sm font-medium text-gray-800 dark:text-gray-200">{formatDt(item.created_at)}</p>
               </div>
             </div>
 
-            <div className="flex items-start gap-3">
-              <Tag size={16} className="mt-0.5 shrink-0 text-bp-faint" />
-              <div className="flex flex-col gap-0.5">
-                <p className="m-0 text-xs text-bp-muted">Manba turi</p>
-                <p className="m-0 text-sm font-semibold">
+            <div className="flex items-center gap-3">
+              <Tag size={16} className="text-gray-400 flex-shrink-0" />
+              <div>
+                <p className="text-xs text-gray-400">Manba turi</p>
+                <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
                   {financialSourceLabels[item.source_type] || item.source_type}
                 </p>
               </div>
             </div>
 
             {item.related_user && (
-              <div className="flex items-start gap-3">
-                <User size={16} className="mt-0.5 shrink-0 text-bp-faint" />
-                <div className="flex flex-col gap-0.5">
-                  <p className="m-0 text-xs text-bp-muted">Bog'liq foydalanuvchi</p>
-                  <p className="m-0 text-sm font-semibold">
+              <div className="flex items-center gap-3">
+                <User size={16} className="text-gray-400 flex-shrink-0" />
+                <div>
+                  <p className="text-xs text-gray-400">Bog'liq foydalanuvchi</p>
+                  <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
                     {item.related_user.name}
                     {item.related_user.role && (
-                      <span className="ml-1.5 font-normal text-bp-muted">({item.related_user.role})</span>
+                      <span className="ml-2 text-xs text-gray-400">({item.related_user.role})</span>
                     )}
                   </p>
                 </div>
@@ -213,21 +179,21 @@ const DetailPopup = ({ item, onClose }: { item: any; onClose: () => void }) => {
             )}
 
             {item.created_by && (
-              <div className="flex items-start gap-3">
-                <User size={16} className="mt-0.5 shrink-0 text-bp-faint" />
-                <div className="flex flex-col gap-0.5">
-                  <p className="m-0 text-xs text-bp-muted">Kim tomonidan</p>
-                  <p className="m-0 text-sm font-semibold">{item.created_by.name}</p>
+              <div className="flex items-center gap-3">
+                <User size={16} className="text-gray-400 flex-shrink-0" />
+                <div>
+                  <p className="text-xs text-gray-400">Kim tomonidan</p>
+                  <p className="text-sm font-medium text-gray-800 dark:text-gray-200">{item.created_by.name}</p>
                 </div>
               </div>
             )}
 
             {item.order && (
-              <div className="flex items-start gap-3">
-                <FileText size={16} className="mt-0.5 shrink-0 text-bp-faint" />
-                <div className="flex flex-col gap-0.5">
-                  <p className="m-0 text-xs text-bp-muted">Buyurtma</p>
-                  <p className="m-0 text-sm font-semibold tabular-nums">
+              <div className="flex items-center gap-3">
+                <FileText size={16} className="text-gray-400 flex-shrink-0" />
+                <div>
+                  <p className="text-xs text-gray-400">Buyurtma</p>
+                  <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
                     #{item.order.id?.slice(0, 8)} — {formatNum(item.order.total_price)} so'm
                   </p>
                 </div>
@@ -236,10 +202,10 @@ const DetailPopup = ({ item, onClose }: { item: any; onClose: () => void }) => {
 
             {item.comment && (
               <div className="flex items-start gap-3">
-                <FileText size={16} className="mt-0.5 shrink-0 text-bp-faint" />
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <p className="m-0 text-xs text-bp-muted">Izoh</p>
-                  <p className="m-0 text-sm font-semibold break-words">{item.comment}</p>
+                <FileText size={16} className="text-gray-400 flex-shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-xs text-gray-400">Izoh</p>
+                  <p className="text-sm text-gray-800 dark:text-gray-200 break-words">{item.comment}</p>
                 </div>
               </div>
             )}
@@ -303,12 +269,12 @@ const FinancialHistory: React.FC = () => {
   const isPositive = currentSituation >= 0;
 
   const barChartData = [
-    { name: "Kassa", value: kassa, color: "#0E7490" },
+    { name: "Kassa", value: kassa, color: "#8B5CF6" },
     { name: "Kuryerlar", value: totalCourier, color: totalCourier >= 0 ? "#10B981" : "#EF4444" },
     { name: "Marketlar", value: totalMarket, color: totalMarket >= 0 ? "#10B981" : "#EF4444" },
   ];
   const pieChartData = [
-    { name: "Kassa", value: Math.abs(kassa), color: "#0E7490" },
+    { name: "Kassa", value: Math.abs(kassa), color: "#8B5CF6" },
     { name: "Kuryerlar", value: Math.abs(totalCourier), color: totalCourier >= 0 ? "#10B981" : "#EF4444" },
     { name: "Marketlar", value: Math.abs(totalMarket), color: totalMarket >= 0 ? "#10B981" : "#EF4444" },
   ].filter((i) => i.value > 0);
@@ -333,31 +299,30 @@ const FinancialHistory: React.FC = () => {
   ];
 
   return (
-    <div className="flex min-h-full flex-col gap-4 px-4 pb-6 pt-[18px] md:p-5 lg:px-7 lg:pb-8 lg:pt-6">
+    <div className="min-h-screen">
       {/* Detail Popup */}
       {selectedItem && <DetailPopup item={selectedItem} onClose={() => setSelectedItem(null)} />}
 
       {/* ========== HERO ========== */}
-      {/* Qahramon karta (sahifada bitta): holatga qarab yashil / qizil gradient — dizayn «BrMBalance» */}
-      <div className={cx("rounded-bp-card bg-gradient-to-br text-white", isPositive ? "from-emerald-700 to-emerald-800" : "from-red-700 to-red-800")}>
-        <div className="p-[18px] md:px-7 md:py-[26px]">
-          <div className="flex flex-col gap-3.5 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-5">
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-2 text-[13px] text-white/90">
-                <Scale className="size-4" />
+      <div className={`${isPositive ? "bg-gradient-to-r from-emerald-600 to-emerald-700" : "bg-gradient-to-r from-red-600 to-red-700"} text-white`}>
+        <div className="max-w-screen-xl mx-auto px-4 sm:px-6 py-8">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div>
+              <div className="flex items-center gap-2 text-white/70 text-sm mb-2">
+                <Scale className="w-4 h-4" />
                 <span>Moliyaviy balans</span>
               </div>
-              <h1 className="m-0 text-2xl font-bold leading-tight tracking-[-0.02em] text-white md:text-[30px]">Moliyaviy tarozi</h1>
+              <h1 className="text-3xl sm:text-4xl font-bold mb-1">Moliyaviy tarozi</h1>
               <div className="flex items-center gap-2">
-                {isPositive ? <CheckCircle2 className="size-[18px] text-white" /> : <AlertCircle className="size-[18px] text-white" />}
-                <span className="text-[13px] text-white/90">{isPositive ? "Ijobiy holat — balans musbat" : "Salbiy holat — balans manfiy"}</span>
+                {isPositive ? <CheckCircle2 className="w-5 h-5 text-emerald-200" /> : <AlertCircle className="w-5 h-5 text-red-200" />}
+                <span className="text-white/80 text-sm">{isPositive ? "Ijobiy holat — balans musbat" : "Salbiy holat — balans manfiy"}</span>
               </div>
             </div>
-            <div className="flex flex-col gap-1 border-t border-white/20 pt-3 md:items-end md:border-t-0 md:pt-0 md:text-right">
-              {balanceLoading ? <SkeletonBox className="w-48 h-14 md:ml-auto" /> : (
+            <div className="text-right">
+              {balanceLoading ? <SkeletonBox className="w-48 h-14 ml-auto" /> : (
                 <>
-                  <p className="m-0 text-[32px] font-extrabold leading-tight tracking-[-0.02em] tabular-nums md:text-[42px]">{isPositive ? "+" : ""}<CountUp end={currentSituation} duration={1} separator=" " /></p>
-                  <p className="m-0 text-[13px] text-white/90">main + kuryerlar - marketlar = tarozi</p>
+                  <p className="text-4xl sm:text-5xl font-bold">{isPositive ? "+" : ""}<CountUp end={currentSituation} duration={1} separator=" " /></p>
+                  <p className="text-white/70 text-sm">main + kuryerlar - marketlar = tarozi</p>
                 </>
               )}
             </div>
@@ -366,45 +331,43 @@ const FinancialHistory: React.FC = () => {
       </div>
 
       {/* ========== 3 KARTA ========== */}
-      {/* Kompyuter 3 ustun, planshet 2 (Kassa to'liq qatorda), telefon 1 */}
-      <div>
-        <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
-          <div className={cx(CARD, CARD_PAD, "flex flex-col gap-3 md:col-span-2 lg:col-span-1")}>
-            <div className="flex items-center gap-3">
-              <div className={cx("flex size-[38px] shrink-0 items-center justify-center rounded-[10px]", TONE_SOFT.violet)}><Building2 className="size-[18px]" /></div>
-              <div className="flex flex-col"><span className="text-sm font-semibold text-bp-text">{th("kassa")}</span><p className="m-0 text-xs text-bp-brand-ink">Mavjud mablag'</p></div>
+      <div className="max-w-screen-xl mx-auto px-4 sm:px-6 -mt-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="bg-white dark:bg-[#2A263D] rounded-xl shadow-lg p-5 border border-gray-100 dark:border-gray-800">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center"><Building2 className="w-5 h-5 text-purple-600" /></div>
+              <div><span className="text-sm font-medium text-gray-500">{th("kassa")}</span><p className="text-xs text-purple-500">Mavjud mablag'</p></div>
             </div>
-            {balanceLoading ? <SkeletonBox className="w-32 h-8" /> : <p className="m-0 text-2xl font-bold tracking-[-0.02em] tabular-nums text-bp-brand-ink"><CountUp end={kassa} duration={1} separator=" " /> <span className="text-sm font-medium tracking-normal text-bp-faint">UZS</span></p>}
+            {balanceLoading ? <SkeletonBox className="w-32 h-8" /> : <p className="text-2xl font-bold text-purple-600"><CountUp end={kassa} duration={1} separator=" " /> <span className="text-base font-normal text-gray-400">UZS</span></p>}
           </div>
-          <div className={cx(CARD_BASE, CARD_PAD, "flex flex-col gap-3 bg-red-100 dark:bg-red-500/15")}>
-            <div className="flex items-center gap-3">
-              <div className={cx("flex size-[38px] shrink-0 items-center justify-center rounded-[10px]", TONE_SOFT.red)}><Store className="size-[18px]" /></div>
-              <div className="flex flex-col"><span className="text-sm font-semibold text-bp-text">{th("markets")}</span><p className="m-0 text-xs text-red-800 dark:text-red-300">{totalMarket < 0 ? "(-) Biz qarzmiz" : "(+) Bizdan qarz"}</p></div>
+          <div className="bg-gradient-to-br from-red-50 to-red-100 dark:from-red-900/20 dark:to-red-800/20 rounded-xl shadow-lg p-5 border-2 border-red-200 dark:border-red-800">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 rounded-lg bg-red-500 flex items-center justify-center"><Store className="w-5 h-5 text-white" /></div>
+              <div><span className="text-sm font-medium text-red-700 dark:text-red-400">{th("markets")}</span><p className="text-xs text-red-500">{totalMarket < 0 ? "(-) Biz qarzmiz" : "(+) Bizdan qarz"}</p></div>
             </div>
-            {balanceLoading ? <SkeletonBox className="w-32 h-8" /> : <p className={`m-0 text-2xl font-bold tracking-[-0.02em] tabular-nums ${totalMarket < 0 ? "text-bp-bad" : "text-bp-ok"}`}><CountUp end={totalMarket} duration={1} separator=" " /> <span className="text-sm font-medium tracking-normal text-bp-faint">UZS</span></p>}
+            {balanceLoading ? <SkeletonBox className="w-32 h-8" /> : <p className={`text-2xl font-bold ${totalMarket < 0 ? "text-red-600" : "text-emerald-600"}`}><CountUp end={totalMarket} duration={1} separator=" " /> <span className="text-base font-normal text-gray-400">UZS</span></p>}
           </div>
-          <div className={cx(CARD_BASE, CARD_PAD, "flex flex-col gap-3 bg-amber-100 dark:bg-amber-500/15")}>
-            <div className="flex items-center gap-3">
-              <div className={cx("flex size-[38px] shrink-0 items-center justify-center rounded-[10px]", TONE_SOFT.amber)}><Truck className="size-[18px]" /></div>
-              <div className="flex flex-col"><span className="text-sm font-semibold text-bp-text">{th("couriers")}</span><p className="m-0 text-xs text-amber-800 dark:text-amber-300">{totalCourier > 0 ? "(+) Bizning pul" : "(-) Biz qarz"}</p></div>
+          <div className="bg-gradient-to-br from-amber-50 to-amber-100 dark:from-amber-900/20 dark:to-amber-800/20 rounded-xl shadow-lg p-5 border-2 border-amber-200 dark:border-amber-800">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 rounded-lg bg-amber-500 flex items-center justify-center"><Truck className="w-5 h-5 text-white" /></div>
+              <div><span className="text-sm font-medium text-amber-700 dark:text-amber-400">{th("couriers")}</span><p className="text-xs text-amber-600">{totalCourier > 0 ? "(+) Bizning pul" : "(-) Biz qarz"}</p></div>
             </div>
-            {balanceLoading ? <SkeletonBox className="w-32 h-8" /> : <p className={`m-0 text-2xl font-bold tracking-[-0.02em] tabular-nums ${totalCourier > 0 ? "text-bp-ok" : "text-bp-bad"}`}><CountUp end={totalCourier} duration={1} separator=" " /> <span className="text-sm font-medium tracking-normal text-bp-faint">UZS</span></p>}
+            {balanceLoading ? <SkeletonBox className="w-32 h-8" /> : <p className={`text-2xl font-bold ${totalCourier > 0 ? "text-emerald-600" : "text-red-600"}`}><CountUp end={totalCourier} duration={1} separator=" " /> <span className="text-base font-normal text-gray-400">UZS</span></p>}
           </div>
         </div>
       </div>
 
       {/* ========== TABS ========== */}
-      {/* Kompyuterda 5 teng ustun; planshet/telefonda tugmalar qatorga sig'ganicha cho'ziladi */}
-      <div>
-        <div className="flex flex-wrap gap-1 rounded-bp-ctl border border-bp-border bg-bp-seg-bg p-[5px] lg:grid lg:grid-cols-5">
+      <div className="max-w-screen-xl mx-auto px-4 sm:px-6 mt-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 bg-gray-100 dark:bg-[#1E1B2E] rounded-2xl p-1.5 gap-1.5">
           {tabs.map((tab) => (
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key)}
-              className={`bp-focus flex h-[42px] flex-auto cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-bp-seg px-3 text-sm font-semibold transition [&_svg]:shrink-0 ${
+              className={`flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold transition-all duration-200 ${
                 activeTab === tab.key
-                  ? "bg-bp-seg-on text-bp-seg-on-ink shadow-bp-seg"
-                  : "text-bp-muted hover:text-bp-text"
+                  ? "bg-white dark:bg-[#2A263D] text-indigo-600 dark:text-indigo-400 shadow-md"
+                  : "text-gray-500 dark:text-gray-400 hover:bg-white/50 dark:hover:bg-white/5 hover:text-gray-700 dark:hover:text-gray-300"
               }`}
             >
               {tab.icon}
@@ -416,75 +379,74 @@ const FinancialHistory: React.FC = () => {
 
       {/* ========== OVERVIEW TAB ========== */}
       {activeTab === "overview" && (
-        <div className="flex flex-col gap-4">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className={cx(CARD, CARD_PAD, "flex flex-col gap-4")}>
-              <h3 className="m-0 text-[15px] font-bold tracking-[-0.02em] text-bp-text">Moliyaviy ko'rsatkichlar</h3>
+        <div className="max-w-screen-xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="bg-white dark:bg-[#2A263D] rounded-xl shadow-lg p-5 border border-gray-100 dark:border-gray-800">
+              <h3 className="font-semibold text-gray-800 dark:text-white mb-4">Moliyaviy ko'rsatkichlar</h3>
               {balanceLoading ? <SkeletonBox className="w-full h-[200px]" /> : (
                 <ResponsiveContainer width="100%" height={200}>
                   <BarChart data={barChartData} layout="vertical" margin={{ left: 20, right: 30 }}>
                     <XAxis type="number" hide />
-                    <YAxis type="category" dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "var(--bp-muted)" }} width={100} />
-                    <Tooltip formatter={(v: number) => [`${v.toLocaleString()} UZS`, ""]} contentStyle={CHART_TIP} />
+                    <YAxis type="category" dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "#6B7280" }} width={100} />
+                    <Tooltip formatter={(v: number) => [`${v.toLocaleString()} UZS`, ""]} contentStyle={{ backgroundColor: "#1F2937", border: "none", borderRadius: "8px", color: "#fff" }} />
                     <Bar dataKey="value" radius={[0, 4, 4, 0]} barSize={24}>{barChartData.map((e, i) => <Cell key={i} fill={e.color} />)}</Bar>
                   </BarChart>
                 </ResponsiveContainer>
               )}
             </div>
-            <div className={cx(CARD, CARD_PAD, "flex flex-col gap-3")}>
-              <h3 className="m-0 text-[15px] font-bold tracking-[-0.02em] text-bp-text">Taqsimot</h3>
+            <div className="bg-white dark:bg-[#2A263D] rounded-xl shadow-lg p-5 border border-gray-100 dark:border-gray-800">
+              <h3 className="font-semibold text-gray-800 dark:text-white mb-4">Taqsimot</h3>
               {balanceLoading ? <SkeletonBox className="w-full h-[200px]" /> : (
                 <ResponsiveContainer width="100%" height={200}>
-                  <PieChart><Pie data={pieChartData} cx="50%" cy="50%" innerRadius={50} outerRadius={80} paddingAngle={2} dataKey="value">{pieChartData.map((e, i) => <Cell key={i} fill={e.color} />)}</Pie><Tooltip formatter={(v: number) => [`${v.toLocaleString()} UZS`, ""]} contentStyle={CHART_TIP} /></PieChart>
+                  <PieChart><Pie data={pieChartData} cx="50%" cy="50%" innerRadius={50} outerRadius={80} paddingAngle={2} dataKey="value">{pieChartData.map((e, i) => <Cell key={i} fill={e.color} />)}</Pie><Tooltip formatter={(v: number) => [`${v.toLocaleString()} UZS`, ""]} contentStyle={{ backgroundColor: "#1F2937", border: "none", borderRadius: "8px", color: "#fff" }} /></PieChart>
                 </ResponsiveContainer>
               )}
-              <div className="flex flex-col gap-2 border-t border-bp-border pt-3">
+              <div className="space-y-2 mt-4 pt-4 border-t border-gray-100 dark:border-gray-800">
                 {pieChartData.map((item, idx) => (
-                  <div key={idx} className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2"><div className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: item.color }} /><span className="text-[13px] text-bp-muted">{item.name}</span></div>
-                    <span className="text-[13px] font-semibold tabular-nums text-bp-text">{item.value.toLocaleString()} UZS</span>
+                  <div key={idx} className="flex items-center justify-between">
+                    <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} /><span className="text-sm text-gray-600 dark:text-gray-300">{item.name}</span></div>
+                    <span className="text-sm font-semibold text-gray-800 dark:text-white">{item.value.toLocaleString()} UZS</span>
                   </div>
                 ))}
               </div>
             </div>
           </div>
 
-          {/* Planshet va telefonda bitta ustun (dizayn) */}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <div className={cx(CARD, "flex flex-col overflow-hidden")}>
-              <div className={CARD_HEAD}>
-                <div className="flex min-w-0 items-center gap-3"><div className={cx("flex size-[38px] shrink-0 items-center justify-center rounded-[10px]", TONE_SOFT.violet)}><Store className="size-[18px]" /></div><div className="flex min-w-0 flex-col"><h3 className="m-0 text-[15px] font-bold tracking-[-0.02em] text-bp-text">{th("markets")}</h3><p className="m-0 text-xs text-bp-muted">Marketlar bilan hisob-kitob</p></div></div>
-                <span className="text-[13px] font-semibold text-bp-muted">{markets?.length || 0} ta</span>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="bg-white dark:bg-[#2A263D] rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+              <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
+                <div className="flex items-center gap-3"><div className="w-9 h-9 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center"><Store className="w-4 h-4 text-purple-600" /></div><div><h3 className="font-semibold text-gray-800 dark:text-white">{th("markets")}</h3><p className="text-xs text-gray-400">Marketlar bilan hisob-kitob</p></div></div>
+                <span className="text-sm font-medium text-gray-500">{markets?.length || 0} ta</span>
               </div>
-              <div className="max-h-[300px] overflow-y-auto divide-y divide-bp-border">
-                {balanceLoading ? <div className="flex flex-col gap-3 p-4">{[...Array(4)].map((_, i) => <SkeletonBox key={i} className="w-full h-12" />)}</div> : markets?.length ? markets.map((m: any, idx: number) => (
-                  <div key={idx} className="flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors hover:bg-bp-row-hover md:px-5">
-                    <div className="flex min-w-0 items-center gap-3"><div className="flex size-[30px] shrink-0 items-center justify-center rounded-full bg-bp-sub text-xs font-bold text-bp-muted tabular-nums">{idx + 1}</div><span className="truncate text-sm font-semibold text-bp-text">{m.name}</span></div>
-                    <span className={`whitespace-nowrap text-sm font-semibold tabular-nums ${Number(m.amount) >= 0 ? "text-bp-ok" : "text-bp-bad"}`}>{Number(m.amount).toLocaleString()}</span>
+              <div className="max-h-[300px] overflow-y-auto divide-y divide-gray-100 dark:divide-gray-800">
+                {balanceLoading ? <div className="p-4 space-y-3">{[...Array(4)].map((_, i) => <SkeletonBox key={i} className="w-full h-12" />)}</div> : markets?.length ? markets.map((m: any, idx: number) => (
+                  <div key={idx} className="px-5 py-3 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+                    <div className="flex items-center gap-3 min-w-0"><div className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-600 font-semibold text-sm flex-shrink-0">{idx + 1}</div><span className="font-medium text-gray-700 dark:text-gray-200 truncate">{m.name}</span></div>
+                    <span className={`font-semibold ${Number(m.amount) >= 0 ? "text-emerald-600" : "text-red-600"}`}>{Number(m.amount).toLocaleString()}</span>
                   </div>
-                )) : <div className="flex flex-col items-center gap-2 p-8 text-center text-sm text-bp-faint"><Store className="size-10 opacity-50" /><p className="m-0">Marketlar yo'q</p></div>}
+                )) : <div className="p-8 text-center text-gray-400"><Store className="w-10 h-10 mx-auto mb-2 opacity-50" /><p>Marketlar yo'q</p></div>}
               </div>
-              <div className="mt-auto flex items-center justify-between gap-3 border-t border-bp-border bg-bp-strip px-3.5 py-3 md:px-5">
-                <span className="text-sm font-semibold text-bp-muted">Jami</span>
-                <span className={`text-[17px] font-bold tabular-nums ${totalMarket >= 0 ? "text-bp-ok" : "text-bp-bad"}`}>{Number(totalMarket).toLocaleString()} UZS</span>
+              <div className="px-5 py-3 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between">
+                <span className="font-medium text-gray-600 dark:text-gray-300">Jami</span>
+                <span className={`text-lg font-bold ${totalMarket >= 0 ? "text-emerald-600" : "text-red-600"}`}>{Number(totalMarket).toLocaleString()} UZS</span>
               </div>
             </div>
-            <div className={cx(CARD, "flex flex-col overflow-hidden")}>
-              <div className={CARD_HEAD}>
-                <div className="flex min-w-0 items-center gap-3"><div className={cx("flex size-[38px] shrink-0 items-center justify-center rounded-[10px]", TONE_SOFT.blue)}><Truck className="size-[18px]" /></div><div className="flex min-w-0 flex-col"><h3 className="m-0 text-[15px] font-bold tracking-[-0.02em] text-bp-text">{th("couriers")}</h3><p className="m-0 text-xs text-bp-muted">Kuryerlar bilan hisob-kitob</p></div></div>
-                <span className="text-[13px] font-semibold text-bp-muted">{couriers?.length || 0} ta</span>
+            <div className="bg-white dark:bg-[#2A263D] rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+              <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
+                <div className="flex items-center gap-3"><div className="w-9 h-9 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center"><Truck className="w-4 h-4 text-blue-600" /></div><div><h3 className="font-semibold text-gray-800 dark:text-white">{th("couriers")}</h3><p className="text-xs text-gray-400">Kuryerlar bilan hisob-kitob</p></div></div>
+                <span className="text-sm font-medium text-gray-500">{couriers?.length || 0} ta</span>
               </div>
-              <div className="max-h-[300px] overflow-y-auto divide-y divide-bp-border">
-                {balanceLoading ? <div className="flex flex-col gap-3 p-4">{[...Array(4)].map((_, i) => <SkeletonBox key={i} className="w-full h-12" />)}</div> : couriers?.length ? couriers.map((c: any, idx: number) => (
-                  <div key={idx} className="flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors hover:bg-bp-row-hover md:px-5">
-                    <div className="flex min-w-0 items-center gap-3"><div className="flex size-[30px] shrink-0 items-center justify-center rounded-full bg-bp-sub text-xs font-bold text-bp-muted tabular-nums">{idx + 1}</div><div className="flex min-w-0 flex-col"><p className="m-0 truncate text-sm font-semibold text-bp-text">{c.name}</p>{c.region && <p className="m-0 flex items-center gap-1 text-xs text-bp-faint"><MapPin className="size-3 shrink-0" />{c.region}</p>}</div></div>
-                    <span className={`whitespace-nowrap text-sm font-semibold tabular-nums ${Number(c.amount) > 0 ? "text-bp-ok" : "text-bp-bad"}`}>{Number(c.amount).toLocaleString()}</span>
+              <div className="max-h-[300px] overflow-y-auto divide-y divide-gray-100 dark:divide-gray-800">
+                {balanceLoading ? <div className="p-4 space-y-3">{[...Array(4)].map((_, i) => <SkeletonBox key={i} className="w-full h-12" />)}</div> : couriers?.length ? couriers.map((c: any, idx: number) => (
+                  <div key={idx} className="px-5 py-3 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+                    <div className="flex items-center gap-3 min-w-0"><div className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-600 font-semibold text-sm flex-shrink-0">{idx + 1}</div><div className="min-w-0"><p className="font-medium text-gray-700 dark:text-gray-200 truncate">{c.name}</p>{c.region && <p className="text-xs text-gray-400 flex items-center gap-1"><MapPin className="w-3 h-3" />{c.region}</p>}</div></div>
+                    <span className={`font-semibold ${Number(c.amount) > 0 ? "text-emerald-600" : "text-red-600"}`}>{Number(c.amount).toLocaleString()}</span>
                   </div>
-                )) : <div className="flex flex-col items-center gap-2 p-8 text-center text-sm text-bp-faint"><Truck className="size-10 opacity-50" /><p className="m-0">Kuryerlar yo'q</p></div>}
+                )) : <div className="p-8 text-center text-gray-400"><Truck className="w-10 h-10 mx-auto mb-2 opacity-50" /><p>Kuryerlar yo'q</p></div>}
               </div>
-              <div className="mt-auto flex items-center justify-between gap-3 border-t border-bp-border bg-bp-strip px-3.5 py-3 md:px-5">
-                <span className="text-sm font-semibold text-bp-muted">Jami</span>
-                <span className={`text-[17px] font-bold tabular-nums ${totalCourier > 0 ? "text-bp-ok" : "text-bp-bad"}`}>{Number(totalCourier).toLocaleString()} UZS</span>
+              <div className="px-5 py-3 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between">
+                <span className="font-medium text-gray-600 dark:text-gray-300">Jami</span>
+                <span className={`text-lg font-bold ${totalCourier > 0 ? "text-emerald-600" : "text-red-600"}`}>{Number(totalCourier).toLocaleString()} UZS</span>
               </div>
             </div>
           </div>
@@ -493,10 +455,10 @@ const FinancialHistory: React.FC = () => {
 
       {/* ========== HISTORY TAB ========== */}
       {activeTab === "history" && (
-        <div className="flex flex-col gap-4">
+        <div className="max-w-screen-xl mx-auto px-4 sm:px-6 py-6 space-y-4">
           {/* Filters */}
-          <div className="relative z-[3] flex flex-wrap items-center gap-2.5">
-            <div className="min-w-[280px] max-w-[400px] flex-1 max-md:min-w-0 max-md:max-w-none max-md:basis-full">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex-1 min-w-[280px] max-w-[400px]">
               <CustomCalendar
                 from={filters.fromDate ? dayjs(filters.fromDate) : null}
                 to={filters.toDate ? dayjs(filters.toDate) : null}
@@ -507,23 +469,22 @@ const FinancialHistory: React.FC = () => {
 
             {/* Bugun tugmasi */}
             {(filters.fromDate !== today || filters.toDate !== today) && (
-              <Button
-                variant="secondary"
+              <button
                 onClick={() => setFilters((p) => ({ ...p, fromDate: today, toDate: today }))}
-                className="max-md:h-11"
+                className="h-10 px-4 rounded-xl text-sm font-medium border bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-200 dark:shadow-indigo-900/40 hover:bg-indigo-700 transition-all"
               >
                 Bugun
-              </Button>
+              </button>
             )}
 
             {/* Source dropdown */}
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => setSourceDropdownOpen(!sourceDropdownOpen)}
-                className={`bp-focus flex h-10 cursor-pointer items-center gap-1.5 rounded-bp-ctl border px-3 text-[13px] font-semibold transition-colors max-md:h-11 ${
+                className={`flex items-center gap-1.5 h-10 px-3 rounded-xl border shadow-sm text-sm transition-colors ${
                   filters.sourceType
-                    ? "border-bp-focus bg-bp-brand-soft text-bp-brand-ink shadow-bp-ring"
-                    : "border-bp-line bg-bp-card text-bp-text hover:border-bp-line-hover"
+                    ? "bg-indigo-50 dark:bg-indigo-900/20 border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300"
+                    : "bg-white dark:bg-[#28243D] border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300"
                 }`}
               >
                 <Tag size={14} />
@@ -531,10 +492,10 @@ const FinancialHistory: React.FC = () => {
                 <ChevronDown size={14} className={`transition-transform ${sourceDropdownOpen ? "rotate-180" : ""}`} />
               </button>
               {sourceDropdownOpen && (
-                <div className="absolute top-full left-0 z-50 mt-1.5 flex min-w-[230px] flex-col gap-0.5 overflow-hidden rounded-bp-in border border-bp-line bg-bp-card p-1.5 shadow-bp-pop">
+                <div className="absolute top-full mt-1 left-0 z-50 bg-white dark:bg-[#28243D] border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl overflow-hidden min-w-[220px]">
                   <button
                     onClick={() => { setFilters((p) => { const n = { ...p }; delete n.sourceType; return n; }); setSourceDropdownOpen(false); }}
-                    className={`flex min-h-9 w-full cursor-pointer items-center rounded-bp-seg px-3 text-left text-sm transition-colors ${!filters.sourceType ? "bg-bp-brand-soft font-semibold text-bp-brand-ink" : "font-medium text-bp-text hover:bg-bp-sub"}`}
+                    className={`w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors ${!filters.sourceType ? "text-indigo-600 font-medium bg-indigo-50 dark:bg-indigo-900/20" : "text-gray-700 dark:text-gray-300"}`}
                   >
                     Barchasi
                   </button>
@@ -542,9 +503,9 @@ const FinancialHistory: React.FC = () => {
                     <button
                       key={key}
                       onClick={() => { setFilters((p) => ({ ...p, sourceType: key })); setSourceDropdownOpen(false); }}
-                      className={`flex min-h-9 w-full cursor-pointer items-center gap-2 rounded-bp-seg px-3 text-left text-sm transition-colors ${filters.sourceType === key ? "bg-bp-brand-soft font-semibold text-bp-brand-ink" : "font-medium text-bp-text hover:bg-bp-sub"}`}
+                      className={`w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors flex items-center gap-2 ${filters.sourceType === key ? "text-indigo-600 font-medium bg-indigo-50 dark:bg-indigo-900/20" : "text-gray-700 dark:text-gray-300"}`}
                     >
-                      <span className={`size-2 shrink-0 rounded-full ${financialSourceColors[key]?.split(" ")[0] || "bg-bp-sub"}`} />
+                      <span className={`w-2 h-2 rounded-full ${financialSourceColors[key]?.split(" ")[0] || "bg-gray-300"}`} />
                       {label}
                     </button>
                   ))}
@@ -553,29 +514,26 @@ const FinancialHistory: React.FC = () => {
             </div>
 
             {filters.sourceType && (
-              <Button variant="danger" onClick={() => setFilters((p) => { const n = { ...p }; delete n.sourceType; return n; })} className="max-md:h-11">
+              <button onClick={() => setFilters((p) => { const n = { ...p }; delete n.sourceType; return n; })} className="flex items-center gap-1 h-10 px-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 text-sm hover:bg-red-100 transition-colors">
                 <X size={14} />
                 Tozalash
-              </Button>
+              </button>
             )}
           </div>
 
           {/* History Table */}
           {historyLoading ? (
-            <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-bp-primary" /></div>
+            <div className="flex justify-center py-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500" /></div>
           ) : !history?.history?.length ? (
-            <div className={CARD}>
-              <EmptyState
-                icon={<History />}
-                title="Ma'lumot topilmadi"
-                description="Hozircha moliyaviy taroziga ta'sir qilgan hodisalar yo'q"
-                className="text-[13px]"
-              />
+            <div className="text-center py-16 text-gray-400">
+              <History className="w-12 h-12 mx-auto mb-3 opacity-40" />
+              <p className="text-lg font-medium">Ma'lumot topilmadi</p>
+              <p className="text-sm mt-1">Hozircha moliyaviy taroziga ta'sir qilgan hodisalar yo'q</p>
             </div>
           ) : (
             <>
-              <div className={cx(CARD, "overflow-hidden")}>
-                <div className={cx("hidden gap-4 bg-bp-head px-5 py-3 text-xs font-semibold uppercase tracking-[.02em] text-bp-head-ink lg:grid", HIST_COLS)}>
+              <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+                <div className="hidden md:grid grid-cols-6 gap-4 px-5 py-3 bg-gray-50 dark:bg-gray-900/30 border-b border-gray-100 dark:border-gray-700 text-xs font-semibold text-gray-500 uppercase">
                   <span>Sana</span><span>Manba</span><span>O'zgarish</span><span>Oldingi balans</span><span>Keyingi balans</span><span>Izoh</span>
                 </div>
                 {history.history.map((item: any) => {
@@ -585,31 +543,28 @@ const FinancialHistory: React.FC = () => {
                     <div
                       key={item.id}
                       onClick={() => setSelectedItem(item)}
-                      className={cx(
-                        "grid cursor-pointer grid-cols-[36px_minmax(0,1fr)_auto] gap-x-3 gap-y-1 border-t border-bp-border px-3.5 py-3 transition-colors hover:bg-bp-row-hover max-lg:[&:nth-child(2)]:border-t-0 md:px-5 lg:items-center lg:gap-4",
-                        HIST_COLS,
-                      )}
+                      className="grid grid-cols-1 md:grid-cols-6 gap-2 md:gap-4 px-5 py-4 border-b border-gray-50 dark:border-gray-700/50 hover:bg-indigo-50/50 dark:hover:bg-gray-800/80 transition-colors cursor-pointer"
                     >
-                      <div className="max-lg:contents lg:flex lg:items-center lg:gap-2.5">
-                        <div className={`flex size-9 shrink-0 items-center justify-center rounded-full max-lg:col-start-1 max-lg:row-span-3 max-lg:row-start-1 max-lg:self-start lg:size-[30px] ${pos ? "bg-bp-ok-soft text-bp-ok" : "bg-bp-bad-soft text-bp-bad"}`}>
-                          {pos ? <ArrowUpRight size={14} /> : <ArrowDownLeft size={14} />}
+                      <div className="flex items-center gap-2">
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${pos ? "bg-green-100 dark:bg-green-900/30" : "bg-red-100 dark:bg-red-900/30"}`}>
+                          {pos ? <ArrowUpRight size={14} className="text-green-600" /> : <ArrowDownLeft size={14} className="text-red-600" />}
                         </div>
-                        <span className="text-xs tabular-nums text-bp-faint max-lg:col-start-2 max-lg:row-start-3 lg:text-bp-muted">{formatDate(item.created_at)}</span>
+                        <span className="text-xs text-gray-500">{formatDate(item.created_at)}</span>
                       </div>
-                      <div className="flex items-center max-lg:col-start-2 max-lg:row-start-1">
-                        <span className={`inline-flex h-6 items-center whitespace-nowrap rounded-bp-pill px-2.5 text-xs font-semibold ${financialSourceColors[item.source_type] || "bg-bp-sub text-bp-muted"}`}>
+                      <div className="flex items-center">
+                        <span className={`px-2 py-1 rounded-md text-xs font-medium ${financialSourceColors[item.source_type] || "bg-gray-100 text-gray-700"}`}>
                           {financialSourceLabels[item.source_type] || item.source_type}
                         </span>
                       </div>
-                      <div className="flex items-center max-lg:col-start-3 max-lg:row-start-1 max-lg:justify-end">
-                        <span className={`whitespace-nowrap text-sm font-bold tabular-nums ${pos ? "text-bp-ok" : "text-bp-bad"}`}>
+                      <div className="flex items-center">
+                        <span className={`text-sm font-bold ${pos ? "text-green-600" : "text-red-600"}`}>
                           {pos ? "+" : ""}{formatNumber(item.amount)} so'm
                         </span>
                       </div>
-                      <div className="flex items-center max-lg:col-start-3 max-lg:row-start-2 max-lg:justify-end"><span className="whitespace-nowrap text-xs tabular-nums text-bp-muted lg:text-[13px]"><span className="lg:hidden">Oldin: </span>{formatNumber(item.balance_before)}</span></div>
-                      <div className="flex items-center max-lg:col-start-3 max-lg:row-start-3 max-lg:justify-end"><span className="whitespace-nowrap text-xs font-semibold tabular-nums text-bp-text lg:text-[13px]"><span className="lg:hidden">Keyin: </span>{formatNumber(item.balance_after)}</span></div>
-                      <div className="flex min-w-0 items-center overflow-hidden max-lg:col-start-2 max-lg:row-start-2">
-                        <span className="text-[13px] leading-snug text-bp-text [overflow-wrap:anywhere] lg:truncate lg:text-xs lg:text-bp-faint">
+                      <div className="flex items-center"><span className="text-sm text-gray-500">{formatNumber(item.balance_before)}</span></div>
+                      <div className="flex items-center"><span className="text-sm font-medium text-gray-900 dark:text-white">{formatNumber(item.balance_after)}</span></div>
+                      <div className="flex items-center overflow-hidden">
+                        <span className="text-xs text-gray-400 truncate">
                           {item.related_user?.name ? `${item.related_user.name}` : item.comment ? item.comment.slice(0, 30) : "—"}
                         </span>
                       </div>
@@ -619,7 +574,7 @@ const FinancialHistory: React.FC = () => {
               </div>
               {history.pagination && (
                 <div className="flex justify-center">
-                  <Pagination className={PAGINATION_CLS} current={history.pagination.page} total={history.pagination.total} pageSize={history.pagination.limit} onChange={(p) => setPage(p)} showSizeChanger={false} />
+                  <Pagination current={history.pagination.page} total={history.pagination.total} pageSize={history.pagination.limit} onChange={(p) => setPage(p)} showSizeChanger={false} />
                 </div>
               )}
             </>
@@ -629,9 +584,9 @@ const FinancialHistory: React.FC = () => {
 
       {/* ========== ANALYTICS TAB ========== */}
       {activeTab === "analytics" && (
-        <div className="flex flex-col gap-4">
-          <div className="relative z-[3] flex flex-wrap items-center gap-2.5">
-            <div className="min-w-[280px] max-w-[400px] flex-1 max-md:min-w-0 max-md:max-w-none max-md:basis-full">
+        <div className="max-w-screen-xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex-1 min-w-[280px] max-w-[400px]">
               <CustomCalendar
                 from={filters.fromDate ? dayjs(filters.fromDate) : null}
                 to={filters.toDate ? dayjs(filters.toDate) : null}
@@ -639,7 +594,7 @@ const FinancialHistory: React.FC = () => {
                 setTo={(date: any) => setFilters((p) => ({ ...p, toDate: date?.format("YYYY-MM-DD") || undefined }))}
               />
             </div>
-            <div className={SEG}>
+            <div className="flex items-center gap-2 flex-wrap">
               {[
                 { label: "Bugun", from: dayjs(), to: dayjs() },
                 { label: "Hafta", from: dayjs().subtract(7, "day"), to: dayjs() },
@@ -651,10 +606,10 @@ const FinancialHistory: React.FC = () => {
                   <button
                     key={preset.label}
                     onClick={() => setFilters((p) => ({ ...p, fromDate: preset.from.format("YYYY-MM-DD"), toDate: preset.to.format("YYYY-MM-DD") }))}
-                    className={`bp-focus h-8 cursor-pointer rounded-bp-seg px-3.5 text-sm font-semibold transition max-md:h-9 ${
+                    className={`h-10 px-4 rounded-xl text-sm font-medium border transition-all ${
                       isActive
-                        ? "bp-primary shadow-bp-brand"
-                        : "text-bp-muted hover:text-bp-text"
+                        ? "bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-200 dark:shadow-indigo-900/40"
+                        : "bg-white dark:bg-[#28243D] border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400"
                     }`}
                   >
                     {preset.label}
@@ -665,71 +620,71 @@ const FinancialHistory: React.FC = () => {
           </div>
 
           {analyticsLoading ? (
-            <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-bp-primary" /></div>
+            <div className="flex justify-center py-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500" /></div>
           ) : !analytics ? (
-            <div className={CARD}>
-              <EmptyState icon={<BarChart3 />} title="Tahlil uchun ma'lumot yo'q" />
+            <div className="text-center py-16 text-gray-400">
+              <BarChart3 className="w-12 h-12 mx-auto mb-3 opacity-40" />
+              <p className="text-lg font-medium">Tahlil uchun ma'lumot yo'q</p>
             </div>
           ) : (
             <>
-              {/* Kompyuterda 3 ustun, planshet va telefonda bitta (dizayn) */}
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                <div className={cx(CARD, CARD_PAD, "flex flex-col gap-2.5")}>
-                  <div className="flex items-center gap-2.5"><div className={cx("flex size-[38px] shrink-0 items-center justify-center rounded-[10px]", TONE_SOFT.green)}><TrendingUp size={18} /></div><span className="text-[13px] text-bp-muted">Musbat ta'sir (+)</span></div>
-                  <div className="text-[22px] font-bold tracking-[-0.02em] tabular-nums text-bp-ok">+<CountUp end={analytics.summary?.totalPositive || 0} separator="," duration={1} /> <span className="text-[13px] font-medium tracking-normal">so'm</span></div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+                  <div className="flex items-center gap-2 mb-3"><div className="w-10 h-10 rounded-xl bg-green-100 dark:bg-green-900/30 flex items-center justify-center"><TrendingUp size={20} className="text-green-600" /></div><span className="text-sm text-gray-500">Musbat ta'sir (+)</span></div>
+                  <div className="text-xl font-bold text-green-600">+<CountUp end={analytics.summary?.totalPositive || 0} separator="," duration={1} /> so'm</div>
                 </div>
-                <div className={cx(CARD, CARD_PAD, "flex flex-col gap-2.5")}>
-                  <div className="flex items-center gap-2.5"><div className={cx("flex size-[38px] shrink-0 items-center justify-center rounded-[10px]", TONE_SOFT.red)}><TrendingDown size={18} /></div><span className="text-[13px] text-bp-muted">Manfiy ta'sir (-)</span></div>
-                  <div className="text-[22px] font-bold tracking-[-0.02em] tabular-nums text-bp-bad">-<CountUp end={analytics.summary?.totalNegative || 0} separator="," duration={1} /> <span className="text-[13px] font-medium tracking-normal">so'm</span></div>
+                <div className="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+                  <div className="flex items-center gap-2 mb-3"><div className="w-10 h-10 rounded-xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center"><TrendingDown size={20} className="text-red-600" /></div><span className="text-sm text-gray-500">Manfiy ta'sir (-)</span></div>
+                  <div className="text-xl font-bold text-red-600">-<CountUp end={analytics.summary?.totalNegative || 0} separator="," duration={1} /> so'm</div>
                 </div>
-                <div className={cx(CARD, CARD_PAD, "flex flex-col gap-2.5")}>
-                  <div className="flex items-center gap-2.5"><div className={cx("flex size-[38px] shrink-0 items-center justify-center rounded-[10px]", TONE_SOFT.blue)}><Zap size={18} /></div><span className="text-[13px] text-bp-muted">Sof o'zgarish</span></div>
-                  <div className={`text-[22px] font-bold tracking-[-0.02em] tabular-nums ${(analytics.summary?.netChange || 0) >= 0 ? "text-bp-ok" : "text-bp-bad"}`}>{(analytics.summary?.netChange || 0) >= 0 ? "+" : ""}<CountUp end={analytics.summary?.netChange || 0} separator="," duration={1} /> <span className="text-[13px] font-medium tracking-normal">so'm</span></div>
-                  <div className="text-xs text-bp-faint">{analytics.summary?.totalCount || 0} ta tranzaksiya</div>
+                <div className="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+                  <div className="flex items-center gap-2 mb-3"><div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center"><Zap size={20} className="text-blue-600" /></div><span className="text-sm text-gray-500">Sof o'zgarish</span></div>
+                  <div className={`text-xl font-bold ${(analytics.summary?.netChange || 0) >= 0 ? "text-green-600" : "text-red-600"}`}>{(analytics.summary?.netChange || 0) >= 0 ? "+" : ""}<CountUp end={analytics.summary?.netChange || 0} separator="," duration={1} /> so'm</div>
+                  <div className="text-xs text-gray-400 mt-1">{analytics.summary?.totalCount || 0} ta tranzaksiya</div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                <div className={cx(CARD, CARD_PAD, "flex flex-col gap-3.5")}>
-                  <h3 className="m-0 flex items-center gap-2 text-sm font-bold tracking-[-0.02em] text-bp-text"><TrendingUp size={16} className="text-bp-ok" />Musbatga tortuvchi manbalar</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+                  <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4 flex items-center gap-2"><TrendingUp size={16} className="text-green-500" />Musbatga tortuvchi manbalar</h3>
                   {analytics.positiveImpact?.length ? analytics.positiveImpact.map((item: any, idx: number) => (
-                    <div key={idx} className="flex flex-col gap-1.5">
-                      <div className="flex items-center justify-between gap-3 text-[13px]"><span className="text-bp-muted">{financialSourceLabels[item.source_type] || item.source_type}</span><div className="flex items-center gap-2.5"><span className="whitespace-nowrap font-bold tabular-nums text-bp-ok">+{formatNumber(item.total_amount)} so'm</span><span className="w-12 text-right text-xs tabular-nums text-bp-faint">{item.percentage}%</span></div></div>
-                      <div className="h-2 w-full rounded-full bg-bp-sub"><div className="h-2 rounded-full bg-emerald-500 transition-all duration-500" style={{ width: `${item.percentage}%` }} /></div>
+                    <div key={idx} className="space-y-1 mb-3">
+                      <div className="flex items-center justify-between text-sm"><span className="text-gray-600 dark:text-gray-400">{financialSourceLabels[item.source_type] || item.source_type}</span><div className="flex items-center gap-2"><span className="font-semibold text-green-600">+{formatNumber(item.total_amount)} so'm</span><span className="text-xs text-gray-400 w-12 text-right">{item.percentage}%</span></div></div>
+                      <div className="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-2"><div className="bg-green-500 h-2 rounded-full transition-all duration-500" style={{ width: `${item.percentage}%` }} /></div>
                     </div>
-                  )) : <p className="m-0 text-sm text-bp-faint">Ma'lumot yo'q</p>}
+                  )) : <p className="text-sm text-gray-400">Ma'lumot yo'q</p>}
                 </div>
-                <div className={cx(CARD, CARD_PAD, "flex flex-col gap-3.5")}>
-                  <h3 className="m-0 flex items-center gap-2 text-sm font-bold tracking-[-0.02em] text-bp-text"><TrendingDown size={16} className="text-bp-bad" />Manfiyga tortuvchi manbalar</h3>
+                <div className="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+                  <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4 flex items-center gap-2"><TrendingDown size={16} className="text-red-500" />Manfiyga tortuvchi manbalar</h3>
                   {analytics.negativeImpact?.length ? analytics.negativeImpact.map((item: any, idx: number) => (
-                    <div key={idx} className="flex flex-col gap-1.5">
-                      <div className="flex items-center justify-between gap-3 text-[13px]"><span className="text-bp-muted">{financialSourceLabels[item.source_type] || item.source_type}</span><div className="flex items-center gap-2.5"><span className="whitespace-nowrap font-bold tabular-nums text-bp-bad">-{formatNumber(item.total_amount)} so'm</span><span className="w-12 text-right text-xs tabular-nums text-bp-faint">{item.percentage}%</span></div></div>
-                      <div className="h-2 w-full rounded-full bg-bp-sub"><div className="h-2 rounded-full bg-red-500 transition-all duration-500" style={{ width: `${item.percentage}%` }} /></div>
+                    <div key={idx} className="space-y-1 mb-3">
+                      <div className="flex items-center justify-between text-sm"><span className="text-gray-600 dark:text-gray-400">{financialSourceLabels[item.source_type] || item.source_type}</span><div className="flex items-center gap-2"><span className="font-semibold text-red-600">-{formatNumber(item.total_amount)} so'm</span><span className="text-xs text-gray-400 w-12 text-right">{item.percentage}%</span></div></div>
+                      <div className="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-2"><div className="bg-red-500 h-2 rounded-full transition-all duration-500" style={{ width: `${item.percentage}%` }} /></div>
                     </div>
-                  )) : <p className="m-0 text-sm text-bp-faint">Ma'lumot yo'q</p>}
+                  )) : <p className="text-sm text-gray-400">Ma'lumot yo'q</p>}
                 </div>
               </div>
 
-              <div className={cx(CARD, "overflow-hidden")}>
-                <div className={CARD_HEAD}>
-                  <h3 className="m-0 flex items-center gap-2 text-sm font-bold tracking-[-0.02em] text-bp-text">
-                    <Zap size={16} className="shrink-0 text-bp-warn" />
+              <div className="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-2">
+                    <Zap size={16} className="text-amber-500" />
                     Eng katta ta'sir ko'rsatgan tranzaksiyalar
                   </h3>
                   {topImpacts?.pagination?.total > 0 && (
-                    <span className="text-xs tabular-nums text-bp-faint">
+                    <span className="text-xs text-gray-400">
                       {topImpacts.pagination.total} ta jami
                     </span>
                   )}
                 </div>
                 {topImpactsLoading ? (
-                  <div className="flex flex-col gap-3 p-3.5 md:p-5">
+                  <div className="space-y-3">
                     {[...Array(5)].map((_, i) => (
                       <SkeletonBox key={i} className="h-12 w-full" />
                     ))}
                   </div>
                 ) : !topImpacts?.items?.length ? (
-                  <div className="py-10 text-center text-sm text-bp-faint">
+                  <div className="py-10 text-center text-sm text-gray-400">
                     Ma'lumot topilmadi
                   </div>
                 ) : (
@@ -743,46 +698,46 @@ const FinancialHistory: React.FC = () => {
                         <button
                           key={item.id}
                           onClick={() => setSelectedItem(item)}
-                          className="flex w-full cursor-pointer items-center justify-between gap-3 border-t border-bp-border px-3.5 py-3 text-left text-bp-text transition-colors first-of-type:border-t-0 hover:bg-bp-row-hover md:px-5"
+                          className="w-full flex items-center justify-between py-3 border-b border-gray-50 dark:border-gray-700/50 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-700/30 rounded-lg px-2 -mx-2 transition-colors text-left cursor-pointer"
                         >
-                          <div className="flex min-w-0 items-center gap-3">
-                            <span className="w-8 shrink-0 text-xs font-bold tabular-nums text-bp-faint">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span className="text-xs font-bold text-gray-400 w-7 flex-shrink-0">
                               #{rank}
                             </span>
                             <div
-                              className={`flex size-[30px] shrink-0 items-center justify-center rounded-full ${
-                                pos ? "bg-bp-ok-soft text-bp-ok" : "bg-bp-bad-soft text-bp-bad"
+                              className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
+                                pos ? "bg-green-100 dark:bg-green-900/30" : "bg-red-100 dark:bg-red-900/30"
                               }`}
                             >
                               {pos ? (
-                                <ArrowUpRight size={14} />
+                                <ArrowUpRight size={14} className="text-green-600 dark:text-green-400" />
                               ) : (
-                                <ArrowDownLeft size={14} />
+                                <ArrowDownLeft size={14} className="text-red-600 dark:text-red-400" />
                               )}
                             </div>
-                            <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
-                              <div className="flex flex-wrap items-center gap-2">
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-2 flex-wrap">
                                 <span
-                                  className={`inline-flex h-[22px] items-center whitespace-nowrap rounded-bp-pill px-2 text-xs font-semibold ${
-                                    financialSourceColors[item.source_type] || "bg-bp-sub text-bp-muted"
+                                  className={`px-2 py-0.5 rounded text-xs font-medium ${
+                                    financialSourceColors[item.source_type] || "bg-gray-100 text-gray-700"
                                   }`}
                                 >
                                   {financialSourceLabels[item.source_type] || item.source_type}
                                 </span>
                                 {item.related_user && (
-                                  <span className="truncate text-xs text-bp-faint">
+                                  <span className="text-xs text-gray-400 truncate">
                                     {item.related_user.name}
                                   </span>
                                 )}
                               </div>
-                              <span className="block text-xs tabular-nums text-bp-faint">
+                              <span className="text-[11px] text-gray-400 block mt-0.5">
                                 {formatDate(item.created_at)}
                               </span>
                             </div>
                           </div>
                           <span
-                            className={`ml-2 shrink-0 whitespace-nowrap text-sm font-bold tabular-nums ${
-                              pos ? "text-bp-ok" : "text-bp-bad"
+                            className={`text-sm font-bold flex-shrink-0 ml-2 ${
+                              pos ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"
                             }`}
                           >
                             {pos ? "+" : ""}
@@ -792,9 +747,8 @@ const FinancialHistory: React.FC = () => {
                       );
                     })}
                     {topImpacts.pagination.totalPages > 1 && (
-                      <div className="flex justify-center border-t border-bp-border px-3.5 py-3 md:px-5">
+                      <div className="flex justify-center mt-4">
                         <Pagination
-                          className={PAGINATION_CLS}
                           current={topImpacts.pagination.page}
                           total={topImpacts.pagination.total}
                           pageSize={topImpacts.pagination.limit}
@@ -814,14 +768,14 @@ const FinancialHistory: React.FC = () => {
 
       {/* ========== AI HISOBOT TAB ========== */}
       {activeTab === "aiReport" && (
-        <div>
+        <div className="max-w-screen-xl mx-auto px-4 sm:px-6 py-6">
           <AiExpenseReport />
         </div>
       )}
 
       {/* ========== AI XARAJAT (dashboard) TAB ========== */}
       {activeTab === "aiUsage" && (
-        <div>
+        <div className="max-w-screen-xl mx-auto px-4 sm:px-6 py-6">
           <AiDashboard />
         </div>
       )}

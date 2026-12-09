@@ -18,6 +18,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { plainToInstance, Transform, Type } from 'class-transformer';
+import { BRAND_NAME } from 'src/config/brand';
 
 /**
  * CARRIER API — tashqi yetkazuvchi kompaniya DTO'lari (`/api/v1/carrier/*`).
@@ -224,7 +225,7 @@ export class CarrierOrderStatusRequestDto {
     minimum: 0,
     description:
       '`partly_sold` uchun majburiy: mijoz OLGAN tovarlarning to‘liq qiymati (so‘m, butun ' +
-      'son). Buyurtma summasidan oshmaydi. Rizoda oldindan onlayn to‘lov yo‘q ' +
+      'son). Buyurtma summasidan oshmaydi. ' + BRAND_NAME + 'da oldindan onlayn to‘lov yo‘q ' +
       '(paid_online_amount = 0), ya’ni siz yig‘adigan naqd = total_price.',
   })
   @ValidateIf(
@@ -457,7 +458,7 @@ export class CarrierReturnRequestDto {
     type: [String],
     example: [EXAMPLE_ORDER_ID, EXAMPLE_ORDER_ID_2],
     description:
-      'Rizoga qaytariladigan BEKOR QILINGAN posilkalar id’lari (UUID; sizda turgan, ' +
+      BRAND_NAME + 'ga qaytariladigan BEKOR QILINGAN posilkalar id’lari (UUID; sizda turgan, ' +
       'holati `cancelled`; qisman sotuvdan ajralgan qism ham). 1–50 ta.',
   })
   @IsArray()
@@ -481,7 +482,7 @@ export class CarrierReturnRequestDto {
 export class CarrierGeoRefDto {
   @ApiProperty({
     example: '9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d',
-    description: 'Rizo ichki id (UUID)',
+    description: BRAND_NAME + ' ichki id (UUID)',
   })
   id!: string;
 
@@ -491,7 +492,7 @@ export class CarrierGeoRefDto {
     example: '1726294',
     description:
       'Rasmiy SOATO kodi (viloyat — 4 xona, tuman — 7 xona). null — bu hudud uchun kod ' +
-      'Rizoda yo‘q (id dan foydalaning).',
+      BRAND_NAME + 'da yo‘q (id dan foydalaning).',
   })
   soato_code!: string | null;
 }
@@ -573,7 +574,7 @@ export class CarrierOrderDto {
   })
   parent_order_id!: string | null;
 
-  @ApiProperty({ example: 'waiting', description: 'Rizodagi holat' })
+  @ApiProperty({ example: 'waiting', description: BRAND_NAME + 'dagi holat' })
   status!: string;
 
   @ApiProperty({ example: 200000, description: 'Buyurtma summasi, so‘m' })
@@ -581,7 +582,7 @@ export class CarrierOrderDto {
 
   @ApiProperty({
     example: 0,
-    description: 'Oldindan onlayn to‘langan (Rizoda doim 0)',
+    description: 'Oldindan onlayn to‘langan (' + BRAND_NAME + 'da doim 0)',
   })
   paid_online_amount!: number;
 
@@ -716,7 +717,7 @@ export class CarrierReturnDataDto {
   @ApiProperty({
     example: '2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f',
     description:
-      'Qaytarish pochtasi id — posilkalarni Rizoga shu bilan topshirasiz',
+      'Qaytarish pochtasi id — posilkalarni ' + BRAND_NAME + 'ga shu bilan topshirasiz',
   })
   post_id!: string;
 
@@ -770,8 +771,8 @@ export class CarrierCashboxEntryDto {
   @ApiProperty({
     example: 'sell',
     description:
-      'Manba: sell — sotuv, correction — tuzatish (Rizo operatori natijani tuzatganda), ' +
-      'courier_payment — Rizoga ' +
+      'Manba: sell — sotuv, correction — tuzatish (' + BRAND_NAME + ' operatori natijani tuzatganda), ' +
+      'courier_payment — ' + BRAND_NAME + 'ga ' +
       'topshirilgan naqd, extra_cost, courier_penalty — kechikish shtrafi/bonusi. ' +
       'Ro‘yxat OCHIQ — yangi qiymat paydo bo‘lishi mumkin.',
   })
@@ -781,7 +782,7 @@ export class CarrierCashboxEntryDto {
     example: 125000,
     description:
       'Doim musbat; yo‘nalish `type` da. `sell` qatori ham `expense` bo‘lishi mumkin ' +
-      '(tarifdan arzon sotuv — Rizo sizga qarzdor).',
+      '(tarifdan arzon sotuv — ' + BRAND_NAME + ' sizga qarzdor).',
   })
   amount!: number;
 
@@ -828,7 +829,7 @@ export class CarrierCashboxDataDto {
 
   @ApiProperty({
     example: 125000,
-    description: 'Joriy balans — Rizoga topshirilishi kerak bo‘lgan summa',
+    description: 'Joriy balans — ' + BRAND_NAME + 'ga topshirilishi kerak bo‘lgan summa',
   })
   balance!: number;
 
@@ -868,7 +869,7 @@ export class CarrierErrorResponseDto {
 
   @ApiPropertyOptional({
     example: 'eaff465b-4c89-4721-b7c8-30cf22fb403e',
-    description: 'Muammo bo‘lganda Rizo jamoasiga yuboring',
+    description: 'Muammo bo‘lganda ' + BRAND_NAME + ' jamoasiga yuboring',
   })
   trace_id?: string;
 }

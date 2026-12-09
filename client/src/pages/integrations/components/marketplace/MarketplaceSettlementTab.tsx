@@ -3,6 +3,7 @@ import {
   Alert,
   Button,
   Card,
+  Empty,
   Input,
   InputNumber,
   Modal,
@@ -12,8 +13,7 @@ import {
   Statistic,
   message,
 } from "antd";
-import { AlertTriangle, Banknote, RefreshCcwDot, Scale, Store } from "../../../../shared/ui/icons";
-import { EmptyState } from "../../../../shared/ui/bp";
+import { AlertTriangle, Banknote, RefreshCcwDot, Scale } from "lucide-react";
 import {
   MARKETPLACE_SETTLEMENT_METHODS,
   useMarketplacePanel,
@@ -31,11 +31,6 @@ const errText = (e: unknown, fallback: string) =>
 interface Props {
   slug?: string;
 }
-
-/** Statistika katagi — «Okean» ichki blok (dizayn: STAT_TILE). */
-const STAT_TILE = "rounded-bp-in border border-bp-border bg-bp-card-2 !px-3.5 !py-3";
-/** Oyna ichidagi maydon yorlig'i (13 / 600, muted). */
-const LABEL = "mb-1.5 text-[13px] font-semibold text-bp-muted";
 
 /**
  * MARKETPLACE HISOB-KITOBI — YAXLIT TO'LOV.
@@ -74,7 +69,10 @@ export const MarketplaceSettlementTab = ({ slug }: Props) => {
   if (!slug) {
     return (
       <Card>
-        <EmptyState icon={<Store />} title="Ulanish tanlanmagan" className="!py-10" />
+        <Empty
+          image={Empty.PRESENTED_IMAGE_SIMPLE}
+          description="Ulanish tanlanmagan"
+        />
       </Card>
     );
   }
@@ -110,7 +108,7 @@ export const MarketplaceSettlementTab = ({ slug }: Props) => {
   };
 
   return (
-    <div className="flex flex-col gap-3.5">
+    <div className="space-y-4">
       {data && !data.invariant.ok && (
         <Alert
           type="error"
@@ -118,13 +116,13 @@ export const MarketplaceSettlementTab = ({ slug }: Props) => {
           icon={<AlertTriangle className="w-4 h-4" />}
           message="INVARIANT BUZILGAN — to'lovdan oldin tekshiring"
           description={
-            <div className="text-[13px] tabular-nums">
+            <div className="text-sm">
               <div>Kassa: {money(data.invariant.cashbox_balance)} so'm</div>
               <div>Daftar: {money(data.invariant.ledger_sum)} so'm</div>
-              <div className="font-bold">
+              <div className="font-semibold">
                 Farq: {money(data.invariant.diff)} so'm
               </div>
-              <div className="mt-2 text-xs text-bp-muted">
+              <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
                 ⚠️ Bu ishni TO'XTATMAYDI — skan, sotuv va to'lov ishlayveradi.
                 Lekin farq «kassa qimirladi-yu, marketplace'ga aytilmadi»
                 degani bo'lishi mumkin. Sababini aniqlash kerak.
@@ -141,7 +139,7 @@ export const MarketplaceSettlementTab = ({ slug }: Props) => {
           </span>
         }
         extra={
-          <div className="flex flex-wrap gap-2">
+          <div className="flex gap-2">
             <Button
               icon={<RefreshCcwDot className="w-4 h-4" />}
               loading={suggest.isFetching}
@@ -160,22 +158,20 @@ export const MarketplaceSettlementTab = ({ slug }: Props) => {
           </div>
         }
       >
-        <div className="grid gap-2.5 sm:grid-cols-2">
+        <div className="flex items-center gap-10 flex-wrap">
           <Statistic
-            className={STAT_TILE}
             title="Marketplace'ga qarzimiz"
             value={payable}
             suffix="so'm"
           />
           <Statistic
-            className={STAT_TILE}
             title="Market kassasi balansi"
             value={data?.invariant.cashbox_balance ?? 0}
             suffix="so'm"
           />
         </div>
 
-        <div className="mt-3.5 text-xs leading-normal text-bp-muted">
+        <div className="mt-4 text-xs text-gray-500 dark:text-gray-400">
           Qarz market kassasidan olinadi — sotuvda oshadi, to'laganda kamayadi.
           Marketplace pulni o'z sotuvchilariga <b>o'zi tarqatadi</b>: kim qancha
           ishlab topgani unga har posilka hodisasi bilan yuborilgan.
@@ -193,9 +189,9 @@ export const MarketplaceSettlementTab = ({ slug }: Props) => {
         okButtonProps={{ disabled: amount <= 0 || overpay }}
         title="Marketplace bilan hisob-kitob"
       >
-        <div className="flex flex-col gap-3.5">
+        <div className="space-y-3">
           <div>
-            <div className={LABEL}>Summa</div>
+            <div className="text-sm text-gray-500 mb-1">Summa</div>
             <InputNumber
               className="w-full"
               size="large"
@@ -206,7 +202,7 @@ export const MarketplaceSettlementTab = ({ slug }: Props) => {
               addonAfter="so'm"
               onChange={(v) => setAmount(Math.max(0, Math.trunc(Number(v) || 0)))}
             />
-            <div className="mt-1.5 text-xs tabular-nums text-bp-faint">
+            <div className="mt-1 text-xs text-gray-400">
               Joriy qarz: {money(payable)} so'm. Kamroq to'lasangiz qoldig'i
               keyingi hisob-kitobga o'tadi.
             </div>
@@ -221,12 +217,11 @@ export const MarketplaceSettlementTab = ({ slug }: Props) => {
             />
           )}
 
-          <div className="grid gap-x-4 gap-y-3.5 md:grid-cols-2">
+          <div className="grid md:grid-cols-2 gap-x-4">
             <div>
-              <div className={LABEL}>Usul</div>
+              <div className="text-sm text-gray-500 mb-1">Usul</div>
               <Select
                 className="w-full"
-                size="large"
                 value={method}
                 onChange={(v) => setMethod(v)}
                 options={MARKETPLACE_SETTLEMENT_METHODS.map((m) => ({
@@ -236,11 +231,10 @@ export const MarketplaceSettlementTab = ({ slug }: Props) => {
               />
             </div>
             <div>
-              <div className={LABEL}>
+              <div className="text-sm text-gray-500 mb-1">
                 O'tkazma raqami / chek
               </div>
               <Input
-                size="large"
                 value={reference}
                 onChange={(e) => setReference(e.target.value)}
                 maxLength={120}
@@ -250,7 +244,7 @@ export const MarketplaceSettlementTab = ({ slug }: Props) => {
           </div>
 
           <div>
-            <div className={LABEL}>Izoh</div>
+            <div className="text-sm text-gray-500 mb-1">Izoh</div>
             <Input.TextArea
               rows={2}
               value={note}

@@ -31,7 +31,7 @@ import {
   Edit3,
   DollarSign,
   MessageSquare,
-} from "../../../../../../shared/ui/icons";
+} from "lucide-react";
 import {
   Form,
   Input,
@@ -45,33 +45,6 @@ import { api } from "../../../../../../shared/api";
 import ExtraCostProofField, {
   type ProofFieldValue,
 } from "../../../../../../shared/components/ExtraCostProofField";
-import { Button, TONE_SOFT, cx } from "../../../../../../shared/ui/bp";
-
-// «Okean» bo'laklari (faqat ko'rinish).
-/** Telefonda katta asosiy/ikkinchi amal tugmasi (56 px). */
-const BIG_BTN_BASE = "w-full gap-2! text-[15px] touch-manipulation [&_svg]:size-5!";
-const BIG_BTN = cx(BIG_BTN_BASE, "h-14!");
-/** Oyna ichidagi ichki karta (mijoz, mahsulotlar, forma). */
-const INNER = "rounded-bp-in border border-bp-border bg-bp-card-2";
-/** Bo'lim sarlavhasi: KATTA HARF 12 / 700. */
-const SECTION_H =
-  "m-0 mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] text-bp-muted";
-/** Ma'lumot qatoridagi 32 px rangli belgi. */
-const ROW_TILE = "flex size-8 shrink-0 items-center justify-center rounded-[10px]";
-/** Tasdiqlash bloki ichidagi oq fonli 40 px belgi. */
-const CONFIRM_TILE =
-  "flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-bp-card";
-/** Qahrabo (sariq) ohang: qisman sotish va pochtaga qo'shish bloklari. */
-const AMBER_BOX =
-  "border-amber-200 bg-amber-100 text-amber-800 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300";
-const AMBER_FG = "text-amber-600 dark:text-amber-300";
-/** Tasdiqlash blokidagi «Yo'q» / «Ha, ...» tugmalari (48 px, teng eni). */
-const CONFIRM_BTN = "flex-1 touch-manipulation";
-/** Gradient sarlavhadagi yopish tugmasi va belgi. */
-const HERO_CLOSE =
-  "bp-focus absolute top-3 right-3 flex size-10 cursor-pointer items-center justify-center rounded-full border-0 bg-white/[0.18] text-white transition-colors hover:bg-white/30 active:scale-90 touch-manipulation";
-const HERO_TILE =
-  "flex size-12 shrink-0 items-center justify-center rounded-[10px] bg-white/[0.18] text-white";
 
 interface OrderItem {
   product_id: string;
@@ -422,28 +395,28 @@ export default function ScanAndOrder() {
   // Loading state - zamonaviy animatsiya bilan
   if (loading)
     return (
-      <div className="min-h-screen bg-bp-page text-bp-text flex flex-col items-center justify-center px-5 py-8 text-center">
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-purple-50/50 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E] flex flex-col items-center justify-center p-6">
         {/* Animated loader */}
-        <div className="relative isolate mb-8">
-          <div className="bp-hero flex size-24 items-center justify-center rounded-[28px] shadow-bp-brand animate-pulse">
-            <Package className="size-[46px]" />
+        <div className="relative mb-8">
+          <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-2xl shadow-purple-500/30 animate-pulse">
+            <Package className="w-12 h-12 text-white" />
           </div>
           {/* Scanning animation */}
-          <div className="absolute -inset-3.5 -z-10 rounded-[42px] bg-bp-brand-soft" />
+          <div className="absolute -inset-4 border-4 border-purple-500/30 rounded-[32px] animate-ping" />
         </div>
 
-        <h2 className="m-0 mb-2 text-xl font-bold tracking-[-0.01em] text-bp-text">
+        <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-2">
           Buyurtma yuklanmoqda
         </h2>
-        <p className="m-0 max-w-[300px] text-sm text-bp-muted">
+        <p className="text-gray-500 dark:text-gray-400 text-sm text-center max-w-xs">
           QR kod tekshirilmoqda, iltimos kuting...
         </p>
 
         {/* Loading dots */}
-        <div className="mt-[18px] flex gap-2">
-          <div className="size-2 rounded-full bg-bp-focus animate-bounce" style={{ animationDelay: '0ms' }} />
-          <div className="size-2 rounded-full bg-bp-focus opacity-70 animate-bounce" style={{ animationDelay: '150ms' }} />
-          <div className="size-2 rounded-full bg-bp-focus opacity-40 animate-bounce" style={{ animationDelay: '300ms' }} />
+        <div className="flex gap-2 mt-6">
+          <div className="w-2 h-2 rounded-full bg-purple-500 animate-bounce" style={{ animationDelay: '0ms' }} />
+          <div className="w-2 h-2 rounded-full bg-purple-500 animate-bounce" style={{ animationDelay: '150ms' }} />
+          <div className="w-2 h-2 rounded-full bg-purple-500 animate-bounce" style={{ animationDelay: '300ms' }} />
         </div>
       </div>
     );
@@ -451,34 +424,34 @@ export default function ScanAndOrder() {
   // Error state - zamonaviy va foydali UI
   if (error)
     return (
-      <div className="min-h-screen bg-bp-page text-bp-text flex flex-col items-center justify-center px-5 py-8">
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-red-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#2D1F2F] dark:to-[#1E1B2E] flex flex-col items-center justify-center p-6">
         {/* Error icon */}
-        <div className="relative isolate mb-[18px]">
-          <div className="flex size-24 items-center justify-center rounded-[28px] bg-bp-danger-fill text-white">
-            <AlertTriangle className="size-[46px]" />
+        <div className="relative mb-6">
+          <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-red-500 to-rose-600 flex items-center justify-center shadow-2xl shadow-red-500/30">
+            <AlertTriangle className="w-12 h-12 text-white" />
           </div>
           {/* Glow effect */}
-          <div className="absolute -inset-2.5 -z-10 rounded-[38px] bg-bp-bad-soft" />
+          <div className="absolute -inset-2 bg-red-500/20 rounded-[32px] blur-xl -z-10" />
         </div>
 
-        <h2 className="m-0 mb-2.5 text-center text-2xl font-bold tracking-[-0.01em] text-bp-text">
+        <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-2 text-center">
           Buyurtma topilmadi
         </h2>
-        <p className="m-0 mb-[18px] max-w-[358px] text-center text-sm text-bp-muted">
+        <p className="text-gray-500 dark:text-gray-400 text-sm text-center max-w-xs mb-6">
           {error}
         </p>
 
         {/* Error details card */}
-        <div className="mb-[22px] w-full max-w-[358px] rounded-bp-card border border-bp-border bg-bp-card p-4 shadow-bp-card">
-          <div className="flex items-start gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-bp-warn-soft text-bp-warn">
-              <HelpCircle className="size-5" />
+        <div className="w-full max-w-sm bg-white dark:bg-[#2A263D] rounded-2xl border border-gray-200 dark:border-gray-700 p-4 mb-6 shadow-lg">
+          <div className="flex items-start gap-3 mb-4">
+            <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center flex-shrink-0">
+              <HelpCircle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
             </div>
             <div>
-              <h3 className="m-0 mb-1.5 text-sm font-bold text-bp-text">
+              <h3 className="font-semibold text-gray-800 dark:text-white text-sm mb-1">
                 Nima uchun bu xatolik chiqdi?
               </h3>
-              <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[13px] text-bp-muted">
+              <ul className="text-gray-500 dark:text-gray-400 text-xs space-y-1">
                 <li>• QR kod noto'g'ri yoki buzilgan bo'lishi mumkin</li>
                 <li>• Buyurtma tizimda mavjud emas</li>
                 <li>• Buyurtma o'chirilgan bo'lishi mumkin</li>
@@ -489,35 +462,33 @@ export default function ScanAndOrder() {
         </div>
 
         {/* Action buttons */}
-        <div className="flex w-full max-w-[358px] flex-col gap-2.5">
-          <Button
-            variant="primary"
-            size="lg"
+        <div className="w-full max-w-sm space-y-3">
+          <button
+            type="button"
             onClick={() => navigate(-1)}
-            className={BIG_BTN}
+            className="w-full h-14 px-6 bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-purple-500/25 flex items-center justify-center gap-2 transition-all active:scale-[0.98] touch-manipulation"
           >
-            <ScanLine />
+            <ScanLine className="w-5 h-5" />
             Qayta skanerlash
-          </Button>
+          </button>
 
-          <Button
-            variant="secondary"
-            size="lg"
+          <button
+            type="button"
             onClick={() => window.location.reload()}
-            className={BIG_BTN}
+            className="w-full h-14 px-6 bg-white dark:bg-[#2A263D] border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 font-medium rounded-xl flex items-center justify-center gap-2 transition-all hover:bg-gray-50 dark:hover:bg-gray-800 active:scale-[0.98] touch-manipulation"
           >
-            <RefreshCw />
+            <RefreshCw className="w-5 h-5" />
             Qayta yuklash
-          </Button>
+          </button>
         </div>
 
         {/* Back to home link */}
         <button
           type="button"
           onClick={() => navigate('/')}
-          className="bp-focus mt-4 flex h-11 cursor-pointer items-center gap-1.5 rounded-bp-ctl border-0 bg-transparent px-3 text-sm text-bp-muted transition-colors hover:text-bp-text touch-manipulation"
+          className="mt-6 text-gray-400 dark:text-gray-500 text-sm flex items-center gap-1 hover:text-gray-600 dark:hover:text-gray-300 transition-colors touch-manipulation"
         >
-          <ArrowLeft className="size-4" />
+          <ArrowLeft className="w-4 h-4" />
           Bosh sahifaga qaytish
         </button>
       </div>
@@ -540,17 +511,17 @@ export default function ScanAndOrder() {
   // Status badge renderer
   const getStatusBadge = (status: string) => {
     const statusConfig: Record<string, { icon: React.ReactNode; label: string; color: string }> = {
-      waiting: { icon: <Clock className="size-3.5" />, label: "Kutilmoqda", color: TONE_SOFT.orange },
-      "on the road": { icon: <Truck className="size-3.5" />, label: "Yo'lda", color: TONE_SOFT.blue },
-      sold: { icon: <CheckCircle2 className="size-3.5" />, label: "Sotilgan", color: TONE_SOFT.green },
-      cancelled: { icon: <XCircle className="size-3.5" />, label: "Bekor qilingan", color: TONE_SOFT.red },
-      paid: { icon: <CheckCircle2 className="size-3.5" />, label: "To'langan", color: TONE_SOFT.emerald },
-      partly_paid: { icon: <DollarSign className="size-3.5" />, label: "Qisman to'langan", color: TONE_SOFT.orange },
-      sent: { icon: <Send className="size-3.5" />, label: "Yuborilgan", color: TONE_SOFT.brand },
+      waiting: { icon: <Clock className="w-3.5 h-3.5" />, label: "Kutilmoqda", color: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400" },
+      "on the road": { icon: <Truck className="w-3.5 h-3.5" />, label: "Yo'lda", color: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400" },
+      sold: { icon: <CheckCircle2 className="w-3.5 h-3.5" />, label: "Sotilgan", color: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" },
+      cancelled: { icon: <XCircle className="w-3.5 h-3.5" />, label: "Bekor qilingan", color: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400" },
+      paid: { icon: <CheckCircle2 className="w-3.5 h-3.5" />, label: "To'langan", color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400" },
+      partly_paid: { icon: <DollarSign className="w-3.5 h-3.5" />, label: "Qisman to'langan", color: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400" },
+      sent: { icon: <Send className="w-3.5 h-3.5" />, label: "Yuborilgan", color: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400" },
     };
-    const config = statusConfig[status] || { icon: <Package className="size-3.5" />, label: status, color: TONE_SOFT.neutral };
+    const config = statusConfig[status] || { icon: <Package className="w-3.5 h-3.5" />, label: status, color: "bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400" };
     return (
-      <span className={`inline-flex h-[26px] items-center gap-1.5 rounded-bp-pill px-2.5 text-xs font-semibold ${config.color}`}>
+      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${config.color}`}>
         {config.icon}
         {config.label}
       </span>
@@ -562,23 +533,23 @@ export default function ScanAndOrder() {
       {token?.includes("post_") ? (
         /* ==================== POST POPUP ==================== */
         <Popup isShow={isShow}>
-          <div className="w-[380px] max-w-[calc(100vw-24px)] max-h-[90vh] overflow-y-auto rounded-bp-card border border-bp-border bg-bp-card text-bp-text shadow-bp-pop">
+          <div className="w-[380px] max-w-[95vw] bg-white dark:bg-[#1E1B2E] rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
             {/* Header */}
-            <div className="bp-hero relative p-5">
+            <div className="relative bg-gradient-to-r from-purple-600 to-indigo-600 px-6 py-5">
               <button
                 type="button"
                 onClick={() => { setIsShow(false); navigate(-1); }}
-                className={HERO_CLOSE}
+                className="absolute top-3 right-3 w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-all touch-manipulation active:scale-90"
               >
-                <X className="size-5" />
+                <X className="w-5 h-5" />
               </button>
-              <div className="flex items-center gap-3 pr-12">
-                <div className={HERO_TILE}>
-                  <Package className="size-6" />
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center">
+                  <Package className="w-6 h-6 text-white" />
                 </div>
-                <div className="flex flex-col gap-0.5">
-                  <h2 className="m-0 text-lg font-bold tracking-[-0.01em] text-white">Pochta tekshiruvi</h2>
-                  <p className="m-0 text-[13px] text-white/75">
+                <div>
+                  <h2 className="text-white font-bold text-lg">Pochta tekshiruvi</h2>
+                  <p className="text-white/70 text-sm">
                     {postStatus === "sent" ? "Tasdiqlash kerak" : "Qabul qilingan"}
                   </p>
                 </div>
@@ -586,31 +557,31 @@ export default function ScanAndOrder() {
             </div>
 
             {/* Content */}
-            <div className="flex flex-col gap-4 p-5">
+            <div className="p-6">
               {postStatus === "sent" ? (
-                <div className={cx("rounded-bp-in border p-4", AMBER_BOX)}>
+                <div className="bg-amber-50 dark:bg-amber-900/20 rounded-xl p-4 mb-4 border border-amber-200 dark:border-amber-800/30">
                   <div className="flex items-start gap-3">
-                    <div className={cx(CONFIRM_TILE, AMBER_FG)}>
-                      <AlertCircle className="size-5" />
+                    <div className="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center flex-shrink-0">
+                      <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                     </div>
                     <div>
-                      <h3 className="m-0 mb-0.5 text-sm font-bold">
+                      <h3 className="font-semibold text-amber-800 dark:text-amber-300 text-sm mb-1">
                         Tasdiqlash talab etiladi
                       </h3>
-                      <p className="m-0 text-sm leading-[1.45]">
+                      <p className="text-amber-700 dark:text-amber-400/80 text-sm">
                         Ushbu pochtada barcha buyurtmalar borligini tasdiqlaysizmi?
                       </p>
                     </div>
                   </div>
                 </div>
               ) : (
-                <div className="rounded-bp-in border border-green-200 bg-bp-ok-soft p-4 dark:border-green-500/35">
+                <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-4 mb-4 border border-green-200 dark:border-green-800/30">
                   <div className="flex items-center gap-3">
-                    <div className={cx(CONFIRM_TILE, "text-bp-ok")}>
-                      <CheckCircle2 className="size-5" />
+                    <div className="w-10 h-10 rounded-lg bg-green-100 dark:bg-green-900/40 flex items-center justify-center">
+                      <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400" />
                     </div>
                     <div>
-                      <h3 className="m-0 text-[15px] font-bold text-bp-ok">
+                      <h3 className="font-semibold text-green-800 dark:text-green-300">
                         Pochta qabul qilingan!
                       </h3>
                     </div>
@@ -620,25 +591,23 @@ export default function ScanAndOrder() {
 
               {/* Actions */}
               {postStatus === "sent" && role === "courier" && (
-                <div className="flex gap-2.5">
-                  <Button
-                    variant="secondary"
-                    size="lg"
+                <div className="flex gap-3">
+                  <button
+                    type="button"
                     onClick={() => { setIsShow(false); navigate(-1); }}
-                    className={cx(BIG_BTN, "flex-1")}
+                    className="flex-1 h-14 px-4 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium rounded-xl flex items-center justify-center gap-2 transition-all active:scale-[0.98] touch-manipulation"
                   >
-                    <X />
+                    <X className="w-5 h-5" />
                     Bekor qilish
-                  </Button>
-                  <Button
-                    variant="primary"
-                    size="lg"
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => confirmPost(token.replace("post_", ""))}
-                    className={cx(BIG_BTN, "flex-1")}
+                    className="flex-1 h-14 px-4 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-medium rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-green-500/25 transition-all active:scale-[0.98] touch-manipulation"
                   >
-                    <CheckCircle2 />
+                    <CheckCircle2 className="w-5 h-5" />
                     Qabul qilish
-                  </Button>
+                  </button>
                 </div>
               )}
             </div>
@@ -647,25 +616,25 @@ export default function ScanAndOrder() {
       ) : (
         /* ==================== ORDER POPUP ==================== */
         <Popup isShow={isShow}>
-          <div className="w-[420px] max-w-[calc(100vw-24px)] max-h-[90vh] overflow-y-auto rounded-bp-card border border-bp-border bg-bp-card text-bp-text shadow-bp-pop md:w-[600px]">
+          <div className="w-[420px] max-w-[95vw] bg-white dark:bg-[#1E1B2E] rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
             {/* Header with gradient */}
-            <div className="bp-hero relative px-5 pt-5 pb-[22px]">
+            <div className="relative bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-600 px-6 py-5">
               <button
                 type="button"
                 onClick={() => { setIsShow(false); navigate(-1); }}
-                className={HERO_CLOSE}
+                className="absolute top-3 right-3 w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-all touch-manipulation active:scale-90"
               >
-                <X className="size-5" />
+                <X className="w-5 h-5" />
               </button>
 
-              <div className="flex flex-col items-start gap-3.5">
-                <div className="flex items-center gap-3 pr-12">
-                  <div className={HERO_TILE}>
-                    <QrCode className="size-6" />
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center">
+                    <QrCode className="w-6 h-6 text-white" />
                   </div>
-                  <div className="flex flex-col gap-0.5">
-                    <h2 className="m-0 text-lg font-bold tracking-[-0.01em] text-white">Buyurtma topildi</h2>
-                    <p className="m-0 text-[13px] text-white/75 tabular-nums">#{order.data?.id?.slice(-8) || "—"}</p>
+                  <div>
+                    <h2 className="text-white font-bold text-lg">Buyurtma topildi</h2>
+                    <p className="text-white/70 text-sm">#{order.data?.id?.slice(-8) || "—"}</p>
                   </div>
                 </div>
                 {getStatusBadge(orderStatus)}
@@ -673,44 +642,43 @@ export default function ScanAndOrder() {
             </div>
 
             {/* Customer & Product Info */}
-            <div className="flex flex-col gap-3.5 px-4 pt-[18px] pb-5">
-              <div className="flex flex-col gap-3.5 md:grid md:grid-cols-2">
+            <div className="p-5 space-y-4">
               {/* Customer Card */}
-              <div className={cx(INNER, "p-3.5")}>
-                <h3 className={SECTION_H}>
-                  <User className="size-3.5" />
+              <div className="bg-gray-50 dark:bg-[#2A263D] rounded-xl p-4 border border-gray-100 dark:border-gray-800">
+                <h3 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+                  <User className="w-3.5 h-3.5" />
                   Mijoz ma'lumotlari
                 </h3>
-                <div className="flex flex-col gap-2.5">
+                <div className="space-y-2.5">
                   <div className="flex items-center gap-3">
-                    <div className={cx(ROW_TILE, TONE_SOFT.violet)}>
-                      <User className="size-4" />
+                    <div className="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+                      <User className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="m-0 text-xs text-bp-muted">Ismi</p>
-                      <p className="m-0 text-sm font-semibold leading-[1.35] text-bp-text wrap-anywhere">
+                      <p className="text-xs text-gray-500 dark:text-gray-400">Ismi</p>
+                      <p className="text-sm font-medium text-gray-800 dark:text-white truncate">
                         {order.data?.customer?.name || "—"}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <div className={cx(ROW_TILE, TONE_SOFT.blue)}>
-                      <Phone className="size-4" />
+                    <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                      <Phone className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="m-0 text-xs text-bp-muted">Telefon</p>
-                      <p className="m-0 text-sm font-semibold leading-[1.35] text-bp-text tabular-nums">
+                      <p className="text-xs text-gray-500 dark:text-gray-400">Telefon</p>
+                      <p className="text-sm font-medium text-gray-800 dark:text-white">
                         {order.data?.customer?.phone_number || "—"}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <div className={cx(ROW_TILE, TONE_SOFT.green)}>
-                      <MapPin className="size-4" />
+                    <div className="w-8 h-8 rounded-lg bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
+                      <MapPin className="w-4 h-4 text-green-600 dark:text-green-400" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="m-0 text-xs text-bp-muted">Tuman</p>
-                      <p className="m-0 text-sm font-semibold leading-[1.35] text-bp-text wrap-anywhere">
+                      <p className="text-xs text-gray-500 dark:text-gray-400">Tuman</p>
+                      <p className="text-sm font-medium text-gray-800 dark:text-white truncate">
                         {order.data?.district?.name || order.data?.customer?.district?.name || "—"}
                       </p>
                     </div>
@@ -719,19 +687,19 @@ export default function ScanAndOrder() {
               </div>
 
               {/* Products Card */}
-              <div className={cx(INNER, "p-3.5")}>
-                <h3 className={SECTION_H}>
-                  <ShoppingBag className="size-3.5" />
+              <div className="bg-gray-50 dark:bg-[#2A263D] rounded-xl p-4 border border-gray-100 dark:border-gray-800">
+                <h3 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+                  <ShoppingBag className="w-3.5 h-3.5" />
                   Mahsulotlar
                 </h3>
-                <div className="flex flex-col gap-2.5">
+                <div className="space-y-2.5">
                   <div className="flex items-center gap-3">
-                    <div className={cx(ROW_TILE, TONE_SOFT.amber)}>
-                      <Package className="size-4" />
+                    <div className="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
+                      <Package className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="m-0 text-xs text-bp-muted">Mahsulot nomi</p>
-                      <p className="m-0 text-sm font-semibold leading-[1.35] text-bp-text wrap-anywhere">
+                      <p className="text-xs text-gray-500 dark:text-gray-400">Mahsulot nomi</p>
+                      <p className="text-sm font-medium text-gray-800 dark:text-white truncate">
                         {order.data?.items?.length
                           ? order.data.items.map((item: any) => item.product.name).join(", ")
                           : "—"}
@@ -739,30 +707,29 @@ export default function ScanAndOrder() {
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <div className={cx(ROW_TILE, TONE_SOFT.violet)}>
-                      <Hash className="size-4" />
+                    <div className="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center">
+                      <Hash className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                     </div>
                     <div className="flex-1">
-                      <p className="m-0 text-xs text-bp-muted">Jami soni</p>
-                      <p className="m-0 text-sm font-semibold leading-[1.35] text-bp-text tabular-nums">
+                      <p className="text-xs text-gray-500 dark:text-gray-400">Jami soni</p>
+                      <p className="text-sm font-medium text-gray-800 dark:text-white">
                         {order.data?.items?.reduce((sum: any, item: any) => sum + (item.quantity || 0), 0) || "—"} ta
                       </p>
                     </div>
                   </div>
                 </div>
               </div>
-              </div>
 
               {/* Total Price Card */}
-              <div className={cx("rounded-bp-in px-4 py-3.5", TONE_SOFT.emerald)}>
+              <div className="bg-gradient-to-r from-emerald-500 to-green-600 rounded-xl p-4 text-white">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-bp-card text-emerald-600 dark:text-emerald-300">
-                      <Banknote className="size-5" />
+                    <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                      <Banknote className="w-5 h-5" />
                     </div>
                     <div>
-                      <p className="m-0 text-xs opacity-80">Umumiy summa</p>
-                      <p className="m-0 text-xl font-extrabold tracking-[-0.01em] tabular-nums">
+                      <p className="text-white/70 text-xs">Umumiy summa</p>
+                      <p className="text-xl font-bold">
                         {order.data?.total_price ? order.data.total_price.toLocaleString("uz-UZ") : "0"} so'm
                       </p>
                     </div>
@@ -772,53 +739,53 @@ export default function ScanAndOrder() {
 
               {/* Partial Sell Section */}
               {partleSoldShow && (
-                <div className="flex flex-col gap-3.5 rounded-bp-in border-[1.5px] border-amber-600 bg-amber-100 p-4 text-amber-800 dark:border-amber-300 dark:bg-amber-500/15 dark:text-amber-300">
-                  <div className="flex items-center gap-3">
-                    <div className={cx(CONFIRM_TILE, AMBER_FG)}>
-                      <Edit3 className="size-5" />
+                <div className="bg-amber-50 dark:bg-amber-900/20 rounded-2xl p-5 border-2 border-amber-200 dark:border-amber-800/30">
+                  <div className="flex items-center gap-3 mb-5">
+                    <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center flex-shrink-0">
+                      <Edit3 className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                     </div>
                     <div>
-                      <h3 className="m-0 text-[15px] font-bold">
+                      <h3 className="font-bold text-amber-800 dark:text-amber-300 text-base">
                         Qisman sotish rejimi
                       </h3>
-                      <p className="m-0 text-xs opacity-80">Mahsulot sonini o'zgartiring</p>
+                      <p className="text-xs text-amber-600 dark:text-amber-400/70">Mahsulot sonini o'zgartiring</p>
                     </div>
                   </div>
 
                   {/* Product items */}
-                  <div className={`flex flex-col gap-2.5 ${orderItemInfo.length > 3 ? "max-h-56 overflow-y-auto pr-1 -mr-1" : ""}`}>
+                  <div className={`space-y-3 ${orderItemInfo.length > 3 ? "max-h-56 overflow-y-auto pr-1 -mr-1" : ""}`}>
                     {orderItemInfo.map((item, index) => (
-                      <div key={item.product_id} className="flex items-center justify-between gap-3 rounded-bp-in border border-bp-border bg-bp-card px-3.5 py-3 text-bp-text">
-                        <span className="min-w-0 flex-1 text-sm font-semibold leading-tight wrap-anywhere">
+                      <div key={item.product_id} className="flex items-center justify-between bg-white dark:bg-[#2A263D] rounded-xl p-4 shadow-sm border border-amber-100 dark:border-gray-700">
+                        <span className="text-sm font-semibold text-gray-800 dark:text-white truncate flex-1 mr-4">
                           {item.name}
                         </span>
-                        <div className="flex items-center gap-2.5">
+                        <div className="flex items-center gap-3">
                           <button
                             type="button"
                             onClick={() => handleMinus(index)}
                             disabled={item.quantity <= 0 || orderItemInfo.reduce((sum, i) => sum + i.quantity, 0) <= 1}
-                            className={`bp-focus flex size-11 items-center justify-center rounded-bp-ctl border-0 transition-colors touch-manipulation select-none ${
+                            className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all touch-manipulation select-none ${
                               item.quantity <= 0 || orderItemInfo.reduce((sum, i) => sum + i.quantity, 0) <= 1
-                                ? "bg-bp-sub text-bp-faint cursor-not-allowed"
-                                : "cursor-pointer bg-bp-bad-soft text-bp-bad hover:bg-red-200 dark:hover:bg-red-500/25 active:scale-90"
+                                ? "bg-gray-100 dark:bg-gray-800 text-gray-300 dark:text-gray-600 cursor-not-allowed"
+                                : "bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 hover:bg-red-200 dark:hover:bg-red-900/50 active:scale-90 active:bg-red-200"
                             }`}
                           >
-                            <Minus className="size-5" />
+                            <Minus className="w-5 h-5" />
                           </button>
-                          <span className="w-8 text-center text-lg font-bold text-bp-text tabular-nums">
+                          <span className="w-10 text-center text-lg font-bold text-gray-800 dark:text-white tabular-nums">
                             {item.quantity}
                           </span>
                           <button
                             type="button"
                             onClick={() => handlePlus(index)}
                             disabled={item.quantity >= (item.maxQuantity ?? Infinity)}
-                            className={`bp-focus flex size-11 items-center justify-center rounded-bp-ctl border-0 transition-colors touch-manipulation select-none ${
+                            className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all touch-manipulation select-none ${
                               item.quantity >= (item.maxQuantity ?? Infinity)
-                                ? "bg-bp-sub text-bp-faint cursor-not-allowed"
-                                : "cursor-pointer bg-bp-ok-soft text-bp-ok hover:bg-green-200 dark:hover:bg-green-500/25 active:scale-90"
+                                ? "bg-gray-100 dark:bg-gray-800 text-gray-300 dark:text-gray-600 cursor-not-allowed"
+                                : "bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50 active:scale-90 active:bg-green-200"
                             }`}
                           >
-                            <Plus className="size-5" />
+                            <Plus className="w-5 h-5" />
                           </button>
                         </div>
                       </div>
@@ -826,15 +793,15 @@ export default function ScanAndOrder() {
                   </div>
 
                   {/* Payment amount input - larger for mobile */}
-                  <div className="flex flex-col gap-2 rounded-bp-in border border-bp-border bg-bp-card p-3.5">
-                    <label className="flex items-center gap-1.5 text-[13px] font-semibold">
-                      <DollarSign className="size-4" />
+                  <div className="mt-5 p-4 bg-white dark:bg-[#2A263D] rounded-xl border border-amber-100 dark:border-gray-700">
+                    <label className="text-sm font-semibold text-amber-700 dark:text-amber-400 mb-3 flex items-center gap-2">
+                      <DollarSign className="w-4 h-4" />
                       To'lov summasi (so'm)
                     </label>
                     <input
                       type="text"
                       inputMode="numeric"
-                      className="h-14 w-full rounded-bp-ctl border border-bp-line bg-bp-card px-4 text-xl font-bold text-bp-text placeholder:text-bp-faint outline-none transition hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring"
+                      className="w-full h-14 px-4 text-xl font-bold rounded-xl border-2 border-amber-200 dark:border-amber-800/50 bg-amber-50/50 dark:bg-[#1E1B2E] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-all"
                       placeholder="0"
                       value={totalPrice}
                       onChange={(e) => {
@@ -843,7 +810,7 @@ export default function ScanAndOrder() {
                         setTotalPrice(formatted);
                       }}
                     />
-                    <p className="m-0 text-xs opacity-80">
+                    <p className="text-xs text-amber-600/70 dark:text-amber-400/50 mt-2">
                       Qisman sotish uchun to'lov summasini kiriting
                     </p>
                   </div>
@@ -852,32 +819,30 @@ export default function ScanAndOrder() {
 
               {/* Rollback Confirmation */}
               {alertBtnYesNo && (
-                <div className="flex flex-col gap-3.5 rounded-bp-in border border-bp-danger-line bg-bp-bad-soft p-4 text-bp-bad">
-                  <div className="flex items-start gap-3">
-                    <div className={cx(CONFIRM_TILE, "text-bp-bad")}>
-                      <RotateCcw className="size-5" />
+                <div className="bg-red-50 dark:bg-red-900/20 rounded-xl p-4 border border-red-200 dark:border-red-800/30">
+                  <div className="flex items-start gap-3 mb-4">
+                    <div className="w-10 h-10 rounded-lg bg-red-100 dark:bg-red-900/40 flex items-center justify-center flex-shrink-0">
+                      <RotateCcw className="w-5 h-5 text-red-600 dark:text-red-400" />
                     </div>
                     <div>
-                      <h3 className="m-0 mb-0.5 text-sm font-bold">
+                      <h3 className="font-semibold text-red-800 dark:text-red-300 text-sm mb-1">
                         Buyurtmani qaytarish
                       </h3>
-                      <p className="m-0 text-sm leading-[1.45]">
+                      <p className="text-red-700 dark:text-red-400/80 text-sm">
                         {orderStatus === "sold" ? "Sotilgan" : orderStatus === "cancelled" ? "Bekor qilingan" : ""} buyurtmani "kutilmoqda" holatiga qaytarmoqchimisiz?
                       </p>
                     </div>
                   </div>
-                  <div className="flex gap-2.5">
-                    <Button
-                      variant="secondary"
-                      size="lg"
+                  <div className="flex gap-3">
+                    <button
+                      type="button"
                       onClick={() => setAlertBtnYesNo(false)}
-                      className={CONFIRM_BTN}
+                      className="flex-1 h-12 px-4 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-xl transition-all active:scale-[0.98] touch-manipulation"
                     >
                       Yo'q
-                    </Button>
-                    <Button
-                      variant="primary"
-                      size="lg"
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => {
                         rollbackOrder.mutate(id, {
                           onSuccess: () => {
@@ -891,101 +856,101 @@ export default function ScanAndOrder() {
                         });
                       }}
                       disabled={rollbackOrder.isPending}
-                      className={CONFIRM_BTN}
+                      className="flex-1 h-12 px-4 bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-medium rounded-xl shadow-lg shadow-purple-500/25 transition-all active:scale-[0.98] disabled:opacity-50 touch-manipulation"
                     >
                       {rollbackOrder.isPending ? "Yuklanmoqda..." : "Ha, qaytarish"}
-                    </Button>
+                    </button>
                   </div>
                 </div>
               )}
 
               {/* Add to Post Confirmation */}
               {alertBtnYesNoAdd && (
-                <div className={cx("flex flex-col gap-3.5 rounded-bp-in border p-4", AMBER_BOX)}>
-                  <div className="flex items-start gap-3">
-                    <div className={cx(CONFIRM_TILE, AMBER_FG)}>
-                      <PackagePlus className="size-5" />
+                <div className="bg-amber-50 dark:bg-amber-900/20 rounded-xl p-4 border border-amber-200 dark:border-amber-800/30">
+                  <div className="flex items-start gap-3 mb-4">
+                    <div className="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center flex-shrink-0">
+                      <PackagePlus className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                     </div>
                     <div>
-                      <h3 className="m-0 mb-0.5 text-sm font-bold">
+                      <h3 className="font-semibold text-amber-800 dark:text-amber-300 text-sm mb-1">
                         Pochtaga qo'shish
                       </h3>
-                      <p className="m-0 text-sm leading-[1.45]">
+                      <p className="text-amber-700 dark:text-amber-400/80 text-sm">
                         Buyurtmani pochtaga qo'shmoqchimisiz?
                       </p>
                     </div>
                   </div>
-                  <div className="flex gap-2.5">
-                    <Button
-                      variant="secondary"
-                      size="lg"
+                  <div className="flex gap-3">
+                    <button
+                      type="button"
                       onClick={() => setAlertBtnYesNoAdd(false)}
-                      className={CONFIRM_BTN}
+                      className="flex-1 h-12 px-4 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-xl transition-all active:scale-[0.98] touch-manipulation"
                     >
                       Yo'q
-                    </Button>
-                    <Button
-                      variant="primary"
-                      size="lg"
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => joinPostRefusalProducts(select)}
-                      className={CONFIRM_BTN}
+                      className="flex-1 h-12 px-4 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-medium rounded-xl shadow-lg shadow-amber-500/25 transition-all active:scale-[0.98] touch-manipulation"
                     >
                       Ha, qo'shish
-                    </Button>
+                    </button>
                   </div>
                 </div>
               )}
 
               {/* Sell/Cancel Confirmation */}
               {alertBtnYesNoWaiting && (
-                <div className={`flex flex-col gap-3.5 rounded-bp-in border p-4 ${actionTypeOrder === "sell" ? "border-bp-ok bg-bp-ok-soft text-bp-ok" : "border-bp-danger-line bg-bp-bad-soft text-bp-bad"}`}>
-                  <div className="flex items-start gap-3">
-                    <div className={CONFIRM_TILE}>
+                <div className={`rounded-xl p-4 border ${actionTypeOrder === "sell" ? "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800/30" : "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800/30"}`}>
+                  <div className="flex items-start gap-3 mb-4">
+                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${actionTypeOrder === "sell" ? "bg-green-100 dark:bg-green-900/40" : "bg-red-100 dark:bg-red-900/40"}`}>
                       {actionTypeOrder === "sell" ? (
-                        <CheckCircle2 className="size-5" />
+                        <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400" />
                       ) : (
-                        <XCircle className="size-5" />
+                        <XCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
                       )}
                     </div>
                     <div>
-                      <h3 className="m-0 mb-0.5 text-sm font-bold">
+                      <h3 className={`font-semibold text-sm mb-1 ${actionTypeOrder === "sell" ? "text-green-800 dark:text-green-300" : "text-red-800 dark:text-red-300"}`}>
                         {actionTypeOrder === "sell" ? "Sotishni tasdiqlang" : "Bekor qilishni tasdiqlang"}
                       </h3>
-                      <p className="m-0 text-sm leading-[1.45]">
+                      <p className={`text-sm ${actionTypeOrder === "sell" ? "text-green-700 dark:text-green-400/80" : "text-red-700 dark:text-red-400/80"}`}>
                         Buyurtmani {actionTypeOrder === "sell" ? "sotmoqchimisiz" : "bekor qilmoqchimisiz"}?
                       </p>
                     </div>
                   </div>
-                  <div className="flex gap-2.5">
-                    <Button
-                      variant="secondary"
-                      size="lg"
+                  <div className="flex gap-3">
+                    <button
+                      type="button"
                       onClick={() => setAlertBtnYesNoWaiting(false)}
-                      className={CONFIRM_BTN}
+                      className="flex-1 h-12 px-4 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-xl transition-all active:scale-[0.98] touch-manipulation"
                     >
                       Yo'q
-                    </Button>
-                    <Button
-                      variant={actionTypeOrder === "sell" ? "primary" : "danger-solid"}
-                      size="lg"
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => form.submit()}
-                      className={CONFIRM_BTN}
+                      className={`flex-1 h-12 px-4 text-white font-medium rounded-xl shadow-lg transition-all active:scale-[0.98] touch-manipulation ${
+                        actionTypeOrder === "sell"
+                          ? "bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 shadow-green-500/25"
+                          : "bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 shadow-red-500/25"
+                      }`}
                     >
                       Ha, {actionTypeOrder === "sell" ? "sotish" : "bekor qilish"}
-                    </Button>
+                    </button>
                   </div>
                 </div>
               )}
 
               {/* Form for waiting status */}
-              <Form initialValues={{}} form={form} onFinish={onFinish} className="contents">
+              <Form initialValues={{}} form={form} onFinish={onFinish}>
                 {orderStatus === "waiting" && !alertBtnYesNoWaiting && (
-                  <div className={cx(INNER, "flex flex-col gap-[18px] p-4")}>
+                  <div className="space-y-5 bg-gray-50 dark:bg-[#2A263D] rounded-2xl p-5 border border-gray-100 dark:border-gray-800">
                     {/* Qo'shimcha to'lov */}
-                    <div className="flex flex-col gap-2">
-                      <label className="flex items-center gap-2.5 text-sm font-semibold text-bp-text">
-                        <div className={cx(ROW_TILE, TONE_SOFT.blue)}>
-                          <DollarSign className="size-4" />
+                    <div>
+                      <label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                          <DollarSign className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                         </div>
                         Qo'shimcha to'lov
                       </label>
@@ -1001,14 +966,14 @@ export default function ScanAndOrder() {
                             setExtraCostValue(formatted);
                             form.setFieldValue("extraCost", raw ? Number(raw) : undefined);
                           }}
-                          className="h-[60px] w-full rounded-bp-ctl border border-bp-line bg-bp-card pr-[72px] pl-[18px] text-xl font-bold text-bp-text placeholder:text-bp-faint outline-none transition hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring"
+                          className="w-full h-16 px-5 pr-20 rounded-xl text-xl font-bold bg-white dark:bg-[#1E1B2E] border-2 border-gray-200 dark:border-gray-600 text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                           style={{ fontSize: '20px' }}
                         />
-                        <span className="absolute right-[18px] top-1/2 -translate-y-1/2 text-base font-semibold text-bp-faint">
+                        <span className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-400 font-semibold text-lg">
                           so'm
                         </span>
                       </div>
-                      <p className="m-0 text-xs text-bp-muted">
+                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-2 ml-1">
                         Kassadan ayiriladigan qo'shimcha xarajat
                       </p>
 
@@ -1035,8 +1000,7 @@ export default function ScanAndOrder() {
                         return (
                           <>
                             {parsedExtra > 0 && over && (
-                              <div className="flex items-start gap-2 rounded-bp-in border border-bp-danger-line bg-bp-bad-soft px-3 py-2.5 text-[13px] font-semibold leading-[1.4] text-bp-bad">
-                                <AlertCircle className="mt-px size-4 shrink-0" />
+                              <div className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600 dark:bg-red-900/20 dark:text-red-400">
                                 {isCenter
                                   ? `Maksimal qo'shimcha xarajat: ${maxExtraCost.toLocaleString("uz-UZ")} so'm`
                                   : "Uyga yetkaziladigan buyurtmada qo'shimcha xarajat yozib bo'lmaydi"}
@@ -1058,17 +1022,17 @@ export default function ScanAndOrder() {
                     </div>
 
                     {/* Izoh */}
-                    <div className="flex flex-col gap-2">
-                      <label className="flex items-center gap-2.5 text-sm font-semibold text-bp-text">
-                        <div className={cx(ROW_TILE, TONE_SOFT.violet)}>
-                          <MessageSquare className="size-4" />
+                    <div>
+                      <label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+                          <MessageSquare className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                         </div>
                         Izoh
-                        <span className="text-xs font-normal text-bp-faint">(ixtiyoriy)</span>
+                        <span className="text-xs text-gray-400 font-normal">(ixtiyoriy)</span>
                       </label>
                       <Form.Item name="comment" className="mb-0">
                         <Input.TextArea
-                          className="!min-h-[100px] !rounded-bp-ctl !px-4 !py-3.5 !text-base"
+                          className="!rounded-xl !bg-white dark:!bg-[#1E1B2E] !border-2 !border-gray-200 dark:!border-gray-600 dark:!text-white !min-h-[100px] !text-base !p-4"
                           placeholder="Buyurtma haqida izoh yozing..."
                           rows={3}
                           style={{ resize: "none", fontSize: '16px' }}
@@ -1079,96 +1043,89 @@ export default function ScanAndOrder() {
                 )}
 
                 {/* Action Buttons */}
-                <div className="flex flex-col gap-2.5 empty:hidden">
+                <div className="mt-5 space-y-3">
                   {/* Courier receive button */}
                   {orderStatus === "on the road" && role === "courier" && (
-                    <Button
-                      variant="primary"
-                      size="lg"
+                    <button
+                      type="button"
                       onClick={() => handleReceiveOrderById(order?.data?.id)}
-                      className={cx(BIG_BTN, "font-bold!")}
+                      className="w-full h-14 px-4 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-semibold rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-green-500/25 transition-all active:scale-[0.98] touch-manipulation"
                     >
-                      <Truck />
+                      <Truck className="w-5 h-5" />
                       Buyurtmani qabul qilish
-                    </Button>
+                    </button>
                   )}
 
                   {/* Waiting status actions */}
                   {!alertBtnYesNoWaiting && orderStatus === "waiting" && (
-                    <div className="flex flex-col gap-2.5">
+                    <div className="space-y-3">
                       {/* Partial sell toggle - separate row */}
-                      <Button
-                        variant="secondary"
-                        size="lg"
+                      <button
+                        type="button"
                         onClick={() => setPartlySoldShow((p) => !p)}
-                        className={`w-full gap-2! touch-manipulation ${
+                        className={`w-full h-12 px-4 rounded-xl flex items-center justify-center gap-2 transition-all active:scale-[0.98] touch-manipulation font-medium ${
                           partleSoldShow
-                            ? "border-[1.5px]! border-amber-600! bg-amber-100! text-amber-800! dark:border-amber-300! dark:bg-amber-500/15! dark:text-amber-300!"
-                            : ""
+                            ? "bg-amber-500 text-white shadow-lg shadow-amber-500/25"
+                            : "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700"
                         }`}
                       >
-                        <Edit3 />
+                        <Edit3 className="w-5 h-5" />
                         {partleSoldShow ? "Qisman sotishni yopish" : "Qisman sotish"}
-                      </Button>
+                      </button>
 
                       {/* Sell and Cancel buttons - separate row */}
-                      <div className="flex gap-2.5">
-                        <Button
-                          variant="danger"
-                          size="lg"
+                      <div className="flex gap-3">
+                        <button
+                          type="button"
                           onClick={handleCancelOrder}
-                          className={cx(BIG_BTN, "flex-1 font-bold!")}
+                          className="flex-1 h-14 px-4 bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white font-semibold rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-red-500/25 transition-all active:scale-[0.98] touch-manipulation"
                         >
-                          <XCircle />
+                          <XCircle className="w-5 h-5" />
                           Bekor qilish
-                        </Button>
-                        <Button
-                          variant="primary"
-                          size="lg"
+                        </button>
+                        <button
+                          type="button"
                           onClick={handleSellOrder}
-                          className={cx(BIG_BTN, "flex-1 font-bold!")}
+                          className="flex-1 h-14 px-4 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-semibold rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-green-500/25 transition-all active:scale-[0.98] touch-manipulation"
                         >
-                          <CheckCircle2 />
+                          <CheckCircle2 className="w-5 h-5" />
                           Sotish
-                        </Button>
+                        </button>
                       </div>
                     </div>
                   )}
 
                   {/* Superadmin paid/partly_paid actions */}
                   {!alertBtnYesNo && role === "superadmin" && ["paid", "partly_paid"].includes(orderStatus) && (
-                    <Button
-                      variant="secondary"
-                      size="lg"
+                    <button
+                      type="button"
                       onClick={() => setAlertBtnYesNo((p) => !p)}
-                      className={BIG_BTN}
+                      className="w-full h-14 px-4 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium rounded-xl flex items-center justify-center gap-2 transition-all active:scale-[0.98] touch-manipulation"
                     >
-                      <RotateCcw />
+                      <RotateCcw className="w-5 h-5" />
                       Buyurtmani qaytarish
-                    </Button>
+                    </button>
                   )}
 
                   {/* Superadmin cancelled actions */}
                   {!alertBtnYesNo && !alertBtnYesNoAdd && role === "superadmin" && orderStatus === "cancelled" && (
-                    <div className="flex flex-col gap-2.5">
-                      <Button
-                        variant="primary"
-                        size="lg"
-                        onClick={() => { setAlertBtnYesNoAdd((p) => !p); setSelect(id); }}
-                        className={cx(BIG_BTN_BASE, "h-13!")}
-                      >
-                        <PackagePlus />
-                        Pochtaga qo'shish
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        size="lg"
+                    <div className="flex gap-3">
+                      <button
+                        type="button"
                         onClick={() => setAlertBtnYesNo((p) => !p)}
-                        className={cx(BIG_BTN_BASE, "h-13!")}
+                        className="flex-1 h-14 px-4 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium rounded-xl flex items-center justify-center gap-2 transition-all active:scale-[0.98] touch-manipulation"
                       >
-                        <RotateCcw />
+                        <RotateCcw className="w-5 h-5" />
                         Qaytarish
-                      </Button>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setAlertBtnYesNoAdd((p) => !p); setSelect(id); }}
+                        className="flex-1 h-14 px-4 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-medium rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-amber-500/25 transition-all active:scale-[0.98] touch-manipulation"
+                      >
+                        <PackagePlus className="w-5 h-5" />
+                        Pochtaga qo'shish
+                      </button>
                     </div>
                   )}
                 </div>

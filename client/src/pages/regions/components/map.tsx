@@ -50,13 +50,12 @@ const UzbekistanMap: React.FC = () => {
           colorAxis: {
             min: 10,
             type: "logarithmic",
-            // «Okean» xarita shkalasi (statistics-map.tsx bilan bir xil).
-            minColor: "#E0F2F7",
-            maxColor: "#0B4F6C",
+            minColor: "#EEEEFF",
+            maxColor: "#000022",
             stops: [
-              [0, "#E0F2F7"],
-              [0.67, "#1C8FAE"],
-              [1, "#0B4F6C"],
+              [0, "#EFEFFF"],
+              [0.67, "#4444FF"],
+              [1, "#000022"],
             ],
           },
           series: [
@@ -66,7 +65,7 @@ const UzbekistanMap: React.FC = () => {
               joinBy: "hc-key",
               dataLabels: {
                 enabled: true,
-                color: "#0F2233",
+                color: "#FFFFFF",
                 format: "{point.name}",
               },
               tooltip: {
@@ -84,9 +83,9 @@ const UzbekistanMap: React.FC = () => {
   // 🩶 Skeleton loading – xarita shaklidagi gradientli placeholder
   if (!mapOptions)
     return (
-      <div className="relative w-full  h-[1500px] flex items-center justify-center overflow-hidden rounded-bp-card border border-bp-border bg-bp-card animate-pulse">
-        <div className="absolute inset-0 left-55 opacity-25 dark:opacity-15 dark:invert bg-[url('https://code.highcharts.com/mapdata/countries/uz/uz-all.svg')] bg-contain bg-center bg-no-repeat" />
-        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-bp-card/40 to-transparent animate-[shine_1.6s_infinite]" />
+      <div className="relative w-full  h-[1500px] flex items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#e5e7eb] via-[#d1d5db] to-[#e5e7eb] animate-pulse">
+        <div className="absolute inset-0 left-55 opacity-40 bg-[url('https://code.highcharts.com/mapdata/countries/uz/uz-all.svg')] bg-contain bg-center bg-no-repeat" />
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-[shine_1.6s_infinite]" />
       </div>
     );
 

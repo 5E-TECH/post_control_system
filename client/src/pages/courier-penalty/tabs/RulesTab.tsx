@@ -1,7 +1,7 @@
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Modal } from "antd";
-import { ClipboardList, Pencil, Plus, Power } from "../../../shared/ui/icons";
+import { Pencil, Plus, Power } from "lucide-react";
 import {
   useCourierPenaltyAdmin,
   type PenaltyRule,
@@ -10,42 +10,6 @@ import { formatSum } from "../../../shared/lib/deadlineTone";
 import { useApiNotification } from "../../../shared/hooks/useApiNotification";
 import { TabError } from "../components/TabState";
 import CourierPicker from "../components/CourierPicker";
-import { Button, Card, FIELD, IconTile, cx } from "../../../shared/ui/bp";
-
-/**
- * «Okean» ko'rinish bo'laklari (dizayn «CourierPenaltyRules» / «…Mob» /
- * «…DlgRule»). Jadval faqat md+ (≥ 768) da; telefonda o'sha qoidalar
- * kartalarda. `index.css` dagi eski `@media (max-width: 900px)` qoidasi
- * th ni yashirib, td ni kartaga aylantiradi — 768–900 oralig'ida `!` bilan
- * oddiy jadval qaytariladi (`order-view` dagi `MD_*` naqshi); `max-[901px]`,
- * chunki Tailwind `max-[N]` — `width < N`, CSS qoidasi esa `≤ 900`).
- */
-const INPUT = cx(FIELD, "w-full max-md:h-12 max-md:text-base");
-const LABEL = "flex min-w-0 flex-col gap-1.5 text-[13px] font-semibold text-bp-text";
-const ROW = "border-t border-bp-border max-[901px]:border-b-0!";
-const HEAD_ROW = "max-[901px]:border-b-0!";
-const TH = "h-10 whitespace-nowrap px-3.5 font-semibold max-[901px]:table-cell!";
-const TD =
-  "px-3.5 py-3 max-[901px]:table-cell! max-[901px]:border-b-0! max-[901px]:px-3.5! max-[901px]:py-3! max-[901px]:text-sm!";
-/** Yuklanish / bo'sh qator — butun enida. */
-const TD_WIDE =
-  "px-3.5 text-center text-bp-faint! max-[901px]:table-cell! max-[901px]:border-b-0!";
-const ICON_BTN =
-  "bp-focus flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-bp-seg border transition-colors max-md:size-10 [&_svg]:size-[15px]";
-const EDIT_BTN = cx(
-  ICON_BTN,
-  "border-bp-line bg-bp-card text-bp-muted hover:border-bp-line-hover hover:bg-bp-strip",
-);
-const OFF_BTN = cx(
-  ICON_BTN,
-  "border-bp-danger-line bg-transparent text-bp-danger hover:bg-bp-danger-soft-hover",
-);
-const COUNT_PILL =
-  "ml-1.5 inline-flex h-5 items-center rounded-bp-pill bg-bp-brand-soft px-[7px] text-xs font-semibold tabular-nums text-bp-brand-ink";
-const FACT = "flex flex-col gap-0.5 rounded-bp-in bg-bp-strip px-2.5 py-2";
-/** Oyna pastidagi tugmalar: kompyuterda 40 px, telefonda (pastki varaqa) to'liq enida 48 px. */
-const MODAL_FOOT =
-  "[&_.ant-modal-footer_.ant-btn]:h-10! [&_.ant-modal-footer_.ant-btn]:px-4! [&_.ant-modal-footer_.ant-btn]:font-semibold! max-md:[&_.ant-modal-footer]:flex max-md:[&_.ant-modal-footer]:flex-col-reverse max-md:[&_.ant-modal-footer]:gap-2.5 max-md:[&_.ant-modal-footer_.ant-btn]:ms-0! max-md:[&_.ant-modal-footer_.ant-btn]:h-12! max-md:[&_.ant-modal-footer_.ant-btn]:w-full!";
 
 type Draft = {
   id?: string;
@@ -150,248 +114,145 @@ const RulesTab = () => {
       max_amount: r.max_amount,
     });
 
-  /**
-   * So'ndirish tasdig'i — jadval qatori va telefon kartasi bir xil
-   * oynani ochadi (mazmuni o'zgarmagan, faqat ikki joydan chaqiriladi).
-   */
-  const askOff = (r: PenaltyRule) =>
-    Modal.confirm({
-      title: t("rules.offTitle"),
-      content: t("rules.offHint"),
-      okText: t("rules.off"),
-      okButtonProps: { danger: true },
-      onOk: () =>
-        deactivateRule.mutateAsync(r.id).then(() => {
-          handleSuccess(t("rules.turnedOff"));
-        }),
-    });
-
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <Button
-          variant="primary"
+        <button
+          type="button"
           onClick={() => setDraft({ ...EMPTY })}
-          className="max-md:h-12 max-md:w-full"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-purple-500 px-3 py-2 text-sm font-medium text-white hover:bg-purple-600"
         >
-          <Plus />
+          <Plus className="h-4 w-4" />
           {t("rules.add")}
-        </Button>
+        </button>
       </div>
 
       {isError && <TabError onRetry={() => refetch()} />}
 
-      {/* ─── Telefon: o'sha qoidalar kartalarda (dizayn «…RulesMob») ─── */}
-      <div className="flex flex-col gap-2.5 md:hidden">
-        {isLoading && (
-          <Card className="px-3.5 py-6 text-center text-bp-faint">…</Card>
-        )}
-        {!isLoading && !isError && !rules?.length && (
-          <Card className="px-3.5 py-8 text-center text-sm text-bp-faint">
-            {t("rules.empty")}
-          </Card>
-        )}
-        {rules?.map((r) => (
-          <Card
-            key={r.id}
-            className={`flex flex-col gap-2.5 px-3.5 py-3 ${r.is_active ? "" : "opacity-50"}`}
-          >
-            <div className="flex items-start gap-2.5">
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <div className="text-[15px] font-bold text-bp-text">
-                  {t(`event.${r.event}`)}
-                </div>
-                <div className="text-[13px] text-bp-muted">
-                  {t(`scope.${r.scope_type}`)}
-                  {(r.scope_count ?? 0) > 1 && (
-                    <span className={COUNT_PILL}>
-                      {t("rules.courierCount", { count: r.scope_count })}
-                    </span>
-                  )}
-                </div>
-                {!!r.scope_names?.length && (
-                  <div
-                    className="truncate text-xs text-bp-faint"
-                    title={r.scope_names
-                      .map((n) => n ?? t("rules.deletedCourier"))
-                      .join(", ")}
-                  >
-                    {r.scope_names
-                      .map((n) => n ?? t("rules.deletedCourier"))
-                      .join(", ")}
+      <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800">
+        <table className="w-full min-w-[720px] text-sm">
+          <thead className="bg-gray-50 text-xs text-gray-500 dark:bg-[#231F35] dark:text-gray-400">
+            <tr>
+              <th className="px-3 py-2 text-left">{t("rules.scope")}</th>
+              <th className="px-3 py-2 text-left">{t("rules.event")}</th>
+              <th className="px-3 py-2 text-right">{t("rules.threshold")}</th>
+              <th className="px-3 py-2 text-left">{t("rules.calc")}</th>
+              <th className="px-3 py-2 text-right">{t("rules.amount")}</th>
+              <th className="px-3 py-2 text-right">{t("rules.max")}</th>
+              <th className="px-3 py-2 text-right">{t("ledger.action")}</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 bg-white dark:divide-gray-800 dark:bg-[#2A263D]">
+            {isLoading && (
+              <tr>
+                <td colSpan={7} className="px-3 py-6 text-center text-gray-400">
+                  …
+                </td>
+              </tr>
+            )}
+            {/*
+              ⚠️ BO'SH HOLAT QATORI. Ilgari ro'yxat bo'sh bo'lsa (yoki
+              so'rov yiqilsa) jadval faqat sarlavhadan iborat bo'lib
+              qolardi — ekranda hech qanday izoh yo'q, foydalanuvchi esa
+              «yuklanmadimi yoki qoida yo'qmi» degan savol bilan qolardi.
+            */}
+            {!isLoading && !isError && !rules?.length && (
+              <tr>
+                <td colSpan={7} className="px-3 py-8 text-center text-sm text-gray-400">
+                  {t("rules.empty")}
+                </td>
+              </tr>
+            )}
+            {rules?.map((r) => (
+              <tr key={r.id} className={r.is_active ? "" : "opacity-50"}>
+                {/*
+                  ⚠️ KO'P NISHONDA SON + NOMLAR. Faqat son («3 kuryer»)
+                  bo'lsa admin qaysi kuryerlar ekanini bilish uchun har
+                  qoidani ochishga majbur bo'lardi; faqat nomlar bo'lsa
+                  uzun ro'yxat jadvalni yorib yuborardi. Shuning uchun
+                  son — sarlavha, nomlar — ostida va qisqartirilgan.
+                */}
+                <td className="px-3 py-2 text-gray-700 dark:text-gray-200">
+                  <div>
+                    {t(`scope.${r.scope_type}`)}
+                    {(r.scope_count ?? 0) > 1 && (
+                      <span className="ml-1 rounded bg-gray-100 px-1.5 py-0.5 text-xs font-medium tabular-nums text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                        {t("rules.courierCount", { count: r.scope_count })}
+                      </span>
+                    )}
                   </div>
-                )}
-              </div>
-              <div className="flex gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => edit(r)}
-                  className={EDIT_BTN}
-                  title={t("rules.edit")}
-                >
-                  <Pencil />
-                </button>
-                {r.is_active && (
-                  <button
-                    type="button"
-                    onClick={() => askOff(r)}
-                    className={OFF_BTN}
-                    title={t("rules.off")}
-                  >
-                    <Power />
-                  </button>
-                )}
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-1.5">
-              <div className={FACT}>
-                <span className="text-xs text-bp-muted">{t("rules.threshold")}</span>
-                <b className="text-sm tabular-nums">{r.threshold_days}</b>
-              </div>
-              <div className={FACT}>
-                <span className="text-xs text-bp-muted">{t("rules.calc")}</span>
-                <b className="text-sm">{t(`calc.${r.calc}`)}</b>
-              </div>
-              <div className={FACT}>
-                <span className="text-xs text-bp-muted">{t("rules.amount")}</span>
-                <b
-                  className={`text-sm tabular-nums ${
-                    r.amount < 0 ? "text-bp-bad" : "text-bp-ok"
+                  {!!r.scope_names?.length && (
+                    <div
+                      className="max-w-[16rem] truncate text-xs text-gray-400"
+                      title={r.scope_names
+                        .map((n) => n ?? t("rules.deletedCourier"))
+                        .join(", ")}
+                    >
+                      {r.scope_names
+                        .map((n) => n ?? t("rules.deletedCourier"))
+                        .join(", ")}
+                    </div>
+                  )}
+                </td>
+                <td className="px-3 py-2 text-gray-700 dark:text-gray-200">
+                  {t(`event.${r.event}`)}
+                </td>
+                <td className="px-3 py-2 text-right tabular-nums">
+                  {r.threshold_days}
+                </td>
+                <td className="px-3 py-2 text-gray-600 dark:text-gray-300">
+                  {t(`calc.${r.calc}`)}
+                </td>
+                <td
+                  className={`px-3 py-2 text-right font-semibold tabular-nums ${
+                    r.amount < 0
+                      ? "text-red-600 dark:text-red-400"
+                      : "text-green-600 dark:text-green-400"
                   }`}
                 >
                   {formatSum(Math.abs(r.amount))}
-                </b>
-              </div>
-              <div className={FACT}>
-                <span className="text-xs text-bp-muted">{t("rules.max")}</span>
-                <b className="text-sm tabular-nums">
+                </td>
+                <td className="px-3 py-2 text-right tabular-nums text-gray-500 dark:text-gray-400">
                   {r.max_amount == null ? t("rules.capTariff") : formatSum(r.max_amount)}
-                </b>
-              </div>
-            </div>
-          </Card>
-        ))}
-      </div>
-
-      {/* ─── Planshet / kompyuter: jadval ─── */}
-      <Card className="hidden overflow-hidden md:block">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] border-collapse text-sm">
-            <thead className="bg-bp-head text-xs uppercase tracking-[0.02em] text-bp-head-ink">
-              <tr className={HEAD_ROW}>
-                <th className={cx(TH, "text-left")}>{t("rules.scope")}</th>
-                <th className={cx(TH, "text-left")}>{t("rules.event")}</th>
-                <th className={cx(TH, "text-center")}>{t("rules.threshold")}</th>
-                <th className={cx(TH, "text-left")}>{t("rules.calc")}</th>
-                <th className={cx(TH, "text-right")}>{t("rules.amount")}</th>
-                <th className={cx(TH, "text-right")}>{t("rules.max")}</th>
-                <th className={cx(TH, "text-right")}>{t("ledger.action")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {isLoading && (
-                <tr className={ROW}>
-                  <td colSpan={7} className={cx(TD_WIDE, "py-6 max-[901px]:py-6!")}>
-                    …
-                  </td>
-                </tr>
-              )}
-              {/*
-                ⚠️ BO'SH HOLAT QATORI. Ilgari ro'yxat bo'sh bo'lsa (yoki
-                so'rov yiqilsa) jadval faqat sarlavhadan iborat bo'lib
-                qolardi — ekranda hech qanday izoh yo'q, foydalanuvchi esa
-                «yuklanmadimi yoki qoida yo'qmi» degan savol bilan qolardi.
-              */}
-              {!isLoading && !isError && !rules?.length && (
-                <tr className={ROW}>
-                  <td colSpan={7} className={cx(TD_WIDE, "py-8 text-sm max-[901px]:py-8!")}>
-                    {t("rules.empty")}
-                  </td>
-                </tr>
-              )}
-              {rules?.map((r) => (
-                <tr
-                  key={r.id}
-                  className={cx(ROW, "transition-colors hover:bg-bp-row-hover", r.is_active ? "" : "opacity-50")}
-                >
-                  {/*
-                    ⚠️ KO'P NISHONDA SON + NOMLAR. Faqat son («3 kuryer»)
-                    bo'lsa admin qaysi kuryerlar ekanini bilish uchun har
-                    qoidani ochishga majbur bo'lardi; faqat nomlar bo'lsa
-                    uzun ro'yxat jadvalni yorib yuborardi. Shuning uchun
-                    son — sarlavha, nomlar — ostida va qisqartirilgan.
-                  */}
-                  <td className={cx(TD, "text-bp-text!")}>
-                    <div className="font-semibold">
-                      {t(`scope.${r.scope_type}`)}
-                      {(r.scope_count ?? 0) > 1 && (
-                        <span className={COUNT_PILL}>
-                          {t("rules.courierCount", { count: r.scope_count })}
-                        </span>
-                      )}
-                    </div>
-                    {!!r.scope_names?.length && (
-                      <div
-                        className="max-w-[240px] truncate text-xs text-bp-faint"
-                        title={r.scope_names
-                          .map((n) => n ?? t("rules.deletedCourier"))
-                          .join(", ")}
-                      >
-                        {r.scope_names
-                          .map((n) => n ?? t("rules.deletedCourier"))
-                          .join(", ")}
-                      </div>
-                    )}
-                  </td>
-                  <td className={cx(TD, "text-bp-text!")}>
-                    {t(`event.${r.event}`)}
-                  </td>
-                  <td className={cx(TD, "text-center text-bp-text! tabular-nums")}>
-                    {r.threshold_days}
-                  </td>
-                  <td className={cx(TD, "text-bp-muted!")}>
-                    {t(`calc.${r.calc}`)}
-                  </td>
-                  <td
-                    className={`${TD} whitespace-nowrap text-right font-semibold tabular-nums ${
-                      r.amount < 0
-                        ? "text-bp-bad!"
-                        : "text-bp-ok!"
-                    }`}
-                  >
-                    {formatSum(Math.abs(r.amount))}
-                  </td>
-                  <td className={cx(TD, "whitespace-nowrap text-right tabular-nums text-bp-muted!")}>
-                    {r.max_amount == null ? t("rules.capTariff") : formatSum(r.max_amount)}
-                  </td>
-                  <td className={cx(TD, "text-right")}>
-                    <div className="flex items-center justify-end gap-1.5">
+                </td>
+                <td className="px-3 py-2 text-right">
+                  <div className="flex items-center justify-end gap-1">
+                    <button
+                      type="button"
+                      onClick={() => edit(r)}
+                      className="rounded-lg border border-gray-300 p-1.5 text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
+                      title={t("rules.edit")}
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                    {r.is_active && (
                       <button
                         type="button"
-                        onClick={() => edit(r)}
-                        className={EDIT_BTN}
-                        title={t("rules.edit")}
+                        onClick={() =>
+                          Modal.confirm({
+                            title: t("rules.offTitle"),
+                            content: t("rules.offHint"),
+                            okText: t("rules.off"),
+                            okButtonProps: { danger: true },
+                            onOk: () =>
+                              deactivateRule.mutateAsync(r.id).then(() => {
+                                handleSuccess(t("rules.turnedOff"));
+                              }),
+                          })
+                        }
+                        className="rounded-lg border border-red-300 p-1.5 text-red-500 hover:bg-red-50 dark:border-red-700 dark:hover:bg-red-900/20"
+                        title={t("rules.off")}
                       >
-                        <Pencil />
+                        <Power className="h-3.5 w-3.5" />
                       </button>
-                      {r.is_active && (
-                        <button
-                          type="button"
-                          onClick={() => askOff(r)}
-                          className={OFF_BTN}
-                          title={t("rules.off")}
-                        >
-                          <Power />
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <Modal
         open={!!draft}
@@ -406,19 +267,13 @@ const RulesTab = () => {
             draft.scope_type === "courier" &&
             !draft.scope_ids.length,
         }}
-        title={
-          <span className="flex items-center gap-3 pr-6">
-            <IconTile icon={<ClipboardList />} tone="brand" />
-            {draft?.id ? t("rules.edit") : t("rules.add")}
-          </span>
-        }
-        className={MODAL_FOOT}
+        title={draft?.id ? t("rules.edit") : t("rules.add")}
       >
         {draft && (
-          <div className="flex flex-col gap-4 pt-2">
+          <div className="space-y-3 pt-2">
             <div className="grid grid-cols-2 gap-3">
-              <label className={LABEL}>
-                <span>
+              <label className="block text-sm">
+                <span className="mb-1 block text-gray-700 dark:text-gray-200">
                   {t("rules.event")}
                 </span>
                 <select
@@ -426,7 +281,7 @@ const RulesTab = () => {
                   onChange={(e) =>
                     setDraft({ ...draft, event: e.target.value as Draft["event"] })
                   }
-                  className={INPUT}
+                  className="h-10 w-full rounded-lg border border-gray-300 bg-white px-2 text-sm dark:border-gray-600 dark:bg-[#2A263D] dark:text-white"
                 >
                   {(["late_mark", "early_mark", "damage"] as const).map((e) => (
                     <option key={e} value={e}>
@@ -436,8 +291,8 @@ const RulesTab = () => {
                 </select>
               </label>
 
-              <label className={LABEL}>
-                <span>
+              <label className="block text-sm">
+                <span className="mb-1 block text-gray-700 dark:text-gray-200">
                   {t("rules.scope")}
                 </span>
                 <select
@@ -450,7 +305,7 @@ const RulesTab = () => {
                       scope_ids: [],
                     })
                   }
-                  className={INPUT}
+                  className="h-10 w-full rounded-lg border border-gray-300 bg-white px-2 text-sm dark:border-gray-600 dark:bg-[#2A263D] dark:text-white"
                 >
                   {(["global", "courier"] as const).map((s) => (
                     <option key={s} value={s}>
@@ -468,9 +323,9 @@ const RulesTab = () => {
               qoida yaratardi, keyin birini o'zgartirib qolganini unutardi.
             */}
             {draft.scope_type === "courier" && (
-              <div>
-                <span className="mb-1.5 block text-[13px] font-semibold text-bp-text">
-                  {t("rules.couriers")} <span className="text-bp-danger">*</span>
+              <div className="text-sm">
+                <span className="mb-1 block text-gray-700 dark:text-gray-200">
+                  {t("rules.couriers")} *
                 </span>
                 <CourierPicker
                   couriers={couriers ?? []}
@@ -481,8 +336,8 @@ const RulesTab = () => {
             )}
 
             <div className="grid grid-cols-2 gap-3">
-              <label className={LABEL}>
-                <span>
+              <label className="block text-sm">
+                <span className="mb-1 block text-gray-700 dark:text-gray-200">
                   {draft.event === "early_mark"
                     ? t("rules.bonusTier")
                     : t("rules.threshold")}
@@ -494,12 +349,12 @@ const RulesTab = () => {
                   onChange={(e) =>
                     setDraft({ ...draft, threshold_days: Number(e.target.value) })
                   }
-                  className={INPUT}
+                  className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-600 dark:bg-[#2A263D] dark:text-white"
                 />
               </label>
 
-              <label className={LABEL}>
-                <span>
+              <label className="block text-sm">
+                <span className="mb-1 block text-gray-700 dark:text-gray-200">
                   {t("rules.calc")}
                 </span>
                 <select
@@ -507,7 +362,7 @@ const RulesTab = () => {
                   onChange={(e) =>
                     setDraft({ ...draft, calc: e.target.value as Draft["calc"] })
                   }
-                  className={INPUT}
+                  className="h-10 w-full rounded-lg border border-gray-300 bg-white px-2 text-sm dark:border-gray-600 dark:bg-[#2A263D] dark:text-white"
                 >
                   {(["per_day", "once"] as const).map((c) => (
                     <option key={c} value={c}>
@@ -519,8 +374,8 @@ const RulesTab = () => {
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <label className={LABEL}>
-                <span>
+              <label className="block text-sm">
+                <span className="mb-1 block text-gray-700 dark:text-gray-200">
                   {t("rules.amount")} ({t("currency")})
                 </span>
                 <input
@@ -530,12 +385,12 @@ const RulesTab = () => {
                   onChange={(e) =>
                     setDraft({ ...draft, amount: Number(e.target.value) })
                   }
-                  className={INPUT}
+                  className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-600 dark:bg-[#2A263D] dark:text-white"
                 />
               </label>
 
-              <label className={LABEL}>
-                <span>
+              <label className="block text-sm">
+                <span className="mb-1 block text-gray-700 dark:text-gray-200">
                   {t("rules.max")}
                 </span>
                 <input
@@ -549,7 +404,7 @@ const RulesTab = () => {
                       max_amount: e.target.value ? Number(e.target.value) : null,
                     })
                   }
-                  className={INPUT}
+                  className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-600 dark:bg-[#2A263D] dark:text-white"
                 />
               </label>
             </div>
@@ -566,10 +421,10 @@ const RulesTab = () => {
               tushunardi.
             */}
             <div
-              className={`rounded-bp-in px-3 py-2.5 text-[13px] leading-normal ${
+              className={`rounded-lg px-3 py-2 text-xs ${
                 draft.event === "early_mark"
-                  ? "bg-bp-ok-soft text-bp-ok"
-                  : "bg-bp-bad-soft text-bp-bad"
+                  ? "bg-green-50 text-green-800 dark:bg-green-900/20 dark:text-green-300"
+                  : "bg-red-50 text-red-800 dark:bg-red-900/20 dark:text-red-300"
               }`}
             >
               {draft.event === "early_mark" &&

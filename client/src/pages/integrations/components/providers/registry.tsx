@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Truck, Send, Cable } from "../../../../shared/ui/icons";
+import { Truck, Send, Cable } from "lucide-react";
 import { LdgCargoTab } from "../LdgCargoTab";
 import { ElchiCargoTab } from "../elchi/ElchiCargoTab";
 import { CarrierCargoTab } from "../carrier/CarrierCargoTab";
@@ -44,8 +44,8 @@ export const DELIVERY_PROVIDERS: DeliveryProvider[] = [
     panel: <ElchiCargoTab />,
   },
   /**
-   * Carrier API — teskari yo'nalish: bu yerda Rizo tashqi kompaniyaga
-   * ulanmaydi, kompaniya Rizoga `X-Api-Key` bilan ulanadi va bitta
+   * Carrier API — teskari yo'nalish: bu yerda BeePost tashqi kompaniyaga
+   * ulanmaydi, kompaniya BeePost'ga `X-Api-Key` bilan ulanadi va bitta
    * kuryer bo'lib ishlaydi (server: `src/api/carrier`, `CARRIER_API.md`).
    */
   {

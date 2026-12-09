@@ -1,5 +1,5 @@
 import { App, type ModalFuncProps } from "antd";
-import { Trash2 } from "../../../../shared/ui/icons";
+import { Trash2 } from "lucide-react";
 import {
   useRemoveCarrierAccount,
   useRotateCarrierKey,
@@ -275,7 +275,7 @@ export const useCarrierActions = ({ onKeyIssued, onDeleted }: Options) => {
               <Bullets
                 items={[
                   "Kompaniyaning rollback so'rovi noma'lum status kabi 400 oladi — imkoniyat borligi bilinmaydi.",
-                  "Xato yuborilgan natijani Rizo operatori tuzatadi.",
+                  "Xato yuborilgan natijani BeePost operatori tuzatadi.",
                   "Kompaniyaning keyingi so'rovidan kuchga kiradi.",
                 ]}
               />

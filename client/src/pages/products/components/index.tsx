@@ -10,7 +10,7 @@ import {
   AlertCircle,
   RotateCcw,
   Save,
-} from "../../../shared/ui/icons";
+} from "lucide-react";
 import { useParams } from "react-router-dom";
 import Popup from "../../../shared/ui/Popup";
 import { useForm, type Resolver } from "react-hook-form";
@@ -19,18 +19,6 @@ import * as yup from "yup";
 import { useApiNotification } from "../../../shared/hooks/useApiNotification";
 import { useTranslation } from "react-i18next";
 import defaultImage from "../../../shared/assets/product/empty.webp";
-import { Button, cx } from "../../../shared/ui/bp";
-
-/** Forma maydoni: 40 px (kompyuter 46), telefonda 48 px / 16 px. */
-const LABEL = "mb-2 block text-[13px] font-semibold text-bp-text";
-const ICON =
-  "pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-bp-faint";
-const INPUT =
-  "h-10 w-full rounded-bp-ctl border bg-bp-card pl-11 pr-3.5 text-sm text-bp-text outline-none transition placeholder:text-bp-faint max-md:h-12 max-md:text-base lg:h-[46px]";
-const OK =
-  "border-bp-line hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring";
-const BAD = "border-bp-danger shadow-bp-ring-bad";
-const ERR = "mb-0 mt-1.5 flex items-center gap-1 text-xs font-medium text-bp-danger";
 
 // Yup validation
 const schema = yup.object().shape({
@@ -105,57 +93,87 @@ const AddProduct = () => {
   };
 
   return (
-    <div className="overflow-hidden rounded-bp-card border border-bp-border bg-bp-card text-bp-text shadow-bp-card">
+    <div className="bg-white dark:bg-[#2A263D] rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 overflow-hidden">
       {/* Header */}
-      <div className="bp-hero px-4 py-3.5 md:px-[22px] md:py-4">
-        <h2 className="m-0 flex items-center gap-2 text-base font-bold tracking-[-0.01em] text-white">
-          <Package className="size-[18px] shrink-0" />
+      <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 dark:border-gray-700/50 bg-gradient-to-r from-purple-500 to-indigo-600">
+        <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+          <Package className="w-4 h-4 sm:w-5 sm:h-5" />
           {t("productInformation")}
         </h2>
-        <p className="m-0 text-[13px] text-white/80">
+        <p className="text-xs sm:text-sm text-white/70 mt-0.5 sm:mt-1">
           Yangi mahsulot ma'lumotlarini kiriting
         </p>
       </div>
 
       {/* Form */}
-      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col">
-        <div className="grid grid-cols-1 gap-[18px] p-4 md:gap-6 md:p-[22px] lg:grid-cols-2">
+      <form onSubmit={handleSubmit(onSubmit)} className="p-4 sm:p-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
           {/* Left Column - Name Input */}
-          <div className="flex flex-col">
+          <div className="space-y-3 sm:space-y-4">
             <div>
-              <label className={LABEL}>
-                {t("productName")} <span className="text-bp-danger">*</span>
+              <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5 sm:mb-2">
+                {t("productName")} <span className="text-red-500">*</span>
               </label>
               <div className="relative">
-                <Package className={ICON} />
+                <Package className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
                 <input
-                  className={cx(INPUT, errors.name ? BAD : OK)}
+                  className={`w-full h-10 sm:h-12 pl-9 sm:pl-11 pr-3 sm:pr-4 text-sm sm:text-base rounded-lg sm:rounded-xl border ${
+                    errors.name
+                      ? "border-red-300 dark:border-red-700 focus:ring-red-500/20 focus:border-red-500"
+                      : "border-gray-200 dark:border-gray-700 focus:ring-purple-500/20 focus:border-purple-500"
+                  } bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all`}
                   type="text"
                   placeholder={`${t("productName")}...`}
                   {...register("name")}
                 />
               </div>
               {errors.name && (
-                <p className={ERR}>
-                  <AlertCircle className="size-3.5 shrink-0" />
+                <p className="text-red-500 text-xs sm:text-sm mt-1.5 sm:mt-2 flex items-center gap-1">
+                  <AlertCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   {errors.name.message}
                 </p>
               )}
+            </div>
+
+            {/* Action Buttons - Mobile */}
+            <div className="flex gap-2 sm:gap-3 lg:hidden">
+              <button
+                onClick={() => setShowConfirm(true)}
+                type="button"
+                className="flex-1 h-10 sm:h-12 rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 text-sm sm:text-base font-medium flex items-center justify-center gap-1.5 sm:gap-2 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                <span className="hidden xs:inline">{t("discard")}</span>
+                <span className="xs:hidden">Tozala</span>
+              </button>
+              <button
+                type="submit"
+                disabled={createProduct.isPending}
+                className="flex-1 h-10 sm:h-12 rounded-lg sm:rounded-xl bg-gradient-to-r from-purple-500 to-indigo-600 text-white text-sm sm:text-base font-medium flex items-center justify-center gap-1.5 sm:gap-2 shadow-lg shadow-purple-500/25 hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              >
+                {createProduct.isPending ? (
+                  <Loader2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-spin" />
+                ) : (
+                  <Save className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                )}
+                <span className="hidden xs:inline">{createProduct.isPending ? "Saqlanmoqda..." : t("save")}</span>
+                <span className="xs:hidden">{createProduct.isPending ? "..." : "Saqlash"}</span>
+              </button>
             </div>
           </div>
 
           {/* Right Column - Image Upload */}
           <div>
-            <label className={LABEL}>
+            <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5 sm:mb-2">
               {t("productRasmi")}
             </label>
             <div
-              className={`relative flex h-44 w-full items-center justify-center rounded-bp-in border-2 border-dashed transition-colors md:h-[184px] ${
+              className={`relative w-full h-36 sm:h-48 border-2 border-dashed rounded-lg sm:rounded-xl flex items-center justify-center transition-all ${
                 dragActive
-                  ? "border-bp-focus bg-bp-brand-soft"
+                  ? "border-purple-500 bg-purple-50 dark:bg-purple-900/20"
                   : file
-                  ? "border-bp-ok bg-bp-ok-soft"
-                  : "border-bp-border bg-bp-strip hover:border-bp-line-hover"
+                  ? "border-green-400 bg-green-50 dark:bg-green-900/10"
+                  : "border-gray-300 dark:border-gray-600 hover:border-purple-400 dark:hover:border-purple-600"
               }`}
               onDragOver={(e) => {
                 e.preventDefault();
@@ -168,49 +186,49 @@ const AddProduct = () => {
               }}
             >
               {!file ? (
-                <div className="flex flex-col items-center gap-1.5 p-3 text-center">
-                  <div className="mb-0.5 flex size-[52px] items-center justify-center rounded-[10px] bg-bp-brand-soft text-bp-brand-ink">
-                    <ImagePlus className="size-6" />
+                <div className="text-center p-3 sm:p-4">
+                  <div className="w-10 h-10 sm:w-14 sm:h-14 mx-auto rounded-lg sm:rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center mb-2 sm:mb-3">
+                    <ImagePlus className="w-5 h-5 sm:w-7 sm:h-7 text-purple-600 dark:text-purple-400" />
                   </div>
-                  <p className="m-0 text-[13px] font-semibold text-bp-text">
+                  <p className="text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-0.5 sm:mb-1">
                     {t("dragAndDrop")}
                   </p>
-                  <p className="m-0 text-xs text-bp-muted">
+                  <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 mb-2 sm:mb-3">
                     {t("or")}
                   </p>
                   <div className="relative inline-block">
                     <button
                       type="button"
-                      className="flex h-11 items-center gap-1.5 rounded-bp-ctl bg-bp-brand-soft px-4 text-sm font-semibold text-bp-brand-ink transition-colors hover:bg-bp-brand-press md:h-[34px] md:px-3.5 md:text-[13px]"
+                      className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-md sm:rounded-lg bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 text-xs sm:text-sm font-medium hover:bg-purple-200 dark:hover:bg-purple-900/50 transition-colors"
                     >
-                      <Upload className="size-4 shrink-0 md:size-[15px]" />
+                      <Upload className="w-3.5 h-3.5 sm:w-4 sm:h-4 inline-block mr-1 sm:mr-1.5" />
                       {t("browseImage")}
                     </button>
                     <input
                       type="file"
                       accept="image/*"
                       {...register("image")}
-                      className="absolute inset-0 cursor-pointer opacity-0"
+                      className="absolute inset-0 opacity-0 cursor-pointer"
                     />
                   </div>
                 </div>
               ) : (
-                <div className="relative h-full w-full p-2 md:p-3">
+                <div className="relative w-full h-full p-2 sm:p-3">
                   <Image
                     src={URL.createObjectURL(file)}
                     alt="Preview"
-                    className="h-full w-full rounded-bp-seg object-contain"
+                    className="w-full h-full object-contain rounded-md sm:rounded-lg"
                     style={{ maxHeight: "140px" }}
                   />
                   <button
                     type="button"
                     onClick={() => reset({ image: undefined })}
-                    className="bp-focus absolute right-1 top-1 flex size-10 cursor-pointer items-center justify-center rounded-bp-seg bg-bp-danger-fill text-white shadow-bp-card transition-colors hover:bg-bp-danger-hover md:size-8"
+                    className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1 w-6 h-6 sm:w-8 sm:h-8 rounded-md sm:rounded-lg bg-red-500 text-white flex items-center justify-center hover:bg-red-600 transition-colors shadow-lg cursor-pointer"
                   >
-                    <X className="size-4" />
+                    <X className="w-3 h-3 sm:w-4 sm:h-4" />
                   </button>
-                  <div className="absolute bottom-1 left-1 right-12 rounded-bp-seg bg-black/50 px-2 py-1 md:right-10">
-                    <p className="m-0 truncate text-xs text-white">{file.name}</p>
+                  <div className="absolute bottom-0.5 left-0.5 right-7 sm:bottom-1 sm:left-1 sm:right-9 px-1.5 sm:px-2 py-0.5 sm:py-1 bg-black/50 rounded-md sm:rounded-lg">
+                    <p className="text-[10px] sm:text-xs text-white truncate">{file.name}</p>
                   </div>
                 </div>
               )}
@@ -218,100 +236,64 @@ const AddProduct = () => {
           </div>
         </div>
 
-        {/* Action Buttons - Mobile (pastda, to'liq kenglikda: «Saqlash» tepada) */}
-        <div className="flex flex-col gap-2.5 border-t border-bp-border px-4 pb-4 pt-3.5 md:hidden">
-          <Button
-            type="submit"
-            variant="primary"
-            size="lg"
-            disabled={createProduct.isPending}
-            className="w-full"
-          >
-            {createProduct.isPending ? (
-              <Loader2 className="animate-spin" />
-            ) : (
-              <Save />
-            )}
-            <span>{createProduct.isPending ? "Saqlanmoqda..." : t("save")}</span>
-            <span className="hidden">{createProduct.isPending ? "..." : "Saqlash"}</span>
-          </Button>
-          <Button
-            onClick={() => setShowConfirm(true)}
-            type="button"
-            variant="secondary"
-            size="lg"
-            className="w-full"
-          >
-            <RotateCcw />
-            <span>{t("discard")}</span>
-            <span className="hidden">Tozala</span>
-          </Button>
-        </div>
-
         {/* Action Buttons - Desktop */}
-        <div className="hidden justify-end gap-2.5 border-t border-bp-border px-[22px] py-4 md:flex">
-          <Button
+        <div className="hidden lg:flex justify-end gap-3 mt-6 pt-6 border-t border-gray-100 dark:border-gray-700/50">
+          <button
             onClick={() => setShowConfirm(true)}
             type="button"
-            variant="secondary"
+            className="h-11 px-5 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 font-medium flex items-center justify-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer"
           >
-            <RotateCcw />
+            <RotateCcw className="w-4 h-4" />
             {t("discard")}
-          </Button>
-          <Button
+          </button>
+          <button
             type="submit"
-            variant="primary"
             disabled={createProduct.isPending}
+            className="h-11 px-6 rounded-xl bg-gradient-to-r from-purple-500 to-indigo-600 text-white font-medium flex items-center justify-center gap-2 shadow-lg shadow-purple-500/25 hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             {createProduct.isPending ? (
-              <Loader2 className="animate-spin" />
+              <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
-              <Save />
+              <Save className="w-4 h-4" />
             )}
             {createProduct.isPending ? "Saqlanmoqda..." : t("save")}
-          </Button>
+          </button>
         </div>
       </form>
 
       {/* Confirm Discard Popup */}
-      <Popup isShow={showConfirm} onClose={() => setShowConfirm(false)} sheetOnPhone>
-        <div className="w-full rounded-t-[24px] border border-bp-border bg-bp-card px-4 pb-[calc(20px+env(safe-area-inset-bottom,0px))] pt-2 text-center text-bp-text shadow-bp-pop md:w-[400px] md:rounded-bp-card md:p-6">
-          <span
-            aria-hidden="true"
-            className="mx-auto mb-4 block h-1 w-10 rounded-full bg-bp-border md:hidden"
-          />
+      <Popup isShow={showConfirm} onClose={() => setShowConfirm(false)}>
+        <div className="bg-white dark:bg-[#2A263D] rounded-xl sm:rounded-2xl w-[95vw] sm:w-[90vw] max-w-sm overflow-hidden shadow-2xl">
           {/* Modal Header */}
-          <div>
-            <div className="mx-auto mb-3 flex size-14 items-center justify-center rounded-full bg-bp-warn-soft text-bp-warn md:size-12">
-              <AlertCircle className="size-6" />
+          <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 dark:border-gray-700/50">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 mx-auto rounded-lg sm:rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center mb-2 sm:mb-3">
+              <AlertCircle className="w-5 h-5 sm:w-6 sm:h-6 text-amber-600 dark:text-amber-400" />
             </div>
-            <h3 className="m-0 text-lg font-bold tracking-[-0.01em] text-bp-text">
+            <h3 className="text-base sm:text-lg font-bold text-gray-800 dark:text-white text-center">
               Formani tozalash
             </h3>
-            <p className="mb-0 mt-1.5 text-sm text-bp-muted">
+            <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 text-center mt-0.5 sm:mt-1">
               Haqiqatan ham formani tozalamoqchimisiz?
             </p>
           </div>
 
-          {/* Modal Footer — telefonda «Ha, tozala» tepada, to'liq kenglikda */}
-          <div className="mt-6 flex flex-col-reverse gap-2.5 md:grid md:grid-cols-2">
-            <Button
-              variant="secondary"
+          {/* Modal Footer */}
+          <div className="px-4 sm:px-6 py-3 sm:py-4 flex gap-2 sm:gap-3">
+            <button
               onClick={() => setShowConfirm(false)}
-              className="max-md:h-12 max-md:text-[15px]"
+              className="flex-1 h-10 sm:h-11 rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 text-sm sm:text-base font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer"
             >
               Bekor qilish
-            </Button>
-            <Button
-              variant="danger-solid"
+            </button>
+            <button
               onClick={() => {
                 handleDiscard();
                 setShowConfirm(false);
               }}
-              className="max-md:h-12 max-md:text-[15px]"
+              className="flex-1 h-10 sm:h-11 rounded-lg sm:rounded-xl bg-gradient-to-r from-red-500 to-rose-600 text-white text-sm sm:text-base font-medium shadow-lg shadow-red-500/25 hover:shadow-xl transition-all cursor-pointer"
             >
               Ha, tozala
-            </Button>
+            </button>
           </div>
         </div>
       </Popup>

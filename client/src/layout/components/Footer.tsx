@@ -1,4 +1,5 @@
-import { memo } from "react";
+import { memo, useEffect, useState } from "react";
+import { FaInstagram, FaLinkedin, FaTelegram } from "react-icons/fa";
 import { Trans, useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "../../app/store";
@@ -6,55 +7,107 @@ import {
   closeSidebar,
   openSidebar,
 } from "../../shared/lib/features/sidebarSlice";
-import { ArrowLeft } from "../../shared/ui/icons";
-import { Socials } from "../shell/parts";
+import { ArrowLeft } from "lucide-react";
 
-/**
- * Footer (planshet va kompyuter; telefonda yo'q — havolalar «Menyu»
- * varaqasida). Kompyuterda chapda menyuni yig'ish / yoyish tugmasi.
- */
 const Footer = () => {
-  const { t } = useTranslation(["header"]);
+  useTranslation();
   const dispatch = useDispatch();
-  const isOpen = useSelector((state: RootState) => state.sidebar.isOpen);
+  const sidebarRedux = useSelector((state: RootState) => state.sidebar);
+  const [sidebar, setSidebar] = useState(true);
+  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
-  // Menyu holati redux'da — tugma o'shandan o'qiydi. Avval alohida
-  // `useState(true)` nusxa bor edi va menyu ochiq turganda birinchi bosish
-  // hech narsa qilmasdi (ochiqni yana «ochardi»).
-  const handleToggle = () => {
-    dispatch(isOpen ? closeSidebar() : openSidebar());
+  // Ekran kattaligini kuzatish
+  useEffect(() => {
+    const handleResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  // 768 dan past bo‘lsa sidebar yopiladi
+  useEffect(() => {
+    if (windowWidth <= 768 && sidebarRedux.isOpen) {
+      dispatch(closeSidebar());
+      setSidebar(true);
+    }
+  }, [windowWidth, sidebarRedux.isOpen, dispatch]);
+
+  // 649 dan past bo‘lsa footer umuman chiqmasin
+  if (windowWidth <= 649) return null;
+
+  const handleDispatch = () => {
+    if (sidebar) {
+      dispatch(openSidebar());
+      setSidebar(false);
+    } else {
+      dispatch(closeSidebar());
+      setSidebar(true);
+    }
   };
 
-  const label = isOpen ? t("collapse_menu") : t("expand_menu");
-
   return (
-    <footer className="hidden h-12 shrink-0 items-center gap-4 px-4 text-[13px] text-bp-muted md:flex lg:px-6">
-      <span className="hidden w-[72px] lg:block">
-        <button
-          type="button"
-          onClick={handleToggle}
-          aria-label={label}
-          title={label}
-          aria-expanded={isOpen}
-          className="bp-focus flex h-8 w-9 cursor-pointer items-center justify-center rounded-bp-ctl border border-bp-line bg-bp-card text-bp-text transition-colors hover:border-bp-line-hover hover:bg-bp-strip"
-        >
-          <ArrowLeft
-            size={18}
-            className={`transition-transform duration-300 ${isOpen ? "rotate-0" : "rotate-180"}`}
-          />
-        </button>
-      </span>
+    <footer
+      className="
+        fixed bottom-0 left-0 w-full 
+        flex items-center justify-between
+        bg-[var(--color-bg-py)] dark:bg-[var(--color-dark-bg-py)]
+        shadow-md
+        h-[48px] px-6
+      "
+    >
+      <div className="flex items-center gap-2">
+        {/* ArrowLeft faqat 768 dan katta bo‘lsa chiqadi */}
+        {windowWidth > 768 && (
+          <button
+            onClick={handleDispatch}
+            className="shadow-md px-2 py-1.5 rounded-md transition-transform duration-300 cursor-pointer absolute bottom-5 left-4"
+          >
+            <ArrowLeft
+              className={`transition-transform duration-300 ${
+                !sidebarRedux.isOpen ? "rotate-180" : "rotate-0"
+              }`}
+            />
+          </button>
+        )}
+      </div>
 
-      <span className="flex-1 text-center">
-        <Trans
-          i18nKey="footer.madeWith"
-          components={{ bold: <span className="font-semibold" /> }}
+      {/* Footer yozuvlari va iconlar */}
+      <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-300">
+        <span>
+          <Trans
+            i18nKey="footer.madeWith"
+            components={{ bold: <span className="font-semibold" /> }}
+          >
+            © 2025, Made with ❤️ by{" "}
+            <span className="font-semibold">Ye77i group</span>
+          </Trans>
+        </span>
+        <a
+          href="https://www.instagram.com/ye77i.tech?igsh=eHpwaDVhb2R5dWtq"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hover:text-pink-500"
         >
-          © 2025, Made with ❤️ by <span className="font-semibold">Ye77i group</span>
-        </Trans>
-      </span>
+          <FaInstagram size={20} />
+        </a>
+        <a
+          href="https://t.me/yetti_tech"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hover:text-sky-500"
+        >
+          <FaTelegram size={20} />
+        </a>
+        <a
+          href="https://linkedin.com/in/faxriddin_maripov"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hover:text-blue-600"
+        >
+          <FaLinkedin size={20} />
+        </a>
+      </div>
 
-      <Socials className="hidden lg:flex" />
+      <div className="w-[72px]" />
     </footer>
   );
 };

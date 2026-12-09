@@ -11,22 +11,10 @@ import {
   Loader2,
   Banknote,
   CreditCard,
-} from "../../shared/ui/icons";
+} from "lucide-react";
 import { useCashBox } from "../../shared/api/hooks/useCashbox";
 import { useInvestorAdmin } from "../../shared/api/hooks/useInvestorAdmin";
 import { formatMoney } from "../investor/components/format";
-import { Button, FIELD, cx } from "../../shared/ui/bp";
-
-/**
- * «Okean» ko'rinish bo'laklari (dizayn «PayInvestor» / «…Tab» / «…Mob»):
- * maydon 44 px (telefonda 48 px / 16 px shrift), yorliq 13/600.
- */
-const LABEL = "mb-1.5 block text-[13px] font-semibold text-bp-text";
-const ICON = "pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-bp-faint";
-const SELECT =
-  "w-full md:text-sm! md:[&_.ant-select-selection-search-input]:text-sm! max-md:h-12! max-md:[&_.ant-select-selection-search-input]:h-full!";
-const STAT =
-  "flex flex-col gap-1 rounded-bp-card border border-bp-border bg-bp-card px-4 py-3.5 shadow-bp-card md:px-5 md:py-4";
 
 const CashboxPayInvestor = () => {
   const { t } = useTranslation(["investor"]);
@@ -71,38 +59,39 @@ const CashboxPayInvestor = () => {
     );
   };
 
-  const field = cx(FIELD, "w-full pl-10 max-md:h-12 max-md:text-base md:h-11");
+  const field =
+    "w-full h-11 pl-10 pr-4 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#312D4B] text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all";
 
   return (
-    <div className="px-4 pb-6 pt-[18px] text-bp-text md:p-5 lg:px-7 lg:pb-8 lg:pt-6">
-      <div className="flex max-w-[960px] flex-col gap-4 lg:gap-5">
+    <div className="min-h-full bg-gradient-to-br from-gray-50 via-amber-50/30 to-gray-50 dark:from-[#1E1B2E] dark:via-[#251F3D] dark:to-[#1E1B2E] p-4 sm:p-6">
+      <div className="max-w-4xl mx-auto">
         {/* Header */}
-        <div className="flex items-center gap-3">
-          <button onClick={() => navigate(-1)} className="bp-focus flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl border border-bp-line bg-bp-card text-bp-muted transition-colors hover:border-bp-line-hover hover:bg-bp-strip hover:text-bp-text">
-            <ArrowLeft className="size-5" />
+        <div className="flex items-center gap-3 mb-5">
+          <button onClick={() => navigate(-1)} className="w-10 h-10 rounded-xl bg-white dark:bg-[#2A263D] border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#352F4A]">
+            <ArrowLeft className="w-5 h-5" />
           </button>
-          <div className="bp-primary flex size-[38px] shrink-0 items-center justify-center rounded-[10px] md:size-11">
-            <HandCoins className="size-5 md:size-[22px]" />
+          <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg">
+            <HandCoins className="w-5 h-5 text-white" />
           </div>
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <h1 className="m-0 text-xl font-bold leading-tight tracking-[-0.02em] text-bp-text md:text-[22px]">
+          <div>
+            <h1 className="text-lg sm:text-xl font-bold text-gray-800 dark:text-white">
               {t("payInvestorTitle", "Kassadan investorga to'lash")}
             </h1>
-            <p className="m-0 text-[13px] text-bp-muted">
+            <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
               {t("payInvestorDesc", "Foyda taqsimoti — kassadan yechiladi va ledgerga yoziladi")}
             </p>
           </div>
         </div>
 
-        <div className="grid items-start gap-3 md:gap-4 lg:grid-cols-5 lg:gap-5">
+        <div className="grid lg:grid-cols-5 gap-5 items-start">
           {/* Forma */}
-          <div className="flex flex-col gap-4 rounded-bp-card border border-bp-border bg-bp-card px-3.5 py-4 shadow-bp-card md:gap-[18px] md:px-6 md:py-[22px] lg:col-span-3">
+          <div className="lg:col-span-3 bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 p-5 sm:p-6 flex flex-col gap-4">
             <div>
-              <label className={LABEL}>
-                {t("investor", "Investor")} <span className="text-bp-danger">*</span>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+                {t("investor", "Investor")} <span className="text-red-500">*</span>
               </label>
               <Select
-                className={SELECT}
+                className="w-full"
                 size="large"
                 loading={listLoading}
                 placeholder={t("selectInvestor", "Investorni tanlang")}
@@ -115,74 +104,74 @@ const CashboxPayInvestor = () => {
             </div>
 
             <div>
-              <label className={LABEL}>
-                {t("amountUzs", "Miqdor (so'm)")} <span className="text-bp-danger">*</span>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+                {t("amountUzs", "Miqdor (so'm)")} <span className="text-red-500">*</span>
               </label>
               <div className="relative">
-                <DollarSign className={ICON} />
+                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input type="text" inputMode="numeric" value={amount} onChange={(e) => onAmount(e.target.value)} className={field} placeholder="5 000 000" />
               </div>
-              {amountNum > 0 && <p className="mb-0 mt-1.5 text-xs text-bp-faint tabular-nums">{formatMoney(amountNum)}</p>}
+              {amountNum > 0 && <p className="text-xs text-gray-400 mt-1">{formatMoney(amountNum)}</p>}
             </div>
 
             <div>
-              <label className={LABEL}>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
                 {t("paymentMethod", "To'lov usuli")}
               </label>
-              <div className="grid grid-cols-2 gap-1 rounded-bp-ctl border border-bp-border bg-bp-seg-bg p-1">
+              <div className="flex gap-2">
                 <button type="button" onClick={() => setType("cash")}
-                  className={`bp-focus flex h-10 cursor-pointer items-center justify-center gap-2 rounded-bp-seg text-sm font-semibold transition md:h-[38px] ${type === "cash" ? "bg-bp-seg-on text-bp-seg-on-ink shadow-bp-seg" : "text-bp-muted hover:text-bp-text"}`}>
-                  <Banknote className="size-4" /> {t("cash", "Naqd")}
+                  className={`flex-1 py-2.5 rounded-xl text-sm font-medium border flex items-center justify-center gap-2 transition-all ${type === "cash" ? "bg-gradient-to-r from-amber-500 to-orange-600 text-white border-transparent shadow" : "border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300"}`}>
+                  <Banknote className="w-4 h-4" /> {t("cash", "Naqd")}
                 </button>
                 <button type="button" onClick={() => setType("click")}
-                  className={`bp-focus flex h-10 cursor-pointer items-center justify-center gap-2 rounded-bp-seg text-sm font-semibold transition md:h-[38px] ${type === "click" ? "bg-bp-seg-on text-bp-seg-on-ink shadow-bp-seg" : "text-bp-muted hover:text-bp-text"}`}>
-                  <CreditCard className="size-4" /> {t("card", "Karta")}
+                  className={`flex-1 py-2.5 rounded-xl text-sm font-medium border flex items-center justify-center gap-2 transition-all ${type === "click" ? "bg-gradient-to-r from-amber-500 to-orange-600 text-white border-transparent shadow" : "border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300"}`}>
+                  <CreditCard className="w-4 h-4" /> {t("card", "Karta")}
                 </button>
               </div>
             </div>
 
             <div>
-              <label className={LABEL}>{t("note", "Izoh")}</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">{t("note", "Izoh")}</label>
               <div className="relative">
-                <FileText className={ICON} />
+                <FileText className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input type="text" value={comment} onChange={(e) => setComment(e.target.value)} className={field} placeholder={t("note", "Izoh")} />
               </div>
             </div>
 
-            <Button variant="primary" size="lg" onClick={submit} disabled={payInvestor.isPending}
-              className="mt-1 w-full">
+            <button onClick={submit} disabled={payInvestor.isPending}
+              className="w-full h-11 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-white text-sm font-medium flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition-all disabled:opacity-50 mt-2">
               {payInvestor.isPending ? (
-                <><Loader2 className="animate-spin" /> {t("saving", "Saqlanmoqda...")}</>
+                <><Loader2 className="w-4 h-4 animate-spin" /> {t("saving", "Saqlanmoqda...")}</>
               ) : (
-                <>{t("pay", "To'lash")} <ArrowRight /></>
+                <>{t("pay", "To'lash")} <ArrowRight className="w-4 h-4" /></>
               )}
-            </Button>
+            </button>
           </div>
 
           {/* Kontekst */}
-          <div className="flex flex-col gap-3 lg:col-span-2">
+          <div className="lg:col-span-2 flex flex-col gap-3">
             {investorId ? (
               <>
-                <div className="flex flex-col gap-1 rounded-bp-card bg-gradient-to-br from-emerald-700 to-green-700 px-4 py-3.5 text-white md:px-5 md:py-[18px]">
-                  <p className="m-0 text-xs text-white/90">{t("undistributed", "Taqsimlanmagan qoldiq")}</p>
-                  <p className="m-0 text-[26px] font-bold leading-tight tracking-[-0.02em] tabular-nums">{formatMoney(s.undistributed)}</p>
+                <div className="bg-gradient-to-br from-emerald-500 to-green-600 text-white p-4 rounded-2xl shadow-lg">
+                  <p className="text-xs opacity-90">{t("undistributed", "Taqsimlanmagan qoldiq")}</p>
+                  <p className="text-2xl font-bold mt-0.5">{formatMoney(s.undistributed)}</p>
                 </div>
-                <div className={STAT}>
-                  <p className="m-0 text-xs text-bp-muted">{t("accruedShare", "Hisoblangan foyda")}</p>
-                  <p className="m-0 text-lg font-bold tabular-nums text-bp-text">{formatMoney(s.accruedProfitShare)}</p>
+                <div className="bg-white dark:bg-[#2A263D] rounded-2xl p-4 border border-gray-100 dark:border-gray-700/50">
+                  <p className="text-xs text-gray-500 dark:text-gray-400">{t("accruedShare", "Hisoblangan foyda")}</p>
+                  <p className="text-lg font-bold text-gray-800 dark:text-white">{formatMoney(s.accruedProfitShare)}</p>
                 </div>
-                <div className={STAT}>
-                  <p className="m-0 text-xs text-bp-muted">{t("totalDistributions", "Jami to'langan")}</p>
-                  <p className="m-0 text-lg font-bold tabular-nums text-bp-text">{formatMoney(s.distributionsPaid)}</p>
+                <div className="bg-white dark:bg-[#2A263D] rounded-2xl p-4 border border-gray-100 dark:border-gray-700/50">
+                  <p className="text-xs text-gray-500 dark:text-gray-400">{t("totalDistributions", "Jami to'langan")}</p>
+                  <p className="text-lg font-bold text-gray-800 dark:text-white">{formatMoney(s.distributionsPaid)}</p>
                 </div>
-                <div className="rounded-bp-in bg-bp-warn-soft px-4 py-3.5">
-                  <p className="m-0 text-xs leading-normal text-bp-warn">
+                <div className="bg-amber-50 dark:bg-amber-500/10 rounded-2xl p-4">
+                  <p className="text-xs text-amber-700 dark:text-amber-400">
                     {t("payInvestorNote", "Kassadan yechiladi (naqd/karta) va investor ledgeriga taqsimot sifatida yoziladi. Sof foydani kamaytirmaydi.")}
                   </p>
                 </div>
               </>
             ) : (
-              <div className="rounded-bp-card border border-bp-border bg-bp-card p-4 text-sm text-bp-faint shadow-bp-card">
+              <div className="bg-white dark:bg-[#2A263D] rounded-2xl p-4 border border-gray-100 dark:border-gray-700/50 text-sm text-gray-400">
                 {t("selectInvestor", "Investorni tanlang")}
               </div>
             )}

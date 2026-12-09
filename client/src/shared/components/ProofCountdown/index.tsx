@@ -1,6 +1,5 @@
 import { memo, useEffect, useState } from "react";
-import { AlertTriangle, Timer } from "../../ui/icons";
-import { TONE_SOFT } from "../../ui/bp";
+import { AlertTriangle, Timer } from "lucide-react";
 
 /**
  * ISBOT MUDDATI — 24 soat.
@@ -82,24 +81,22 @@ function ProofCountdown({
 
   // ⚠️ Sinflar LITERAL — Tailwind shablon ifodasidan sinf yasay olmaydi
   // (`text-${tone}-700` qoidani UMUMAN yaratmaydi va matn rangsiz qoladi).
-  // «Okean» holat ranglari: `bp-bad` tokeni va `TONE_SOFT` (literal jadval).
   const tone = expired
-    ? "bg-bp-bad-soft text-bp-bad"
+    ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
     : urgent
-      ? "bg-bp-bad-soft text-bp-bad"
+      ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
       : soon
-        ? TONE_SOFT.orange
-        : TONE_SOFT.amber;
+        ? "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300"
+        : "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300";
 
-  // Belgi o'lchami shriftga teng (`1em`): banner 14, ixcham 12 px.
   const size =
     variant === "banner"
-      ? "h-7 gap-[5px] px-2.5 text-sm"
-      : "h-[22px] gap-1 px-2 text-xs";
+      ? "text-sm px-2.5 py-1"
+      : "text-[11px] px-2 py-0.5";
 
   return (
     <span
-      className={`inline-flex items-center whitespace-nowrap rounded-bp-seg font-bold tabular-nums ${tone} ${size} ${
+      className={`inline-flex items-center gap-1 rounded-md font-semibold tabular-nums ${tone} ${size} ${
         urgent && !expired ? "animate-pulse" : ""
       }`}
       title={
@@ -110,12 +107,12 @@ function ProofCountdown({
     >
       {expired ? (
         <>
-          <AlertTriangle className="size-[1em] shrink-0" />
+          <AlertTriangle className="h-3 w-3 shrink-0" />
           Muddat tugadi
         </>
       ) : (
         <>
-          <Timer className="size-[1em] shrink-0" />
+          <Timer className="h-3 w-3 shrink-0" />
           {clock}
         </>
       )}

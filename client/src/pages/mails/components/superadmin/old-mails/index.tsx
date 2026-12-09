@@ -15,18 +15,11 @@ import {
   Archive,
   User,
   MapPin,
-  SlidersHorizontal,
+  Filter,
   X,
   Printer,
   FileSpreadsheet,
-} from "../../../../../shared/ui/icons";
-import {
-  Button,
-  CountBadge,
-  IconTile,
-  TONE_SOFT,
-  cx,
-} from "../../../../../shared/ui/bp";
+} from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "../../../../../shared/api";
 import { useSelector } from "react-redux";
@@ -57,37 +50,24 @@ const statusOptions = [
   { value: "canceled_received", label: "Qaytarilgan" },
 ];
 
-// Holat yorlig'i ranglari — «Okean» holat jadvalidagi och fon + to'q yozuv.
 const statusConfig: Record<
   string,
   { badge: string; icon: typeof CheckCircle; label: string }
 > = {
-  sent: { badge: TONE_SOFT.blue, icon: CheckCircle, label: "Jo'natilgan" },
+  sent: { badge: "bg-blue-500/80", icon: CheckCircle, label: "Jo'natilgan" },
   received: {
-    badge: TONE_SOFT.emerald,
+    badge: "bg-emerald-500/80",
     icon: CheckCircle,
     label: "Qabul qilingan",
   },
-  canceled: { badge: TONE_SOFT.red, icon: XCircle, label: "Bekor qilingan" },
+  canceled: { badge: "bg-red-500/80", icon: XCircle, label: "Bekor qilingan" },
   canceled_received: {
-    badge: TONE_SOFT.orange,
+    badge: "bg-orange-500/80",
     icon: XCircle,
     label: "Qaytarilgan",
   },
-  new: { badge: TONE_SOFT.neutral, icon: Clock, label: "Yangi" },
+  new: { badge: "bg-gray-500/80", icon: Clock, label: "Yangi" },
 };
-
-/** Pochta kartalari: kompyuter/planshetda 230px dan, telefonda bitta ustun. */
-const GRID =
-  "grid grid-cols-1 gap-2.5 md:grid-cols-[repeat(auto-fill,minmax(230px,1fr))] md:gap-4";
-
-/** Okean sahifalash (Buyurtmalar ro'yxatidagi bilan bir xil). */
-const PAGINATION_CLS =
-  "cursor-pointer tabular-nums max-md:flex-wrap max-md:justify-center max-md:gap-y-2.5 [&_.ant-pagination-item]:rounded-bp-seg! [&_.ant-pagination-item]:border-bp-line! [&_.ant-pagination-item]:font-semibold [&_.ant-pagination-item-link]:rounded-bp-seg! [&_.ant-pagination-item-link]:border-bp-line! [&_.ant-pagination-item.ant-pagination-item-active]:border-transparent! [&_.ant-pagination-item-active]:bp-primary! [&_.ant-pagination-item-active_a]:text-white! max-sm:[&_.ant-pagination-options]:block! max-md:[&_.ant-pagination-options]:ms-0! max-md:[&_.ant-pagination-options]:basis-full max-md:[&_.ant-pagination-options]:text-center";
-
-/** Qiymati tanlangan filtr maydoni «faol»: chegara focus + halqa. */
-const ACTIVE_SELECT =
-  "[&_.ant-select-selector]:border-bp-focus! [&_.ant-select-selector]:shadow-bp-ring!";
 
 const OldMails = () => {
   useTranslation("mails");
@@ -372,45 +352,40 @@ const OldMails = () => {
     Boolean,
   ).length;
 
-  // Yorliq rangi maydon holatiga qarab (faol — brandText, aks holda muted).
   const labelCls =
-    "flex items-center gap-1.5 text-xs font-semibold mb-1.5";
+    "flex items-center gap-1.5 text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5";
 
-  /**
-   * «Okean» filtr kartasi (dizayn «MailsOld»): sarlavha qatori (belgi,
-   * «Filtrlar», faol son, o'ngda «Tozalash»), ostida maydonlar — kompyuterda
-   * bir qatorda, planshetda 2 ustun, telefonda bitta ustun (44 px).
-   */
   const filterBar = (
-    <div className="relative z-[2] rounded-bp-card border border-bp-border bg-bp-card text-bp-text shadow-bp-card">
+    <div className="flex-shrink-0 mb-4 rounded-2xl border border-gray-200 dark:border-gray-700/60 bg-white dark:bg-[#2A263D] p-4 shadow-sm">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-bp-border px-4 py-3.5 md:px-5 md:py-4">
-        <div className="flex items-center gap-3">
-          <IconTile icon={<SlidersHorizontal />} />
-          <span className="text-base font-bold tracking-[-0.01em] text-bp-text">
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center">
+            <Filter className="w-4 h-4 text-blue-500" />
+          </div>
+          <span className="text-sm font-semibold text-gray-700 dark:text-gray-200">
             Filtrlar
           </span>
           {activeCount > 0 && (
-            <CountBadge>
+            <span className="min-w-5 h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-blue-500 text-white text-xs font-semibold">
               {activeCount}
-            </CountBadge>
+            </span>
           )}
         </div>
         {hasFilter && (
-          <Button
-            variant="danger"
+          <button
             onClick={clearFilters}
-            className="h-11! md:h-9!"
+            className="h-8 px-3 rounded-lg bg-gray-100 dark:bg-gray-700/60 text-gray-600 dark:text-gray-300 text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/30 dark:hover:text-red-400 transition-colors"
           >
-            <X className="w-4 h-4" /> Tozalash
-          </Button>
+            <X className="w-3.5 h-3.5" /> Tozalash
+          </button>
         )}
       </div>
 
       {/* Controls */}
-      <div className="grid grid-cols-1 gap-3.5 px-4 py-4 md:grid-cols-[repeat(auto-fit,minmax(200px,1fr))] md:gap-3 md:px-5 md:pb-[18px] max-md:[&_.ant-select]:min-h-11! max-md:[&_.ant-select-selector]:min-h-11!">
-        <div className={regionId ? ACTIVE_SELECT : undefined}>
-          <label className={cx(labelCls, regionId ? "text-bp-brand-ink" : "text-bp-muted")}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-2.5">
+        <div>
+          <label className={labelCls}>
             <MapPin className="w-3.5 h-3.5" /> Viloyat
           </label>
           <Select
@@ -422,11 +397,11 @@ const OldMails = () => {
             onChange={(v) => onRegionChange(v)}
             options={regionOptions}
             placeholder="Tanlang"
-            className="w-full filter-select"
+            className="w-full"
           />
         </div>
-        <div className={courierId ? ACTIVE_SELECT : undefined}>
-          <label className={cx(labelCls, courierId ? "text-bp-brand-ink" : "text-bp-muted")}>
+        <div>
+          <label className={labelCls}>
             <User className="w-3.5 h-3.5" /> Kuryer
           </label>
           <Select
@@ -438,11 +413,11 @@ const OldMails = () => {
             onChange={(v) => onCourierChange(v)}
             options={courierOptions}
             placeholder="Tanlang"
-            className="w-full filter-select"
+            className="w-full"
           />
         </div>
-        <div className={status ? ACTIVE_SELECT : undefined}>
-          <label className={cx(labelCls, status ? "text-bp-brand-ink" : "text-bp-muted")}>
+        <div>
+          <label className={labelCls}>
             <Archive className="w-3.5 h-3.5" /> Holati
           </label>
           <Select
@@ -452,11 +427,11 @@ const OldMails = () => {
             onChange={(v) => applyFilter("status", v)}
             options={statusOptions}
             placeholder="Barchasi"
-            className="w-full filter-select"
+            className="w-full"
           />
         </div>
         <div>
-          <label className={cx(labelCls, from || to ? "text-bp-brand-ink" : "text-bp-muted")}>
+          <label className={labelCls}>
             <Calendar className="w-3.5 h-3.5" /> Sana oralig'i
           </label>
           <RangePicker
@@ -472,10 +447,7 @@ const OldMails = () => {
             }}
             placeholder={["Boshlanish", "Tugash"]}
             format="YYYY-MM-DD"
-            className={cx(
-              "w-full rounded-bp-ctl! max-md:h-11 [&.ant-picker-focused]:border-bp-focus! [&.ant-picker-focused]:shadow-bp-ring! [&_.ant-picker-suffix]:text-bp-faint! [&_.ant-picker-separator]:text-bp-faint!",
-              (from || to) && "border-bp-focus! shadow-bp-ring!",
-            )}
+            className="w-full"
           />
         </div>
       </div>
@@ -483,25 +455,23 @@ const OldMails = () => {
   );
 
   return (
-    <div className="flex flex-col gap-4 md:gap-5">
+    <div className="h-full flex flex-col overflow-hidden">
       {filterBar}
 
       {isLoading ? (
-        <div className="flex items-center justify-center py-20">
-          <Loader2 className="size-9 animate-spin text-bp-brand-ink" />
+        <div className="flex items-center justify-center flex-1 py-20">
+          <Loader2 className="w-10 h-10 animate-spin text-blue-500" />
         </div>
       ) : !posts?.length ? (
-        <div className="px-6 py-14">
-          <div className="flex flex-col items-center gap-2.5 text-center">
-            <span className="flex size-16 items-center justify-center rounded-full bg-bp-sub text-bp-faint">
-              <Clock className="size-7" />
-            </span>
-            <h3 className="m-0 text-base font-bold text-bp-text">
+        <div className="flex justify-center items-center flex-1 py-20">
+          <div className="text-center">
+            <Clock className="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
+            <h3 className="text-lg font-semibold text-gray-800 dark:text-white mb-2">
               {hasFilter
                 ? "Filtr bo'yicha pochta topilmadi"
                 : "Eski pochtalar yo'q"}
             </h3>
-            <p className="m-0 max-w-md leading-normal text-bp-muted">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               {hasFilter
                 ? "Boshqa viloyat, status yoki sanani tanlab ko'ring"
                 : "Hozircha arxivlangan pochtalar mavjud emas"}
@@ -511,8 +481,8 @@ const OldMails = () => {
       ) : (
         <>
           {/* Posts Grid */}
-          <div>
-            <div className={GRID}>
+          <div className="flex-1 overflow-y-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
               {posts.map((post: any) => {
                 const config = getStatusConfig(post?.status);
                 const StatusIcon = config.icon;
@@ -529,50 +499,49 @@ const OldMails = () => {
                         },
                       })
                     }
-                    className="group flex cursor-pointer flex-col gap-3 rounded-bp-card border border-bp-border bg-bp-card px-4 py-3.5 text-bp-text shadow-bp-card transition hover:border-bp-focus hover:shadow-bp-hover md:p-4"
+                    className="bg-gradient-to-br from-slate-600 to-gray-700 rounded-2xl p-5 cursor-pointer hover:shadow-xl hover:from-slate-500 hover:to-gray-600 transition-all group opacity-90"
                   >
-                    <div className="flex items-center gap-2">
-                      <IconTile icon={<Archive />} tone="zinc" />
-                      <div className="contents">
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center">
+                        <Archive className="w-6 h-6 text-white/80" />
+                      </div>
+                      <div className="flex items-center gap-2">
                         <span
-                          className={cx(
-                            "inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-bp-pill px-2 text-xs font-semibold md:h-[22px]",
-                            config.badge,
-                          )}
+                          className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium text-white ${config.badge}`}
                         >
-                          <StatusIcon className="size-3" />
+                          <StatusIcon className="w-3 h-3" />
                           {config.label}
                         </span>
-                        <ChevronRight className="ml-auto size-[18px] shrink-0 text-bp-faint transition-transform group-hover:translate-x-0.5 md:size-4" />
+                        <ChevronRight className="w-5 h-5 text-white/50 group-hover:translate-x-1 transition-transform" />
                       </div>
                     </div>
 
-                    <h3 className="m-0 truncate text-base font-bold tracking-[-0.01em] text-bp-text">
+                    <h3 className="text-xl font-bold text-white/90 mb-3 line-clamp-1">
                       {post?.region?.name}
                     </h3>
 
                     {post?.courier?.name && (
-                      <div className="flex items-center gap-2 rounded-bp-in bg-bp-sub px-2.5 py-1.5 text-[13px] font-medium text-bp-text">
-                        <User className="size-3.5 shrink-0 text-bp-muted" />
-                        <span className="truncate">
+                      <div className="flex items-center gap-2 mb-3 px-2 py-1.5 rounded-lg bg-white/10">
+                        <User className="w-4 h-4 text-white/60" />
+                        <span className="text-white/80 text-sm font-medium">
                           {post.courier.name}
                         </span>
                       </div>
                     )}
 
-                    <div className="flex flex-col gap-1.5 rounded-bp-in border border-bp-border bg-bp-card-2 px-3 py-2.5 text-[13px]">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-bp-muted">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-white/60 text-sm">
                           Buyurtmalar:
                         </span>
-                        <span className="font-bold text-bp-text tabular-nums">
+                        <span className="text-white/90 font-semibold text-base">
                           {post?.order_quantity} ta
                         </span>
                       </div>
                       {canSeePrice && (
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-bp-muted">Summa:</span>
-                          <span className="whitespace-nowrap font-bold text-bp-text tabular-nums">
+                        <div className="flex items-center justify-between">
+                          <span className="text-white/60 text-sm">Summa:</span>
+                          <span className="text-white/90 font-bold text-base">
                             {new Intl.NumberFormat("uz-UZ").format(
                               Number(post?.post_total_price) || 0,
                             )}{" "}
@@ -581,21 +550,18 @@ const OldMails = () => {
                         </div>
                       )}
                       {post?.created_at && (
-                        <div className="mt-0.5 flex items-center gap-1.5 border-t border-bp-border pt-2 text-xs text-bp-muted tabular-nums">
-                          <Calendar className="size-3 shrink-0" />
+                        <div className="flex items-center gap-1 text-white/50 text-xs pt-2 border-t border-white/10">
+                          <Calendar className="w-3 h-3" />
                           {formatDate(post.created_at)}
                         </div>
                       )}
                     </div>
 
-                    <div className="mt-auto flex items-center gap-2">
+                    <div className="mt-4 flex items-center gap-2">
                       <button
                         onClick={(e) => handleDownloadExcel(e, post)}
                         disabled={!!excelLoadingId}
-                        className={cx(
-                          "bp-focus flex h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-bp-ctl px-3 text-sm font-semibold transition-colors hover:bg-emerald-200 disabled:cursor-not-allowed disabled:bg-bp-dis-bg disabled:text-bp-dis-fg md:h-9 dark:hover:bg-emerald-500/25",
-                          TONE_SOFT.emerald,
-                        )}
+                        className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-white text-sm font-medium transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                       >
                         {excelLoadingId === post?.id ? (
                           <Loader2 className="w-4 h-4 animate-spin" />
@@ -608,16 +574,15 @@ const OldMails = () => {
                         post?.status?.toLowerCase(),
                       ) &&
                         post?.qr_code_token && (
-                          <Button
-                            variant="secondary"
+                          <button
                             onClick={(e) => handleReprintReceipt(e, post)}
-                            className="h-11! flex-1 md:h-9!"
+                            className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition-colors"
                           >
                             <Printer className="w-4 h-4" />
                             {post?.courier?.external_provider === ELCHI_PROVIDER
                               ? "Qop yorlig'i"
                               : "Chek"}
-                          </Button>
+                          </button>
                         )}
                     </div>
                   </div>
@@ -627,7 +592,7 @@ const OldMails = () => {
           </div>
 
           {/* Pagination */}
-          <div className="flex justify-center border-t border-bp-border pt-4">
+          <div className="flex justify-center py-4 flex-shrink-0 border-t border-gray-100 dark:border-gray-700/50 mt-4">
             <Pagination
               showSizeChanger
               current={page}
@@ -636,7 +601,7 @@ const OldMails = () => {
               onChange={onChange}
               onShowSizeChange={onShowSizeChange}
               pageSizeOptions={["8", "16", "32", "64"]}
-              className={PAGINATION_CLS}
+              className="cursor-pointer"
             />
           </div>
         </>

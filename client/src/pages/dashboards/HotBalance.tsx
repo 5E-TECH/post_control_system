@@ -12,8 +12,7 @@ import {
   TrendingUp,
   Truck,
   Wallet,
-} from "../../shared/ui/icons";
-import { cx } from "../../shared/ui/bp";
+} from "lucide-react";
 import { formatSum } from "../../shared/lib/deadlineTone";
 import {
   useDashboardHot,
@@ -22,6 +21,9 @@ import {
   type HotBalance as HotData,
   type MarketHot,
 } from "../../shared/api/hooks/useDashboardHot";
+
+const cx = (...c: Array<string | false | null | undefined>) =>
+  c.filter(Boolean).join(" ");
 
 /** «Hot balans» ko'rinadigan rollar — server ham faqat shularga ochiq. */
 const HOT_ROLES = ["superadmin", "admin", "market", "courier"];
@@ -48,7 +50,7 @@ const HeroCell = ({
 }) => (
   <div
     className={cx(
-      "flex min-w-0 flex-col gap-1.5 rounded-bp-in px-3.5 py-3",
+      "flex min-w-0 flex-col gap-1.5 rounded-xl px-3.5 py-3",
       cell.strong ? "bg-white/20" : "bg-white/[0.08]",
       className,
     )}
@@ -78,10 +80,10 @@ const HeroShell = ({
   return (
     <section
       aria-labelledby="hot-balance-title"
-      className="bp-hero flex flex-col gap-4 rounded-bp-card px-4 py-4 text-white shadow-bp-brand sm:gap-[18px] sm:px-6 sm:py-[22px]"
+      className="bg-gradient-to-br from-purple-500 to-indigo-600 flex flex-col gap-4 rounded-2xl px-4 py-4 text-white shadow-lg sm:gap-[18px] sm:px-6 sm:py-[22px]"
     >
       <div className="flex flex-wrap items-center gap-3">
-        <span className="flex size-[42px] shrink-0 items-center justify-center rounded-bp-in bg-white/15">
+        <span className="flex size-[42px] shrink-0 items-center justify-center rounded-xl bg-white/15">
           <Flame className="size-[22px]" />
         </span>
         <span className="flex min-w-0 flex-col gap-0.5">
@@ -93,7 +95,7 @@ const HeroShell = ({
           </h2>
           <span className="text-[13px] text-white/90">{note}</span>
         </span>
-        <span className="flex h-7 items-center gap-1.5 rounded-bp-pill bg-white/15 px-3 text-xs sm:ml-auto">
+        <span className="flex h-7 items-center gap-1.5 rounded-full bg-white/15 px-3 text-xs sm:ml-auto">
           <Info className={ICON} />
           {badge}
         </span>
@@ -115,14 +117,14 @@ const MARKET_GRID = cx(GRID, "xl:grid-cols-4");
 const Skeleton = () => (
   <section
     aria-busy="true"
-    className="bp-hero flex flex-col gap-4 rounded-bp-card px-4 py-4 shadow-bp-brand sm:px-6 sm:py-[22px]"
+    className="bg-gradient-to-br from-purple-500 to-indigo-600 flex flex-col gap-4 rounded-2xl px-4 py-4 shadow-lg sm:px-6 sm:py-[22px]"
   >
-    <div className="h-[42px] w-56 animate-pulse rounded-bp-in bg-white/15" />
+    <div className="h-[42px] w-56 animate-pulse rounded-xl bg-white/15" />
     <div className={GRID}>
       {[0, 1, 2, 3].map((i) => (
         <div
           key={i}
-          className="h-[88px] animate-pulse rounded-bp-in bg-white/10"
+          className="h-[88px] animate-pulse rounded-xl bg-white/10"
         />
       ))}
     </div>
@@ -261,10 +263,10 @@ const CourierView = ({ d, at }: { d: CourierHot; at: string }) => {
   return (
     <section
       aria-labelledby="hot-balance-title"
-      className="bp-hero flex flex-col gap-3.5 rounded-bp-card p-[18px] text-white shadow-bp-brand"
+      className="bg-gradient-to-br from-purple-500 to-indigo-600 flex flex-col gap-3.5 rounded-2xl p-[18px] text-white shadow-lg"
     >
       <span className="flex items-center gap-2.5">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-bp-in bg-white/15">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/15">
           <Flame className="size-[18px]" />
         </span>
         <h2
@@ -286,7 +288,7 @@ const CourierView = ({ d, at }: { d: CourierHot; at: string }) => {
         {cells.map((c) => (
           <div
             key={c.label}
-            className="flex min-w-0 flex-[1_1_110px] flex-col gap-0.5 rounded-bp-in bg-white/10 px-3 py-2.5"
+            className="flex min-w-0 flex-[1_1_110px] flex-col gap-0.5 rounded-xl bg-white/10 px-3 py-2.5"
           >
             <span className="truncate text-xs text-white/90">{c.label}</span>
             <b className="truncate text-base tabular-nums">

@@ -23,6 +23,7 @@ import {
   ElchiSoatoReport,
   isRealSoato,
 } from './utils/elchi-soato-check';
+import { BRAND_NAME } from 'src/config/brand';
 
 /** Elchi sozlamasida HECH QACHON loglanmaydigan maxfiy maydonlar. */
 const ELCHI_CONFIG_SECRET_FIELDS = new Set([
@@ -1010,7 +1011,7 @@ export class ElchiConfigService {
       // Barqaror kalit: sozlama qatorining o'zi. Takroriy chaqiruv yangi
       // market ochmaydi.
       external_seller_id: config.id,
-      name: 'Rizo',
+      name: BRAND_NAME,
       phone: courier.phone_number,
       tariff_home: tariffHome,
       tariff_center: tariffCenter,
@@ -1035,7 +1036,7 @@ export class ElchiConfigService {
         tariff_home: tariffHome,
         tariff_center: tariffCenter,
       },
-      description: "Elchi'da Rizo market akkaunti ochildi",
+      description: "Elchi'da " + BRAND_NAME + " market akkaunti ochildi",
       user,
     });
 

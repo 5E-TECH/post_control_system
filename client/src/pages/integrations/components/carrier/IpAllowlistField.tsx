@@ -57,16 +57,14 @@ export const IpAllowlistField = ({
         <span>
           IP cheklovi
           {optional && (
-            <span className="ms-1 font-normal text-bp-faint">(ixtiyoriy)</span>
+            <span className="ms-1 text-gray-500 dark:text-gray-400">(ixtiyoriy)</span>
           )}
         </span>
       }
       className="!mb-4"
       extra={
         <>
-          <div
-            className={`flex justify-end tabular-nums ${count > max ? "font-semibold text-bp-bad" : ""}`}
-          >
+          <div className={`flex justify-end ${count > max ? "text-red-500" : ""}`}>
             {count} / {max}
           </div>
           <div>

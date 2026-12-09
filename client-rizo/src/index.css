@@ -1,0 +1,725 @@
+@import "tailwindcss";
+@import "./shared/styles/brand.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-bg-py: #eef3f6;
+  --color-bg-sy: #0e7490;
+  --color-dark-bg-py: #071a28;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+.dark .custom-select-dropdown .ant-select-selector {
+  background-color: var(--bp-card) !important;
+  border-color: var(--bp-line) !important;
+  color: var(--bp-text) !important;
+}
+
+.dark .custom-select-dropdown .ant-select-selection-placeholder {
+  color: var(--bp-text) !important;
+}
+
+.dark .custom-select-dropdown .ant-select-arrow {
+  color: var(--bp-text) !important;
+}
+
+.dark .custom-select-dropdown {
+  background-color: var(--bp-card) !important;
+  color: var(--bp-text) !important;
+  border-radius: 8px !important;
+}
+
+.dark .custom-select-dropdown .ant-select-item-option {
+  color: var(--bp-text) !important;
+}
+
+.dark .custom-select-dropdown .ant-select-item-option-active {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.dark .custom-select-dropdown-bright .ant-select-selector {
+  background-color: var(--bp-card) !important;
+  border-color: var(--bp-line) !important;
+  color: var(--bp-text) !important;
+}
+
+.dark .custom-select-dropdown-bright .ant-select-selection-placeholder {
+  color: var(--bp-text) !important;
+}
+
+.dark .custom-select-dropdown-bright .ant-select-arrow {
+  color: var(--bp-text) !important;
+}
+
+.dark .custom-select-dropdown-bright {
+  background-color: var(--bp-card) !important;
+  color: var(--bp-text) !important;
+  border-radius: 8px !important;
+}
+
+.dark .custom-select-dropdown-bright .ant-select-item-option {
+  color: var(--bp-text) !important;
+}
+
+.dark .custom-select-dropdown-bright .ant-select-item-option-active {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.custom-select-dropdown-bright .ant-select-selection-placeholder {
+  line-height: 30px;
+  padding: 0 !important;
+}
+
+.custom-select-dropdown-bright .ant-select-selection-item {
+  line-height: 30px;
+  display: flex;
+  align-items: center;
+}
+
+.custom-select-dropdown-bright .ant-select-selection-search-input {
+  height: 30px !important;
+  line-height: 30px !important;
+}
+
+.dark .dark-dropdown {
+  background-color: var(--bp-card) !important;
+  color: white;
+  transition: all;
+}
+
+.dark .dark-dropdown .ant-select-item-option {
+  color: white !important;
+  transition: all;
+}
+
+.dark .dark-dropdown .ant-select-item-option-active {
+  background-color: var(--bp-card) !important;
+  transition: all;
+}
+
+.scroll-order-items::-webkit-scrollbar {
+  display: none;
+}
+
+.dark .toFROM {
+  background-color: var(--bp-card) !important;
+}
+
+.dark .toFROM .ant-picker {
+  background-color: var(--bp-card) !important;
+  border-color: var(--bp-line) !important;
+}
+
+.dark .toFROM .ant-picker-input > input {
+  color: #fff !important; /* ichki text oq */
+}
+
+.dark .toFROM .ant-picker-input > input::placeholder {
+  color: var(--bp-faint) !important; /* placeholder kulrang */
+}
+
+.dark .toFROM .ant-picker-suffix {
+  color: #fff !important; /* calendar icon oq */
+}
+
+.dark .ant-select-selector {
+  background-color: var(--bp-card) !important; /* fon */
+  color: var(--bp-faint) !important; /* text oq */
+  border-color: var(--bp-line) !important; /* border */
+}
+
+.dark .ant-select-selection-placeholder {
+  color: var(--bp-faint) !important; /* placeholder rang */
+}
+
+.dark .ant-select-arrow {
+  color: #fff !important; /* pastga tushadigan icon */
+}
+
+.dark .ant-select-dropdown {
+  background-color: var(--bp-card) !important;
+}
+
+.dark .ant-select-item-option {
+  color: #fff !important;
+}
+
+.dark .ant-select-item-option-active {
+  background-color: var(--bp-sub) !important;
+}
+
+.dark .ant-select-item-option-selected {
+  background-color: var(--bp-brand-soft) !important;
+}
+
+/* Search input in Select */
+.dark .ant-select-selection-search-input {
+  color: #fff !important;
+  caret-color: #fff !important;
+}
+
+.ant-select-selection-search-input {
+  color: var(--bp-text) !important;
+  caret-color: var(--bp-text) !important;
+}
+
+.dark .myTextArea.ant-input {
+  background-color: var(--bp-card) !important;
+  color: #fff !important;
+}
+
+.dark .myTextArea.ant-input::placeholder {
+  color: var(--bp-faint) !important;
+}
+
+.dark .custom-password input::placeholder {
+  color: var(--bp-text) !important;
+}
+
+.dark .custom-password .ant-input-password-icon {
+  color: var(--bp-text) !important;
+}
+
+/*
+ * Eski qoida: 900 px dan tor ekranda jadval kartaga aylanadi (hali «Okean»ga
+ * o'tkazilmagan sahifalar uchun). antd sana tanlagichi ham <table> bilan
+ * chiziladi — u bu qoidadan chiqarilgan, aks holda kunlar bitta ustunga
+ * tizilib qolardi. Hamma bo'limlar o'tkazilgach qoida olib tashlanadi.
+ */
+@media (max-width: 900px) {
+  table:not(.ant-picker-content) {
+    border-collapse: collapse;
+    border-spacing: 0;
+    width: 100%;
+  }
+
+  th:not(.ant-picker-content th) {
+    display: none;
+  }
+
+  td:not(.ant-picker-content td) {
+    display: grid;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    grid-template-columns: 15ch auto;
+    padding: 1rem 1rem;
+    border-bottom: 1px solid var(--bp-border);
+    color: var(--bp-muted);
+    font-size: 14px;
+  }
+
+  td:not(.ant-picker-content td)::before {
+    content: attr(data-cell);
+    color: var(--bp-text);
+    font-weight: 600;
+  }
+
+  tr:not(.ant-picker-content tr) {
+    border-bottom: 10px solid var(--bp-page);
+  }
+
+  tr:not(.ant-picker-content tr):last-child {
+    border-bottom: 0;
+  }
+
+  /* 🌙 Dark mode (faqat <html class="dark"> bo‘lsa ishlaydi) */
+  .dark td:not(.ant-picker-content td) {
+    border-bottom: 1px solid var(--bp-border);
+    color: var(--bp-text);
+  }
+
+  .dark td:not(.ant-picker-content td)::before {
+    color: var(--bp-muted);
+  }
+
+  .dark tr:not(.ant-picker-content tr) {
+    border-bottom: 10px solid var(--bp-page);
+  }
+}
+
+/* index.css yoki global.css */
+.dark .ant-input-number {
+  background-color: var(--bp-card) !important;
+  border: none !important;
+  color: white !important;
+}
+
+.dark .ant-input-number input {
+  background-color: var(--bp-card) !important;
+  color: white !important;
+}
+
+.dark .ant-input-number .ant-input-number-input::placeholder {
+  color: var(--bp-faint) !important; /* placeholder-gray-400 */
+}
+
+@keyframes slide-up-slow {
+  0% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  /* 60% {
+    transform: translateY(20%);
+    opacity: 0.7;
+  } */
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-slide-up-slow {
+  animation: slide-up-slow 0.3s ease-in-out forwards;
+}
+
+/* Kirish sahifasidagi pochta muhri: bir marta «bosiladi». */
+@keyframes bp-stamp {
+  0% {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes shine {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* === RangePicker dark mode === */
+.dark .ant-picker {
+  background-color: var(--bp-card) !important;
+  border-color: var(--bp-line) !important;
+  color: #ffffff !important;
+}
+
+.dark .ant-picker-input > input {
+  color: #ffffff !important;
+}
+
+/* Placeholder rangi */
+.dark .ant-picker-input > input::placeholder {
+  color: var(--bp-faint) !important;
+}
+
+/* Icon ranglari */
+.dark .ant-picker-suffix,
+.dark .ant-picker-clear {
+  color: var(--bp-faint) !important;
+}
+
+/* Hover va focus holati */
+.dark .ant-picker:hover,
+.dark .ant-picker-focused {
+  border-color: var(--bp-primary) !important;
+}
+
+/* === Calendar (popup) oynasi === */
+.dark .ant-picker-dropdown {
+  background-color: var(--bp-card) !important;
+  color: #ffffff !important;
+}
+
+.dark .ant-picker-panel {
+  background-color: var(--bp-card) !important;
+  border-color: var(--bp-line) !important;
+}
+
+/* Haftaning kunlari */
+.dark .ant-picker-content th {
+  color: var(--bp-faint) !important;
+}
+
+/* Sana katakchalari */
+.dark .ant-picker-cell {
+  color: var(--bp-muted) !important;
+}
+
+/* Bugungi sana */
+.dark
+  .ant-picker-cell-in-view.ant-picker-cell-today
+  .ant-picker-cell-inner::before {
+  border-color: var(--bp-primary) !important;
+}
+
+/* Tanlangan sana */
+.dark .ant-picker-cell-in-view.ant-picker-cell-selected .ant-picker-cell-inner,
+.dark
+  .ant-picker-cell-in-view.ant-picker-cell-range-start
+  .ant-picker-cell-inner,
+.dark
+  .ant-picker-cell-in-view.ant-picker-cell-range-end
+  .ant-picker-cell-inner {
+  background-color: var(--bp-primary) !important;
+  color: #ffffff !important;
+}
+
+/* Tanlangan oraliq (range) ichidagi kunlar */
+.dark .ant-picker-cell-in-view.ant-picker-cell-in-range .ant-picker-cell-inner {
+  background-color: var(--bp-brand-soft) !important;
+  color: #ffffff !important;
+}
+
+/* Hover effekti */
+.dark .ant-picker-cell-in-view.ant-picker-cell:hover .ant-picker-cell-inner {
+  background-color: var(--bp-primary-press) !important;
+  color: #fff !important;
+}
+
+/* Header (oy/yil tanlash joyi) */
+.dark .ant-picker-header {
+  background-color: var(--bp-card-2) !important;
+  color: #fff !important;
+  border-color: var(--bp-line) !important;
+}
+
+.dark .ant-picker-header button {
+  color: #fff !important;
+}
+
+/* Oy va yil tanlash paneli */
+.dark .ant-picker-month-panel,
+.dark .ant-picker-year-panel {
+  background-color: var(--bp-card) !important;
+  color: #fff !important;
+}
+
+/* Oy/yil tanlangan holat */
+.dark .ant-picker-month-panel .ant-picker-cell-selected .ant-picker-cell-inner,
+.dark .ant-picker-year-panel .ant-picker-cell-selected .ant-picker-cell-inner {
+  background-color: var(--bp-primary) !important;
+  color: #fff !important;
+}
+
+/* Range separator (ikki sana orasidagi “~” belgisi) */
+.dark .ant-picker-range-separator {
+  color: var(--bp-faint) !important;
+}
+
+/* Oraliq tanlovdagi (range) oradagi sanalar */
+.dark .ant-picker-cell-in-view.ant-picker-cell-in-range .ant-picker-cell-inner {
+  background-color: var(--bp-brand-soft) !important; /* och fon */
+  color: #fff !important;
+}
+
+/* Range boshlanish va tugash sanalari */
+.dark .ant-picker-cell-in-view.ant-picker-cell-range-start .ant-picker-cell-inner,
+.dark .ant-picker-cell-in-view.ant-picker-cell-range-end .ant-picker-cell-inner {
+  background-color: var(--bp-primary) !important; /* asosiy rang */
+  color: #fff !important;
+}
+
+/* Range orasi (hover qilib turganda fon yuradigan joy) */
+.dark .ant-picker-cell-in-view.ant-picker-cell-range-hover-start::after,
+.dark .ant-picker-cell-in-view.ant-picker-cell-range-hover-end::after,
+.dark .ant-picker-cell-in-view.ant-picker-cell-range-hover::after {
+  background: var(--bp-brand-soft) !important;
+  opacity: 1 !important;
+}
+
+/* Range hoverdagi chiziqlarni ham tozalab yaxshilaymiz */
+.dark .ant-picker-cell-in-view.ant-picker-cell-range-hover-start::before,
+.dark .ant-picker-cell-in-view.ant-picker-cell-range-hover-end::before {
+  background: var(--bp-brand-soft) !important;
+}
+
+/* Range hoverda tanlanayotgan oraliq fonini yaxshilash */
+.dark .ant-picker-cell-in-view.ant-picker-cell-range-hover-start .ant-picker-cell-inner,
+.dark .ant-picker-cell-in-view.ant-picker-cell-range-hover-end .ant-picker-cell-inner {
+  background-color: var(--bp-brand-press) !important;
+  color: #fff !important;
+}
+
+
+/* === Ant Design Modal dark mode === */
+.dark .ant-modal-content {
+  background-color: var(--bp-card) !important;
+  color: var(--bp-text) !important;
+}
+
+.dark .ant-modal-header {
+  background-color: var(--bp-card) !important;
+  border-bottom-color: var(--bp-border) !important;
+}
+
+.dark .ant-modal-title {
+  color: #fff !important;
+}
+
+.dark .ant-modal-close {
+  color: var(--bp-faint) !important;
+}
+
+.dark .ant-modal-close:hover {
+  color: #fff !important;
+}
+
+/* === Ant Design Form dark mode === */
+.dark .ant-form-item-label > label {
+  color: var(--bp-muted) !important;
+}
+
+.dark .ant-input {
+  background-color: var(--bp-card) !important;
+  border-color: var(--bp-line) !important;
+  color: #fff !important;
+}
+
+.dark .ant-input::placeholder {
+  color: var(--bp-faint) !important;
+}
+
+.dark .ant-input:hover,
+.dark .ant-input:focus,
+.dark .ant-input-focused {
+  border-color: var(--bp-primary) !important;
+}
+
+.dark .ant-input-password {
+  background-color: var(--bp-card) !important;
+  border-color: var(--bp-line) !important;
+}
+
+.dark .ant-input-password .ant-input {
+  background-color: transparent !important;
+}
+
+.dark .ant-input-password .ant-input-suffix {
+  color: var(--bp-faint) !important;
+}
+
+/* === Ant Design Tabs dark mode === */
+.dark .ant-tabs-tab {
+  color: var(--bp-faint) !important;
+}
+
+.dark .ant-tabs-tab:hover {
+  color: var(--bp-muted) !important;
+}
+
+.dark .ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: var(--bp-primary) !important;
+}
+
+.dark .ant-tabs-ink-bar {
+  background-color: var(--bp-primary) !important;
+}
+
+.dark .ant-tabs-nav::before {
+  border-bottom-color: var(--bp-border) !important;
+}
+
+/* === Ant Design Switch dark mode === */
+.dark .ant-switch {
+  background-color: var(--bp-line) !important;
+}
+
+.dark .ant-switch-checked {
+  background-color: var(--bp-primary) !important;
+}
+
+/* === Ant Design Popconfirm/Popover dark mode === */
+.dark .ant-popover-inner {
+  background-color: var(--bp-card) !important;
+  color: var(--bp-text) !important;
+}
+
+.dark .ant-popover-arrow::before,
+.dark .ant-popover-arrow::after {
+  background-color: var(--bp-card) !important;
+}
+
+.dark .ant-popconfirm-title {
+  color: #fff !important;
+}
+
+.dark .ant-popconfirm-description {
+  color: var(--bp-faint) !important;
+}
+
+/* === Ant Design Tooltip dark mode === */
+.dark .ant-tooltip-inner {
+  background-color: var(--bp-card) !important;
+  color: var(--bp-text) !important;
+}
+
+.dark .ant-tooltip-arrow::before,
+.dark .ant-tooltip-arrow::after {
+  background-color: var(--bp-card) !important;
+}
+
+.ant-pagination-options-size-changer {
+  cursor: pointer !important;
+}
+
+/* Filter Select Styling — «Brend» tokenlari (brand.css); tungi rejimda
+   o'zgaruvchilar o'zi almashadi, alohida `.dark` qoidasi kerak emas. */
+.filter-select .ant-select-selector {
+  border-radius: 10px !important;
+  border: 1px solid var(--bp-line) !important;
+  background: var(--bp-card) !important;
+  color: var(--bp-text) !important;
+  min-height: 40px !important;
+}
+
+.filter-select .ant-select-selector:hover {
+  border-color: var(--bp-focus) !important;
+}
+
+.filter-select.ant-select-focused .ant-select-selector {
+  border-color: var(--bp-focus) !important;
+  box-shadow: var(--bp-ring) !important;
+}
+
+.filter-select .ant-select-selection-placeholder,
+.filter-select .ant-select-arrow {
+  color: var(--bp-faint) !important;
+}
+
+/* Selected value styling */
+.filter-select .ant-select-selection-item {
+  font-weight: 500 !important;
+}
+
+
+/* ============ ORDER TRACKING — gorizontal timeline scrollbar ============ */
+/* Loyihada global ::-webkit-scrollbar { display: none } bor, shuning uchun
+   tracking konteyneri uchun scrollbarni majburiy ko'rsatamiz. */
+.order-tracking-scroll {
+  scrollbar-width: thin; /* Firefox */
+  scrollbar-color: var(--bp-line-hover) transparent; /* Firefox: thumb / track */
+}
+.order-tracking-scroll::-webkit-scrollbar {
+  display: block !important;
+  height: 10px;
+  background: transparent;
+}
+.order-tracking-scroll::-webkit-scrollbar-track {
+  background: var(--bp-brand-soft);
+  border-radius: 8px;
+  margin: 0 16px;
+}
+.order-tracking-scroll::-webkit-scrollbar-thumb {
+  background: var(--bp-primary-hover);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.order-tracking-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--bp-primary);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+.dark .order-tracking-scroll {
+  scrollbar-color: var(--bp-primary) transparent;
+}
+.dark .order-tracking-scroll::-webkit-scrollbar-track {
+  background: var(--bp-brand-soft);
+}
+.dark .order-tracking-scroll::-webkit-scrollbar-thumb {
+  background: var(--bp-primary);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
+/* ============ COURIER BULK SCAN ANIMATIONS ============ */
+/* Today-orders uslubidagi katta markaziy ikon — zoom-in + fade */
+@keyframes scan-feedback-zoom {
+  0% { transform: scale(0.4); opacity: 0; }
+  20% { transform: scale(1.05); opacity: 1; }
+  35% { transform: scale(1); opacity: 1; }
+  80% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0.95); opacity: 0; }
+}
+
+/* Scan feedback overlay'i uchun maxsus klass.
+   Eslatma: avval `.animate-in.zoom-in` ishlatilgan edi, lekin u barcha
+   `animate-in zoom-in` Tailwind klasslariga ham qo'llanib (jumladan modallar)
+   ularni 0.9s da opacity:0 ga olib borardi — modallar darrov yo'qolib,
+   faqat backdrop qolardi. Endi maxsus klass bilan cheklab qo'ydik. */
+.scan-feedback-anim {
+  animation: scan-feedback-zoom 0.9s ease-out forwards;
+}
+
+/*
+ * «Okean» — telefonda (< 768) oynalar pastki varaqa bo'lib chiqadi
+ * (dizayn tizimi → «Oynalar»): to'liq kenglik, tepada 24 px burchak va
+ * tutqich, balandlik 90% dan oshmaydi, uzun tarkib ichida aylanadi.
+ * antd yopiq oynaga inline `display: none` beradi — shuning uchun
+ * `display` bu yerda !important emas.
+ */
+@media (max-width: 767.98px) {
+  .ant-modal-wrap {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .ant-modal-wrap .ant-modal {
+    top: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .ant-modal-wrap .ant-modal .ant-modal-content {
+    position: relative;
+    max-height: 90dvh;
+    overflow-y: auto;
+    border-radius: 24px 24px 0 0 !important;
+    padding: 28px 16px calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .ant-modal-wrap .ant-modal .ant-modal-content::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    width: 40px;
+    height: 4px;
+    margin-left: -20px;
+    border-radius: 999px;
+    background: var(--bp-border);
+  }
+
+  .ant-modal-wrap .ant-modal .ant-modal-close {
+    top: 14px;
+  }
+}
+
+/*
+ * Telefonda sana oralig'i tanlagichi: antd ikki oyni yonma-yon chizadi
+ * (576 px) va ekrandan chiqib ketadi. Telefonda bitta oy ko'rinadi, uning
+ * sarlavhasidagi oldinga/orqaga tugmalari ochiladi — oylar orasida
+ * shu tugmalar bilan yuriladi.
+ */
+@media (max-width: 767.98px) {
+  .ant-picker-dropdown-range .ant-picker-panels > .ant-picker-panel:not(:first-child) {
+    display: none;
+  }
+
+  .ant-picker-dropdown-range .ant-picker-panels > .ant-picker-panel:first-child .ant-picker-header button {
+    visibility: visible !important;
+  }
+
+  .ant-picker-dropdown-range .ant-picker-range-arrow {
+    display: none;
+  }
+}

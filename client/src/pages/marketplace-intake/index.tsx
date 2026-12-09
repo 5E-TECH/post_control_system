@@ -21,8 +21,7 @@ import {
   Store,
   Wallet,
   X,
-} from "../../shared/ui/icons";
-import { Button, Card, EmptyState, Pill, Segmented } from "../../shared/ui/bp";
+} from "lucide-react";
 import {
   MARKETPLACE_REJECT_REASONS,
   useMarketplaceAvailable,
@@ -522,22 +521,24 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
   /* ─────────────────────────── YUKLANISH ─────────────────────────── */
   if (available.isLoading) {
     return (
-      <Card className="p-12 text-center">
-        <Loader2 className="w-10 h-10 animate-spin text-bp-brand mx-auto" />
-        <p className="mt-4 text-bp-muted">Yuklanmoqda...</p>
-      </Card>
+      <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-12 text-center border border-gray-100 dark:border-gray-700/50">
+        <Loader2 className="w-10 h-10 animate-spin text-emerald-500 mx-auto" />
+        <p className="mt-4 text-gray-500 dark:text-gray-400">Yuklanmoqda...</p>
+      </div>
     );
   }
 
   if (!integrations.length) {
     return (
-      <Card>
-        <EmptyState
-          icon={<Store />}
-          title="Yoqilgan marketplace ulanishi yo'q"
-          description="Administrator «Integratsiyalar → Marketplace» bo'limida sozlashi kerak"
-        />
-      </Card>
+      <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-8 sm:p-12 text-center border border-gray-100 dark:border-gray-700/50">
+        <Store className="w-12 h-12 sm:w-16 sm:h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
+        <h3 className="text-base sm:text-lg font-semibold text-gray-800 dark:text-white mb-2">
+          Yoqilgan marketplace ulanishi yo'q
+        </h3>
+        <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+          Administrator «Integratsiyalar → Marketplace» bo'limida sozlashi kerak
+        </p>
+      </div>
     );
   }
 
@@ -554,21 +555,20 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
     <div className="h-full flex flex-col gap-4">
       {/* ─────────────────────── Sarlavha ─────────────────────── */}
       <div className="flex items-center gap-3 flex-wrap flex-shrink-0">
-        <Button
-          variant="secondary"
+        <button
           onClick={() => (onBack ? onBack() : navigate("/order/markets/new-orders"))}
-          className="max-md:h-11"
+          className="h-10 px-4 rounded-xl bg-white dark:bg-[#2A263D] border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 text-sm font-medium flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-[#352F4A] transition-all cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          Orqaga
-        </Button>
-        <div className="flex items-center gap-3 flex-1 min-w-0 max-md:order-3 max-md:basis-full">
+          <span className="hidden sm:inline">Orqaga</span>
+        </button>
+        <div className="flex items-center gap-3 flex-1 min-w-0">
           {/* Adosh oqimidagi bilan BIR XIL: yashil kvadrat + ikonka */}
-          <div className="size-11 rounded-[10px] bg-emerald-600 text-bp-main dark:bg-emerald-300 flex items-center justify-center flex-shrink-0">
-            <Store className="size-[22px]" />
+          <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-emerald-500 to-green-600 flex items-center justify-center shadow-md flex-shrink-0">
+            <Store className="w-5 h-5 text-white" />
           </div>
-          <div className="min-w-0 flex flex-col gap-0.5">
-            <h2 className="m-0 text-[22px] font-bold leading-tight tracking-[-0.02em] text-bp-text truncate">
+          <div className="min-w-0">
+            <h2 className="text-lg font-bold text-gray-800 dark:text-white truncate">
               {current?.name ?? "Marketplace"}
             </h2>
             {/*
@@ -577,26 +577,32 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
               ko'rmasa, ulanish «hech qanday marketga biriktirilmagan»
               bo'lib tuyuladi.
             */}
-            <p className="m-0 text-[13px] text-bp-muted truncate">
+            <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
               Market: {current?.market_name || "Noma'lum"}
             </p>
           </div>
         </div>
-        <span className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-bp-pill bg-bp-ok-soft px-3 text-xs font-semibold text-bp-ok flex-shrink-0 max-md:order-2 max-md:ml-auto">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 flex-shrink-0">
           <CheckCircle className="w-3.5 h-3.5" /> Ulangan
         </span>
       </div>
 
       {/* Bir nechta ulanish bo'lsa — tanlash */}
       {!embedded && integrations.length > 1 && (
-        <div className="flex flex-shrink-0">
-          <Segmented
-            mode="tabs"
-            ariaLabel="Marketplace ulanishi"
-            options={integrations.map((r) => ({ value: r.slug, label: r.name }))}
-            value={slug ?? ""}
-            onChange={setSlug}
-          />
+        <div className="flex gap-2 flex-wrap">
+          {integrations.map((r) => (
+            <button
+              key={r.slug}
+              onClick={() => setSlug(r.slug)}
+              className={
+                r.slug === slug
+                  ? "px-4 h-9 rounded-xl text-sm font-medium bg-gradient-to-r from-violet-500 to-indigo-600 text-white shadow-md cursor-pointer transition-all"
+                  : "px-4 h-9 rounded-xl text-sm font-medium bg-white dark:bg-[#2A263D] border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#352F4A] cursor-pointer transition-all"
+              }
+            >
+              {r.name}
+            </button>
+          ))}
         </div>
       )}
 
@@ -604,25 +610,25 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
       <div
         className={
           pauseLeft > 0
-            ? "relative rounded-bp-card p-4 border-2 transition-all flex-shrink-0 border-bp-danger bg-bp-bad-soft"
+            ? "relative rounded-2xl shadow-sm p-4 border-2 transition-all flex-shrink-0 border-red-400 bg-red-50 dark:bg-red-900/10 dark:border-red-700"
             : queueLength > 0
-              ? "relative rounded-bp-card p-4 border-2 transition-all flex-shrink-0 border-bp-warn bg-bp-warn-soft"
+              ? "relative rounded-2xl shadow-sm p-4 border-2 transition-all flex-shrink-0 border-amber-400 bg-amber-50 dark:bg-amber-900/10 dark:border-amber-700"
               : compact
-              ? "relative rounded-bp-card p-4 border-2 transition-all flex-shrink-0 border-emerald-600 bg-emerald-100 dark:border-emerald-300 dark:bg-emerald-500/15"
-              : "relative rounded-bp-card px-6 py-7 border-2 transition-all flex-shrink-0 border-emerald-600 bg-emerald-100 dark:border-emerald-300 dark:bg-emerald-500/15"
+              ? "relative rounded-2xl shadow-sm p-4 border-2 transition-all flex-shrink-0 border-emerald-400 bg-emerald-50 dark:bg-emerald-900/10 dark:border-emerald-700"
+              : "relative rounded-2xl shadow-sm p-6 border-2 transition-all flex-shrink-0 border-emerald-400 bg-emerald-50 dark:bg-emerald-900/10 dark:border-emerald-700"
         }
       >
         <div className="text-center">
           {pauseLeft > 0 ? (
             <div className="flex items-center justify-center gap-3 flex-wrap">
-              <div className="w-12 h-12 rounded-full bg-bp-card text-bp-bad flex items-center justify-center flex-shrink-0">
-                <AlertCircle className="w-6 h-6" />
+              <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center flex-shrink-0">
+                <AlertCircle className="w-6 h-6 text-red-600 dark:text-red-400" />
               </div>
               <div className="text-left">
-                <p className="m-0 text-[17px] font-bold text-bp-bad">
+                <p className="text-lg font-medium text-red-700 dark:text-red-400">
                   Skanerlash to'xtatildi — {pauseLeft} soniya
                 </p>
-                <p className="m-0 text-[13px] text-bp-muted">
+                <p className="text-sm text-gray-500 dark:text-gray-400">
                   Marketplace javob bermayapti. Skaneringiz soz — muammo tashqi
                   tizimda. Sanoq tugagach o'zi tiklanadi.
                 </p>
@@ -636,21 +642,21 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
              * ro'yxatdan atigi 2 ta posilka ko'rinadi. Ish boshlangach
              * operatorga ro'yxat kerak, chaqiriq emas.
              */
-            <div className="flex items-center justify-center gap-2 text-emerald-700 dark:text-emerald-300">
-              <QrCode className="w-5 h-5 flex-shrink-0" />
-              <span className="text-sm font-semibold">
+            <div className="flex items-center justify-center gap-2">
+              <QrCode className="w-5 h-5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+              <span className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
                 Skaner tayyor — keyingi QR kodni skanerlang
               </span>
             </div>
           ) : (
             <>
-              <div className="w-20 h-20 mx-auto rounded-full bg-bp-card text-emerald-600 dark:text-emerald-300 flex items-center justify-center mb-3.5 animate-pulse">
-                <QrCode className="w-10 h-10" />
+              <div className="w-20 h-20 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mb-4 animate-pulse">
+                <QrCode className="w-10 h-10 text-emerald-600 dark:text-emerald-400" />
               </div>
-              <p className="m-0 text-lg font-bold text-emerald-700 dark:text-emerald-300">
+              <p className="text-lg font-medium text-emerald-700 dark:text-emerald-400">
                 Skaner tayyor!
               </p>
-              <p className="text-[13px] text-bp-muted mt-1">
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
                 QR kodni skanerlang - avtomatik qo'shiladi
               </p>
             </>
@@ -679,9 +685,9 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
           />
 
           {token && (
-            <div className="mt-3.5 px-3.5 py-2.5 bg-bp-card rounded-bp-in border border-bp-border inline-flex flex-col">
-              <p className="text-xs text-bp-faint">Skanerlanmoqda:</p>
-              <p className="text-[17px] font-mono font-bold text-bp-text">
+            <div className="mt-4 p-3 bg-white dark:bg-[#2A263D] rounded-lg border border-gray-200 dark:border-gray-700 inline-block">
+              <p className="text-xs text-gray-400 mb-1">Skanerlanmoqda:</p>
+              <p className="text-lg font-mono font-bold text-gray-800 dark:text-white">
                 {token}
               </p>
             </div>
@@ -689,16 +695,16 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
 
           {/* Navbat — tez skanerlashda so'rovlar ketma-ket ishlanadi */}
           {queueLength > 0 && (
-            <div className="mt-3.5 px-3.5 py-2.5 rounded-bp-in inline-flex items-center gap-2 bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300">
-              <Loader2 className="w-4 h-4 animate-spin" />
-              <span className="text-sm font-semibold">
+            <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800 inline-flex items-center gap-2">
+              <Loader2 className="w-4 h-4 text-blue-500 animate-spin" />
+              <span className="text-sm font-medium text-blue-700 dark:text-blue-400">
                 Navbatda: {queueLength} ta
               </span>
             </div>
           )}
 
           {capsLockOn && (
-            <div className="mt-3 mx-auto max-w-[440px] px-3.5 py-2 rounded-bp-in bg-bp-warn-soft flex items-center justify-center gap-2 text-[13px] text-bp-warn">
+            <div className="mt-3 mx-auto max-w-md px-4 py-2 rounded-lg bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 flex items-center justify-center gap-2 text-sm text-yellow-800 dark:text-yellow-200">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
               <span>
                 Caps Lock yoqiq — QR kodlari noto'g'ri o'qilishi mumkin.
@@ -707,7 +713,7 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
           )}
 
           {!compact && (
-            <p className="mt-3 text-xs text-bp-faint">
+            <p className="mt-3 text-xs text-gray-400 dark:text-gray-500">
               Ro'yxat serverda saqlanadi — sahifa yangilansa ham yo'qolmaydi
             </p>
           )}
@@ -716,14 +722,14 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
 
       {/* ─────────────────── Ogohlantirishlar ─────────────────── */}
       {incomplete.length > 0 && (
-        <div className="rounded-bp-in px-4 py-3.5 bg-bp-warn-soft flex-shrink-0">
-          <div className="flex items-start gap-2.5">
-            <AlertTriangle className="w-5 h-5 text-bp-warn flex-shrink-0" />
-            <div className="text-[13px]">
-              <p className="font-bold text-bp-warn">
+        <div className="rounded-xl p-4 bg-amber-50 dark:bg-amber-900/10 border border-amber-200 dark:border-amber-800/50 flex-shrink-0">
+          <div className="flex items-start gap-2">
+            <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
+            <div className="text-sm">
+              <p className="font-semibold text-amber-800 dark:text-amber-300">
                 Chala buyurtma bor — qabul qilinmaydi
               </p>
-              <div className="mt-1 space-y-0.5 text-bp-warn">
+              <div className="mt-1 space-y-0.5 text-amber-700 dark:text-amber-400">
                 {incomplete.map((i) => (
                   <div key={i.order_id}>
                     <span className="font-mono text-xs">{i.order_id}</span> —{" "}
@@ -731,7 +737,7 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
                   </div>
                 ))}
               </div>
-              <p className="mt-1 text-xs text-bp-muted">
+              <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
                 Yarim buyurtmani qabul qilish mijozga chala posilka yuborish
                 demak. Yo'qolgan quti hali mashinada bo'lishi mumkin.
               </p>
@@ -741,14 +747,14 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
       )}
 
       {blocked.length > 0 && (
-        <div className="rounded-bp-in px-4 py-3.5 bg-bp-bad-soft flex-shrink-0">
-          <div className="flex items-start gap-2.5">
-            <AlertCircle className="w-5 h-5 text-bp-bad flex-shrink-0" />
-            <div className="text-[13px] text-bp-bad">
-              <p className="font-bold">
+        <div className="rounded-xl p-4 bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800/50">
+          <div className="flex items-start gap-2">
+            <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
+            <div className="text-sm">
+              <p className="font-semibold text-red-700 dark:text-red-400">
                 {blocked.length} ta posilkada to'siq bor
               </p>
-              <p>
+              <p className="text-red-600 dark:text-red-400/80">
                 Ular qabulda yiqiladi. To'siqni bartaraf eting yoki posilkani
                 rad eting.
               </p>
@@ -767,33 +773,33 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
         1751px da, ko'rinadigan joy 1757px.
       */}
       {rows.length > 0 && (
-        <Card className="overflow-hidden flex flex-col flex-1 min-h-[12rem]">
+        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm overflow-hidden flex flex-col border border-gray-100 dark:border-gray-700/50 flex-1 min-h-[12rem]">
           {/* Sarlavha: sanoq + summa + qaytarish */}
-          <div className="px-4 py-3 border-b border-bp-border bg-bp-strip flex items-center justify-between flex-shrink-0 flex-wrap gap-2.5">
+          <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-700/50 bg-gray-50 dark:bg-[#252139] flex items-center justify-between flex-shrink-0 flex-wrap gap-2">
             <div className="flex items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-bp-text">
-                <PackageCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-300" />
+              <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-700 dark:text-gray-200">
+                <PackageCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 {/* Filtr yoqiq bo'lsa JAMI ham ko'rinadi — qidiruv
                     natijasini «hammasi shu» deb o'ylamaslik uchun. */}
                 {query.trim()
                   ? `${visibleRows.length} / ${rows.length} ta`
                   : `${rows.length} ta skanerlangan`}
               </span>
-              <span className="text-bp-faint">•</span>
-              <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-bp-text tabular-nums">
-                <Wallet className="w-4 h-4 text-bp-faint" />
+              <span className="text-gray-300 dark:text-gray-600">•</span>
+              <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-800 dark:text-white">
+                <Wallet className="w-4 h-4 text-gray-400" />
                 {money(totalCod)} so'm
               </span>
             </div>
-            <div className="relative flex-1 min-w-[10rem] max-w-[300px] max-md:max-w-none max-md:basis-full">
-              <Search className="w-4 h-4 text-bp-faint absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <div className="relative flex-1 min-w-[10rem] max-w-xs">
+              <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => setSearchFocused(false)}
                 placeholder="Posilka, mijoz, telefon..."
-                className="w-full h-10 pl-9 pr-8 rounded-bp-ctl border border-bp-line bg-bp-card text-sm text-bp-text placeholder:text-bp-faint outline-none transition hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring max-md:h-12 max-md:text-base"
+                className="w-full h-9 pl-9 pr-8 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#2A263D] text-sm text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-all"
               />
               {!!query && (
                 <button
@@ -801,18 +807,17 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
                     setQuery("");
                     focusInput();
                   }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-bp-faint hover:text-bp-text cursor-pointer"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 cursor-pointer"
                   title="Tozalash"
                 >
                   <X className="w-4 h-4" />
                 </button>
               )}
             </div>
-            <Button
-              variant="secondary"
+            <button
               onClick={doUndo}
               disabled={!rows.length || undoLast.isPending}
-              className="max-md:h-11 max-md:basis-full"
+              className="h-9 px-3 rounded-lg bg-white dark:bg-[#2A263D] border border-gray-200 dark:border-gray-700 text-sm text-gray-600 dark:text-gray-300 flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-[#352F4A] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <RotateCcw
                 className={
@@ -820,15 +825,15 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
                 }
               />
               Oxirgisini qaytarish
-            </Button>
+            </button>
           </div>
 
           {/* Ro'yxat — skrollanadi */}
-          <div className="p-4 space-y-2.5 overflow-y-auto flex-1">
+          <div className="p-4 space-y-3 overflow-y-auto flex-1">
             {!visibleRows.length && (
-              <div className="py-8 flex flex-col items-center gap-2 text-center text-bp-muted">
-                <Search className="w-9 h-9 text-bp-faint" />
-                <p className="text-sm">
+              <div className="py-10 text-center">
+                <Search className="w-10 h-10 mx-auto text-gray-300 dark:text-gray-600 mb-3" />
+                <p className="text-sm text-gray-500 dark:text-gray-400">
                   «{query}» bo'yicha posilka topilmadi
                 </p>
               </div>
@@ -838,58 +843,60 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
                 key={r.parcel_id}
                 className={
                   r.blockers.length
-                    ? "flex flex-col gap-2.5 px-4 py-3.5 rounded-bp-in transition-all border border-bp-danger-line bg-bp-bad-soft"
+                    ? "p-3 sm:p-4 rounded-xl transition-all border bg-red-50 dark:bg-red-900/10 border-red-200 dark:border-red-800/50"
                     : r.warnings.length
-                      ? "flex flex-col gap-2.5 px-4 py-3.5 rounded-bp-in transition-all border border-amber-600 bg-bp-warn-soft dark:border-amber-300"
-                      : "flex flex-col gap-2.5 px-4 py-3.5 rounded-bp-in transition-all border border-bp-border bg-bp-card-2"
+                      ? "p-3 sm:p-4 rounded-xl transition-all border bg-amber-50 dark:bg-amber-900/10 border-amber-200 dark:border-amber-800/50"
+                      : "p-3 sm:p-4 rounded-xl transition-all border bg-gray-50 dark:bg-gray-800/30 border-gray-100 dark:border-gray-700/30 hover:bg-emerald-50 dark:hover:bg-emerald-900/10"
                 }
               >
                 {/* Yuqori qator: ID va belgilar */}
-                <div className="flex items-center justify-between flex-wrap gap-2 max-md:flex-nowrap max-md:items-start">
-                  <div className="flex items-center gap-1.5 flex-wrap max-md:min-w-0 max-md:flex-1">
-                    <span className="font-mono text-[13px] font-bold text-bp-muted">
+                <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-mono text-xs sm:text-sm font-semibold text-gray-600 dark:text-gray-300">
                       {r.external_parcel_id}
                     </span>
                     {r.parcel_count > 1 && (
-                      <Pill tone="violet">
-                        <Package />
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-xs sm:text-sm font-medium bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">
+                        <Package className="w-3 h-3 sm:w-4 sm:h-4" />
                         quti {r.parcel_index}/{r.parcel_count}
-                      </Pill>
+                      </span>
                     )}
                     {r.where_deliver === "address" ? (
-                      <Pill tone="orange">
-                        <Home />
-                        Uygacha
-                      </Pill>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-xs sm:text-sm font-medium bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400">
+                        <Home className="w-3 h-3 sm:w-4 sm:h-4" />
+                        <span className="hidden sm:inline">Uygacha</span>
+                      </span>
                     ) : (
-                      <Pill tone="blue">
-                        <Building2 />
-                        Markazgacha
-                      </Pill>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-xs sm:text-sm font-medium bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
+                        <Building2 className="w-3 h-3 sm:w-4 sm:h-4" />
+                        <span className="hidden sm:inline">Markazgacha</span>
+                      </span>
                     )}
                     {r.prepaid && (
-                      <Pill tone="emerald">
-                        <CheckCircle />
-                        Oldindan to'langan
-                      </Pill>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-xs sm:text-sm font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
+                        <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4" />
+                        <span className="hidden sm:inline">
+                          Oldindan to'langan
+                        </span>
+                      </span>
                     )}
                   </div>
                   {!r.blockers.length && !r.warnings.length && (
-                    <Pill tone="green" className="shrink-0">
-                      <CheckCircle /> Tayyor
-                    </Pill>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
+                      <CheckCircle className="w-3.5 h-3.5" /> Tayyor
+                    </span>
                   )}
                 </div>
 
                 {/* Asosiy qator: mijoz + pul + amal */}
-                <div className="flex items-center justify-between gap-3 max-md:flex-wrap max-md:gap-y-2">
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 min-w-0">
-                    <span className="max-w-full text-[15px] font-bold text-bp-text truncate">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 flex-1 min-w-0">
+                    <span className="text-sm sm:text-base font-semibold text-gray-800 dark:text-white truncate">
                       {r.customer_name}
                     </span>
                     {r.phone && (
-                      <span className="text-[13px] text-bp-muted tabular-nums flex items-center gap-1.5">
-                        <Phone className="w-3.5 h-3.5 text-bp-faint" />
+                      <span className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 flex items-center gap-1.5">
+                        <Phone className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400" />
                         {prettyPhone(r.phone)}
                       </span>
                     )}
@@ -903,38 +910,38 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
                       ketishini ANIQ ko'rishi shart.
                     */}
                     {r.district_name && (
-                      <Pill tone="teal" className="flex-shrink-0">
-                        <MapPin />
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-xs sm:text-sm font-medium bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-400 flex-shrink-0">
+                        <MapPin className="w-3 h-3 sm:w-4 sm:h-4" />
                         {r.district_name}
-                      </Pill>
+                      </span>
                     )}
                     {r.address && (
-                      <span className="max-w-full text-[13px] text-bp-faint truncate">
+                      <span className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 truncate">
                         {r.address}
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-3 flex-shrink-0 max-md:basis-full max-md:justify-between max-md:pt-1">
-                    <p className="text-[15px] font-bold text-bp-text whitespace-nowrap tabular-nums">
+                  <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 flex-shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100 dark:border-gray-700/30">
+                    <p className="text-sm sm:text-base font-bold text-gray-800 dark:text-white whitespace-nowrap">
                       {money(Number(r.cod_amount ?? 0))} so'm
                     </p>
                     <button
                       onClick={() => setRejectFor(r)}
-                      className="bp-focus size-9 rounded-bp-ctl flex items-center justify-center text-bp-faint hover:text-bp-danger hover:bg-bp-bad-soft transition-colors cursor-pointer max-md:size-11"
+                      className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 transition-all cursor-pointer"
                       title="Rad etish"
                     >
-                      <Ban className="w-[18px] h-[18px]" />
+                      <Ban className="w-4 h-4 sm:w-5 sm:h-5" />
                     </button>
                   </div>
                 </div>
 
                 {/* To'siq va ogohlantirishlar */}
                 {(r.blockers.length > 0 || r.warnings.length > 0) && (
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-1.5 mt-3">
                     {r.blockers.map((b) => (
                       <span
                         key={b}
-                        className="px-2.5 py-1 rounded-bp-seg text-xs font-semibold bg-bp-bad-soft text-bp-bad"
+                        className="px-2.5 py-1 rounded-lg text-xs font-medium bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300"
                       >
                         {b}
                       </span>
@@ -942,7 +949,7 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
                     {r.warnings.map((w) => (
                       <span
                         key={w}
-                        className="px-2.5 py-1 rounded-bp-seg text-xs font-semibold bg-bp-warn-soft text-bp-warn"
+                        className="px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"
                       >
                         {w}
                       </span>
@@ -954,10 +961,8 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
           </div>
 
           {/* Qabul tugmasi — pastda qotgan */}
-          <div className="p-4 border-t border-bp-border bg-bp-strip flex-shrink-0">
-            <Button
-              variant="primary"
-              size="lg"
+          <div className="p-4 border-t border-gray-100 dark:border-gray-700/50 bg-gray-50 dark:bg-[#252139] flex-shrink-0">
+            <button
               onClick={() => setConfirmAccept(true)}
               disabled={!canAccept || accept.isPending}
               title={
@@ -965,7 +970,11 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
                   ? "Chala buyurtma bor — avval qolgan qutilarni skanerlang"
                   : undefined
               }
-              className="w-full"
+              className={
+                !canAccept || accept.isPending
+                  ? "w-full h-12 rounded-xl flex items-center justify-center gap-2 text-base font-medium transition-all opacity-50 cursor-not-allowed bg-gray-300 dark:bg-gray-700 text-gray-500"
+                  : "w-full h-12 rounded-xl flex items-center justify-center gap-2 text-base font-medium transition-all bg-gradient-to-r from-emerald-500 to-green-600 text-white hover:shadow-lg hover:shadow-emerald-500/25 cursor-pointer"
+              }
             >
               {accept.isPending ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
@@ -975,20 +984,22 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
               {accept.isPending
                 ? "Qabul qilinmoqda..."
                 : `Qabul qilish (${rows.length} ta posilka)`}
-            </Button>
+            </button>
           </div>
-        </Card>
+        </div>
       )}
 
       {/* Bo'sh holat */}
       {rows.length === 0 && !session.isLoading && (
-        <Card className="flex-shrink-0">
-          <EmptyState
-            icon={<Package />}
-            title="Skanerlangan posilkalar yo'q"
-            description="QR kodni skanerlang — posilkalar avtomatik qo'shiladi"
-          />
-        </Card>
+        <div className="bg-white dark:bg-[#2A263D] rounded-2xl shadow-sm p-8 sm:p-12 text-center border border-gray-100 dark:border-gray-700/50">
+          <Package className="w-12 h-12 sm:w-16 sm:h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
+          <h3 className="text-base sm:text-lg font-semibold text-gray-800 dark:text-white mb-2">
+            Skanerlangan posilkalar yo'q
+          </h3>
+          <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+            QR kodni skanerlang — posilkalar avtomatik qo'shiladi
+          </p>
+        </div>
       )}
 
       {/* ─────────────────── Qabulni tasdiqlash ─────────────────── */}
@@ -1000,38 +1011,32 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
         closable={false}
         width={400}
       >
-        <div className="flex flex-col gap-5 pt-1">
-          <div className="flex gap-4 max-md:flex-col max-md:items-center max-md:gap-3 max-md:text-center">
-            <div className="size-11 shrink-0 rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300 flex items-center justify-center max-md:size-14">
-              <PackageCheck className="w-[22px] h-[22px] max-md:w-[26px] max-md:h-[26px]" />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <h3 className="m-0 text-lg font-bold leading-snug text-bp-text">
-                {rows.length} ta posilkani qabul qilasizmi?
-              </h3>
-              <p className="m-0 text-sm leading-relaxed text-bp-muted">
-                Buyurtmalar yaratiladi va marketplace'ga xabar ketadi.
-              </p>
-            </div>
+        <div className="text-center py-4">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
+            <PackageCheck className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <div className="flex justify-end gap-2.5 max-md:flex-col-reverse">
-            <Button
-              variant="secondary"
+          <h3 className="text-lg font-semibold text-gray-800 dark:text-white mb-2">
+            {rows.length} ta posilkani qabul qilasizmi?
+          </h3>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
+            Buyurtmalar yaratiladi va marketplace'ga xabar ketadi.
+          </p>
+          <div className="flex gap-3">
+            <button
               onClick={() => setConfirmAccept(false)}
-              className="max-md:h-12"
+              className="flex-1 h-11 rounded-xl bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-200 dark:hover:bg-gray-600 transition-all cursor-pointer"
             >
               Bekor qilish
-            </Button>
-            <Button
-              variant="primary"
+            </button>
+            <button
               onClick={() => {
                 setConfirmAccept(false);
                 doAccept();
               }}
-              className="max-md:h-12"
+              className="flex-1 h-11 rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 text-white font-medium hover:shadow-lg hover:shadow-emerald-500/25 transition-all cursor-pointer"
             >
               Ha, qabul qilish
-            </Button>
+            </button>
           </div>
         </div>
       </Modal>
@@ -1045,30 +1050,28 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
         closable={false}
         width={440}
       >
-        <div>
-          <div className="flex items-center gap-3 -mx-6 px-6 pb-4 mb-5 border-b border-bp-border max-md:-mx-4 max-md:px-4 max-md:mb-4">
-            <div className="size-11 shrink-0 rounded-full bg-bp-bad-soft text-bp-bad flex items-center justify-center max-md:size-12">
-              <Ban className="w-[22px] h-[22px] max-md:w-6 max-md:h-6" />
+        <div className="py-2">
+          <div className="text-center mb-4">
+            <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
+              <Ban className="w-8 h-8 text-red-600 dark:text-red-400" />
             </div>
-            <div className="flex min-w-0 flex-col gap-0.5">
-              <h3 className="m-0 text-lg font-bold text-bp-text max-md:text-[17px]">
-                Posilkani rad etish
-              </h3>
-              <p className="m-0 font-mono text-xs text-bp-muted">
-                {rejectFor?.external_parcel_id ?? ""}
-              </p>
-            </div>
+            <h3 className="text-lg font-semibold text-gray-800 dark:text-white">
+              Posilkani rad etish
+            </h3>
+            <p className="font-mono text-xs text-gray-500 dark:text-gray-400 mt-1">
+              {rejectFor?.external_parcel_id ?? ""}
+            </p>
           </div>
 
-          <div className="space-y-1.5 mb-3.5">
+          <div className="space-y-2 mb-3">
             {MARKETPLACE_REJECT_REASONS.map((r) => (
               <button
                 key={r.value}
                 onClick={() => setRejectReason(r.value)}
                 className={
                   rejectReason === r.value
-                    ? "bp-focus w-full px-3.5 py-[11px] rounded-bp-in text-sm text-left flex items-center justify-between transition-colors cursor-pointer bg-bp-bad-soft border border-bp-danger-line text-bp-bad font-semibold max-md:min-h-12"
-                    : "bp-focus w-full px-3.5 py-[11px] rounded-bp-in text-sm text-left flex items-center justify-between transition-colors cursor-pointer bg-bp-card-2 border border-bp-line text-bp-text font-medium hover:border-bp-line-hover max-md:min-h-12"
+                    ? "w-full px-4 py-3 rounded-xl text-sm text-left flex items-center justify-between transition-all cursor-pointer bg-red-50 dark:bg-red-900/20 border border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 font-medium"
+                    : "w-full px-4 py-3 rounded-xl text-sm text-left flex items-center justify-between transition-all cursor-pointer bg-gray-50 dark:bg-gray-800/40 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/50"
                 }
               >
                 {r.label}
@@ -1083,31 +1086,29 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
             onChange={(e) => setRejectNote(e.target.value)}
             maxLength={500}
             placeholder="Izoh (ixtiyoriy)"
-            className="block w-full px-3.5 py-3 rounded-bp-in border border-bp-line bg-bp-card text-bp-text placeholder:text-bp-faint text-sm outline-none transition hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring resize-none max-md:text-base"
+            className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#2A263D] text-gray-800 dark:text-white placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/40 focus:border-red-500 transition-all resize-none"
           />
 
-          <p className="text-xs text-bp-muted mt-3">
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-2 mb-4">
             Rad etilgan posilka qabul qilinmaydi va marketplace'ga sabab bilan
             xabar beriladi.
           </p>
 
-          <div className="flex justify-end gap-2.5 -mx-6 px-6 pt-4 mt-5 border-t border-bp-border max-md:-mx-4 max-md:px-4 max-md:grid max-md:grid-cols-2">
-            <Button
-              variant="secondary"
+          <div className="flex gap-3">
+            <button
               onClick={() => setRejectFor(null)}
-              className="max-md:h-12"
+              className="flex-1 h-11 rounded-xl bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-200 dark:hover:bg-gray-600 transition-all cursor-pointer"
             >
               Bekor qilish
-            </Button>
-            <Button
-              variant="danger-solid"
+            </button>
+            <button
               onClick={doReject}
               disabled={reject.isPending}
-              className="max-md:h-12"
+              className="flex-1 h-11 rounded-xl bg-gradient-to-r from-red-500 to-rose-600 text-white font-medium hover:shadow-lg hover:shadow-red-500/25 transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {reject.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
               Rad etish
-            </Button>
+            </button>
           </div>
         </div>
       </Modal>
@@ -1124,25 +1125,25 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
         closable={false}
         width={560}
       >
-        <div className="flex flex-col gap-3.5 pt-1">
-          <div className="flex flex-col items-center gap-1 text-center">
+        <div className="py-2">
+          <div className="text-center mb-4">
             <div
               className={
                 result?.failed.length
-                  ? "size-16 mb-1.5 rounded-full bg-bp-warn-soft text-bp-warn flex items-center justify-center max-md:size-14"
-                  : "size-16 mb-1.5 rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300 flex items-center justify-center max-md:size-14"
+                  ? "w-16 h-16 mx-auto mb-3 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center"
+                  : "w-16 h-16 mx-auto mb-3 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center"
               }
             >
               {result?.failed.length ? (
-                <AlertTriangle className="w-[30px] h-[30px] max-md:w-[26px] max-md:h-[26px]" />
+                <AlertTriangle className="w-8 h-8 text-amber-600 dark:text-amber-400" />
               ) : (
-                <CheckCircle className="w-[30px] h-[30px] max-md:w-[26px] max-md:h-[26px]" />
+                <CheckCircle className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />
               )}
             </div>
-            <h3 className="m-0 text-lg font-bold text-bp-text">
+            <h3 className="text-lg font-semibold text-gray-800 dark:text-white">
               {result?.accepted.length ?? 0} ta buyurtma yaratildi
             </h3>
-            <p className="m-0 text-[13px] text-bp-muted">
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
               {result?.failed.length
                 ? `${result.failed.length} ta posilka qabul qilinmadi`
                 : "Marketplace'ga xabar yuborildi"}
@@ -1150,11 +1151,11 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
           </div>
 
           {!!result?.accepted.length && (
-            <div className="flex gap-2 flex-wrap max-h-48 overflow-y-auto max-md:justify-center">
+            <div className="flex gap-2 flex-wrap mb-4 max-h-48 overflow-y-auto">
               {result.accepted.map((a) => (
                 <span
                   key={a.external_parcel_id}
-                  className="inline-flex h-7 items-center rounded-bp-pill px-2.5 text-[13px] font-semibold tabular-nums bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 max-md:h-[30px] max-md:px-3"
+                  className="px-2.5 py-1 rounded-lg text-sm font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
                 >
                   #{a.order_number}
                 </span>
@@ -1163,11 +1164,11 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
           )}
 
           {!!result?.failed.length && (
-            <div className="rounded-bp-in px-4 py-3.5 bg-bp-bad-soft text-bp-bad">
-              <p className="text-[13px] font-bold mb-1">
+            <div className="rounded-xl p-4 bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800/50 mb-4">
+              <p className="text-sm font-semibold text-red-700 dark:text-red-400 mb-1">
                 Qabul qilinmaganlar
               </p>
-              <div className="text-[13px] leading-normal space-y-1">
+              <div className="text-sm space-y-1 text-red-600 dark:text-red-400/90">
                 {result.failed.map((f) => (
                   <div key={f.external_parcel_id}>
                     <span className="font-mono text-xs">
@@ -1180,16 +1181,15 @@ const MarketplaceIntakePage = ({ slug: slugProp, onBack }: Props = {}) => {
             </div>
           )}
 
-          <Button
-            variant="primary"
+          <button
             onClick={() => {
               setResult(null);
               focusInput();
             }}
-            className="w-full max-md:h-12"
+            className="w-full h-11 rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 text-white font-medium hover:shadow-lg hover:shadow-emerald-500/25 transition-all cursor-pointer"
           >
             Yopish
-          </Button>
+          </button>
         </div>
       </Modal>
     </div>

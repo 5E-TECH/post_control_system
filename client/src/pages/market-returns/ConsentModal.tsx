@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   Sun,
   Timer,
-} from "../../shared/ui/icons";
+} from "lucide-react";
 import {
   formatMmSs,
   useSecondsCountdown,
@@ -292,29 +292,23 @@ function ConsentModal({
           maxHeight: "94dvh",
           overflowY: "auto",
         },
-        // Avto-yorqinlik uchun OQ sath (dark mode'da ham). Burchak —
-        // tungi rejimda oq «karta» bo'lib ko'rinadi (dizayn «MkReturnsModal»).
-        ...(showingQr ? { body: { background: "#ffffff", borderRadius: 10 } } : {}),
+        // Avto-yorqinlik uchun OQ sath (dark mode'da ham).
+        ...(showingQr ? { body: { background: "#ffffff" } } : {}),
       }}
       title={
-        <span className="flex items-center gap-2.5 pr-8 text-base font-bold tracking-[-0.01em] text-bp-text max-md:text-[17px]">
-          <span
-            aria-hidden="true"
-            className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-bp-ok-soft text-bp-ok md:size-auto md:bg-transparent"
-          >
-            <ShieldCheck className="size-[18px] md:size-5" />
-          </span>
+        <span className="flex items-center gap-2">
+          <ShieldCheck className="h-5 w-5 text-emerald-600" />
           {t("consentTitle")}
         </span>
       }
     >
       {loading && !session ? (
-        <div className="flex flex-col items-center gap-3 py-10 text-bp-muted">
-          <Loader2 className="size-6 animate-spin text-bp-brand-ink" />
+        <div className="flex flex-col items-center gap-3 py-10 text-gray-500 dark:text-gray-400">
+          <Loader2 className="h-6 w-6 animate-spin" />
           {t("consentPreparing")}
         </div>
       ) : !session ? (
-        <div className="py-8 text-center text-bp-muted">
+        <div className="py-8 text-center text-gray-500 dark:text-gray-400">
           {t("consentNotCreated")}
         </div>
       ) : inHandover || closed ? (
@@ -327,27 +321,25 @@ function ConsentModal({
         <div className="flex flex-col items-center gap-3 py-6 text-center">
           {inHandover ? (
             <>
-              <span className="relative flex size-16 items-center justify-center">
-                <span className="absolute size-16 animate-ping rounded-full bg-bp-ok/25" />
-                <span className="relative flex size-16 items-center justify-center rounded-full bg-bp-ok-soft">
-                  <PackageCheck className="size-8 text-bp-ok" />
-                </span>
+              <span className="relative flex h-12 w-12 items-center justify-center">
+                <span className="absolute h-12 w-12 animate-ping rounded-full bg-emerald-400/40" />
+                <PackageCheck className="relative h-8 w-8 text-emerald-600" />
               </span>
-              <div className="flex flex-col gap-1">
-                <p className="m-0 text-base font-bold text-bp-text">
+              <div>
+                <p className="m-0 text-base font-bold text-gray-800 dark:text-white">
                   {t("consentUsedTitle")}
                 </p>
-                <p className="m-0 text-sm text-bp-muted">
+                <p className="m-0 text-sm text-gray-500 dark:text-gray-400">
                   {t("consentUsedBody")}
                 </p>
               </div>
               {/* Xodimning 10 daqiqalik oynasi — market ham ko'rib tursin. */}
-              <span className="inline-flex h-9 items-center gap-1.5 rounded-bp-pill bg-bp-ok-soft px-3.5 text-base font-semibold tabular-nums text-bp-ok">
-                <Timer className="size-4" />
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-100 px-3 py-1 text-base font-semibold tabular-nums text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300">
+                <Timer className="h-4 w-4" />
                 {formatMmSs(status?.seconds_left ?? 0)}
               </span>
               {Number(status?.handed_over_count ?? 0) > 0 && (
-                <span className="text-sm font-semibold text-bp-ok">
+                <span className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">
                   {t("consentHandedSoFar", {
                     count: Number(status?.handed_over_count ?? 0),
                   })}
@@ -357,24 +349,18 @@ function ConsentModal({
           ) : (
             <>
               {pinBlocked ? (
-                <span className="flex size-16 items-center justify-center rounded-full bg-bp-bad-soft">
-                  <ShieldAlert className="size-8 text-bp-bad" />
-                </span>
+                <ShieldAlert className="h-10 w-10 text-red-500" />
               ) : Number(status?.awaiting_count ?? 0) === 0 ? (
-                <span className="flex size-16 items-center justify-center rounded-full bg-bp-ok-soft">
-                  <PackageCheck className="size-8 text-bp-ok" />
-                </span>
+                <PackageCheck className="h-10 w-10 text-emerald-500" />
               ) : (
-                <span className="flex size-16 items-center justify-center rounded-full bg-bp-sub">
-                  <ShieldCheck className="size-8 text-bp-faint" />
-                </span>
+                <ShieldCheck className="h-10 w-10 text-gray-400" />
               )}
-              <div className="flex flex-col gap-1">
+              <div>
                 <p
                   className={`m-0 text-base font-bold ${
                     pinBlocked
-                      ? "text-bp-bad"
-                      : "text-bp-text"
+                      ? "text-red-600 dark:text-red-400"
+                      : "text-gray-800 dark:text-white"
                   }`}
                 >
                   {pinBlocked
@@ -383,7 +369,7 @@ function ConsentModal({
                       ? t("consentAllHandedTitle")
                       : t("consentDoneTitle")}
                 </p>
-                <p className="m-0 text-sm text-bp-muted">
+                <p className="m-0 text-sm text-gray-500 dark:text-gray-400">
                   {pinBlocked
                     ? t("consentPinBlockedBody")
                     : Number(status?.awaiting_count ?? 0) === 0
@@ -392,7 +378,7 @@ function ConsentModal({
                 </p>
               </div>
               {Number(status?.handed_over_count ?? 0) > 0 && (
-                <span className="text-sm font-semibold text-bp-ok">
+                <span className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">
                   {t("consentHandedSoFar", {
                     count: Number(status?.handed_over_count ?? 0),
                   })}
@@ -403,8 +389,7 @@ function ConsentModal({
                 <Button
                   type="primary"
                   size="large"
-                  className="mt-1 font-semibold! enabled:shadow-bp-brand! max-md:h-12! max-md:text-[15px]!"
-                  icon={<RefreshCw className="size-4" />}
+                  icon={<RefreshCw className="h-4 w-4" />}
                   loading={loading}
                   onClick={handleRegenerate}
                   block
@@ -416,19 +401,15 @@ function ConsentModal({
           )}
         </div>
       ) : (
-        <div className="flex flex-col items-center gap-3 py-3">
+        <div className="flex flex-col items-center gap-3 py-1">
           {/* Telefonda balandlik tanqis — tushuntirish faqat kengroq ekranda. */}
-          <p
-            className={`m-0 hidden px-3 text-center text-[13px] sm:block ${
-              showingQr ? "text-slate-600" : "text-bp-muted"
-            }`}
-          >
+          <p className="m-0 hidden text-center text-sm text-gray-600 sm:block dark:text-gray-300">
             {t("consentShowToStaff")}
           </p>
 
           <div
             ref={qrWrapRef}
-            className={`rounded-bp-card bg-white transition-opacity ${
+            className={`rounded-xl bg-white transition-opacity ${
               expired ? "opacity-20" : "opacity-100"
             }`}
             // ⚠️ QUIET ZONE — modul o'lchovidan hisoblangan (4 modul).
@@ -448,34 +429,30 @@ function ConsentModal({
 
           {!expired && (
             <p
-              className={`m-0 inline-flex items-center gap-1.5 px-3 text-center text-xs ${
-                showingQr ? "text-slate-500" : "text-bp-muted"
+              className={`m-0 inline-flex items-center gap-1.5 text-center text-xs ${
+                showingQr ? "text-gray-500" : "text-gray-400"
               }`}
             >
-              <Sun className="size-3.5 shrink-0" />
+              <Sun className="h-3.5 w-3.5 shrink-0" />
               {t("brightnessHint")}
             </p>
           )}
 
           <div
-            className={`mx-3 self-stretch rounded-bp-card px-2.5 py-2.5 text-center ${
-              showingQr ? "bg-slate-100" : "bg-bp-sub"
+            className={`w-full rounded-xl p-2.5 text-center ${
+              showingQr ? "bg-gray-100" : "bg-gray-50 dark:bg-gray-800"
             }`}
           >
-            <div
-              className={`text-xs uppercase tracking-[0.08em] ${
-                showingQr ? "text-slate-600" : "text-bp-muted"
-              }`}
-            >
+            <div className="text-[11px] uppercase tracking-wider text-gray-500">
               {t("pinFallbackLabel")}
             </div>
             <div
               className={`font-mono text-[30px] font-bold leading-tight tracking-[0.25em] ${
                 expired
-                  ? "text-bp-faint line-through"
+                  ? "text-gray-400 line-through"
                   : showingQr
                     ? "text-gray-900"
-                    : "text-bp-text"
+                    : "text-gray-800 dark:text-white"
               }`}
             >
               {session.pin}
@@ -483,15 +460,14 @@ function ConsentModal({
           </div>
 
           {expired ? (
-            <div className="flex w-full flex-col items-center gap-2 px-3">
-              <span className="text-sm font-semibold text-bp-danger">
+            <div className="flex w-full flex-col items-center gap-2">
+              <span className="text-sm font-semibold text-red-600">
                 {t("consentExpired")}
               </span>
               <Button
                 type="primary"
                 size="large"
-                className="font-semibold! enabled:shadow-bp-brand! max-md:h-12! max-md:text-[15px]!"
-                icon={<RefreshCw className="size-4" />}
+                icon={<RefreshCw className="h-4 w-4" />}
                 loading={loading}
                 onClick={handleRegenerate}
                 block
@@ -500,17 +476,13 @@ function ConsentModal({
               </Button>
             </div>
           ) : (
-            <span className="inline-flex h-8 items-center gap-1.5 rounded-bp-pill bg-amber-100 px-3 text-base font-semibold tabular-nums text-amber-800">
-              <Timer className="size-4" />
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-100 px-3 py-1 text-base font-semibold tabular-nums text-amber-800">
+              <Timer className="h-4 w-4" />
               {formatMmSs(left)}
             </span>
           )}
 
-          <p
-            className={`m-0 hidden px-3 text-center text-xs sm:block ${
-              showingQr ? "text-slate-500" : "text-bp-muted"
-            }`}
-          >
+          <p className="m-0 hidden text-center text-xs text-gray-400 sm:block">
             {t("consentValidFor", {
               count: session.awaiting_count,
               // Eski server javobida bo'lmasligi mumkin — avvalgi 10 daqiqa.
@@ -518,11 +490,7 @@ function ConsentModal({
             })}
           </p>
           {/* Market QR'ni ikkinchi xodimga ham ko'rsatishga urinmasin. */}
-          <p
-            className={`m-0 hidden px-3 text-center text-xs sm:block ${
-              showingQr ? "text-slate-500" : "text-bp-muted"
-            }`}
-          >
+          <p className="m-0 hidden text-center text-[11px] text-gray-400 sm:block">
             {t("consentSingleUseHint")}
           </p>
         </div>

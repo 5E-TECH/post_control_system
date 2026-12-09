@@ -73,6 +73,7 @@ import {
   CarrierScanResponseDto,
   CarrierStatusResponseDto,
 } from './dto/carrier-public.dto';
+import { BRAND_NAME } from 'src/config/brand';
 
 /**
  * Swagger xavfsizlik sxemasi nomi — Elchi `CARRIER_API_KEY_SCHEME` bilan bir
@@ -262,7 +263,7 @@ export class CarrierPublicController {
       '`sold`, `partly_sold`, `cancelled` — faqat `waiting` holatida (avval `/carrier/scan`). ' +
       '`partly_sold` da `items` buyurtmaning HAR BIR qatorini va undan sotilgan donani o‘z ichiga ' +
       'oladi; `total_price` — mijoz olgan tovarlar qiymati. ' +
-      'Xato yuborilgan natijani Rizo operatori tuzatadi. ' +
+      'Xato yuborilgan natijani ' + BRAND_NAME + ' operatori tuzatadi. ' +
       'Isbot — `multipart/form-data` bilan `proof` fayli: rasm jpeg/png/webp ' +
       'yoki pdf ≤10 MB, video mp4/mov/webm ≤50 MB. Javobda yangilangan buyurtma ' +
       '(`refreshed: false` — holat qabul qilingan, buyurtmani keyinroq o‘qing).',
@@ -355,10 +356,10 @@ export class CarrierPublicController {
   @Post('returns')
   @HttpCode(200)
   @ApiOperation({
-    summary: 'Bekor qilingan posilkalarni Rizoga qaytarish',
+    summary: 'Bekor qilingan posilkalarni ' + BRAND_NAME + 'ga qaytarish',
     description:
       'Sizda turgan `cancelled` holatidagi posilkalar (qisman sotuvdan ajralgan qism ham) uchun ' +
-      'qaytarish pochtasi ochiladi — holati `cancelled (sent)`. Posilkalarni Rizoga ' +
+      'qaytarish pochtasi ochiladi — holati `cancelled (sent)`. Posilkalarni ' + BRAND_NAME + 'ga ' +
       'topshirasiz, markaz pochtani qabul qiladi. Takroriy so‘rov xavfsiz.',
   })
   @ApiBody({ type: CarrierReturnRequestDto })
@@ -404,7 +405,7 @@ export class CarrierPublicController {
   @ApiOperation({
     summary: 'Kassa: balans va harakatlar tarixi',
     description:
-      '`balance` — Rizoga topshirilishi kerak bo‘lgan summa (oynaga bog‘liq emas). Tarix — ' +
+      '`balance` — ' + BRAND_NAME + 'ga topshirilishi kerak bo‘lgan summa (oynaga bog‘liq emas). Tarix — ' +
       '`from`..`to` (Toshkent kunlari, sukut: oxirgi 30 kun, eng ko‘pi 92 kun). Yo‘nalish ' +
       '`type` dan (income/expense), `amount` doim musbat. Xodim ma’lumotlari qaytmaydi.',
   })

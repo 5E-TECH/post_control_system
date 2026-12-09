@@ -25,7 +25,7 @@ const Orders = () => {
       return <Outlet />;
     }
     return (
-      <div className="px-4 pb-6 pt-[18px] md:p-5 lg:px-7 lg:pb-8 lg:pt-6">
+      <div className="bg-[#f4f5fa] m-5">
         <OrderList />
       </div>
     );

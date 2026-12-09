@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Banknote, CreditCard, Wallet } from "../../../shared/ui/icons";
+import { Eye, EyeOff, Banknote, CreditCard, Wallet } from "lucide-react";
 import CountUp from "react-countup";
 import logo from "../../../shared/assets/logo.svg";
 import { useTranslation } from "react-i18next";
@@ -28,29 +28,29 @@ export const CashboxCard = ({
   const { t } = useTranslation("payment");
 
   return (
-    <div className="w-full">
+    <div className="w-full max-w-[500px]">
       <div
-        className={`bp-hero relative overflow-hidden rounded-bp-card shadow-bp-brand ${
-          isMainCashbox ? "h-auto min-h-[220px]" : "h-auto min-h-[160px]"
+        className={`relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#1a1f4e] via-[#2d1b69] to-[#6b1d5c] text-white shadow-2xl ${
+          isMainCashbox ? "h-auto min-h-[240px] sm:min-h-[280px]" : "h-[180px] sm:h-[200px]"
         }`}
       >
         {/* Background pattern */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <div className="absolute -right-[70px] -top-[100px] size-[230px] rounded-full bg-white/8" />
-          <div className="absolute -bottom-[90px] -left-[60px] size-[180px] rounded-full bg-white/6" />
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-white rounded-full -translate-y-1/2 translate-x-1/2" />
+          <div className="absolute bottom-0 left-0 w-48 h-48 bg-white rounded-full translate-y-1/2 -translate-x-1/2" />
         </div>
 
-        <div className="relative flex h-full flex-col gap-5 p-5 md:gap-[22px] md:px-6 md:py-[22px]">
+        <div className="relative p-4 sm:p-6 flex flex-col h-full justify-between">
           {/* Header */}
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-bp-seg bg-white/15">
-                <img src={logo} alt="logo" className="size-6" />
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center">
+                <img src={logo} alt="logo" className="w-6 h-6" />
               </div>
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <h1 className="m-0 text-[17px] font-bold leading-tight tracking-[0.08em] text-white">RIZO</h1>
+              <div>
+                <h1 className="font-bold text-lg tracking-wide">BEEPOST</h1>
                 {name && (
-                  <p className="m-0 max-w-[180px] truncate text-xs text-white/70">
+                  <p className="text-xs text-white/60 truncate max-w-[150px]">
                     {name}
                   </p>
                 )}
@@ -58,7 +58,7 @@ export const CashboxCard = ({
             </div>
             <button
               onClick={() => setShow((prev) => !prev)}
-              className="bp-focus flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-bp-ctl bg-white/15 text-white transition-colors hover:bg-white/25"
+              className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center hover:bg-white/20 transition-all duration-200 cursor-pointer"
               aria-label={show ? "Hide balance" : "Show balance"}
             >
               {show ? <EyeOff size={20} /> : <Eye size={20} />}
@@ -66,12 +66,12 @@ export const CashboxCard = ({
           </div>
 
           {/* Main Balance */}
-          <div className="flex flex-col gap-1.5">
-            <p className="m-0 flex items-center gap-2 text-[13px] text-white/75">
+          <div className="mt-6">
+            <p className="text-sm text-white/60 mb-1 flex items-center gap-2">
               <Wallet size={16} />
               {t("umumiyBalans")}
             </p>
-            <p className="m-0 text-[28px] font-bold leading-tight tracking-[-0.02em] tabular-nums md:text-[34px]">
+            <p className="text-2xl sm:text-4xl font-bold tracking-tight">
               {show ? (
                 <CountUp
                   end={raw}
@@ -87,18 +87,18 @@ export const CashboxCard = ({
 
           {/* Naqd va Karta - faqat asosiy kassa uchun */}
           {isMainCashbox && (
-            <div className="grid grid-cols-2 gap-2.5 md:gap-3">
+            <div className="flex gap-2 sm:gap-4 mt-4 sm:mt-6">
               {/* Naqd */}
-              <div className="flex min-w-0 flex-col gap-2 rounded-bp-in border border-white/12 bg-white/10 px-3 py-3 md:px-3.5">
-                <div className="flex items-center gap-2">
-                  <div className="flex size-[30px] shrink-0 items-center justify-center rounded-bp-seg bg-green-500/20">
-                    <Banknote size={16} className="text-green-300" />
+              <div className="flex-1 bg-white/10 backdrop-blur-sm rounded-xl p-3 sm:p-4 border border-white/10">
+                <div className="flex items-center gap-2 mb-1.5 sm:mb-2">
+                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-green-500/20 flex items-center justify-center">
+                    <Banknote size={16} className="text-green-400 sm:w-[18px] sm:h-[18px]" />
                   </div>
-                  <span className="truncate text-xs font-semibold uppercase tracking-[0.06em] text-white/70">
+                  <span className="text-[10px] sm:text-xs text-white/60 uppercase tracking-wide">
                     {t("cash") || "Naqd"}
                   </span>
                 </div>
-                <p className="m-0 text-base font-bold tabular-nums md:text-[19px]">
+                <p className="text-base sm:text-xl font-bold">
                   {show ? (
                     <CountUp
                       end={balanceCash}
@@ -115,21 +115,21 @@ export const CashboxCard = ({
               {/* Karta/Click (O'tkazma) — bosilsa kartalar boshqaruvi ochiladi */}
               <div
                 onClick={onCardsClick}
-                className={`flex min-w-0 flex-col gap-2 rounded-bp-in border border-white/12 bg-white/10 px-3 py-3 transition-colors md:px-3.5 ${
+                className={`flex-1 bg-white/10 backdrop-blur-sm rounded-xl p-3 sm:p-4 border border-white/10 transition-all ${
                   onCardsClick
-                    ? "cursor-pointer hover:border-white/25 hover:bg-white/15"
+                    ? "cursor-pointer hover:bg-white/20 hover:border-white/30"
                     : ""
                 }`}
               >
-                <div className="flex items-center gap-2">
-                  <div className="flex size-[30px] shrink-0 items-center justify-center rounded-bp-seg bg-yellow-500/20">
-                    <CreditCard size={16} className="text-yellow-300" />
+                <div className="flex items-center gap-2 mb-1.5 sm:mb-2">
+                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-yellow-500/20 flex items-center justify-center">
+                    <CreditCard size={16} className="text-yellow-400 sm:w-[18px] sm:h-[18px]" />
                   </div>
-                  <span className="truncate text-xs font-semibold uppercase tracking-[0.06em] text-white/70">
+                  <span className="text-[10px] sm:text-xs text-white/60 uppercase tracking-wide">
                     {t("kartalar") || "Kartalar"}
                   </span>
                 </div>
-                <p className="m-0 text-base font-bold tabular-nums md:text-[19px]">
+                <p className="text-base sm:text-xl font-bold">
                   {show ? (
                     <CountUp
                       end={balanceCard}
