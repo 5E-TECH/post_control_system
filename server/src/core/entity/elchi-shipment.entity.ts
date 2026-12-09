@@ -36,6 +36,18 @@ export class ElchiShipmentEntity extends BaseEntity {
   @Column({ type: 'varchar', nullable: true })
   elchi_shipment_id: string | null;
 
+  /**
+   * Elchi posilkani YARATGANDA olgan qop (`batch_ref` — pochta id'si).
+   *
+   * ⚠️ Qayta jo'natishda TOZALANMAYDI (`post_id` dan farqi shu). Elchi
+   * `external_order_id` bo'yicha idempotent: ikkinchi pochtada mavjud
+   * posilkani eski qopi bilan qaytaradi. Idempotent javobda bu qiymat yangi
+   * qopdan farq qilsa — nomuvofiqlik (koordinator review SF12). NULL —
+   * noma'lum yoki qopsiz yaratilgan.
+   */
+  @Column({ type: 'varchar', nullable: true })
+  elchi_batch_ref: string | null;
+
   /** Elchi bergan QR token (kuzatuv/solishtirish uchun). */
   @Column({ type: 'varchar', nullable: true })
   qr_code_token: string | null;

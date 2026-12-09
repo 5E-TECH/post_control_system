@@ -416,8 +416,18 @@ describe('ElchiShipmentService — DARVOZA oldindan tekshiruvi (P5b)', () => {
     const { svc } = buildSvc({
       allowedDistricts: new Set(['d-1']),
       ordersForPreview: [
-        { id: 'o-1', order_number: 1, district_id: 'd-1', customer: { name: 'A', phone_number: '+998901234567' } },
-        { id: 'o-2', order_number: 2, district_id: 'd-1', customer: { name: 'A', phone_number: '+998901234567' } },
+        {
+          id: 'o-1',
+          order_number: 1,
+          district_id: 'd-1',
+          customer: { name: 'A', phone_number: '+998901234567' },
+        },
+        {
+          id: 'o-2',
+          order_number: 2,
+          district_id: 'd-1',
+          customer: { name: 'A', phone_number: '+998901234567' },
+        },
       ],
     });
 
@@ -433,7 +443,12 @@ describe('ElchiShipmentService — DARVOZA oldindan tekshiruvi (P5b)', () => {
     const { svc } = buildSvc({
       allowedDistricts: new Set(['d-1']),
       ordersForPreview: [
-        { id: 'o-1', order_number: 1, district_id: 'd-1', customer: { name: 'A', phone_number: '+998901234567' } },
+        {
+          id: 'o-1',
+          order_number: 1,
+          district_id: 'd-1',
+          customer: { name: 'A', phone_number: '+998901234567' },
+        },
         {
           id: 'o-2',
           order_number: 2,
@@ -461,6 +476,7 @@ describe('ElchiShipmentService — DARVOZA oldindan tekshiruvi (P5b)', () => {
       allowed: 0,
       blocked: [],
       invalid_customers: [],
+      invalid_labels: [],
     });
     expect(svc.orderRepo.find).not.toHaveBeenCalled();
   });
@@ -900,6 +916,32 @@ describe('assertPostDispatchable — pochta darvozasi (qabul-1, qop-3)', () => {
     ).resolves.toMatchObject({ id: 'cfg' });
   });
 
+  it("SF9: yorliq QR'i Elchi `label_token` formatiga mos emas -> pochta jo'natilmaydi", async () => {
+    const { svc } = buildSvc({
+      config: readyConfig,
+      courier: { id: 'elchi-courier', status: Status.ACTIVE },
+    });
+    await expect(
+      svc.assertPostDispatchable('elchi-courier', [
+        okOrder({ qr_code_token: 'a1b2c3d4e5f6a1b2c3d4e5f6' }),
+        okOrder({ id: 'o-2', order_number: 2, qr_code_token: 'ABC 12/3' }),
+      ]),
+    ).rejects.toThrow(/#2 \(yorliq QR'i Elchi formatiga mos emas/);
+  });
+
+  it('SF9: odatdagi hex token va bo‘sh token darvozadan o‘tadi', async () => {
+    const { svc } = buildSvc({
+      config: readyConfig,
+      courier: { id: 'elchi-courier', status: Status.ACTIVE },
+    });
+    await expect(
+      svc.assertPostDispatchable('elchi-courier', [
+        okOrder({ qr_code_token: 'a1b2c3d4e5f6a1b2c3d4e5f6' }),
+        okOrder({ id: 'o-2', order_number: 2, qr_code_token: '' }),
+      ]),
+    ).resolves.toMatchObject({ id: 'cfg' });
+  });
+
   it("integratsiya o'chiq -> pochta JO'NATILMAYDI (ilgari o'tib ketardi)", async () => {
     const { svc } = buildSvc({
       config: { ...readyConfig, is_active: false },
@@ -1004,7 +1046,7 @@ describe('prepareShipmentRows — qator oldindan (qabul-1)', () => {
         return Promise.resolve({ affected: existing.length });
       }),
       create: jest.fn((_e: unknown, data: any) => ({ ...data })),
-      save: jest.fn((_e: unknown, rows: any[]) => {
+      save: jest.fn((_e: unknown, rows: Array<Record<string, unknown>>) => {
         created.push(...rows);
         return Promise.resolve(rows);
       }),
@@ -1031,9 +1073,7 @@ describe('prepareShipmentRows — qator oldindan (qabul-1)', () => {
 
   it('eski qator (avvalgi jo`natish) yangi urinish uchun tozalanadi', async () => {
     const { svc } = buildSvc();
-    const { m, created, updates } = manager([
-      { id: 'row-1', order_id: 'o-1' },
-    ]);
+    const { m, created, updates } = manager([{ id: 'row-1', order_id: 'o-1' }]);
 
     await svc.prepareShipmentRows(m, ['o-1', 'o-2'], 'post-new');
 
@@ -1044,7 +1084,12 @@ describe('prepareShipmentRows — qator oldindan (qabul-1)', () => {
       elchi_status: null,
       send_attempts: 0,
       last_error: null,
+      // Koordinator review nit: avvalgi urinishning nomuvofiqligi tozalanadi.
+      mismatch_at: null,
+      mismatch_reason: null,
     });
+    // SF12: Elchi'dagi eski qop ma'lumoti ATAYLAB qoladi.
+    expect(updates[0].patch).not.toHaveProperty('elchi_batch_ref');
     // Faqat qatori yo'q buyurtma uchun yangi qator.
     expect(created.map((row) => row.order_id)).toEqual(['o-2']);
   });
@@ -1092,6 +1137,29 @@ describe('createShipmentForOrder — tekshiruv xatosi qatorga yoziladi (qop-3)',
     expect(savedShipments[0].last_error).toMatch(/90-123/);
   });
 
+  it("SF9: yorliq tokeni Elchi formatiga mos emas -> Elchi'ga so'rov yo'q, sabab qatorda", async () => {
+    const createShipment = jest.fn();
+    const { svc, savedShipments } = buildSvc({
+      createShipmentImpl: createShipment,
+      order: {
+        id: 'o-1',
+        status: Order_status.ON_THE_ROAD,
+        post_id: 'p-1',
+        district_id: 'd-1',
+        customer: { name: 'Ali', phone_number: '+998901234567' },
+        qr_code_token: 'tashqi:QR/77',
+        items: [],
+      },
+    });
+
+    await expect(svc.createShipmentForOrder('o-1')).rejects.toThrow(
+      /yorliq QR'i Elchi formatiga mos emas/,
+    );
+    expect(createShipment).not.toHaveBeenCalled();
+    expect(savedShipments[0]).toMatchObject({ send_attempts: 1 });
+    expect(savedShipments[0].last_error).toMatch(/tashqi:QR\/77/);
+  });
+
   it("ruxsatsiz tuman -> sabab qatorda (jo'natish holatida ko'rinadi)", async () => {
     const { svc, savedShipments } = buildSvc({ geo: null });
     await expect(svc.createShipmentForOrder('o-1')).rejects.toThrow(
@@ -1128,6 +1196,132 @@ describe('DARVOZA oldindan tekshiruvi — mijoz (qop-3)', () => {
     expect(res.invalid_customers).toEqual([
       expect.objectContaining({ order_id: 'o-2', label: '#2' }),
     ]);
+    expect(res.invalid_labels).toEqual([]);
+  });
+
+  it('SF9: Elchi formatiga mos kelmaydigan yorliq `invalid_labels` da, `allowed` dan chiqadi', async () => {
+    const { svc } = buildSvc({
+      ordersForPreview: [
+        {
+          id: 'o-1',
+          order_number: 1,
+          district_id: 'd-1',
+          qr_code_token: 'a1b2c3d4e5f6a1b2c3d4e5f6',
+          customer: { name: 'A', phone_number: '+998901234567' },
+        },
+        {
+          id: 'o-2',
+          order_number: 2,
+          district_id: 'd-1',
+          qr_code_token: 'qisqa',
+          customer: { name: 'B', phone_number: '+998901234568' },
+        },
+      ],
+    });
+
+    const res: any = await svc.previewGate(['o-1', 'o-2']);
+
+    expect(res.allowed).toBe(1);
+    expect(res.invalid_customers).toEqual([]);
+    expect(res.invalid_labels).toEqual([
+      expect.objectContaining({
+        order_id: 'o-2',
+        label: '#2',
+        reason: expect.stringContaining('qisqa'),
+      }),
+    ]);
+    // Token tekshiruv uchun o'qiladi.
+    expect(svc.orderRepo.find).toHaveBeenCalledWith(
+      expect.objectContaining({
+        select: expect.arrayContaining(['qr_code_token']),
+      }),
+    );
+  });
+});
+
+/**
+ * Koordinator review SF12 — qayta jo'natishda qop QR'i. Elchi
+ * `external_order_id` bo'yicha idempotent: buyurtma boshqa pochtada qayta
+ * jo'natilsa mavjud posilkani ESKI qopi bilan qaytaradi va yangi qop
+ * yorlig'ini skanerlagan operator uni ko'rmaydi.
+ */
+describe('createShipmentForOrder — qop mosligi (SF12)', () => {
+  const redispatchRow = (elchiBatchRef: string | null) => ({
+    id: 's-1',
+    order_id: 'o-1',
+    post_id: 'p-1',
+    elchi_shipment_id: null,
+    elchi_batch_ref: elchiBatchRef,
+    send_attempts: 0,
+    mismatch_at: null,
+    mismatch_reason: null,
+  });
+  const idempotentReply = () =>
+    jest.fn().mockResolvedValue({
+      shipment_id: '9001',
+      idempotent: true,
+      qr_code_token: 'PCS-LABEL-XYZ',
+      order_status: 'new',
+    });
+
+  it('yangi posilka -> Elchi olgan qop eslab qolinadi', async () => {
+    const { svc, savedShipments } = buildSvc({
+      createShipmentImpl: jest.fn().mockResolvedValue({
+        shipment_id: '9001',
+        qr_code_token: 'PCS-LABEL-XYZ',
+      }),
+    });
+
+    await svc.createShipmentForOrder('o-1');
+
+    const last = savedShipments[savedShipments.length - 1];
+    expect(last.elchi_batch_ref).toBe('p-1');
+    expect(last.mismatch_reason ?? null).toBeNull();
+  });
+
+  it('⭐ idempotent javob, Elchi’dagi qop BOSHQA -> «Qop mos emas» nomuvofiqligi, eski qop saqlanadi', async () => {
+    const { svc, savedShipments } = buildSvc({
+      shipment: redispatchRow('old-post-1234'),
+      createShipmentImpl: idempotentReply(),
+    });
+
+    await svc.createShipmentForOrder('o-1');
+
+    const last = savedShipments[savedShipments.length - 1];
+    expect(last.elchi_shipment_id).toBe('9001');
+    expect(last.mismatch_at).toEqual(expect.any(Number));
+    expect(last.mismatch_reason).toMatch(/Qop mos emas/);
+    expect(last.mismatch_reason).toContain('old-post');
+    expect(last.elchi_batch_ref).toBe('old-post-1234');
+    expect(svc.logger.error).toHaveBeenCalledWith(
+      expect.stringContaining('ELCHI BATCH MISMATCH'),
+    );
+  });
+
+  it('idempotent javob, ayni qop (javobi yo‘qolgan avvalgi urinish) -> nomuvofiqlik yo‘q', async () => {
+    const { svc, savedShipments } = buildSvc({
+      shipment: redispatchRow('p-1'),
+      createShipmentImpl: idempotentReply(),
+    });
+
+    await svc.createShipmentForOrder('o-1');
+
+    const last = savedShipments[savedShipments.length - 1];
+    expect(last.mismatch_reason).toBeNull();
+    expect(last.elchi_batch_ref).toBe('p-1');
+  });
+
+  it('idempotent javob, qop noma’lum (eski qator) -> nomuvofiqlik yo‘q, joriy qop yoziladi', async () => {
+    const { svc, savedShipments } = buildSvc({
+      shipment: redispatchRow(null),
+      createShipmentImpl: idempotentReply(),
+    });
+
+    await svc.createShipmentForOrder('o-1');
+
+    const last = savedShipments[savedShipments.length - 1];
+    expect(last.mismatch_reason).toBeNull();
+    expect(last.elchi_batch_ref).toBe('p-1');
   });
 });
 
@@ -1143,6 +1337,11 @@ describe('jo‘natish holati — navbatdagi qator (qabul-1)', () => {
 
     const res: any = await svc.getDispatchStatusForPost('p-1');
 
-    expect(res).toMatchObject({ total: 3, delivered: 1, failed: 1, pending: 1 });
+    expect(res).toMatchObject({
+      total: 3,
+      delivered: 1,
+      failed: 1,
+      pending: 1,
+    });
   });
 });

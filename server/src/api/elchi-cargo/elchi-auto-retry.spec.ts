@@ -1,5 +1,6 @@
 /// <reference types="jest" />
 /* eslint-disable @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-return */
+import { ConflictException } from '@nestjs/common';
 import { ElchiShipmentService } from './elchi-shipment.service';
 
 /**
@@ -93,7 +94,7 @@ describe('ElchiShipmentService — autoRetryUnsentShipments', () => {
    * uni Elchi'ga qayta yubormasligi kerak — aks holda ikki kuryer bitta
    * buyurtmani yetkazadi.
    */
-  it("faqat pochtasi HALI Elchi kuryerida turgan buyurtmalar olinadi", async () => {
+  it('faqat pochtasi HALI Elchi kuryerida turgan buyurtmalar olinadi', async () => {
     const svc = buildSvc({ shipments: [] });
     await svc.autoRetryUnsentShipments();
     expect(svc.qb.leftJoin).toHaveBeenCalledWith('o.post', 'p');
@@ -104,23 +105,31 @@ describe('ElchiShipmentService — autoRetryUnsentShipments', () => {
   });
 
   /**
-   * qabul-1 (P0): `sendPost` qatorni oldindan yaratadi va fon tsikli uni shu
-   * paytda yuboryapti bo'lishi mumkin. Hali HECH urinilmagan yangi qator
-   * auto-retry'ga faqat kutish oynasidan keyin tushadi — aks holda bitta
-   * buyurtma Elchi'ga parallel ikki marta ketardi.
+   * qabul-1 (P0) + koordinator review nit: `sendPost` qatorni oldindan
+   * yaratadi va fon tsikli uni shu paytda yuboryapti bo'lishi mumkin.
+   * Ilgari hali urinilmagan qator 15 daqiqa kutardi; endi u darhol olinadi,
+   * ikki marta ketmasligini jarayon ichidagi in-flight to'plami ta'minlaydi.
    */
-  it('hali urinilmagan YANGI qator kutish oynasidan keyingina olinadi', async () => {
-    const before = Date.now();
+  it('hali urinilmagan YANGI qator kutmasdan olinadi (15 daqiqalik oyna yo‘q)', async () => {
     const svc = buildSvc({ shipments: [] });
     await svc.autoRetryUnsentShipments();
-    const graceCall = svc.qb.andWhere.mock.calls.find((c: any[]) =>
-      String(c[0]).includes('s.updated_at < :graceBefore'),
-    );
-    expect(graceCall).toBeTruthy();
-    expect(graceCall[0]).toContain('s.send_attempts > 0');
-    expect(graceCall[0]).toContain('s.last_error IS NOT NULL');
-    // 15 daqiqa: fon tsikli 500 buyurtmani ham shu vaqtda tugatadi.
-    expect(graceCall[1].graceBefore).toBeLessThanOrEqual(before - 15 * 60_000 + 50);
+    const conds = svc.qb.andWhere.mock.calls.map((c: any[]) => String(c[0]));
+    expect(conds.some((c: string) => c.includes('graceBefore'))).toBe(false);
+  });
+
+  it('fon tsikli HOZIR yuborayotgan buyurtma auto-retry’da o‘tkazib yuboriladi (xato sanalmaydi)', async () => {
+    const create = jest.fn().mockResolvedValue({ id: 's' });
+    const svc = buildSvc({
+      shipments: [{ order_id: 'o-busy' }, { order_id: 'o-2' }],
+      createImpl: create,
+    });
+    svc.inFlightOrderIds().add('o-busy');
+
+    const res = await svc.autoRetryUnsentShipments();
+
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(create).toHaveBeenCalledWith('o-2');
+    expect(res).toMatchObject({ success: 1, failed: 0 });
   });
 
   /**
@@ -151,12 +160,19 @@ describe('ElchiShipmentService — autoRetryUnsentShipments', () => {
         'o.status = :onTheRoad',
         'o.control_owner IS NULL',
         's.id IS NULL',
-        'o.updated_at > :orphanSince',
+        'COALESCE(p.courier_assigned_at, p.created_at) > :orphanSince',
       ]),
     );
+    /**
+     * Koordinator review SF11: oyna POCHTA jo'natilgan vaqti bo'yicha —
+     * buyurtmaning `updated_at` i istalgan tegishda yangilanadi va eski
+     * buyurtmani oynaga qaytarardi.
+     */
+    expect(conds.some((c: string) => c.includes('o.updated_at'))).toBe(false);
     // Integratsiyadan oldingi eski buyurtmalar tegilmaydi: oyna 7 kun.
     const windowCall = svc.orphanQb.andWhere.mock.calls.find(
-      (c: any[]) => c[0] === 'o.updated_at > :orphanSince',
+      (c: any[]) =>
+        c[0] === 'COALESCE(p.courier_assigned_at, p.created_at) > :orphanSince',
     );
     const since = windowCall[1].orphanSince;
     expect(Date.now() - since).toBeGreaterThanOrEqual(7 * 24 * 60 * 60_000);
@@ -168,5 +184,61 @@ describe('ElchiShipmentService — autoRetryUnsentShipments', () => {
     const res = await svc.autoRetryUnsentShipments();
     expect(res.retried).toBe(0);
     expect(svc.createShipmentForOrder).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * Koordinator review nit — in-flight to'plami: fon tsikli, auto-retry va
+ * qo'lda qayta jo'natish ayni buyurtmani BIR VAQTDA Elchi'ga yubormaydi.
+ */
+describe('createShipmentForOrder — in-flight himoyasi', () => {
+  function guarded() {
+    const svc: any = Object.create(ElchiShipmentService.prototype);
+    let release: (v: unknown) => void = () => undefined;
+    svc.sendShipmentForOrder = jest.fn(
+      () =>
+        new Promise((resolve) => {
+          release = resolve;
+        }),
+    );
+    return { svc, release: (v: unknown) => release(v) };
+  }
+
+  it('ayni buyurtma parallel ikkinchi marta yuborilmaydi (409), tugagach yana mumkin', async () => {
+    const { svc, release } = guarded();
+
+    const first = svc.createShipmentForOrder('o-1');
+    await expect(svc.createShipmentForOrder('o-1')).rejects.toBeInstanceOf(
+      ConflictException,
+    );
+    expect(svc.sendShipmentForOrder).toHaveBeenCalledTimes(1);
+
+    release({ id: 's-1' });
+    await expect(first).resolves.toEqual({ id: 's-1' });
+    expect(svc.inFlightOrderIds().has('o-1')).toBe(false);
+  });
+
+  it('jo‘natish yiqilsa ham buyurtma to‘plamdan chiqadi', async () => {
+    const svc: any = Object.create(ElchiShipmentService.prototype);
+    svc.sendShipmentForOrder = jest
+      .fn()
+      .mockRejectedValue(new Error('Elchi 502'));
+
+    await expect(svc.createShipmentForOrder('o-1')).rejects.toThrow(
+      'Elchi 502',
+    );
+    expect(svc.inFlightOrderIds().has('o-1')).toBe(false);
+  });
+
+  it('boshqa buyurtmalar bir-birini to‘smaydi', async () => {
+    const { svc, release } = guarded();
+    const first = svc.createShipmentForOrder('o-1');
+    svc.sendShipmentForOrder.mockResolvedValueOnce({ id: 's-2' });
+
+    await expect(svc.createShipmentForOrder('o-2')).resolves.toEqual({
+      id: 's-2',
+    });
+    release({ id: 's-1' });
+    await first;
   });
 });
