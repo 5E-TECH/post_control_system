@@ -212,4 +212,6 @@ export interface ElchiTariffResponse {
 export interface ElchiCancelShipmentResponse {
   shipment_id: string;
   status: string;
+  /** Posilka allaqachon bekor qilingan yoki sotuvchiga qaytgan edi. */
+  idempotent?: boolean;
 }

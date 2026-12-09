@@ -43,10 +43,12 @@ const ELCHI_REQUEST_GAP_MS = 600;
 /**
  * Elchi biznes xatosi (4xx, 429 dan tashqari).
  *
- * Oddiy `HttpException` dan farqi — Elchi javobidagi `code` va `reopens_at`
- * saqlanadi. Chaqiruvchi ba'zi kodlarni alohida ishlashi kerak: masalan
- * `ORDER_INTAKE_CLOSED` da posilka yaratilmagan, lekin `reopens_at` dan keyin
- * ayni so'rov ishlaydi — bu urinish "xato" deb sanalmasligi kerak.
+ * Oddiy `HttpException` dan farqi — Elchi javobidagi `code`, `reopens_at` va
+ * `status` saqlanadi. Chaqiruvchi ba'zi kodlarni alohida ishlashi kerak:
+ * masalan `ORDER_INTAKE_CLOSED` da posilka yaratilmagan, lekin `reopens_at`
+ * dan keyin ayni so'rov ishlaydi — bu urinish "xato" deb sanalmasligi kerak.
+ * `elchiStatus` — javobdagi posilkaning JORIY Elchi holati (masalan bekor
+ * qilish rad etilganda, `SHIPMENT_NOT_CANCELLABLE`).
  */
 export class ElchiApiException extends HttpException {
   constructor(
@@ -54,6 +56,7 @@ export class ElchiApiException extends HttpException {
     status: number,
     readonly code: string | null = null,
     readonly reopensAt: string | null = null,
+    readonly elchiStatus: string | null = null,
   ) {
     super(message, status);
   }
@@ -197,13 +200,14 @@ export class ElchiApiService {
           // Biznes xatosi — qayta urinmaymiz, statusni saqlab uzatamiz.
           if (status && !RETRYABLE_STATUSES.includes(status)) {
             const body = axiosError.response?.data as
-              | { code?: unknown; reopens_at?: unknown }
+              | { code?: unknown; reopens_at?: unknown; status?: unknown }
               | undefined;
             throw new ElchiApiException(
               this.describeError(axiosError, `Elchi API xatosi (${status})`),
               status,
               typeof body?.code === 'string' ? body.code : null,
               typeof body?.reopens_at === 'string' ? body.reopens_at : null,
+              typeof body?.status === 'string' ? body.status : null,
             );
           }
 
@@ -353,7 +357,15 @@ export class ElchiApiService {
     };
   }
 
-  /** Posilkani bekor qilish. Yetkazilgan bo'lsa Elchi **409** qaytaradi. */
+  /**
+   * Posilkani bekor qilish (Elchi MARKETPLACE_API §5.4).
+   *   • `new` / `waiting` — 200, bekor qilindi;
+   *   • allaqachon bekor / qaytgan — 200 `idempotent: true` (joriy `status`);
+   *   • yetkazilgan — 409 `SHIPMENT_DELIVERED`;
+   *   • Elchi qo'lida (received, on the road, waiting_customer, closed) —
+   *     409 `SHIPMENT_NOT_CANCELLABLE`.
+   * 409 da qayta urinilmaydi (`request` biznes xatosini qayta urinmaydi).
+   */
   async cancelShipment(
     elchiShipmentId: string,
   ): Promise<ElchiCancelShipmentResponse> {

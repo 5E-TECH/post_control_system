@@ -78,6 +78,36 @@ const ELCHI_ORPHAN_WINDOW_MS = 7 * 24 * 60 * 60_000;
  * `external_order_id` bilan qayta yuborish ishlaydi (kalit band qilinmaydi).
  */
 export const ELCHI_INTAKE_CLOSED_CODE = 'ORDER_INTAKE_CLOSED';
+
+/** Elchi bekor qilishni rad etgan kodlar (`409`, MARKETPLACE_API §5.4). */
+export const ELCHI_CANCEL_REFUSAL_CODES = {
+  DELIVERED: 'SHIPMENT_DELIVERED',
+  NOT_CANCELLABLE: 'SHIPMENT_NOT_CANCELLABLE',
+} as const;
+
+/**
+ * Elchi bekor qilishni rad etdi — operator nima qilishini aytadigan matn.
+ * Boshqa xato bo'lsa `null` (chaqiruvchi umumiy matnni ishlatadi).
+ */
+export function elchiCancelRefusalText(error: unknown): string | null {
+  if (!(error instanceof ElchiApiException)) return null;
+  const status = error.elchiStatus ? `«${error.elchiStatus}»` : null;
+  if (error.code === ELCHI_CANCEL_REFUSAL_CODES.DELIVERED) {
+    return (
+      `Posilka Elchi'da yetkazilgan${status ? ` (${status})` : ''} — bekor ` +
+      `qilib bo'lmaydi. Elchi sotuvni qaytarsa, holat o'zi yangilanadi.`
+    );
+  }
+  if (error.code === ELCHI_CANCEL_REFUSAL_CODES.NOT_CANCELLABLE) {
+    return (
+      `Posilka Elchi'da ${status ?? 'hozirgi'} holatida — Elchi qo'lida, ` +
+      BRAND_NAME +
+      ` uni bekor qila olmaydi. Elchi operatori bilan bog'laning: posilka ` +
+      `yetkazilmasa odatdagi qaytish zanjiri bilan qaytadi.`
+    );
+  }
+  return null;
+}
 /** `reopens_at` kelmasa yoki o'qib bo'lmasa — shuncha kutamiz. */
 const ELCHI_INTAKE_FALLBACK_PAUSE_MS = 30 * 60_000;
 /** Buzilgan `reopens_at` bizni cheksiz to'xtatib qo'ymasin. */
@@ -1387,6 +1417,10 @@ export class ElchiShipmentService {
    * Qachon kerak: integratsiya buzildi, Elchi posilkani qaytardi, yoki
    * operator buyurtmani Rizoda o'zi yakunlashi kerak.
    *
+   * ⚠️ Mijoz shunchaki bekor qilgan bo'lsa bu amal EMAS, `cancelInElchi`:
+   * bu yerda boshqaruv bo'shatilgach Elchi'ning qaytish xabarlari ataylab
+   * qo'llanmaydi va qaytgan posilka skanerdan o'tmaydi (qaytish-1).
+   *
    * TARTIB MUHIM: avval Elchi tomonidagi posilka BEKOR qilinadi, keyin
    * `control_owner` bo'shatiladi. Aks holda ikki tomon bir vaqtda faol bo'lib
    * qoladi — ya'ni aynan biz oldini olmoqchi bo'lgan holat.
@@ -1429,7 +1463,9 @@ export class ElchiShipmentService {
         elchiCancelled = true;
       } catch (error) {
         const msg = error instanceof Error ? error.message : String(error);
-        note = `Elchi posilkasini bekor qilib bo'lmadi: ${msg}`;
+        note = `Elchi posilkasini bekor qilib bo'lmadi: ${
+          elchiCancelRefusalText(error) ?? msg
+        }`;
 
         // `force` — operator ATAYLAB boshqaruvni tortib oladi (masalan Elchi
         // API butunlay ishlamayapti). Bu holatda ikki tomon vaqtincha faol
@@ -1465,5 +1501,160 @@ export class ElchiShipmentService {
     });
 
     return { reclaimed: true, elchi_cancelled: elchiCancelled, note };
+  }
+
+  // ===================== ELCHI'DA BEKOR QILISH (BOSHQARUV QOLADI) =====================
+
+  /**
+   * MIJOZ BEKOR QILDI — posilka Elchi'da bekor qilinadi, BOSHQARUV ELCHI'DA
+   * QOLADI (qaytish-1, 2026-12-09).
+   *
+   * ⚠️ NEGA `reclaimControl` EMAS. U Elchi posilkasini bekor qilib,
+   * `control_owner` ni bo'shatadi — shundan keyin Elchi'ning `cancelled` →
+   * `cancelled (sent)` → `returned_to_market` xabarlari Rizo'da ataylab
+   * `skipped` bo'ladi (operator buyurtmani o'zi yakunlaydi deb). Mijoz bekor
+   * qilgan oddiy holatda esa posilka Elchi omboridan Rizo'ga QAYTADI va
+   * aynan shu xabarlar uni `CANCELLED_SENT` qilib skanerga ochishi kerak edi.
+   * Natija: buyurtma «yo'lda»da qotar, qaytgan posilka skanerdan o'tmasdi.
+   *
+   * Bu amal faqat Elchi'ga bekor so'rovini yuboradi. Keyingi holatlarni
+   * (bekor → qaytish → marketga topshirildi) odatdagi webhook/solishtiruv
+   * qo'llaydi: Rizo'da buyurtma CANCELLED, keyin CANCELLED_SENT bo'ladi va
+   * posilka kelganda skanerdan o'tadi. `reclaimControl` faqat integratsiya
+   * buzilgan / operator buyurtmani o'zi yetkazadigan holat uchun qoladi.
+   *
+   * Elchi bekor qila olmasa (masalan posilka allaqachon sotilgan yoki
+   * qabul qilingan — Elchi 409) xato operatorga aynan ko'rsatiladi, hech
+   * narsa o'zgarmaydi.
+   *
+   * ⚠️ ELCHI'DA `new` — POSILKA HALI TOPSHIRILMAGAN (koordinator review SF7).
+   * Elchi uni hali qabul qilmagan, ya'ni qaytadigan narsa yo'q: bekor
+   * muvaffaqiyatli bo'lsa boshqaruv DARHOL Rizo'ga qaytadi
+   * (`control_owner = null`), buyurtma Rizo'da odatdagidek bekor qilinadi va
+   * qaytish kuzatilmaydi. Holat bekordan OLDIN Elchi'dan GET bilan o'qiladi
+   * (bizdagi nusxa eskirgan bo'lishi mumkin); o'qib bo'lmasa — boshqaruv
+   * Elchi'da qoladi (xavfsiz tomon: qaytish kuzatiladi).
+   */
+  async cancelInElchi(
+    orderId: string,
+    actor?: JwtPayload,
+  ): Promise<{
+    elchi_cancelled: boolean;
+    elchi_status: string | null;
+    idempotent?: boolean;
+    control_returned?: boolean;
+  }> {
+    const order = await this.orderRepo.findOne({
+      where: { id: orderId },
+      select: ['id', 'order_number', 'control_owner', 'status'],
+    });
+    if (!order) {
+      throw new NotFoundException(`Order topilmadi: ${orderId}`);
+    }
+    if (String(order.control_owner ?? '').trim() !== 'elchi') {
+      throw new BadRequestException(
+        'Buyurtma Elchi boshqaruvida emas — uni ' +
+          BRAND_NAME +
+          "'da odatdagidek bekor qiling",
+      );
+    }
+    if (ELCHI_SKIP_ORDER_STATUSES.includes(order.status)) {
+      throw new BadRequestException(
+        `Buyurtma holati «${order.status}» — Elchi'da bekor qilib bo'lmaydi`,
+      );
+    }
+
+    const shipment = await this.shipmentRepo.findOne({
+      where: { order_id: orderId },
+    });
+    if (!shipment?.elchi_shipment_id) {
+      throw new BadRequestException(
+        "Posilka Elchi'da hali yaratilmagan — bekor qiladigan narsa yo'q. " +
+          'Buyurtmani qaytarish uchun «Boshqaruvni qaytarib olish»dan foydalaning.',
+      );
+    }
+
+    const statusBefore = await this.readElchiStatus(shipment.elchi_shipment_id);
+
+    let response: { status?: string; idempotent?: boolean } | null;
+    try {
+      response = await this.api.cancelShipment(shipment.elchi_shipment_id);
+    } catch (error) {
+      // Elchi aniq rad etdi (409) — qayta urinilmaydi, operator nima
+      // qilishini aytamiz.
+      const refusal = elchiCancelRefusalText(error);
+      if (refusal) {
+        throw new ConflictException(
+          `${refusal} Hech narsa o'zgarmadi — buyurtma Elchi boshqaruvida qoladi.`,
+        );
+      }
+      const msg = error instanceof Error ? error.message : String(error);
+      throw new BadRequestException(
+        `Elchi posilkani bekor qilmadi: ${msg}. Hech narsa o'zgarmadi — ` +
+          `buyurtma Elchi boshqaruvida qoladi.`,
+      );
+    }
+    const idempotent = response?.idempotent === true;
+
+    /**
+     * Posilka Elchi'ga hali topshirilmagan (`new`) — boshqaruv Rizo'ga
+     * qaytadi. Shartli UPDATE: shu orada operator boshqaruvni boshqa yo'l
+     * bilan olgan bo'lsa ham xato emas.
+     */
+    const controlReturned = !idempotent && statusBefore === 'new';
+    if (controlReturned) {
+      await this.orderRepo.update(
+        { id: orderId, control_owner: 'elchi' },
+        { control_owner: null },
+      );
+    }
+
+    await this.activityLog.log({
+      entity_type: 'order',
+      entity_id: orderId,
+      action: 'elchi_cancel_requested',
+      new_value: {
+        elchi_shipment_id: shipment.elchi_shipment_id,
+        elchi_status: response?.status ?? null,
+        elchi_status_before: statusBefore,
+        control_owner: controlReturned ? null : 'elchi',
+      },
+      description: idempotent
+        ? `Buyurtma #${order.order_number ?? orderId} Elchi'da allaqachon ` +
+          `bekor qilingan edi (${response?.status ?? '-'}) — holat sinxronlanadi`
+        : controlReturned
+          ? `Buyurtma #${order.order_number ?? orderId} Elchi'da bekor qilindi ` +
+            `— posilka Elchi'ga topshirilmagan edi (new), boshqaruv ` +
+            BRAND_NAME +
+            `'ga qaytdi, qaytish kuzatilmaydi`
+          : `Buyurtma #${order.order_number ?? orderId} Elchi'da bekor qilindi ` +
+            `(boshqaruv Elchi'da qoldi — qaytish kuzatiladi)`,
+      user: actor,
+    });
+
+    return {
+      elchi_cancelled: true,
+      elchi_status: response?.status ?? null,
+      ...(idempotent ? { idempotent: true } : {}),
+      ...(controlReturned ? { control_returned: true } : {}),
+    };
+  }
+
+  /** Elchi'dagi joriy holat (normallashtirilgan); o'qib bo'lmasa `null`. */
+  private async readElchiStatus(
+    elchiShipmentId: string,
+  ): Promise<string | null> {
+    try {
+      const remote = await this.api.getShipment(elchiShipmentId);
+      const status = normalizeElchiStatus(String(remote?.status ?? ''));
+      return status || null;
+    } catch (error) {
+      this.logger.warn(
+        `Elchi holati o'qilmadi (bekor oldidan) ${elchiShipmentId}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+      return null;
+    }
   }
 }
