@@ -4,6 +4,7 @@ import {
   Button,
   Card,
   Divider,
+  Dropdown,
   Form,
   Input,
   Modal,
@@ -243,6 +244,18 @@ export const ElchiSettingsTab = () => {
         e.response?.data?.message ?? "Darvozani o'zgartirib bo'lmadi",
       );
     }
+  };
+
+  /**
+   * MOSLANMAGAN tuman uchun moslash oynasi — viloyat jadvalidagi
+   * «Moslanmagan» ustunidan. Tumanlar jadvalida bunday tuman yo'q (u faqat
+   * moslama qatorlarini ko'rsatadi), shuning uchun SOATO kodi Elchi'da
+   * bo'lmagan tumanni (masalan «Baxt shahri») faqat shu yerdan moslash mumkin.
+   */
+  const openMappingForUnmapped = (d: { id: string; name: string }) => {
+    setMapRow({ district_id: d.id, name: d.name });
+    setMapChoice(undefined);
+    if (!remoteDistricts.data) void remoteDistricts.refetch();
   };
 
   /** Moslash oynasini ochadi va Elchi tumanlarini BIR MARTA yuklaydi. */
@@ -605,16 +618,43 @@ export const ElchiSettingsTab = () => {
                 title: "Moslanmagan",
                 dataIndex: "unmapped_names",
                 onCell: dataCell("Moslanmagan"),
-                render: (names: string[]) =>
-                  names.length ? (
-                    <Tooltip title={names.join(", ")}>
-                      <span className="inline-flex">
-                        <Pill tone="orange">{names.length} ta</Pill>
-                      </span>
-                    </Tooltip>
-                  ) : (
-                    <span className="text-xs text-bp-faint">—</span>
-                  ),
+                render: (names: string[], r) => {
+                  if (!names.length) {
+                    return <span className="text-xs text-bp-faint">—</span>;
+                  }
+                  // Eski backend `unmapped` bermasa — tugmasiz, avvalgidek.
+                  const unmapped = r.unmapped ?? [];
+                  return (
+                    <span className="inline-flex flex-wrap items-center gap-1.5">
+                      <Tooltip title={names.join(", ")}>
+                        <span className="inline-flex">
+                          <Pill tone="orange">{names.length} ta</Pill>
+                        </span>
+                      </Tooltip>
+                      {unmapped.length === 1 ? (
+                        <Button
+                          size="small"
+                          onClick={() => openMappingForUnmapped(unmapped[0])}
+                        >
+                          Qo'lda moslash
+                        </Button>
+                      ) : unmapped.length > 1 ? (
+                        <Dropdown
+                          trigger={["click"]}
+                          menu={{
+                            items: unmapped.map((d) => ({ key: d.id, label: d.name })),
+                            onClick: ({ key }) => {
+                              const d = unmapped.find((x) => x.id === key);
+                              if (d) openMappingForUnmapped(d);
+                            },
+                          }}
+                        >
+                          <Button size="small">Qo'lda moslash</Button>
+                        </Dropdown>
+                      ) : null}
+                    </span>
+                  );
+                },
               },
               {
                 title: "Darvoza",
@@ -700,7 +740,7 @@ export const ElchiSettingsTab = () => {
           type="info"
           showIcon
           message="Bu jadval faqat MOSLANGAN tumanlarni ko'rsatadi"
-          description="Viloyatni butunligicha ochish uchun yuqoridagi jadvaldan foydalaning — bu yer alohida tumanni yoqish/o'chirish uchun. Moslanmagan tumanlar bu ro'yxatda YO'Q; ular yuqorida \u201cMoslanmagan\u201d ustunida ko'rinadi. \u201cSOATO bo'yicha moslash\u201d tugmasi darvozani OCHMAYDI."
+          description="Viloyatni butunligicha ochish uchun yuqoridagi jadvaldan foydalaning — bu yer alohida tumanni yoqish/o'chirish uchun. Moslanmagan tumanlar bu ro'yxatda YO'Q; ular yuqorida \u201cMoslanmagan\u201d ustunida ko'rinadi va o'sha yerdan qo'lda moslanadi. \u201cSOATO bo'yicha moslash\u201d tugmasi darvozani OCHMAYDI."
         />
 
         <div className="md:overflow-x-auto">

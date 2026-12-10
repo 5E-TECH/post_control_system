@@ -692,6 +692,90 @@ describe('ElchiConfigService — VILOYAT darvozasi', () => {
 });
 
 /**
+ * VILOYAT MANZARASI — moslanmaganlar `id` bilan qaytadi.
+ *
+ * Tumanlar jadvali faqat `elchi_district_map` qatorlarini ko'rsatadi, shuning
+ * uchun SOATO kodi Elchi'da yo'q tuman (masalan «Baxt shahri») UI'dan qo'lda
+ * moslanolmasdi. Endi viloyat qatori ularni `id` bilan beradi — operator
+ * «Moslanmagan» ustunidan to'g'ridan-to'g'ri moslash oynasini ochadi.
+ */
+describe('ElchiConfigService — listRegionGate moslanmaganlar', () => {
+  function buildGateSvc(raw: any[]) {
+    const selects: string[] = [];
+    const qb: any = {};
+    for (const m of [
+      'innerJoin',
+      'leftJoin',
+      'groupBy',
+      'addGroupBy',
+      'orderBy',
+    ]) {
+      qb[m] = jest.fn(() => qb);
+    }
+    qb.select = jest.fn((expr: string) => {
+      selects.push(expr);
+      return qb;
+    });
+    qb.addSelect = jest.fn((expr: string) => {
+      selects.push(expr);
+      return qb;
+    });
+    qb.getRawMany = jest.fn().mockResolvedValue(raw);
+    const svc: any = Object.create(ElchiConfigService.prototype);
+    svc.districtRepo = { createQueryBuilder: jest.fn(() => qb) };
+    return { svc, selects };
+  }
+
+  it('moslanmagan tumanlar id va nom bilan qaytadi', async () => {
+    const { svc, selects } = buildGateSvc([
+      {
+        region_id: 'r-sir',
+        region_name: 'Sirdaryo viloyati',
+        total: '12',
+        mapped: '11',
+        enabled: '0',
+        unmapped_names: ['Baxt shahri'],
+        unmapped: [{ id: 'd-baxt', name: 'Baxt shahri' }],
+      },
+    ]);
+
+    const [row] = await svc.listRegionGate();
+
+    expect(row.unmapped).toEqual([{ id: 'd-baxt', name: 'Baxt shahri' }]);
+    expect(row.unmapped_names).toEqual(['Baxt shahri']);
+    expect(row.fully_open).toBe(false);
+    // Moslanmagan = moslama YO'Q yoki Elchi tumani bo'sh — ikkalasi ham
+    // `m.id IS NULL` (leftJoin shartida `elchi_district_id IS NOT NULL`).
+    expect(
+      selects.some(
+        (s) =>
+          s.includes("JSON_BUILD_OBJECT('id', d.id") &&
+          s.includes('FILTER (WHERE m.id IS NULL)'),
+      ),
+    ).toBe(true);
+  });
+
+  it("hammasi moslangan viloyatda bo'sh ro'yxat (null emas)", async () => {
+    const { svc } = buildGateSvc([
+      {
+        region_id: 'r-tsh',
+        region_name: 'Toshkent shahri',
+        total: '12',
+        mapped: '12',
+        enabled: '12',
+        unmapped_names: [],
+        unmapped: null,
+      },
+    ]);
+
+    const [row] = await svc.listRegionGate();
+
+    expect(row.unmapped).toEqual([]);
+    expect(row.fully_open).toBe(true);
+  });
+});
+
+/**
  * TAKRORIY SOATO — bog'lanish sakramasligi kerak.
  *
  * Elchi bazasida bir joy ikki nom bilan yozilgan bo'lishi mumkin (1724206 →
