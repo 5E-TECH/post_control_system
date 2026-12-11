@@ -14,6 +14,7 @@ import { AcceptRoles } from 'src/common/decorator/roles.decorator';
 import { Roles } from 'src/common/enums';
 import { JwtGuard } from 'src/common/guards/jwt-auth.guard';
 import { RolesGuard } from 'src/common/guards/roles.guard';
+import { AiPricingVisibleGuard } from 'src/common/guards/ai-pricing-visible.guard';
 import { CurrentUser } from 'src/common/decorator/user.decorator';
 import { JwtPayload } from 'src/common/utils/types/user.type';
 import { successRes } from 'src/infrastructure/lib/response';
@@ -21,7 +22,7 @@ import { SetPriceDto, ToggleAiDto, TopupDto } from './dto/ai-balance.dto';
 
 @ApiTags('ai-balance')
 @ApiBearerAuth()
-@UseGuards(JwtGuard, RolesGuard)
+@UseGuards(AiPricingVisibleGuard, JwtGuard, RolesGuard)
 @AcceptRoles(Roles.SUPERADMIN, Roles.ADMIN)
 @Controller('ai-balance')
 export class AiBalanceController {

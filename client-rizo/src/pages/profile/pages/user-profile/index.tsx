@@ -22,7 +22,6 @@ import {
   Wallet,
   Lock,
   Truck,
-  Bot,
   Receipt,
   RefreshCw,
   Save,
@@ -34,7 +33,6 @@ import { setUserData } from "../../../../shared/lib/features/login/authSlice";
 import CourierRegionBreakdown from "./CourierRegionBreakdown";
 import InvestorEquityPanel from "./InvestorEquityPanel";
 import MarketTelegramPanel from "./MarketTelegramPanel";
-import { AiBalanceContent } from "../../../users/components/users/ai-balance-modal";
 
 /*
  * «Okean» bo'laklari (faqat klasslar).
@@ -1109,30 +1107,6 @@ const UserProfile = () => {
                   </button>
                 )}
               </div>
-            </div>
-          )}
-
-          {/* AI sozlamalari — market detali (yoqish/o'chirish, balans
-              to'ldirish, narx, sarflar tarixi). Faqat admin/superadmin boshqaradi
-              (market o'z read-only /ai-balance sahifasiga ega). */}
-          {user?.role === "market" &&
-            (currentUserRole === "superadmin" ||
-              currentUserRole === "admin") && (
-            <div className={cx(CARD, "flex flex-col gap-4 p-4 md:col-span-2 md:p-5 lg:col-span-3")}>
-              <div className="flex items-center gap-3.5">
-                <div className={cx(SET_TILE, TONE_SOFT.violet)}>
-                  <Bot className="size-[22px]" />
-                </div>
-                <div className="flex min-w-0 flex-col gap-[3px]">
-                  <p className={LABEL}>
-                    AI sozlamalari
-                  </p>
-                  <p className="m-0 text-[15px] font-semibold leading-snug text-bp-text md:text-base">
-                    AI'ni yoqish/o'chirish, balans, narx va sarflar tarixi
-                  </p>
-                </div>
-              </div>
-              <AiBalanceContent marketId={user.id} />
             </div>
           )}
 

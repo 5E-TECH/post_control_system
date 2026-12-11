@@ -327,7 +327,7 @@ function reasonText(r?: string): string {
     case "disabled":
       return "Bu market uchun AI yoqilmagan.";
     case "insufficient":
-      return "AI balansi yetarli emas — to'lov qiling yoki qo'lda to'ldiring.";
+      return "AI hozircha mavjud emas — buyurtmani qo'lda to'ldiring.";
     case "ai_error":
       return "AI matndan buyurtma topa olmadi. Matnni aniqroq yozing.";
     case "invalid_price":
@@ -520,9 +520,6 @@ const AiCreateOrder = () => {
           );
         }
         if (data.reanalysis_charged) {
-          message.warning(
-            "3 tahlildan oshdi — 1 buyurtma narxida balansdan yechildi."
-          );
           qc.invalidateQueries({ queryKey: ["ai-availability"] });
         }
       } else {
@@ -950,15 +947,6 @@ const AiCreateOrder = () => {
                     <AlertTriangle className="mt-0.5 size-4 shrink-0" />
                     <div>
                       <div>{reasonText(parseErr.reason)}</div>
-                      {parseErr.reason === "insufficient" &&
-                        parseErr.balance != null &&
-                        parseErr.price != null && (
-                          <div className="mt-1 flex items-center gap-1 text-xs bp-num">
-                            <Wallet className="size-3" /> Balans:{" "}
-                            {som(parseErr.balance)} so'm · kerak:{" "}
-                            {som(parseErr.price)} so'm
-                          </div>
-                        )}
                     </div>
                   </div>
                 )}

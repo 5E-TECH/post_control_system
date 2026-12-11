@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { House, ShoppingBag, Apple, Calendar1, Wallet, ClipboardList, Bot } from "../../shared/ui/icons";
+import { House, ShoppingBag, Apple, Calendar1, Wallet, ClipboardList } from "../../shared/ui/icons";
 import SidebarNav from "./SidebarNav";
 import { bottomSlots, type RoleNavProps } from "./navSlots";
 import { useTranslation } from "react-i18next";
@@ -29,7 +29,6 @@ const OperatorSidebar = ({ variant }: RoleNavProps) => {
       label: t("new_orders"),
     },
     { to: "/products", icon: <Apple />, label: t("products") },
-    { to: "/ai-balance", icon: <Bot />, label: t("ai_balance") },
     ...(showEarnings
       ? [{ to: "/my-earnings", icon: <Wallet />, label: t("my_earnings") }]
       : []),

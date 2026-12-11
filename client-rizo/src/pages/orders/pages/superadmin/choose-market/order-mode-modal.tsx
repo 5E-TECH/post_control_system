@@ -92,7 +92,7 @@ export default function OrderModeModal({
               className="flex gap-2.5 rounded-bp-in bg-bp-warn-soft px-3.5 py-3 text-[13px] text-bp-warn"
             >
               <AlertTriangle className="size-[18px] shrink-0" />
-              AI balansi tugagan — to'lov qilib qayta urinib ko'ring yoki qo'lda to'ldiring.
+              AI hozircha mavjud emas — buyurtmani qo'lda to'ldiring.
             </div>
           )}
           {!avail?.available && avail?.reason === "disabled" && (

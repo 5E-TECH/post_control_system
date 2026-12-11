@@ -21,7 +21,6 @@ import {
   FileText,
   Clock,
   Sparkles,
-  Cpu,
   Receipt,
 } from "../../../../shared/ui/icons";
 import { useTranslation } from "react-i18next";
@@ -49,7 +48,6 @@ import {
 } from "recharts";
 import AiExpenseReport from "./AiExpenseReport";
 import AiFinanceChat from "./AiFinanceChat";
-import AiDashboard from "../../../ai-dashboard";
 import { Button, EmptyState, IconTile, TONE_SOFT, cx } from "../../../../shared/ui/bp";
 
 /** Okean karta: chegara, yengil soya; `CARD` — oq fonli, `CARD_BASE` — rangli fon o'zi beriladi. */
@@ -113,7 +111,7 @@ const SkeletonBox = ({ className }: { className?: string }) => (
   <div className={`animate-pulse bg-bp-skel rounded-bp-in ${className}`} />
 );
 
-type Tab = "overview" | "history" | "analytics" | "aiReport" | "aiUsage";
+type Tab = "overview" | "history" | "analytics" | "aiReport";
 
 /**
  * Qo'lda chiqim kategoriyasi yozuvi (server flagi yoqiq bo'lsagina qatorda
@@ -396,7 +394,6 @@ const FinancialHistory: React.FC = () => {
     { key: "history", label: "Tarix", icon: <History size={16} /> },
     { key: "analytics", label: "Tahlil", icon: <BarChart3 size={16} /> },
     { key: "aiReport", label: "AI hisobot", icon: <Sparkles size={16} /> },
-    { key: "aiUsage", label: "AI xarajat", icon: <Cpu size={16} /> },
   ];
 
   return (
@@ -976,13 +973,6 @@ const FinancialHistory: React.FC = () => {
       {activeTab === "aiReport" && (
         <div>
           <AiExpenseReport />
-        </div>
-      )}
-
-      {/* ========== AI XARAJAT (dashboard) TAB ========== */}
-      {activeTab === "aiUsage" && (
-        <div>
-          <AiDashboard />
         </div>
       )}
 

@@ -192,4 +192,17 @@ export default {
    * shuning uchun flag keyin yoqilsa o'tgan bekorlar uchun pul ko'chmaydi.
    */
   FEATURE_ELCHI_CANCEL_EXTRA_COST: flagEnv('FEATURE_ELCHI_CANCEL_EXTRA_COST'),
+  /**
+   * AI NARXI VA XARAJATI HECH KIMGA KO'RINMAYDI (ega, 2026-12-11 — Rizo
+   * uchun: «Rizoning hech qanday foydalanuvchisiga ko'rinmasin narx»).
+   *
+   * Yoqiq: `ai-usage/*` (real xarajat dashboardi) va `ai-balance/*` (market
+   * AI balansi, narxi, to'ldirish) marshrutlari 404; AI buyurtma javoblari
+   * (`order/ai-availability`, tahlil, yaratish) `balance`/`price`
+   * maydonlarisiz; Telegram bot balans va narxni yozmaydi. Hisob-kitob
+   * mantig'i (yechish, qaytarish) o'zgarmaydi — faqat ko'rsatish yopiladi.
+   *
+   * O'chiq (sukut, Beepost): avvalgidek — narx, balans va xarajat ko'rinadi.
+   */
+  FEATURE_HIDE_AI_PRICING: flagEnv('FEATURE_HIDE_AI_PRICING'),
 };
