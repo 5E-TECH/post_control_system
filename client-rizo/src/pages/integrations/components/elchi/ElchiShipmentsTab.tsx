@@ -19,9 +19,7 @@ import {
   type ElchiShipmentFilter,
   type ElchiShipmentRow,
 } from "../../../../shared/api/hooks/useElchiAdmin";
-
-const money = (v: unknown) =>
-  `${Math.round(Number(v ?? 0)).toLocaleString("uz-UZ")}`;
+import { ELCHI_MONEY_COLUMN_TITLE, ElchiShipmentMoney } from "./ElchiShipmentMoney";
 
 const when = (ts?: number | null) =>
   ts ? new Date(ts).toLocaleString("uz-UZ") : "—";
@@ -332,26 +330,10 @@ export const ElchiShipmentsTab = () => {
               ),
             },
             {
-              title: "Pul (jo'natilgan → yig'ilgan)",
-              width: 190,
-              onCell: dataCell("Pul (jo'natilgan → yig'ilgan)"),
-              render: (_: unknown, r) => (
-                <div className="text-sm whitespace-nowrap tabular-nums">
-                  <span>{money(r.cod_amount_sent)}</span>
-                  <span className="text-bp-faint"> → </span>
-                  <span
-                    className={
-                      r.cod_collected_reported == null
-                        ? "text-bp-faint"
-                        : "font-semibold text-bp-text"
-                    }
-                  >
-                    {r.cod_collected_reported == null
-                      ? "—"
-                      : money(r.cod_collected_reported)}
-                  </span>
-                </div>
-              ),
+              title: ELCHI_MONEY_COLUMN_TITLE,
+              width: 210,
+              onCell: dataCell(ELCHI_MONEY_COLUMN_TITLE),
+              render: (_: unknown, r) => <ElchiShipmentMoney row={r} />,
             },
             {
               title: "Oxirgi sinxron",

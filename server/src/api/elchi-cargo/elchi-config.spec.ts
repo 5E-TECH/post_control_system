@@ -734,14 +734,20 @@ describe('ElchiConfigService — listRegionGate moslanmaganlar', () => {
         total: '12',
         mapped: '11',
         enabled: '0',
+        region_sato_code: '1724',
         unmapped_names: ['Baxt shahri'],
-        unmapped: [{ id: 'd-baxt', name: 'Baxt shahri' }],
+        unmapped: [{ id: 'd-baxt', name: 'Baxt shahri', sato_code: '1724414' }],
       },
     ]);
 
     const [row] = await svc.listRegionGate();
 
-    expect(row.unmapped).toEqual([{ id: 'd-baxt', name: 'Baxt shahri' }]);
+    // SOATO va viloyat kodi — moslash oynasi tanlangan Elchi tumanini
+    // solishtirib ogohlantirishi uchun.
+    expect(row.unmapped).toEqual([
+      { id: 'd-baxt', name: 'Baxt shahri', sato_code: '1724414' },
+    ]);
+    expect(row.region_sato_code).toBe('1724');
     expect(row.unmapped_names).toEqual(['Baxt shahri']);
     expect(row.fully_open).toBe(false);
     // Moslanmagan = moslama YO'Q yoki Elchi tumani bo'sh — ikkalasi ham
@@ -772,6 +778,7 @@ describe('ElchiConfigService — listRegionGate moslanmaganlar', () => {
 
     expect(row.unmapped).toEqual([]);
     expect(row.fully_open).toBe(true);
+    expect(row.region_sato_code).toBeNull();
   });
 });
 
@@ -1162,5 +1169,159 @@ describe('ElchiConfigService — getOrCreate (bitta qator)', () => {
     expect(manager.query.mock.invocationCallOrder[0]).toBeLessThan(
       txRepo.findOne.mock.invocationCallOrder[0],
     );
+  });
+});
+
+/**
+ * QO'LDA MOSLAMANI OLIB TASHLASH (2026-12-11, staging).
+ *
+ * «Baxt shahri» (Sirdaryo, 1724414) Elchi'ning «Sirdaryo» tumaniga (1724231)
+ * xato moslangan edi — posilka boshqa tumanga ketardi, UI'da esa moslamani
+ * qaytarish yo'li yo'q edi.
+ */
+describe("ElchiConfigService — qo'lda moslamani olib tashlash", () => {
+  const manualRow = (over: Record<string, unknown> = {}) => ({
+    id: 'row-baxt',
+    district_id: 'd-baxt',
+    district: { id: 'd-baxt', name: 'Baxt shahri', sato_code: '1724414' },
+    elchi_district_id: '231',
+    elchi_region_id: '9',
+    sato_code: '1724414',
+    matched_automatically: false,
+    is_enabled: true,
+    ...over,
+  });
+
+  it("bog'lanish tozalanadi va DARVOZA YOPILADI", async () => {
+    const { svc, saved } = buildSvc();
+    svc.mapRepo.findOne = jest.fn().mockResolvedValue(manualRow());
+
+    await svc.clearDistrictMapping('d-baxt');
+
+    expect(saved).toHaveLength(1);
+    expect(saved[0].elchi_district_id).toBeNull();
+    expect(saved[0].elchi_region_id).toBeNull();
+    // ⭐ Asosiy shart: ochiq darvoza bilan moslanmagan tuman qolmaydi.
+    expect(saved[0].is_enabled).toBe(false);
+    expect(svc.activityLog.log).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: 'district_mapping_cleared',
+        old_value: expect.objectContaining({
+          elchi_district_id: '231',
+          is_enabled: true,
+        }),
+      }),
+    );
+  });
+
+  it('olib tashlangan tuman keyingi SOATO moslashida avtomatik moslansa ham darvoza YOPIQ qoladi', async () => {
+    // 1-qadam: olib tashlash.
+    const first = buildSvc();
+    const row = manualRow({ sato_code: '1724231' });
+    first.svc.mapRepo.findOne = jest.fn().mockResolvedValue(row);
+    await first.svc.clearDistrictMapping('d-baxt');
+    const cleared = first.saved[0];
+
+    // 2-qadam: sinxron shu qatorni SOATO bo'yicha qayta moslaydi
+    // (`syncDistricts` invariant 1 — `is_enabled` ga tegmaydi).
+    const { svc, saved } = buildSvc({
+      ourDistricts: [
+        {
+          id: 'd-baxt',
+          name: 'Baxt shahri',
+          sato_code: '1724231',
+          region: { id: 'r-sir', sato_code: '1724' },
+        },
+      ],
+      elchiDistricts: [
+        { id: '231', name: 'Sirdaryo', region_id: '9', sato_code: '1724231' },
+      ],
+      elchiRegions: [{ id: '9', name: 'Sirdaryo', sato_code: '1724' }],
+      mapRows: [cleared],
+    });
+
+    await svc.syncDistricts();
+
+    expect(saved[0].elchi_district_id).toBe('231');
+    expect(saved[0].is_enabled).toBe(false);
+  });
+
+  it('avtomatik moslama olib tashlanmaydi — keyingi sinxron uni qaytarardi', async () => {
+    const { svc, saved } = buildSvc();
+    svc.mapRepo.findOne = jest
+      .fn()
+      .mockResolvedValue(manualRow({ matched_automatically: true }));
+
+    await expect(svc.clearDistrictMapping('d-baxt')).rejects.toThrow(
+      /avtomatik/,
+    );
+    expect(saved).toHaveLength(0);
+  });
+
+  it('moslanmagan tuman — 404, hech narsa yozilmaydi', async () => {
+    const { svc, saved } = buildSvc();
+    svc.mapRepo.findOne = jest
+      .fn()
+      .mockResolvedValue(manualRow({ elchi_district_id: null }));
+
+    await expect(svc.clearDistrictMapping('d-baxt')).rejects.toThrow();
+    expect(saved).toHaveLength(0);
+    expect(svc.activityLog.log).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * ELCHI TUMANLARI viloyat bilan — qo'lda moslash oynasi ro'yxatni viloyat
+ * bo'yicha guruhlaydi va boshqa viloyat tumani tanlansa ogohlantiradi.
+ */
+describe('ElchiConfigService — listRemoteDistricts viloyat bilan', () => {
+  it('har tumanga Elchi viloyati nomi va SOATO kodi qo‘shiladi', async () => {
+    const { svc } = buildSvc({
+      elchiDistricts: [
+        { id: '231', name: 'Sirdaryo', region_id: '9', sato_code: '1724231' },
+        { id: '482', name: 'Chilonzor', region_id: '17', sato_code: null },
+      ],
+      elchiRegions: [
+        { id: '9', name: 'Sirdaryo viloyati', sato_code: '1724' },
+        { id: '17', name: 'Toshkent shahri', sato_code: 1726 },
+      ],
+    });
+
+    const rows = await svc.listRemoteDistricts();
+
+    expect(rows).toEqual([
+      {
+        id: '231',
+        name: 'Sirdaryo',
+        region_id: '9',
+        sato_code: '1724231',
+        region_name: 'Sirdaryo viloyati',
+        region_sato_code: '1724',
+      },
+      {
+        id: '482',
+        name: 'Chilonzor',
+        region_id: '17',
+        sato_code: null,
+        region_name: 'Toshkent shahri',
+        region_sato_code: '1726',
+      },
+    ]);
+  });
+
+  it("viloyatlar olinmasa ham tumanlar ro'yxati qaytadi (viloyatsiz)", async () => {
+    const { svc } = buildSvc({
+      elchiDistricts: [
+        { id: '231', name: 'Sirdaryo', region_id: '9', sato_code: '1724231' },
+      ],
+    });
+    svc.api.getRegions = jest.fn().mockRejectedValue(new Error('502'));
+
+    const rows = await svc.listRemoteDistricts();
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0].region_name).toBeNull();
+    expect(rows[0].region_sato_code).toBeNull();
+    expect(svc.logger.warn).toHaveBeenCalled();
   });
 });

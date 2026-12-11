@@ -304,6 +304,8 @@ export class ElchiAdminService {
       mismatch_reason: s.mismatch_reason,
       cod_amount_sent: s.cod_amount_sent,
       cod_collected_reported: s.cod_collected_reported,
+      // Mijozdan yig'ilgan naqd — ro'yxatdagi «yig'ilgan» shu (M2).
+      collected_from_customer_reported: s.collected_from_customer_reported,
       created_at: s.created_at,
       order_number: s.order?.order_number ?? null,
       order_status: s.order?.status ?? null,

@@ -17,6 +17,7 @@ import { Cashbox_type, Roles } from 'src/common/enums';
 import { JwtPayload } from 'src/common/utils/types/user.type';
 import { ActivityLogService } from '../activity-log/activity-log.service';
 import { ElchiApiService } from './elchi-api.service';
+import type { ElchiRegion } from './dto/elchi-api.dto';
 import { UpdateElchiConfigDto } from './dto/elchi-config.dto';
 import {
   buildSoatoReport,
@@ -509,20 +510,50 @@ export class ElchiConfigService {
       name: string;
       region_id: string;
       sato_code: string | null;
+      /**
+       * Elchi viloyati — qo'lda moslash oynasida ro'yxatni viloyat bo'yicha
+       * guruhlash va boshqa viloyat tumani tanlanganda ogohlantirish uchun.
+       * Viloyatlar ro'yxati olinmasa `null` (ro'yxat baribir qaytadi).
+       */
+      region_name: string | null;
+      region_sato_code: string | null;
     }>
   > {
-    const rows = await this.api.getDistricts();
-    return rows.map((d) => ({
-      id: String(d.id),
-      name: String(d.name ?? ''),
-      region_id: String(d.region_id ?? ''),
-      sato_code: d.sato_code != null ? String(d.sato_code) : null,
-    }));
+    const [rows, regions] = await Promise.all([
+      this.api.getDistricts(),
+      this.api.getRegions().catch((error: unknown): ElchiRegion[] => {
+        this.logger.warn(
+          `Elchi viloyatlarini olib bo'lmadi — tumanlar viloyatsiz: ${
+            error instanceof Error ? error.message : String(error)
+          }`,
+        );
+        return [];
+      }),
+    ]);
+    const regionById = new Map((regions ?? []).map((r) => [String(r.id), r]));
+    return rows.map((d) => {
+      const region = regionById.get(String(d.region_id ?? ''));
+      return {
+        id: String(d.id),
+        name: String(d.name ?? ''),
+        region_id: String(d.region_id ?? ''),
+        sato_code: d.sato_code != null ? String(d.sato_code) : null,
+        region_name: region?.name != null ? String(region.name) : null,
+        region_sato_code:
+          region?.sato_code != null ? String(region.sato_code) : null,
+      };
+    });
   }
 
+  /**
+   * Moslama jadvali. `district.region` ham yuklanadi — qo'lda moslash
+   * oynasi Rizo tumanining viloyatini (nomi va SOATO'si) bilishi kerak:
+   * shu viloyat tumanlari ro'yxatda birinchi turadi va boshqa viloyat
+   * tumani tanlansa ogohlantiriladi.
+   */
   async listDistrictMap(): Promise<ElchiDistrictMapEntity[]> {
     return this.mapRepo.find({
-      relations: ['district'],
+      relations: ['district', 'district.region'],
       order: { created_at: 'ASC' },
     });
   }
@@ -976,6 +1007,81 @@ export class ElchiConfigService {
   }
 
   /**
+   * QO'LDA MOSLAMANI OLIB TASHLASH.
+   *
+   * NEGA KERAK BO'LDI (2026-12-11, staging): «Baxt shahri» (Sirdaryo,
+   * 1724414) Elchi'ning «Sirdaryo» tumaniga (1724231) xato moslangan edi —
+   * posilka boshqa tumanga ketardi, UI'da esa moslamani qaytarish yo'li yo'q
+   * edi.
+   *
+   * ⚠️ `is_enabled` HAM `false` BO'LADI. Bu `syncDistricts` invariant 1
+   * (`is_enabled` ga tegmaslik) bilan ziddiyat emas, aksincha uni to'ldiradi:
+   * sinxron darvozaga tegmagani uchun eski `true` saqlanib qolsa, keyingi
+   * «SOATO bo'yicha moslash» bu tumanni avtomatik moslagan zahoti darvoza
+   * operator qarorisiz OCHILIB qolardi. Moslama olib tashlangan tuman —
+   * operator qayta ko'rib chiqmaguncha yopiq tuman.
+   *
+   * Faqat QO'LDA moslama: avtomatik (SOATO bo'yicha) moslamani olib tashlash
+   * ma'nosiz — keyingi sinxron uni qaytaradi. Uni to'xtatish uchun darvoza
+   * yopiladi yoki boshqa tumanga qo'lda moslanadi.
+   *
+   * Qator O'CHIRILMAYDI, faqat bog'lanish tozalanadi — `syncDistricts`
+   * eskirgan moslamani bekor qilganda ham shunday qiladi.
+   */
+  async clearDistrictMapping(
+    districtId: string,
+    user?: JwtPayload,
+  ): Promise<ElchiDistrictMapEntity> {
+    const row = await this.mapRepo.findOne({
+      where: { district_id: districtId },
+      relations: ['district'],
+    });
+    if (!row || !row.elchi_district_id) {
+      throw new NotFoundException(
+        "Bu tuman Elchi tumaniga moslanmagan — olib tashlanadigan moslama yo'q",
+      );
+    }
+    if (row.matched_automatically) {
+      throw new BadRequestException(
+        "Bu moslama avtomatik (SOATO bo'yicha) — olib tashlansa keyingi " +
+          "moslashda qaytadi. Jo'natishni to'xtatish uchun darvozani yoping " +
+          "yoki tumanni boshqa Elchi tumaniga qo'lda moslang.",
+      );
+    }
+
+    const before = {
+      elchi_district_id: row.elchi_district_id,
+      elchi_region_id: row.elchi_region_id,
+      is_enabled: row.is_enabled,
+    };
+
+    row.elchi_district_id = null;
+    row.elchi_region_id = null;
+    row.is_enabled = false;
+
+    const saved = await this.mapRepo.save(row);
+
+    const name = row.district?.name ?? districtId;
+    await this.activityLog.log({
+      entity_type: 'elchi_district_map',
+      entity_id: saved.id,
+      action: 'district_mapping_cleared',
+      old_value: before,
+      new_value: {
+        elchi_district_id: null,
+        elchi_region_id: null,
+        is_enabled: false,
+      },
+      description: before.is_enabled
+        ? `${name}: qo'lda Elchi moslamasi olib tashlandi, darvoza yopildi`
+        : `${name}: qo'lda Elchi moslamasi olib tashlandi`,
+      user,
+    });
+
+    return saved;
+  }
+
+  /**
    * ELCHI'DA "Rizo" MARKET AKKAUNTINI OCHISH.
    *
    * ⚠️ TARIF KURYERDAN OLINADI, qo'lda kiritilmaydi. Sabab (M4): PCS'dagi
@@ -1099,8 +1205,13 @@ export class ElchiConfigService {
        * `elchi_district_map` qatorlarini ko'rsatadi), ya'ni boshqa kirish
        * nuqtasi yo'q edi: SOATO kodi Elchi'da bo'lmagan tuman (masalan
        * «Baxt shahri») faqat API orqali moslanardi.
+       *
+       * `sato_code` — qo'lda moslash oynasi tanlangan Elchi tumani kodini
+       * solishtirib, boshqacha bo'lsa ogohlantirishi uchun.
        */
-      unmapped: Array<{ id: string; name: string }>;
+      unmapped: Array<{ id: string; name: string; sato_code: string | null }>;
+      /** Viloyat SOATO'si — moslash oynasida viloyat mosligini tekshirish uchun. */
+      region_sato_code: string | null;
     }>
   > {
     const rows = await this.districtRepo
@@ -1113,6 +1224,7 @@ export class ElchiConfigService {
       )
       .select('r.id', 'region_id')
       .addSelect('r.name', 'region_name')
+      .addSelect('r.sato_code', 'region_sato_code')
       .addSelect('COUNT(d.id)', 'total')
       .addSelect('COUNT(m.id)', 'mapped')
       .addSelect('COUNT(m.id) FILTER (WHERE m.is_enabled)', 'enabled')
@@ -1121,20 +1233,26 @@ export class ElchiConfigService {
         'unmapped_names',
       )
       .addSelect(
-        "COALESCE(JSON_AGG(JSON_BUILD_OBJECT('id', d.id, 'name', d.name) ORDER BY d.name) FILTER (WHERE m.id IS NULL), '[]')",
+        "COALESCE(JSON_AGG(JSON_BUILD_OBJECT('id', d.id, 'name', d.name, 'sato_code', d.sato_code) ORDER BY d.name) FILTER (WHERE m.id IS NULL), '[]')",
         'unmapped',
       )
       .groupBy('r.id')
       .addGroupBy('r.name')
+      .addGroupBy('r.sato_code')
       .orderBy('r.name', 'ASC')
       .getRawMany<{
         region_id: string;
         region_name: string;
+        region_sato_code: string | null;
         total: string;
         mapped: string;
         enabled: string;
         unmapped_names: string[];
-        unmapped: Array<{ id: string; name: string }> | null;
+        unmapped: Array<{
+          id: string;
+          name: string;
+          sato_code?: string | null;
+        }> | null;
       }>();
 
     return rows.map((r) => {
@@ -1150,7 +1268,12 @@ export class ElchiConfigService {
         // pochtani to'sadi. Shuning uchun solishtiruv JAMI bilan.
         fully_open: total > 0 && enabled === total,
         unmapped_names: r.unmapped_names ?? [],
-        unmapped: r.unmapped ?? [],
+        unmapped: (r.unmapped ?? []).map((d) => ({
+          id: d.id,
+          name: d.name,
+          sato_code: d.sato_code ?? null,
+        })),
+        region_sato_code: r.region_sato_code ?? null,
       };
     });
   }

@@ -35,6 +35,11 @@ import {
 } from "../../../../shared/api/hooks/useElchiConfig";
 import { useCourier } from "../../../../shared/api/hooks/useCourier";
 import { ElchiSoatoCheckCard } from "./ElchiSoatoCheckCard";
+import {
+  checkMapping,
+  groupRemoteDistricts,
+  type OurDistrictRef,
+} from "./elchiMappingCheck";
 
 interface CourierOption {
   id: string;
@@ -72,6 +77,7 @@ export const ElchiSettingsTab = () => {
     regions: regionsQuery,
     setRegionGate,
     setDistrictMapping,
+    clearDistrictMapping,
     provisionMarket,
     remoteDistricts,
   } = useElchiConfig();
@@ -85,11 +91,30 @@ export const ElchiSettingsTab = () => {
    * endpointi bor edi, lekin UI yo'q edi — ya'ni operator bu holatni
    * tuzata olmasdi va har safar dasturchi kerak bo'lardi.
    */
-  const [mapRow, setMapRow] = useState<{
-    district_id: string;
-    name: string;
-  } | null>(null);
+  const [mapRow, setMapRow] = useState<
+    | (OurDistrictRef & {
+        district_id: string;
+        /** Hozirgi QO'LDA moslama bor — «olib tashlash» ko'rinadi. */
+        manual: boolean;
+      })
+    | null
+  >(null);
   const [mapChoice, setMapChoice] = useState<string | undefined>();
+
+  /**
+   * Elchi tumanlari VILOYAT bo'yicha guruhlangan: moslanayotgan tuman
+   * viloyati birinchi (staging'da «Baxt shahri» aralash ro'yxatdan boshqa
+   * tumanga moslangan edi).
+   */
+  const remoteGroups = useMemo(
+    () => groupRemoteDistricts(mapRow, remoteDistricts.data ?? []),
+    [mapRow, remoteDistricts.data],
+  );
+  const chosenRemote = (remoteDistricts.data ?? []).find(
+    (d) => d.id === mapChoice,
+  );
+  const mapCheck =
+    mapRow && chosenRemote ? checkMapping(mapRow, chosenRemote) : null;
 
   const { getCourier } = useCourier();
   const { data: couriersData } = getCourier(true);
@@ -252,8 +277,18 @@ export const ElchiSettingsTab = () => {
    * moslama qatorlarini ko'rsatadi), shuning uchun SOATO kodi Elchi'da
    * bo'lmagan tumanni (masalan «Baxt shahri») faqat shu yerdan moslash mumkin.
    */
-  const openMappingForUnmapped = (d: { id: string; name: string }) => {
-    setMapRow({ district_id: d.id, name: d.name });
+  const openMappingForUnmapped = (
+    d: { id: string; name: string; sato_code?: string | null },
+    region: ElchiRegionGateRow,
+  ) => {
+    setMapRow({
+      district_id: d.id,
+      name: d.name,
+      sato_code: d.sato_code ?? null,
+      region_name: region.region_name,
+      region_sato_code: region.region_sato_code ?? null,
+      manual: false,
+    });
     setMapChoice(undefined);
     if (!remoteDistricts.data) void remoteDistricts.refetch();
   };
@@ -263,20 +298,23 @@ export const ElchiSettingsTab = () => {
     setMapRow({
       district_id: row.district_id,
       name: row.district?.name ?? row.district_id,
+      sato_code: row.district?.sato_code ?? row.sato_code,
+      region_name: row.district?.region?.name ?? null,
+      region_sato_code: row.district?.region?.sato_code ?? null,
+      manual: !!row.elchi_district_id && !row.matched_automatically,
     });
     setMapChoice(row.elchi_district_id ?? undefined);
     // `enabled: false` bo'lgani uchun so'rov faqat shu yerda boshlanadi.
     if (!remoteDistricts.data) void remoteDistricts.refetch();
   };
 
-  const submitMapping = async () => {
+  const saveMapping = async () => {
     if (!mapRow || !mapChoice) return;
-    const chosen = (remoteDistricts.data ?? []).find((d) => d.id === mapChoice);
     try {
       await setDistrictMapping.mutateAsync({
         districtId: mapRow.district_id,
         elchi_district_id: mapChoice,
-        elchi_region_id: chosen?.region_id ?? null,
+        elchi_region_id: chosenRemote?.region_id ?? null,
       });
       /**
        * ⚠️ MOSLASH DARVOZANI OCHMAYDI — bu ataylab. Operator jo'natishga
@@ -291,6 +329,76 @@ export const ElchiSettingsTab = () => {
       const e = err as { response?: { data?: { message?: string } } };
       message.error(e.response?.data?.message ?? "Moslab bo'lmadi");
     }
+  };
+
+  /**
+   * SOATO yoki viloyat boshqacha bo'lsa — BLOKLAMAYDI, lekin operator farqni
+   * ko'rib, ataylab tasdiqlaydi: shu tumandagi posilkalar aynan tanlangan
+   * Elchi tumaniga ketadi.
+   */
+  const submitMapping = () => {
+    if (!mapRow || !mapChoice) return;
+    if (!mapCheck?.needsConfirm) {
+      void saveMapping();
+      return;
+    }
+    Modal.confirm({
+      title: "Elchi tumani bizdagi tumanga mos emas",
+      content: (
+        <div className="space-y-2 text-sm">
+          <p className="m-0">
+            <b>{mapRow.name}</b> → Elchi'dagi <b>{chosenRemote?.name}</b>
+          </p>
+          <ul className="m-0 pl-5">
+            {mapCheck.problems.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+          <p className="m-0">
+            Bu tumandagi posilkalar Elchi'da aynan shu tumanga yuboriladi.
+            Tuman to'g'riligiga ishonchingiz komil bo'lsagina moslang.
+          </p>
+        </div>
+      ),
+      okText: "Baribir moslash",
+      okButtonProps: { danger: true },
+      cancelText: "Orqaga",
+      onOk: saveMapping,
+    });
+  };
+
+  /**
+   * Qo'lda moslamani OLIB TASHLASH. Server tuman darvozasini ham yopadi —
+   * aks holda keyingi avtomatik moslash uni operator qarorisiz ochardi.
+   */
+  const handleClearMapping = () => {
+    if (!mapRow) return;
+    const row = mapRow;
+    Modal.confirm({
+      title: `${row.name}: qo'lda moslamani olib tashlash`,
+      content: (
+        <p className="m-0 text-sm">
+          Elchi tumani bilan bog'lanish o'chadi va tuman darvozasi{" "}
+          <b>yopiladi</b> — bu tumandagi buyurtmalar qayta moslab, darvozani
+          ochmaguningizcha Elchi'ga jo'natilmaydi.
+        </p>
+      ),
+      okText: "Olib tashlash",
+      okButtonProps: { danger: true },
+      cancelText: "Orqaga",
+      onOk: async () => {
+        try {
+          await clearDistrictMapping.mutateAsync(row.district_id);
+          message.success(`${row.name}: moslama olib tashlandi, darvoza yopiq`);
+          setMapRow(null);
+        } catch (err) {
+          const e = err as { response?: { data?: { message?: string } } };
+          message.error(
+            e.response?.data?.message ?? "Moslamani olib tashlab bo'lmadi",
+          );
+        }
+      },
+    });
   };
 
   /**
@@ -634,7 +742,7 @@ export const ElchiSettingsTab = () => {
                       {unmapped.length === 1 ? (
                         <Button
                           size="small"
-                          onClick={() => openMappingForUnmapped(unmapped[0])}
+                          onClick={() => openMappingForUnmapped(unmapped[0], r)}
                         >
                           Qo'lda moslash
                         </Button>
@@ -645,7 +753,7 @@ export const ElchiSettingsTab = () => {
                             items: unmapped.map((d) => ({ key: d.id, label: d.name })),
                             onClick: ({ key }) => {
                               const d = unmapped.find((x) => x.id === key);
-                              if (d) openMappingForUnmapped(d);
+                              if (d) openMappingForUnmapped(d, r);
                             },
                           }}
                         >
@@ -823,14 +931,37 @@ export const ElchiSettingsTab = () => {
         open={Boolean(mapRow)}
         title={`Qo'lda moslash — ${mapRow?.name ?? ""}`}
         onCancel={() => setMapRow(null)}
-        onOk={submitMapping}
-        okText="Moslash"
-        cancelText="Bekor qilish"
-        okButtonProps={{
-          disabled: !mapChoice,
-          loading: setDistrictMapping.isPending,
-        }}
         destroyOnClose
+        footer={
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {/*
+              Faqat QO'LDA moslamada: avtomatik moslama keyingi «SOATO
+              bo'yicha moslash»da qaytadi, uni darvoza bilan to'xtatiladi.
+            */}
+            {mapRow?.manual ? (
+              <Button
+                danger
+                loading={clearDistrictMapping.isPending}
+                onClick={handleClearMapping}
+              >
+                Moslamani olib tashlash
+              </Button>
+            ) : (
+              <span />
+            )}
+            <div className="flex gap-2">
+              <Button onClick={() => setMapRow(null)}>Bekor qilish</Button>
+              <Button
+                type="primary"
+                disabled={!mapChoice}
+                loading={setDistrictMapping.isPending}
+                onClick={submitMapping}
+              >
+                Moslash
+              </Button>
+            </div>
+          </div>
+        }
       >
         <Alert
           className="!mb-3.5"
@@ -839,6 +970,15 @@ export const ElchiSettingsTab = () => {
           message="Moslash DARVOZANI OCHMAYDI"
           description="Bu texnik bog'lanish. Jo'natishga ruxsat alohida, jadvaldagi darvoza kaliti bilan beriladi — aks holda moslash bilvosita darvozani ochib yuborgan bo'lardi."
         />
+        {mapRow && (
+          <p className="m-0 mb-2.5 text-[13px] text-bp-muted">
+            Bizdagi tuman: <b className="text-bp-text">{mapRow.name}</b>
+            {mapRow.sato_code && (
+              <span className="font-mono"> · {mapRow.sato_code}</span>
+            )}
+            {mapRow.region_name && <> — {mapRow.region_name}</>}
+          </p>
+        )}
         <Select
           className="w-full"
           size="large"
@@ -848,19 +988,53 @@ export const ElchiSettingsTab = () => {
           value={mapChoice}
           onChange={setMapChoice}
           /**
-           * Nom VA SOATO bo'yicha qidiriladi: bir nom ikki xil yozilishi
-           * mumkin ("Oqoltin" / "Akaltyn"), SOATO esa aniq ajratadi.
+           * Nom, SOATO VA viloyat bo'yicha qidiriladi: bir nom ikki xil
+           * yozilishi mumkin ("Oqoltin" / "Akaltyn"), SOATO esa aniq ajratadi.
            */
           filterOption={(input, option) =>
-            String(option?.label ?? "")
+            String((option as { search?: string } | undefined)?.search ?? "")
               .toLowerCase()
               .includes(input.toLowerCase())
           }
-          options={(remoteDistricts.data ?? []).map((d) => ({
-            value: d.id,
-            label: `${d.name}${d.sato_code ? ` · ${d.sato_code}` : ""}`,
+          options={remoteGroups.map((g) => ({
+            label: g.isOurRegion ? `${g.title} — shu tuman viloyati` : g.title,
+            title: g.title,
+            options: g.items.map((d) => {
+              const label = `${d.name}${d.sato_code ? ` · ${d.sato_code}` : ""}${
+                d.region_name ? ` — ${d.region_name}` : ""
+              }${d.satoMatch ? " (SOATO mos)" : ""}`;
+              return { value: d.id, label, search: label };
+            }),
           }))}
         />
+        {mapCheck?.needsConfirm && (
+          <Alert
+            className="!mt-3.5"
+            type="warning"
+            showIcon
+            message="Tanlangan Elchi tumani bizdagi tumanga mos emas"
+            description={
+              <ul className="m-0 pl-5">
+                {mapCheck.problems.map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+                <li>
+                  Posilkalar shu Elchi tumaniga ketadi — moslashda tasdiq
+                  so'raladi.
+                </li>
+              </ul>
+            }
+          />
+        )}
+        {mapCheck && !mapCheck.needsConfirm && mapCheck.sato === "unknown" && (
+          <p className="m-0 mt-2.5 text-xs text-bp-muted">
+            SOATO kodini solishtirib bo'lmadi (Elchi'da yoki bizda kod yo'q) —
+            tumanni nomi va viloyatiga qarab tekshiring.
+          </p>
+        )}
+        {mapCheck && mapCheck.sato === "same" && mapCheck.region !== "different" && (
+          <p className="m-0 mt-2.5 text-xs text-bp-ok">SOATO kodi mos.</p>
+        )}
         {remoteDistricts.isError && (
           <Alert
             className="!mt-3.5"

@@ -73,6 +73,29 @@ describe('OrderService — Elchi terminal: oraliq statusni WAITINGga normallasht
       },
     );
 
+    /**
+     * Izoh kassa va buyurtmada ko'rinadi. Ilgari «(yig'ilgan: 0)» chiqardi —
+     * Elchi'ning marketga to'langan summasi berilardi (2026-12-11, staging).
+     */
+    it("izohda mijozdan yig'ilgan summa so'm bilan yoziladi", async () => {
+      const svc = buildDeliveredSvc(Order_status.WAITING);
+
+      await svc.markDeliveredByElchi('o-1', 'courier-1', 140000);
+
+      const comment = String(svc.sellOrder.mock.calls[0][2].comment);
+      expect(comment).toMatch(/^Elchi yetkazib berdi \(mijozdan yig'ilgan: 140\s000 so'm\)$/);
+    });
+
+    it("summa berilmasa izoh summasiz — «yig'ilgan: 0» emas", async () => {
+      const svc = buildDeliveredSvc(Order_status.WAITING);
+
+      await svc.markDeliveredByElchi('o-1', 'courier-1');
+
+      expect(svc.sellOrder.mock.calls[0][2].comment).toBe(
+        'Elchi yetkazib berdi',
+      );
+    });
+
     it('SOTILGAN (SOLD) -> skipped, WAITINGga TEGILMAYDI', async () => {
       const svc = buildDeliveredSvc(Order_status.SOLD);
       const res = await svc.markDeliveredByElchi('o-1', 'courier-1');

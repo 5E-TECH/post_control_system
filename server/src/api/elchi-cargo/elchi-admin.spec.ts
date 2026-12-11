@@ -516,3 +516,31 @@ describe('ElchiAdminService — "yetkazilgan" filtri', () => {
     );
   });
 });
+
+/**
+ * «yig'ilgan» ustuni (2026-12-11, staging). Ro'yxat faqat `cod_collected`
+ * ni (Elchi'da marketga TO'LANGAN summa, oddiy sotuvda 0) berardi va
+ * sotilgan buyurtmada «140,000 → 0» chiqardi. Mijozdan yig'ilgan naqd
+ * alohida maydonda qaytadi.
+ */
+describe("ElchiAdminService — jo'natmalar ro'yxatida mijozdan yig'ilgan", () => {
+  it('`collected_from_customer_reported` qaytadi, `cod_collected_reported` ham saqlanadi', async () => {
+    const { svc } = buildSvc({
+      shipments: [
+        {
+          id: 's-1',
+          order_id: 'o-1',
+          cod_amount_sent: '140000.00',
+          cod_collected_reported: '0.00',
+          collected_from_customer_reported: '140000.00',
+          order: null,
+        },
+      ],
+    });
+
+    const res: any = await svc.getShipments({});
+
+    expect(res.data[0].collected_from_customer_reported).toBe('140000.00');
+    expect(res.data[0].cod_collected_reported).toBe('0.00');
+  });
+});

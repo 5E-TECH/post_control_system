@@ -333,7 +333,8 @@ describe('[holat-2] rollback faqat `waiting` emas', () => {
     expect(svc.orderService.markDeliveredByElchi).toHaveBeenCalledWith(
       'o-1',
       'c-elchi',
-      0,
+      // Izoh uchun MIJOZDAN yig'ilgan summa (`cod_collected` = 0 emas).
+      450000,
       { totalPrice: 450000, extraCost: undefined },
       expect.objectContaining({ reverseSale: false }),
     );
@@ -635,5 +636,40 @@ describe('[holat-1] solishtiruv status teng bo‘lsa ham qo‘llanmagan amalni t
       expect.anything(),
       { confirmedByElchi: true, reapplyAction: 'sell' },
     );
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────
+/**
+ * «yig'ilgan» izohi (2026-12-11, staging). Elchi `cod_collected` ga marketga
+ * TO'LANGAN summani (`paid_amount`) soladi — oddiy sotuvda 0. Sotuv izohiga
+ * aynan shu berilardi va kassa/buyurtmada «Elchi yetkazib berdi
+ * (yig'ilgan: 0)» chiqardi. Izoh uchun mijozdan yig'ilgan summa beriladi.
+ */
+describe("sotuv izohi — mijozdan yig'ilgan summa (cod_collected emas)", () => {
+  it('`collected_from_customer` beriladi, `cod_collected` (0) emas', async () => {
+    const { svc } = buildWebhook();
+
+    await svc.applyStatusUpdate(
+      CONFIG,
+      update({ cod_collected: 0, collected_from_customer: 140000 }),
+    );
+
+    expect(svc.orderService.markDeliveredByElchi).toHaveBeenCalledTimes(1);
+    expect(svc.orderService.markDeliveredByElchi.mock.calls[0][2]).toBe(140000);
+  });
+
+  it("pul ma'lumoti yo'q (`null`) — summasiz izoh, 0 emas", async () => {
+    const { svc } = buildWebhook();
+
+    await svc.applyStatusUpdate(
+      CONFIG,
+      update({ cod_collected: 0, collected_from_customer: null }),
+    );
+
+    expect(svc.orderService.markDeliveredByElchi).toHaveBeenCalledTimes(1);
+    expect(
+      svc.orderService.markDeliveredByElchi.mock.calls[0][2],
+    ).toBeUndefined();
   });
 });

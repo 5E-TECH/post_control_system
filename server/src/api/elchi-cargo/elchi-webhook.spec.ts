@@ -291,7 +291,13 @@ describe('ElchiWebhookService — statusni qo‘llash', () => {
     expect(svc.orderService.markDeliveredByElchi).toHaveBeenCalledWith(
       'o-1',
       'c-elchi',
-      240000,
+      /**
+       * 3-argument — faqat sotuv IZOHI uchun mijozdan yig'ilgan summa
+       * (`collected_from_customer`). Bu payloadda u yo'q -> `undefined`.
+       * `cod_collected` (240000, marketga to'langan) bu yerga BERILMAYDI —
+       * ilgari berilardi va izohda «yig'ilgan: 0» chiqardi.
+       */
+      undefined,
       { totalPrice: undefined, extraCost: undefined },
       // Oddiy oldinga oqim — Elchi qarorini o'zgartirmagan (holat-3 emas).
       expect.objectContaining({ reverseSale: false, reopenCancelled: false }),
