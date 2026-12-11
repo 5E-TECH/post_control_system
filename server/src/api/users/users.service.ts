@@ -369,10 +369,11 @@ export class UserService implements OnModuleInit {
         );
       }
       if (!payment_day) {
-        const dayToPay = Number(
-          new Date(Date.now()).toLocaleDateString('uz-UZ').split('.')[0],
-        );
-        payment_day = dayToPay;
+        // ⚠️ `toLocaleDateString('uz-UZ').split('.')` EDI: Node (to'liq ICU)
+        // uz-UZ sanani "11/12/2026" ko'rinishida beradi — nuqta yo'q, natija
+        // NaN bo'lib, INSERT yiqilardi («Ichki xatolik»). Ya'ni «Ishga kirgan
+        // sanasi»siz xodim umuman yaratilmasdi. `createAdmin` bilan bir xil.
+        payment_day = new Date(Date.now()).getDate();
       }
       const hashedPassword = await this.bcrypt.encrypt(password);
       const user = queryRunner.manager.create(UserEntity, {
@@ -3127,10 +3128,11 @@ export class UserService implements OnModuleInit {
       }
 
       if (!payment_day) {
-        const dayToPay = Number(
-          new Date(Date.now()).toLocaleDateString('uz-UZ').split('.')[0],
-        );
-        payment_day = dayToPay;
+        // ⚠️ `toLocaleDateString('uz-UZ').split('.')` EDI: Node (to'liq ICU)
+        // uz-UZ sanani "11/12/2026" ko'rinishida beradi — nuqta yo'q, natija
+        // NaN bo'lib, INSERT yiqilardi («Ichki xatolik»). Ya'ni «Ishga kirgan
+        // sanasi»siz xodim umuman yaratilmasdi. `createAdmin` bilan bir xil.
+        payment_day = new Date(Date.now()).getDate();
       }
 
       const hashedPassword = await this.bcrypt.encrypt(password);
