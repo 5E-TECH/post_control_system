@@ -21,6 +21,11 @@ jest.mock('qrcode', () => ({
     return Promise.resolve(`data:image/png;base64,${v}`);
   }),
   toBuffer: jest.fn(() => Promise.resolve(Buffer.from(''))),
+  // Chek QR'i endi vektor (SVG) — `toString` bilan chiziladi (#1164).
+  toString: jest.fn((v: string) => {
+    qrValues.push(v);
+    return Promise.resolve('<svg/>');
+  }),
 }));
 
 import { PrinterService } from '../printer/printer.service';
@@ -174,5 +179,38 @@ describe('QR mosligi — yorliq ↔ Elchi', () => {
     await svc.createShipmentForOrder('o-1');
 
     expect(saved[saved.length - 1].mismatch_at ?? null).toBeNull();
+  });
+});
+
+describe('Izoh — Elchi 1000 belgidan uzunini rad etadi (e2e, 2026-12-11)', () => {
+  it('uzun izoh Elchi’ga 1000 belgigacha qisqartirib yuboriladi', async () => {
+    const long = 'Uzun izoh. '.repeat(150); // ~1650 belgi
+    const { svc, createShipment } = dispatchSvc(
+      { ...order('PCS-LBL-90'), comment: long },
+      { shipment_id: '9002', qr_code_token: 'PCS-LBL-90' },
+    );
+
+    await svc.createShipmentForOrder('o-1');
+
+    const sent = createShipment.mock.calls[0][0].comment as string;
+    expect(Array.from(sent).length).toBeLessThanOrEqual(1000);
+    expect(sent.endsWith('…')).toBe(true);
+    expect(long.startsWith(sent.slice(0, -1))).toBe(true);
+  });
+
+  it('qisqa izoh o‘zgarmaydi, bo‘sh izoh yuborilmaydi', async () => {
+    const a = dispatchSvc(
+      { ...order('PCS-LBL-91'), comment: ' Eshik kodi 1234 ' },
+      { shipment_id: '9003', qr_code_token: 'PCS-LBL-91' },
+    );
+    await a.svc.createShipmentForOrder('o-1');
+    expect(a.createShipment.mock.calls[0][0].comment).toBe('Eshik kodi 1234');
+
+    const b = dispatchSvc(order('PCS-LBL-92'), {
+      shipment_id: '9004',
+      qr_code_token: 'PCS-LBL-92',
+    });
+    await b.svc.createShipmentForOrder('o-1');
+    expect(b.createShipment.mock.calls[0][0].comment).toBeUndefined();
   });
 });

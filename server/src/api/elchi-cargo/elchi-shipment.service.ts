@@ -23,6 +23,7 @@ import { elchiLabelTokenProblem } from './utils/elchi-label-token';
 import { BRAND_NAME } from 'src/config/brand';
 import { orderLabelQrValue } from 'src/common/utils/order-label-qr.util';
 import { normalizeElchiStatus } from './utils/elchi-status.mapper';
+import { elchiComment } from './utils/elchi-comment';
 
 /** Bu provayderning slug'i — `order.control_owner` va `users.external_provider`da. */
 export const ELCHI_PROVIDER = 'elchi';
@@ -1224,7 +1225,8 @@ export class ElchiShipmentService {
          * skanerlagan yorliq mos kelmasdi.
          */
         // Operator izohi — Elchi kuryeri yetkazishda ko'radi (TzuuOKI3).
-        comment: String(order.comment ?? '').trim() || undefined,
+        // Elchi 1000 belgidan uzun izohni rad etadi — `elchiComment` qisqartiradi.
+        comment: elchiComment(order.comment),
         batch_ref: batchRef,
         batch_label_token: batchLabelToken,
         batch_size: batchSize,

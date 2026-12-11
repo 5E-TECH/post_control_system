@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "../../../../app/store";
 import { useTranslation } from "react-i18next";
 import { useUser } from "../../../../shared/api/hooks/useRegister";
+import { ORDER_COMMENT_MAX } from "../../../../shared/const";
 import { useProfile } from "../../../../shared/api/hooks/useProfile";
 import {
   DollarSign,
@@ -420,6 +421,7 @@ const ProductInfo = () => {
             value={formData.comment}
             onChange={handleChange}
             rows={3}
+            maxLength={ORDER_COMMENT_MAX}
             placeholder={t("productInfo.commentPlaceholder")}
             className="w-full resize-none rounded-bp-ctl border border-bp-line bg-bp-card px-3.5 py-3 text-sm text-bp-text outline-none transition placeholder:text-bp-faint hover:border-bp-line-hover focus:border-bp-focus focus:shadow-bp-ring max-md:text-base"
           />

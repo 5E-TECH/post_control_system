@@ -132,6 +132,13 @@ describe("ScanAndOrder — qaytgan posilkani omborga qabul qilish", () => {
     ).toBeInTheDocument();
   });
 
+  it("sarlavhada ichki id emas, buyurtma raqami chiqadi (e2e topilmasi)", async () => {
+    renderPage();
+
+    expect(await screen.findByText("#100014")).toBeInTheDocument();
+    expect(screen.queryByText("#order-1")).not.toBeInTheDocument();
+  });
+
   it("kuryerga tugma chiqmaydi", async () => {
     m.role = "courier";
     renderPage();

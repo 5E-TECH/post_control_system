@@ -1618,7 +1618,7 @@ const MainDetail = () => {
               ) : (
                 <>
                   <CircleMinus size={18} />
-                  <span>{t("qabulQilish") || "Tasdiqlash"}</span>
+                  <span>{t("sarflash") || "Sarflash"}</span>
                 </>
               )}
             </Button>
