@@ -48,6 +48,19 @@ export class ElchiShipmentEntity extends BaseEntity {
   @Column({ type: 'varchar', nullable: true })
   elchi_batch_ref: string | null;
 
+  /**
+   * QISMAN SOTUVDAN QOLGAN QISM (Elchi E6). Qolgan qism Elchi'da alohida
+   * bekor posilka bo'ladi va Rizo'da bola buyurtma (`parent_order_id`) bilan
+   * kuzatiladi — bu ustun ASL posilka qatorining `id`'si. NULL — oddiy
+   * (biz jo'natgan) posilka.
+   *
+   * Bunday qatorlar jo'natilgan posilka emas: «Jo'natilgan» va «pul
+   * ma'lumoti kelmagan» sanoqlariga kirmaydi, solishtiruv (`GET`) ularni
+   * so'ramaydi — Elchi Partner API qolgan qism id'sini bilmaydi.
+   */
+  @Column({ type: 'uuid', nullable: true })
+  remainder_of_shipment_id: string | null;
+
   /** Elchi bergan QR token (kuzatuv/solishtirish uchun). */
   @Column({ type: 'varchar', nullable: true })
   qr_code_token: string | null;

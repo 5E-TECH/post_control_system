@@ -8,7 +8,11 @@ import { ElchiConfigEntity } from 'src/core/entity/elchi-config.entity';
 import { ElchiShipmentEntity } from 'src/core/entity/elchi-shipment.entity';
 import { ElchiWebhookLogEntity } from 'src/core/entity/elchi-webhook-log.entity';
 import { ElchiSettlementPaymentEntity } from 'src/core/entity/elchi-settlement-payment.entity';
-import { ElchiTerminalContext, OrderService } from '../order/order.service';
+import {
+  ElchiPartialSaleInfo,
+  ElchiTerminalContext,
+  OrderService,
+} from '../order/order.service';
 import { verifyElchiSignature } from './utils/elchi-signature.util';
 import {
   elchiStatusHasNoSale,
@@ -31,6 +35,10 @@ import {
 import { elchiPayloadFromRemote } from './utils/elchi-remote-payload';
 import { ElchiShipmentStatusResponse } from './dto/elchi-api.dto';
 import { ElchiApiService } from './elchi-api.service';
+import {
+  ELCHI_REMAINDER_EVENT,
+  ElchiRemainderService,
+} from './elchi-remainder.service';
 import { OrderEntity } from 'src/core/entity/order.entity';
 import { UserEntity } from 'src/core/entity/users.entity';
 import { Order_status } from 'src/common/enums';
@@ -89,6 +97,7 @@ export class ElchiWebhookService {
     private readonly userRepo: Repository<UserEntity>,
     private readonly orderService: OrderService,
     private readonly api: ElchiApiService,
+    private readonly remainder: ElchiRemainderService,
   ) {}
 
   /**
@@ -625,6 +634,10 @@ export class ElchiWebhookService {
      * versiyasi, status hodisasi deb ishlanadi.
      */
     const eventType = String(payload.event ?? '').trim();
+    // QISMAN SOTUVDAN QOLGAN QISM (E6) — alohida bola posilka, o'z yo'li.
+    if (eventType === ELCHI_REMAINDER_EVENT) {
+      return this.applyRemainderEvent(config, payload);
+    }
     if (eventType && eventType !== ELCHI_STATUS_EVENT) {
       return {
         status: 'skipped',
@@ -1018,6 +1031,21 @@ export class ElchiWebhookService {
       };
     }
 
+    /**
+     * QISMAN SOTUV (E6). Qolgan qism bola buyurtmasi SOTUVDAN OLDIN ochiladi:
+     * bu yerda xato tashlansa amal belgisi (`sell`) qoladi va Elchi qayta
+     * yuborganda ikkalasi ham qaytadan urinadi (bola ochish idempotent).
+     */
+    const remainderSrc =
+      action === 'sell' ? ElchiRemainderService.fromSale(payload) : null;
+    if (remainderSrc) {
+      const ensured = await this.remainder.ensureRemainder(
+        shipment,
+        remainderSrc,
+      );
+      if (ensured.issue) await this.appendMismatch(shipment, ensured.issue);
+    }
+
     const extraCostOn = isElchiCancelExtraCostEnabled();
     const shipmentId = shipment.id;
     const result = await this.runTerminalAction(
@@ -1114,7 +1142,9 @@ export class ElchiWebhookService {
     ctx: ElchiTerminalContext,
   ) {
     switch (action) {
-      case 'sell':
+      case 'sell': {
+        // To'liq sotuvda `partial` kaliti umuman berilmaydi.
+        const partial = partialSaleInfo(payload);
         return this.orderService.markDeliveredByElchi(
           orderId,
           courierId,
@@ -1128,9 +1158,11 @@ export class ElchiWebhookService {
           {
             totalPrice: payload.total_price,
             extraCost: payload.extra_cost,
+            ...(partial ? { partial } : {}),
           },
           ctx,
         );
+      }
       case 'cancel':
         return this.orderService.markCancelledByElchi(orderId, courierId, ctx);
       case 'rollback':
@@ -1144,6 +1176,27 @@ export class ElchiWebhookService {
       default:
         return this.orderService.markReturnedByElchi(orderId, courierId, ctx);
     }
+  }
+
+  /**
+   * `shipment.remainder_status_changed` (E6) — qolgan qism holati
+   * (`ElchiRemainderService`), keyin uning bekor xarajati farqi sotuvchidan
+   * yechiladi (asl posilkadagidek, bola buyurtma bo'yicha).
+   */
+  private async applyRemainderEvent(
+    config: ElchiConfigEntity,
+    payload: ElchiWebhookPayload,
+  ): Promise<{ status: ElchiWebhookStatus; message: string; note?: string }> {
+    const res = await this.remainder.applyRemainderEvent(config, payload);
+    const extraNote = res.child
+      ? await this.settleExtraCostSafe(config, res.child)
+      : null;
+    const note = [res.note, extraNote].filter(Boolean).join(' | ');
+    return {
+      status: res.status,
+      message: res.message,
+      ...(note ? { note } : {}),
+    };
   }
 
   // ===================== QO'SHIMCHA XARAJAT (pul-1) =====================
@@ -1370,4 +1423,23 @@ export class ElchiWebhookService {
     const e = error as { code?: string; driverError?: { code?: string } };
     return e?.code === '23505' || e?.driverError?.code === '23505';
   }
+}
+
+/**
+ * Sotuv hodisasidagi qisman sotuv belgisi (E6). Kelmasa `null` — buyurtma
+ * xizmati narx pasayishini o'zi tekshiradi (qolgan qism bolasi bo'lsa ham
+ * qisman sotuv deb taniydi: solishtiruv `GET` bu maydonlarni bermaydi).
+ */
+function partialSaleInfo(
+  payload: ElchiWebhookPayload,
+): ElchiPartialSaleInfo | null {
+  if (payload.partial_sale !== true) return null;
+  const id = String(payload.remaining_shipment_id ?? '').trim();
+  return {
+    remainingTotalPrice: Math.max(
+      0,
+      Number(payload.remaining_total_price ?? 0) || 0,
+    ),
+    remainingShipmentId: id || null,
+  };
 }

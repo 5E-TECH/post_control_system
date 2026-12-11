@@ -19,6 +19,7 @@ import { ElchiReconcileService } from './elchi-reconcile.service';
 import { ElchiAdminService } from './elchi-admin.service';
 import { ElchiAdminController } from './elchi-admin.controller';
 import { ElchiOrderRecoveryService } from './elchi-order-recovery.service';
+import { ElchiRemainderService } from './elchi-remainder.service';
 import { OrderModule } from '../order/order.module';
 
 /**
@@ -70,6 +71,7 @@ import { OrderModule } from '../order/order.module';
     ElchiReconcileService,
     ElchiAdminService,
     ElchiOrderRecoveryService,
+    ElchiRemainderService,
   ],
   exports: [
     ElchiApiService,

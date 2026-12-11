@@ -133,11 +133,16 @@ export class ElchiAdminService {
       debt: number;
     };
   }> {
+    // Qisman sotuvdan qolgan qism qatorlari (E6) jo'natilgan posilka emas —
+    // sanoqlarga kirmaydi (`remainder_of_shipment_id`).
     const [total, dispatched, failed, mismatch] = await Promise.all([
-      this.shipmentRepo.count(),
+      this.shipmentRepo.count({
+        where: { remainder_of_shipment_id: IsNull() },
+      }),
       this.shipmentRepo
         .createQueryBuilder('s')
         .where('s.elchi_shipment_id IS NOT NULL')
+        .andWhere('s.remainder_of_shipment_id IS NULL')
         .getCount(),
       this.shipmentRepo
         .createQueryBuilder('s')
@@ -573,6 +578,8 @@ export class ElchiAdminService {
       .select('COALESCE(SUM(s.cod_amount_sent), 0)', 'sum')
       .addSelect('COUNT(*)', 'cnt')
       .where('s.elchi_shipment_id IS NOT NULL')
+      // Qolgan qism (E6) — jo'natilgan posilka emas.
+      .andWhere('s.remainder_of_shipment_id IS NULL')
       .andWhere('s.created_at BETWEEN :from AND :to', { from, to })
       .getRawOne<{ sum: string; cnt: string }>();
 
@@ -787,6 +794,8 @@ export class ElchiAdminService {
         .createQueryBuilder('s')
         .select('COUNT(*)', 'cnt')
         .where('s.elchi_shipment_id IS NOT NULL')
+        // Qolgan qism (E6) pul olib kelmaydi — «ma'lumot kelmagan» emas.
+        .andWhere('s.remainder_of_shipment_id IS NULL')
         .andWhere(
           '(s.collected_from_customer_reported IS NULL OR s.elchi_fee_reported IS NULL)',
         )

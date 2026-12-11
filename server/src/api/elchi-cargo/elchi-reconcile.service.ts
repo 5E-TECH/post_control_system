@@ -300,6 +300,9 @@ export class ElchiReconcileService {
         // (`elchiReapplyAction`, holat-1).
         .addSelect(['o.id', 'o.status'])
         .where('s.elchi_shipment_id IS NOT NULL')
+        // Qisman sotuvdan qolgan qism (E6): Elchi Partner API uning id'sini
+        // bilmaydi (`GET` 404) — faqat webhook (`ElchiRemainderService`).
+        .andWhere('s.remainder_of_shipment_id IS NULL')
         .andWhere('o.control_owner = :owner', { owner: 'elchi' })
         // NULL statusni ham olamiz: jo'natilgan-u, hali hech qanday xabar
         // kelmagan posilka — aynan eng shubhali holat.
