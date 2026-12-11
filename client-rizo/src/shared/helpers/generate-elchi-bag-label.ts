@@ -1,4 +1,5 @@
 import QRCode from "qrcode";
+import { escapeHtml, formatReceiptDateTime } from "./receipt-print";
 
 /**
  * ELCHI QOP YORLIG'I — Elchi'ga topshiriladigan pochta (qop) ustiga.
@@ -18,26 +19,6 @@ export interface ElchiBagLabelData {
   regionName?: string;
   orderCount?: number;
   date?: string | number;
-}
-
-function escapeHtml(value: unknown): string {
-  return String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-function formatDate(timestamp: string | number): string {
-  const d = new Date(Number(timestamp) || Date.now());
-  return d.toLocaleDateString("uz-UZ", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 }
 
 /** Yorliqda QR qiymati aynan shu — Elchi'ga yuborilgani bilan bir xil. */
@@ -61,7 +42,7 @@ export async function generateElchiBagLabel(
   const qrDataUrl = await QRCode.toDataURL(qrValue, { width: 320, margin: 4 });
   // ⚠️ `document.write` — matnlar tozalanmasa admin brauzerida kod ishlaydi.
   const regionName = escapeHtml(data.regionName || "—");
-  const date = escapeHtml(formatDate(data.date ?? Date.now()));
+  const date = escapeHtml(formatReceiptDateTime(data.date ?? Date.now()));
   // QR o'qilmasa operator qo'lda solishtirishi uchun tokenning oxiri.
   const shortToken = escapeHtml(qrValue.slice(-6).toUpperCase());
   const count = Number(data.orderCount) || 0;
@@ -72,7 +53,9 @@ export async function generateElchiBagLabel(
 <meta charset="utf-8">
 <title>Elchi qop yorlig'i - ${regionName}</title>
 <style>
-  @page { size: 100mm 60mm landscape; margin: 0; }
+  /* size — faqat eni va bo'yi («… landscape» bilan yozuv noto'g'ri: brauzer
+     uni e'tiborsiz qoldirib, A4/Letter qog'oziga chiqarardi). */
+  @page { size: 100mm 60mm; margin: 0; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
     font-family: Arial, Helvetica, sans-serif;
@@ -82,6 +65,8 @@ export async function generateElchiBagLabel(
     background: #fff;
     color: #000;
     overflow: hidden;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   .label {
     width: 100mm;
@@ -95,15 +80,15 @@ export async function generateElchiBagLabel(
   .qr-box { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; }
   .qr-img { width: 44mm; height: 44mm; }
   .qr-code { font-size: 9pt; font-weight: 900; letter-spacing: 2px; margin-top: 0.5mm; }
-  .info { flex: 1; display: flex; flex-direction: column; gap: 1.5mm; min-width: 0; }
+  .info { flex: 1; display: flex; flex-direction: column; gap: 1.6mm; min-width: 0; }
   .brand { font-size: 18pt; font-weight: 900; letter-spacing: 2px; line-height: 1; }
-  .sub { font-size: 7.5pt; font-weight: 700; color: #333; }
-  .divider { border-top: 1px dashed #aaa; }
+  .sub { font-size: 7.5pt; font-weight: 700; }
+  .divider { border-top: 0.8px solid #000; }
   .row { display: flex; flex-direction: column; }
-  .row-label { font-size: 7pt; color: #666; }
-  .row-value { font-size: 13pt; font-weight: 900; overflow-wrap: break-word; }
+  .row-label { font-size: 6pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .row-value { font-size: 13pt; font-weight: 900; line-height: 1.12; overflow-wrap: break-word; }
   .row-value.count { font-size: 16pt; }
-  .hint { font-size: 6.5pt; color: #444; line-height: 1.2; }
+  .hint { font-size: 6.5pt; line-height: 1.25; }
   @media print {
     body { width: 100mm; height: 60mm; }
     .label { border: none; }

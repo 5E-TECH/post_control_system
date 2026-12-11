@@ -9,7 +9,19 @@ import { JwtPayload } from 'src/common/utils/types/user.type';
 import { UserEntity } from 'src/core/entity/users.entity';
 import * as QRCode from 'qrcode';
 import { orderLabelQrValue } from 'src/common/utils/order-label-qr.util';
-import { BRAND_NAME, BRAND_UPPER } from 'src/config/brand';
+import { BRAND_MARK, BRAND_NAME, BRAND_UPPER } from 'src/config/brand';
+import {
+  brandBlockHtml,
+  drawBeepostMark,
+  drawRizoWordmark,
+} from './brand-marks';
+import {
+  formatReceiptDate,
+  formatReceiptMoney,
+  formatReceiptPhone,
+  formatReceiptProducts,
+  formatRegionName,
+} from './receipt-format';
 
 const PDFDocument = require('pdfkit');
 
@@ -35,42 +47,41 @@ export function escapeHtml(value: unknown): string {
     .replace(/'/g, '&#39;');
 }
 
+/**
+ * Chekdagi qiymatlar — HTML va termal PDF uchun BITTA manba (oddiy matn,
+ * HTML'ga faqat `escapeHtml` bilan qo'yiladi).
+ */
+interface ReceiptValues {
+  customerName: string;
+  customerPhone: string;
+  extraNumber: string;
+  /** `Viloyat Tuman` */
+  place: string;
+  address: string;
+  comment: string;
+  market: string;
+  /** Bo'sh — operator yo'q (avval `/ -` chiqardi). */
+  operator: string;
+  contactPhones: string[];
+  price: string;
+  deliver: 'UYGACHA' | 'MARKAZGA';
+  date: string;
+  orderNumber: string;
+  qrValue: string;
+  products: string;
+  /** Almashtirish (kafolat-swap) — eski buyurtma `#raqam (sana)`. */
+  replacement: { oldNo: string; oldDate: string } | null;
+}
+
+/** Termal PDF — 1 mm = 2.83465 pt. */
+const MM = 2.83465;
+
 @Injectable()
 export class PrinterService {
   constructor(
     @InjectRepository(OrderEntity)
     private readonly orderRepo: OrderRepository,
   ) {}
-
-  private formatPhoneNumber(phone: string): string {
-    const cleaned = phone.replace(/\D/g, '');
-    if (cleaned.startsWith('998') && cleaned.length === 12) {
-      const code = cleaned.slice(3, 5);
-      const part1 = cleaned.slice(5, 8);
-      const part2 = cleaned.slice(8, 10);
-      const part3 = cleaned.slice(10, 12);
-      return `+998 (${code}) ${part1}-${part2}-${part3}`;
-    }
-    return phone;
-  }
-
-  private formatCurrency(amount: number | string): string {
-    const num = Number(amount) || 0;
-    return num.toLocaleString('en-US') + " so'm";
-  }
-
-  private formatDateStr(date: number | string): string {
-    const createdDate = new Date(Number(date) || Date.now());
-    return createdDate.toLocaleDateString('uz-UZ');
-  }
-
-  private formatRegionName(regionName?: string): string {
-    if (!regionName) return '';
-    if (regionName.trim().startsWith('Qoraqal')) {
-      return regionName.split(' ')[0];
-    }
-    return regionName.trim();
-  }
 
   /**
    * ⚠️ Do'kon va operator faqat O'Z do'konining buyurtmalarini chop etadi.
@@ -113,6 +124,53 @@ export class PrinterService {
     return qb.getMany();
   }
 
+  private receiptValues(order: OrderEntity): ReceiptValues {
+    const o: any = order;
+    const region = formatRegionName(
+      o.customer?.district?.assignedToRegion?.name,
+    );
+    const district = o.customer?.district?.name ?? 'N/A';
+    // "Muammo bo'lsa:" qatori — qaysi raqamlar mavjud bo'lsa shular chiqariladi
+    const contactPhones = [o.operator_phone, o.secondary_operator_phone]
+      .filter(Boolean)
+      .map((p: string) => formatReceiptPhone(p));
+    const ro = o.replacementOf;
+    return {
+      customerName: o.customer?.name ?? 'N/A',
+      customerPhone: formatReceiptPhone(o.customer?.phone_number ?? ''),
+      extraNumber: o.customer?.extra_number
+        ? formatReceiptPhone(o.customer.extra_number)
+        : '',
+      place: [region, district].filter(Boolean).join(' '),
+      address: o.customer?.address || '-',
+      comment: o.comment || '-',
+      market: o.market?.name ?? 'N/A',
+      operator: String(o.operator ?? '').trim(),
+      contactPhones,
+      price: formatReceiptMoney(o.total_price),
+      deliver:
+        o.where_deliver === Where_deliver.ADDRESS ? 'UYGACHA' : 'MARKAZGA',
+      date: formatReceiptDate(o.created_at),
+      orderNumber: o.order_number != null ? `#${o.order_number}` : '',
+      qrValue: orderLabelQrValue(o),
+      products: formatReceiptProducts(o.items) || '-',
+      replacement: o.replacement_of_order_id
+        ? {
+            oldNo: ro?.order_number != null ? `#${ro.order_number}` : '',
+            oldDate: ro?.created_at ? formatReceiptDate(ro.created_at) : '',
+          }
+        : null,
+    };
+  }
+
+  /** Ism uzunligiga qarab shrift (HTML) — to'liq ism sig'sin. */
+  private nameFitClass(name: string): string {
+    const len = name.length;
+    if (len > 38) return ' fit-2';
+    if (len > 28) return ' fit-1';
+    return '';
+  }
+
   async generateReceiptHtml(
     ordersInfoDto: CreatePrinterDto,
     user?: JwtPayload,
@@ -128,129 +186,79 @@ export class PrinterService {
         throw new BadRequestException('Hech qanday buyurtma topilmadi');
       }
 
+      const brandHtml = brandBlockHtml(BRAND_MARK, escapeHtml(BRAND_UPPER));
       const receipts: string[] = [];
 
       for (const order of orders) {
+        const v = this.receiptValues(order);
         // ⚠️ Pastdagi barcha matnlar HTML'ga qo'yiladi — `escapeHtml` SHART.
-        const customerName = escapeHtml(order.customer?.name ?? 'N/A');
-        const customerPhone = escapeHtml(
-          this.formatPhoneNumber(order.customer?.phone_number ?? ''),
-        );
-        const extraNumber = order.customer?.extra_number
-          ? escapeHtml(this.formatPhoneNumber(order.customer.extra_number))
-          : '';
-        const orderPrice = this.formatCurrency(order.total_price);
-        const region = escapeHtml(
-          this.formatRegionName(
-            order.customer?.district?.assignedToRegion?.name,
-          ),
-        );
-        const district = escapeHtml(order.customer?.district?.name ?? 'N/A');
-        const address = escapeHtml(order.customer?.address ?? '-');
-        const comment = escapeHtml(order.comment ?? '-');
-        const market = escapeHtml(order.market?.name ?? 'N/A');
-        const operator = escapeHtml(order.operator ?? '-');
-        const operatorPhone = order.operator_phone
-          ? escapeHtml(this.formatPhoneNumber(order.operator_phone))
-          : '';
-        const secondaryOperatorPhone = order.secondary_operator_phone
-          ? escapeHtml(this.formatPhoneNumber(order.secondary_operator_phone))
-          : '';
-        // "Muammo bo'lsa:" qatori — qaysi raqamlar mavjud bo'lsa shular chiqariladi
-        const phoneListHtml = [operatorPhone, secondaryOperatorPhone].filter(
-          Boolean,
-        );
-        const contactPhonesHtml =
-          phoneListHtml.length === 0
-            ? '-'
-            : phoneListHtml.length === 1
-              ? `<b>${phoneListHtml[0]}</b>`
-              : `<b>${phoneListHtml[0]}</b> <b class="logist-phone">${phoneListHtml[1]}</b>`;
-        const createdTime = this.formatDateStr(order.created_at);
-        const orderNumber =
-          order.order_number != null ? `#${order.order_number}` : '';
-        const whereDeliver =
-          order.where_deliver === Where_deliver.ADDRESS
-            ? 'UYGACHA'
-            : 'MARKAZGA';
-        const qrCode = orderLabelQrValue(order);
+        const e = escapeHtml;
 
         // Almashtirish (kafolat-swap) banneri — chekning eng tepasida, ko'zga
         // tashlanadigan qilib: kuryer ESKI mahsulotni olib marketga qaytarishi
         // SHART. Faqat almashtirish buyurtmasida chiqadi.
-        let replaceBannerHtml = '';
-        if (order.replacement_of_order_id) {
-          const ro: any = order.replacementOf;
-          const oldNo = ro?.order_number != null ? `#${ro.order_number}` : '';
-          const oldDate = ro?.created_at
-            ? ` (${this.formatDateStr(ro.created_at)})`
-            : '';
-          replaceBannerHtml = `<div class="replace-banner">ALMASHTIRISH — eski ${oldNo}${oldDate} mahsuloti MIJOZDAN OLINIB MARKETGA QAYTARILSIN</div>`;
-        }
-
-        // Logist ma'lumoti (region orqali)
-        const logist = (order.customer?.district?.assignedToRegion as any)
-          ?.logist;
-        const logistPhone = logist
-          ? this.formatPhoneNumber(logist.phone_number)
+        const replaceBannerHtml = v.replacement
+          ? `<div class="replace-banner">ALMASHTIRISH — eski ${e(v.replacement.oldNo)}${v.replacement.oldDate ? ` (${e(v.replacement.oldDate)})` : ''} mahsuloti MIJOZDAN OLINIB MARKETGA QAYTARILSIN</div>`
           : '';
-        const logistName = logist?.name ?? '';
 
-        const productStr = (order.items || [])
-          .map(
-            (i) =>
-              `${escapeHtml(i.product?.name ?? 'N/A')}-${escapeHtml(i.quantity ?? 1)}`,
-          )
-          .join(', ');
-
-        let qrDataUrl = '';
-        if (qrCode) {
+        // QR — vektor (SVG): har qanday printerda modullar aniq chiqadi.
+        // Avval 140 px rasm 17 mm ga cho'zilib, chetlari xira bosilardi.
+        let qrImg = '';
+        if (v.qrValue) {
           try {
-            qrDataUrl = await QRCode.toDataURL(qrCode, {
-              width: 140,
+            const svg = await QRCode.toString(v.qrValue, {
+              type: 'svg',
               margin: 0,
+              errorCorrectionLevel: 'M',
             });
+            qrImg = `<img class="qr" alt="QR" src="data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}"/>`;
           } catch {}
         }
 
-        const phoneDisplay = extraNumber
-          ? `${customerPhone}<br><span style="font-size:8px;color:#333">${extraNumber}</span>`
-          : customerPhone;
+        const phoneHtml = v.extraNumber
+          ? `${e(v.customerPhone)}<span class="extra">${e(v.extraNumber)}</span>`
+          : e(v.customerPhone);
+        const contactHtml = v.contactPhones.length
+          ? v.contactPhones
+              .map((p) => `<b>${e(p)}</b>`)
+              .join('<span class="sep">·</span>')
+          : '-';
+        // Yuqori qism baland bo'ladigan chek (banner, 2-raqam, uzun ism yoki
+        // manzil) — pastki qatorlarga joy kam: mo'ljal va izoh 1 qatorga,
+        // mahsulot ro'yxati 2 qatorda qoladi (yarim kesilgan qator chiqmasin).
+        const tight =
+          !!v.replacement ||
+          !!v.extraNumber ||
+          v.customerName.length > 38 ||
+          v.place.length > 40;
+        const senderHtml = `<b>${e(v.market)}</b>${v.operator ? `<span class="op"> · ${e(v.operator)}</span>` : ''}`;
 
         receipts.push(`
           <div class="cell">
-            <div class="receipt">
+            <div class="receipt${v.replacement ? ' has-banner' : ''}${tight ? ' tight' : ''}">
               ${replaceBannerHtml}
               <div class="zone-a">
                 <div class="left-panel">
-                  <div class="brand-row">
-                    <svg class="logo-svg" viewBox="0 0 28.17 22" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M1.386 0.141L6.384 3.227C6.652 3.393 6.815 3.686 6.815 4.001V18.099C6.815 18.419 6.647 18.715 6.373 18.879L1.375 21.871C0.945 22.129 0.387 21.988 0.129 21.557C0.045 21.416 0 21.255 0 21.091V0.915C0 0.413 0.407 0.006 0.909 0.006C1.077 0.006 1.242 0.053 1.386 0.141Z" fill="#000"/>
-                      <path d="M26.784 0.138L21.786 3.214C21.517 3.379 21.353 3.672 21.353 3.988V18.099C21.353 18.419 21.521 18.715 21.796 18.879L26.793 21.871C27.224 22.129 27.782 21.988 28.039 21.558C28.124 21.417 28.168 21.255 28.168 21.091V0.912C28.168 0.41 27.762 0.003 27.26 0.003C27.092 0.003 26.927 0.05 26.784 0.138Z" fill="#000"/>
-                      <path d="M1.383 0.134L14.084 7.922V15.422L0 7.352V0.909C0 0.407 0.407 0 0.909 0C1.076 0 1.241 0.046 1.383 0.134Z" fill="#444"/>
-                      <path d="M26.785 0.134L14.084 7.922V15.422L28.168 7.352V0.909C28.168 0.407 27.762 0 27.26 0C27.092 0 26.928 0.046 26.785 0.134Z" fill="#666"/>
-                    </svg>
-                    <span class="brand-text">${BRAND_UPPER}</span>
-                  </div>
+                  <div class="brand-row">${brandHtml}</div>
                   <div class="qr-row">
-                    ${orderNumber ? `<span class="order-no-v">${orderNumber}</span>` : ''}
-                    ${qrDataUrl ? `<img class="qr" src="${qrDataUrl}"/>` : ''}
+                    ${v.orderNumber ? `<span class="order-no-v">${e(v.orderNumber)}</span>` : ''}
+                    ${qrImg}
                   </div>
-                  <div class="date-text">${createdTime}</div>
+                  <div class="date-text">${e(v.date)}</div>
                 </div>
                 <div class="right-panel">
-                  <div class="a-row"><span class="lbl">F.I.O:</span><span class="val val-name">${customerName}</span></div>
-                  <div class="a-row a-row-phone"><span class="lbl">Telefon:</span><span class="val val-phone">${phoneDisplay}</span></div>
-                  <div class="a-row a-row-manzil"><span class="lbl">Manzil:</span><span class="val val-manzil">${region} ${district}</span></div>
-                  <div class="a-row"><span class="lbl">Jami:</span><span class="val val-price"><b>${orderPrice}</b> <span class="deliver-badge">${whereDeliver}</span></span></div>
-                  <div class="a-row a-row-last"><span class="lbl">Jo'natuvchi:</span><span class="val val-sender"><b>${market}</b> <span style="font-size:7px;color:#555">/ ${operator}</span></span></div>
+                  <div class="a-row"><span class="lbl">F.I.O</span><span class="val val-name clamp-2${this.nameFitClass(v.customerName)}">${e(v.customerName)}</span></div>
+                  <div class="a-row"><span class="lbl">Telefon</span><span class="val val-phone">${phoneHtml}</span></div>
+                  <div class="a-row"><span class="lbl">Manzil</span><span class="val val-manzil clamp-2">${e(v.place)}</span></div>
+                  <div class="a-row"><span class="lbl">Jami</span><span class="val val-price"><b>${e(v.price)}</b><span class="deliver-badge">${v.deliver}</span></span></div>
+                  <div class="a-row a-row-last"><span class="lbl">Jo'natuvchi</span><span class="val val-sender">${senderHtml}</span></div>
                 </div>
               </div>
               <div class="zone-b">
-                <div class="b-row b-row-compact"><span class="lbl-b">Mahsulot:</span><span class="val-b">${productStr || '-'}</span></div>
-                <div class="b-row b-row-compact"><span class="lbl-b">Mo'ljal:</span><span class="val-b">${address || '-'}</span></div>
-                <div class="b-row b-row-compact b-row-izoh"><span class="lbl-b">Izoh:</span><span class="val-b">${comment || '-'}</span></div>
-                <div class="b-row b-row-last b-row-logist"><table class="logist-tbl"><tr><td class="logist-td-lbl">Muammo bo'lsa:</td><td class="logist-td-val">${contactPhonesHtml}</td></tr></table></div>
+                <div class="b-row b-grow b-prod"><span class="lbl">Mahsulot</span><span class="val-b clamp-2">${e(v.products)}</span></div>
+                <div class="b-row b-grow"><span class="lbl">Mo'ljal</span><span class="val-b clamp-2">${e(v.address)}</span></div>
+                <div class="b-row b-grow"><span class="lbl">Izoh</span><span class="val-b clamp-2">${e(v.comment)}</span></div>
+                <div class="b-row b-row-last"><span class="lbl lbl-wide">Muammo bo'lsa</span><span class="val-b val-contact">${contactHtml}</span></div>
               </div>
             </div>
           </div>
@@ -282,12 +290,12 @@ export class PrinterService {
 <html>
 <head>
 <meta charset="utf-8">
-<title>${BRAND_NAME} - Chek (${orders.length} ta)</title>
+<title>${escapeHtml(BRAND_NAME)} - Chek (${orders.length} ta)</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   @page{size:A4;margin:3mm}
   html,body{margin:0;padding:0;background:#eee;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  body{font-family:'Segoe UI',Arial,sans-serif;font-size:8px;color:#000}
+  body{font-family:Arial,'Segoe UI',Helvetica,sans-serif;font-size:8px;color:#000}
 
   .page{
     width:204mm;height:291mm;
@@ -306,187 +314,124 @@ export class PrinterService {
   .grid-row:last-child{border-bottom:none}
 
   .cell{
-    width:50%;height:100%;
+    width:50%;height:100%;min-width:0;
     padding:2mm 1.5mm;
     border-right:1px dashed #bbb;
   }
   .cell:last-child{border-right:none}
   .cell.empty{border:none}
 
-  /* ===== RECEIPT (flexbox layout) ===== */
+  /* ===== CHEK ===== */
   .receipt{
     width:100%;height:100%;
-    border:0.5px solid #333;
+    border:0.8px solid #000;border-radius:1.6mm;
     display:flex;flex-direction:column;
     overflow:hidden;
   }
 
   .replace-banner{
     background:#000;color:#fff;
-    font-size:8px;font-weight:bold;
+    font-size:7.5px;font-weight:bold;
     text-align:center;
-    padding:1.5px 2px;line-height:1.15;
+    padding:1.5px 4px;line-height:1.2;
     letter-spacing:0.2px;
-    border-bottom:0.5px solid #333;
     flex-shrink:0;
   }
 
   .zone-a{
-    display:flex;
-    border-bottom:0.5px solid #333;
+    display:flex;flex:0 0 auto;
+    border-bottom:0.8px solid #000;
   }
 
   .left-panel{
     width:24mm;flex-shrink:0;
-    border-right:0.5px solid #333;
-    text-align:center;
-    padding:2px 2px;
+    border-right:0.6px solid #000;
+    padding:2px 2px 2px;
     display:flex;flex-direction:column;
-    align-items:center;
+    align-items:center;justify-content:space-between;
     gap:2px;
   }
-  .brand-row{
-    display:flex;align-items:center;
-    justify-content:center;gap:2px;
-  }
+  .brand-row{display:flex;align-items:center;justify-content:center;gap:2px}
+  .brand-wordmark{height:4.2mm;width:auto;display:block}
   .logo-svg{width:12px;height:9px;flex-shrink:0}
   .brand-text{font-size:9px;font-weight:bold;letter-spacing:0.3px}
-  .qr{width:17mm;height:17mm;display:block}
-  .qr-row{display:flex;align-items:center;justify-content:center;gap:1px}
-  .order-no-v{writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;font-weight:bold;letter-spacing:0.4px;line-height:1;white-space:nowrap}
-  .date-text{font-size:9px;font-weight:bold;margin-top:auto}
+  /* QR panel o'rtasida; buyurtma raqami — chapdagi bo'sh joy o'rtasida */
+  .qr-row{align-self:stretch;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+  .qr{grid-row:1;grid-column:2;width:16.5mm;height:16.5mm;display:block}
+  .has-banner .qr{width:14mm;height:14mm}
+  .order-no-v{grid-row:1;grid-column:1;justify-self:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:10.5px;font-weight:bold;letter-spacing:0.4px;line-height:1;white-space:nowrap}
+  .date-text{font-size:8.5px;font-weight:bold;letter-spacing:0.2px}
 
-  .right-panel{
-    flex:1;min-width:0;
-    display:flex;flex-direction:column;
+  .right-panel{flex:1;min-width:0;display:flex;flex-direction:column}
+  .a-row{
+    flex:1 1 auto;min-height:0;
+    display:flex;align-items:center;
+    border-bottom:0.5px solid #aaa;
+    padding:1.5px 0;
     position:relative;
   }
-  .right-panel::before{
-    content:'';position:absolute;
-    left:14mm;top:0;bottom:0;
-    border-left:0.5px solid #ddd;
-    z-index:1;
+  /* Yorliq | qiymat ustun chizig'i — qatorning to'liq bo'yi bo'ylab */
+  .a-row::before,.b-row::before{
+    content:'';position:absolute;top:0;bottom:0;left:15mm;
+    border-left:0.5px solid #000;
   }
-  .a-row{
-    display:flex;align-items:stretch;
-    border-bottom:0.5px solid #ccc;
-  }
-  .a-row-last{border-bottom:none;flex:1}
+  .b-row-last::before{left:19mm}
+  .a-row-last{border-bottom:none}
 
   .lbl{
-    width:14mm;flex-shrink:0;
-    font-size:8px;font-weight:bold;
-    padding:1px 2px;
-    white-space:nowrap;color:#333;
-    display:flex;align-items:center;
+    width:15mm;flex-shrink:0;
+    font-size:6px;font-weight:bold;
+    text-transform:uppercase;letter-spacing:0.3px;
+    padding:0 3px;
+    white-space:nowrap;color:#000;
   }
+  .lbl-wide{width:19mm}
   .val{
     flex:1;min-width:0;
-    font-size:9.5px;
-    padding:1px 2px;
-    overflow:hidden;text-overflow:ellipsis;
-    white-space:nowrap;
-    display:flex;align-items:center;
-  }
-  .val-name{font-size:10px;font-weight:bold}
-  .a-row-phone,.a-row-manzil{flex:none;height:28px;overflow:hidden}
-  .val-phone{
-    font-size:9px;font-weight:bold;
-    white-space:normal;line-height:1.3;
-    display:block;overflow:hidden;
-    max-height:100%;
-  }
-  .val-manzil{
-    font-size:9px;
-    white-space:normal;line-height:1.3;
-    display:block;overflow:hidden;
-    max-height:100%;
-  }
-  .val-price{font-size:10px}
-  .val-sender{font-size:7.5px}
-  .deliver-badge{
-    font-size:6.5px;font-weight:bold;
-    background:#000;color:#fff;
-    padding:0.5px 3px;border-radius:2px;
-    margin-left:2px;vertical-align:middle;
-  }
-
-  .zone-b{
-    flex:1;min-height:0;
-    display:flex;flex-direction:column;
-    position:relative;
-  }
-  .zone-b::before{
-    content:'';position:absolute;
-    left:14mm;top:0;bottom:0;
-    border-left:0.5px solid #ddd;
-    z-index:1;
-  }
-  .b-row{
-    flex:1;min-height:0;
-    display:flex;align-items:stretch;
-    border-bottom:0.5px solid #ccc;
+    font-size:9px;line-height:1.2;
+    padding:0 3px 0 4px;
     overflow:hidden;
   }
-  .b-row-compact{flex:1}
-  .b-row-last{border-bottom:none}
-  .lbl-b{
-    width:14mm;flex-shrink:0;
-    font-size:7px;font-weight:bold;
-    padding:1px 2px;
-    white-space:nowrap;color:#333;
-    display:flex;align-items:center;
+  .clamp-2{
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    overflow:hidden;white-space:normal;overflow-wrap:anywhere;
   }
+  .val-name{font-size:10px;font-weight:bold;line-height:1.15}
+  .val-name.fit-1{font-size:8.5px}
+  .val-name.fit-2{font-size:7.5px}
+  .val-phone{font-size:9.5px;font-weight:bold;white-space:nowrap;text-overflow:ellipsis}
+  .val-phone .extra{display:block;font-size:8px;font-weight:bold}
+  .val-manzil{font-size:9px}
+  .val-price{font-size:10.5px;white-space:nowrap;display:flex;align-items:center}
+  .deliver-badge{
+    font-size:6.5px;font-weight:bold;letter-spacing:0.4px;
+    background:#000;color:#fff;
+    padding:1px 4px;border-radius:2px;
+    margin-left:5px;
+  }
+  .val-sender{font-size:8.5px;white-space:nowrap;text-overflow:ellipsis}
+  .val-sender .op{font-size:7.5px}
+
+  .zone-b{flex:1;min-height:0;display:flex;flex-direction:column}
+  .b-row{
+    display:flex;align-items:safe center;
+    border-bottom:0.5px solid #aaa;
+    padding:1px 0;
+    overflow:hidden;
+    position:relative;
+  }
+  .b-grow{flex:1 1 0;min-height:0}
+  .b-prod{flex-grow:1.4}
+  .tight .b-prod{flex-grow:1.8}
+  .tight .b-grow:not(.b-prod) .clamp-2{-webkit-line-clamp:1}
+  .b-row-last{flex:0 0 auto;border-bottom:none;border-top:0.6px solid #000;padding:2px 0}
   .val-b{
     flex:1;min-width:0;
-    font-size:8px;
-    padding:1px 2px;
-    overflow:hidden;text-overflow:ellipsis;
-    white-space:nowrap;
-    display:flex;align-items:center;
+    font-size:7.5px;line-height:1.15;
+    padding:0 3px 0 4px;
   }
-  .val-b-wrap{
-    white-space:normal;line-height:1.2;
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
-  }
-  .b-row-izoh .val-b{
-    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  }
-  .b-row-logist{
-    background:#f8f8f8;
-    align-items:center;
-    overflow:hidden;
-    position:relative;
-    z-index:2; /* yuqorigi qatorlardan kelgan 14mm divider chizig'ini berkitadi */
-  }
-  /* Logist qatori — TABLE bilan qatiy ustun kengliklari, vertikal markazda */
-  .logist-tbl{
-    width:100%;
-    border-collapse:collapse;
-    table-layout:fixed;
-    background:#f8f8f8;
-  }
-  .logist-td-lbl{
-    width:22mm;
-    font-size:7px;
-    font-weight:bold;
-    color:#333;
-    padding:2px 4px;
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-    border-right:0.5px solid #ddd;
-    vertical-align:middle;
-  }
-  .logist-td-val{
-    font-size:8px;
-    padding:2px 4px;
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-    vertical-align:middle;
-  }
-  .logist-phone{font-size:8px;color:#000;font-weight:bold;margin-left:6px}
+  .val-contact{font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .val-contact .sep{margin:0 5px}
 
   @media print{
     html,body{background:#fff!important;margin:0!important;padding:0!important}
@@ -532,12 +477,9 @@ ${pages.join('\n')}
       throw new BadRequestException('Hech qanday buyurtma topilmadi');
     }
 
-    // 1mm = 2.83465 point (PDF standart)
-    const MM = 2.83465;
-
     // Landscape PDF — fizik etiketka o'lchamiga mos: 100mm(en) x 60mm(bo'y)
-    const PAGE_W = 100 * MM; // 100mm = 283.46pt
-    const PAGE_H = 60 * MM; // 60mm  = 170.08pt
+    const PAGE_W = 100 * MM; // 283.46pt
+    const PAGE_H = 60 * MM; // 170.08pt
 
     const doc = new PDFDocument({
       size: [PAGE_W, PAGE_H],
@@ -554,370 +496,9 @@ ${pages.join('\n')}
     const chunks: Buffer[] = [];
     doc.on('data', (chunk: Buffer) => chunks.push(chunk));
 
-    for (let i = 0; i < orders.length; i++) {
-      const order = orders[i];
+    for (const order of orders) {
       doc.addPage({ size: [PAGE_W, PAGE_H], margin: 0 });
-
-      const customerName = order.customer?.name ?? 'N/A';
-      const customerPhone = this.formatPhoneNumber(
-        order.customer?.phone_number ?? '',
-      );
-      const extraNumber = order.customer?.extra_number
-        ? this.formatPhoneNumber(order.customer.extra_number)
-        : '';
-      const orderPrice = this.formatCurrency(order.total_price);
-      const region = this.formatRegionName(
-        order.customer?.district?.assignedToRegion?.name,
-      );
-      const district = order.customer?.district?.name ?? 'N/A';
-      const address = order.customer?.address ?? '-';
-      const comment = order.comment ?? '-';
-      const market = order.market?.name ?? 'N/A';
-      const operator = order.operator ?? '-';
-      const operatorPhone = order.operator_phone
-        ? this.formatPhoneNumber(order.operator_phone)
-        : '';
-      const createdTime = this.formatDateStr(order.created_at);
-      const orderNumber =
-        order.order_number != null ? `#${order.order_number}` : '';
-      const whereDeliver =
-        order.where_deliver === Where_deliver.ADDRESS ? 'UYGACHA' : 'MARKAZGA';
-      const qrCode = orderLabelQrValue(order);
-
-      // Logist ma'lumoti (region orqali) — auto-fetch saqlanadi, hozir chekda ishlatilmaydi
-      const logistPdf = (order.customer?.district?.assignedToRegion as any)
-        ?.logist;
-      const logistPhonePdf = logistPdf
-        ? this.formatPhoneNumber(logistPdf.phone_number)
-        : '';
-      const logistNamePdf = logistPdf?.name ?? '';
-
-      // Chekning pastki qatorida faqat market operator raqami (va ixtiyoriy 2-raqam) ko'rsatiladi
-      const secondaryOperatorPhonePdf = order.secondary_operator_phone
-        ? this.formatPhoneNumber(order.secondary_operator_phone)
-        : '';
-      const pdfPhoneList = [operatorPhone, secondaryOperatorPhonePdf].filter(
-        Boolean,
-      );
-      const contactDisplay =
-        pdfPhoneList.length === 0 ? '-' : pdfPhoneList.join('    ');
-
-      const productStr = (order.items || [])
-        .map((item) => `${item.product?.name ?? 'N/A'}-${item.quantity ?? 1}`)
-        .join(', ');
-
-      // ====== LAYOUT O'LCHAMLARI ======
-      const M = 2 * MM;
-      const FULL_W = PAGE_W - 2 * M;
-      const LEFT_W = 28 * MM;
-      const RIGHT_X = M + LEFT_W;
-      const RIGHT_W = FULL_W - LEFT_W;
-      const LABEL_COL = 17 * MM; // Label ustuni
-      const PAD = 3;
-      // Almashtirish (kafolat-swap) banneri uchun tepada joy ajratamiz (faqat
-      // almashtirish buyurtmasida). TABLE_TOP shu balandlikka suriladi →
-      // TABLE_H va ZONE_A_H avtomatik qisqaradi, 60mm etiketka byudjeti buzilmaydi.
-      const isReplacementPdf = !!order.replacement_of_order_id;
-      const BANNER_H = isReplacementPdf ? 12 : 0;
-      const TABLE_TOP = M + BANNER_H;
-      const TABLE_BOT = PAGE_H - M;
-      const TABLE_H = TABLE_BOT - TABLE_TOP;
-
-      // ZONE B: Mahsulot, Mo'ljal, Izoh (1 qator), Logist
-      const MAHSULOT_H = 16;
-      const MOLJAL_H = 16;
-      const IZOH_H = 13;
-      const LOGIST_H = 13;
-      const ZONE_B_H = MAHSULOT_H + MOLJAL_H + IZOH_H + LOGIST_H;
-      const B_LABEL_COL = 17 * MM;
-      const B_VALUE_X = M + B_LABEL_COL;
-      const B_VALUE_W = FULL_W - B_LABEL_COL;
-      const availBW = B_VALUE_W - 2 * PAD;
-
-      const zoneBTexts = [
-        productStr || '-',
-        address || '-',
-        comment || '-',
-        contactDisplay,
-      ];
-
-      const zoneBRows = [
-        { label: 'Mahsulot:', h: MAHSULOT_H },
-        { label: "Mo'ljal:", h: MOLJAL_H },
-        { label: 'Izoh:', h: IZOH_H },
-        { label: "Muammo bo'lsa:", h: LOGIST_H },
-      ];
-
-      // ZONE A: Qolgan barcha joy (chap=logo+QR+sana | o'ng=jadval)
-      const ZONE_A_H = TABLE_H - ZONE_B_H;
-      const ZONE_B_Y = TABLE_TOP + ZONE_A_H;
-
-      const zoneARows = [
-        { label: 'F.I.O:', h: 16 },
-        { label: 'Telefon:', h: 28 },
-        { label: 'Manzil:', h: 28 },
-        { label: 'Jami:', h: 15 },
-        { label: "Jo'natuvchi:", h: 0 }, // qoldiq
-      ];
-      const zoneAFixed = zoneARows.slice(0, -1).reduce((s, r) => s + r.h, 0);
-      zoneARows[zoneARows.length - 1].h = ZONE_A_H - zoneAFixed;
-
-      // Zone A qiymatlari
-      const phoneValue = extraNumber
-        ? `${customerPhone}\n${extraNumber}`
-        : customerPhone;
-      const zoneAValues = [
-        customerName,
-        phoneValue,
-        `${region} ${district}`,
-        `${orderPrice}   ${whereDeliver}`,
-        `${market} / ${operator}`,
-      ];
-
-      // ====== ALMASHTIRISH BANNER (tepada — qora fon, oq qalin matn) ======
-      if (isReplacementPdf) {
-        const roPdf: any = order.replacementOf;
-        const oldNoPdf =
-          roPdf?.order_number != null ? `#${roPdf.order_number}` : '';
-        const oldDatePdf = roPdf?.created_at
-          ? ` (${this.formatDateStr(roPdf.created_at)})`
-          : '';
-        const bannerText = `ALMASHTIRISH — eski ${oldNoPdf}${oldDatePdf} MARKETGA QAYTARILSIN`;
-        doc.rect(M, M, FULL_W, BANNER_H).fill('#000');
-        doc.fillColor('#fff').font('Sans-Bold').fontSize(6.5);
-        doc.text(bannerText, M, M + (BANNER_H - 6.5) / 2, {
-          width: FULL_W,
-          align: 'center',
-          lineBreak: false,
-        });
-        doc.fillColor('#000'); // keyingi chizmalar uchun rangni tiklash
-      }
-
-      // ====== CHAP PANEL (logo + brend + QR + sana) ======
-      doc.lineWidth(0.5);
-      doc.rect(M, TABLE_TOP, LEFT_W, ZONE_A_H).stroke();
-
-      // Logo + "RIZO"
-      let leftY = TABLE_TOP + 5;
-      const logoScale = 0.5;
-      const logoW = 29 * logoScale;
-      const logoH = 22 * logoScale;
-      doc.font('Sans-Bold').fontSize(11);
-      const brandText = BRAND_UPPER;
-      const brandW = doc.widthOfString(brandText);
-      const totalBrandW = logoW + 3 + brandW;
-      const brandStartX = M + (LEFT_W - totalBrandW) / 2;
-
-      // Rizo logo (SVG paths)
-      doc.save();
-      doc.translate(brandStartX, leftY);
-      doc.scale(logoScale);
-      doc
-        .path(
-          'M1.38591 0.141343L6.38352 3.22731C6.65167 3.39289 6.81493 3.68563 6.81493 4.00089V18.0987C6.81493 18.4185 6.64707 18.7147 6.37285 18.8788L1.37524 21.8707C0.94461 22.1285 0.386623 21.9882 0.128938 21.5574C0.0445607 21.4164 0 21.255 0 21.0906V0.914925C0 0.412862 0.40682 0.00585938 0.908658 0.00585938C1.07722 0.00585938 1.24246 0.0527689 1.38591 0.141343Z',
-        )
-        .fill('#000');
-      doc
-        .path(
-          'M26.7836 0.137942L21.786 3.21357C21.5172 3.379 21.3534 3.67212 21.3534 3.98786V18.0989C21.3534 18.4186 21.5213 18.7148 21.7955 18.879L26.7931 21.8709C27.2237 22.1287 27.7817 21.9884 28.0394 21.5576C28.1238 21.4165 28.1683 21.2552 28.1683 21.0908V0.91224C28.1683 0.410177 27.7615 0.00317383 27.2597 0.00317383C27.0916 0.00317383 26.9268 0.0498263 26.7836 0.137942Z',
-        )
-        .fill('#000');
-      doc
-        .path(
-          'M1.38349 0.133995L14.0842 7.9218V15.4216L0 7.35155V0.909066C0 0.407003 0.40682 0 0.908657 0C1.07626 0 1.24059 0.0463746 1.38349 0.133995Z',
-        )
-        .fill('#444');
-      doc
-        .path(
-          'M26.7848 0.133995L14.0841 7.9218V15.4216L28.1683 7.35155V0.909066C28.1683 0.407003 27.7615 0 27.2597 0C27.0921 0 26.9277 0.0463746 26.7848 0.133995Z',
-        )
-        .fill('#666');
-      doc.restore();
-
-      doc.font('Sans-Bold').fontSize(11);
-      doc.text(brandText, brandStartX + logoW + 3, leftY + (logoH - 11) / 2, {
-        lineBreak: false,
-      });
-      leftY += logoH + 5;
-
-      // QR Code — asl o'lcham (20mm). Buyurtma raqami QR chap yonida vertikal,
-      // sana esa avvalgidek QR ostida — shu sabab vertikal joy band bo'lmaydi.
-      const qrSize = 20 * MM;
-      const qrX = M + (LEFT_W - qrSize) / 2 + 2; // raqam uchun chapdan joy
-      const qrTop = leftY;
-      if (qrCode) {
-        try {
-          const qrBuffer = await QRCode.toBuffer(qrCode, {
-            width: 180,
-            margin: 0,
-            errorCorrectionLevel: 'L',
-          });
-          doc.image(qrBuffer, qrX, qrTop, { width: qrSize, height: qrSize });
-        } catch {}
-      }
-
-      // Buyurtma raqami — QR chapida vertikal (pastdan yuqoriga o'qiladi)
-      if (orderNumber) {
-        doc.save();
-        doc.font('Sans-Bold').fontSize(9);
-        const tw = doc.widthOfString(orderNumber);
-        const th = doc.currentLineHeight();
-        const cx = M + (qrX - M) / 2; // chap chiziqcha markazi
-        const cy = qrTop + qrSize / 2; // QR bo'yi markazi
-        doc.rotate(-90, { origin: [cx, cy] });
-        doc.text(orderNumber, cx - tw / 2, cy - th / 2, { lineBreak: false });
-        doc.restore();
-      }
-
-      leftY += qrSize + 5;
-
-      // Sana — QR ostida, markazda (avvalgidek)
-      doc.font('Sans-Bold').fontSize(9);
-      doc.text(createdTime, M, leftY, {
-        width: LEFT_W,
-        align: 'center',
-        lineBreak: false,
-      });
-
-      // ====== O'NG PANEL — Zone A jadval ======
-      const A_VALUE_X = RIGHT_X + LABEL_COL;
-      const A_VALUE_W = RIGHT_W - LABEL_COL;
-
-      doc.rect(RIGHT_X, TABLE_TOP, RIGHT_W, ZONE_A_H).stroke();
-      doc
-        .moveTo(A_VALUE_X, TABLE_TOP)
-        .lineTo(A_VALUE_X, TABLE_TOP + ZONE_A_H)
-        .stroke();
-
-      let rowY = TABLE_TOP;
-      for (let r = 0; r < zoneARows.length; r++) {
-        const row = zoneARows[r];
-        const val = zoneAValues[r];
-
-        if (r > 0) {
-          doc
-            .moveTo(RIGHT_X, rowY)
-            .lineTo(RIGHT_X + RIGHT_W, rowY)
-            .stroke();
-        }
-
-        // Value — maxsus formatlash
-        const isName = r === 0;
-        const isPhone = r === 1;
-        const isJami = r === 3;
-        const isSender = r === 4;
-
-        // Label (Jo'natuvchi o'zi chizadi — markazda)
-        if (!isSender) {
-          doc.font('Sans-Bold').fontSize(6.5);
-          doc.text(row.label, RIGHT_X + PAD, rowY + PAD, { lineBreak: false });
-        }
-        const valW = A_VALUE_W - 2 * PAD;
-
-        if (isJami) {
-          // Narx (katta bold) | yetkazish turi (kichik bold)
-          doc.font('Sans-Bold').fontSize(9);
-          const priceW = doc.widthOfString(orderPrice);
-          doc.text(orderPrice, A_VALUE_X + PAD, rowY + PAD, {
-            lineBreak: false,
-          });
-          doc.font('Sans-Bold').fontSize(7);
-          doc.text(
-            ' | ' + whereDeliver,
-            A_VALUE_X + PAD + priceW,
-            rowY + PAD + 2,
-            { lineBreak: false },
-          );
-        } else if (isSender) {
-          // Market (bold) | operator (oddiy) — vertikalda markazda
-          const senderFontSize = 8.5;
-          const senderLblY = rowY + (row.h - 6.5) / 2;
-          const senderValY = rowY + (row.h - senderFontSize) / 2;
-          // Labelni markazda chizish
-          doc.font('Sans-Bold').fontSize(6.5);
-          doc.text(row.label, RIGHT_X + PAD, senderLblY, { lineBreak: false });
-          // Valueni markazda chizish
-          doc.save();
-          doc.rect(A_VALUE_X, rowY, A_VALUE_W, row.h).clip();
-          doc.font('Sans-Bold').fontSize(senderFontSize);
-          const mktW = doc.widthOfString(market);
-          doc.text(market, A_VALUE_X + PAD, senderValY, { lineBreak: false });
-          doc.font('Sans').fontSize(7);
-          doc.text(' | ' + operator, A_VALUE_X + PAD + mktW, senderValY + 1.5, {
-            lineBreak: false,
-          });
-          doc.restore();
-        } else {
-          if (isPhone) {
-            doc.font('Sans-Bold').fontSize(9);
-          } else if (isName) {
-            doc.font('Sans-Bold').fontSize(9.5);
-          } else {
-            doc.font('Sans').fontSize(8.5);
-          }
-
-          doc.text(val, A_VALUE_X + PAD, rowY + PAD, {
-            width: valW,
-            lineBreak: true,
-            height: row.h - 2 * PAD,
-            ellipsis: true,
-          });
-        }
-
-        rowY += row.h;
-      }
-
-      // ====== ZONE B — to'liq kenglikdagi jadval (manzil, mahsulot, izoh) ======
-      // Logist qatori uchun yorliq ustuni kengroq — "Muammo bo'lsa:" sig'ishi uchun
-      const LOGIST_LABEL_COL = 24 * MM;
-      const LOGIST_VALUE_X = M + LOGIST_LABEL_COL;
-      const LOGIST_VALUE_W = FULL_W - LOGIST_LABEL_COL;
-      const availBW_LOGIST = LOGIST_VALUE_W - 2 * PAD;
-      const LOGIST_ROW_Y = TABLE_BOT - LOGIST_H; // logist qatorining yuqori cheti
-
-      doc.rect(M, ZONE_B_Y, FULL_W, TABLE_BOT - ZONE_B_Y).stroke();
-      // Yuqorigi qatorlar uchun vertikal chiziq (oddiy 17mm da)
-      doc.moveTo(B_VALUE_X, ZONE_B_Y).lineTo(B_VALUE_X, LOGIST_ROW_Y).stroke();
-      // Logist qatori uchun vertikal chiziq (kengroq 24mm da)
-      doc
-        .moveTo(LOGIST_VALUE_X, LOGIST_ROW_Y)
-        .lineTo(LOGIST_VALUE_X, TABLE_BOT)
-        .stroke();
-
-      let bRowY = ZONE_B_Y;
-      for (let r = 0; r < zoneBRows.length; r++) {
-        const row = zoneBRows[r];
-        const val = zoneBTexts[r];
-        const isLogist = r === zoneBRows.length - 1;
-
-        if (r > 0) {
-          doc
-            .moveTo(M, bRowY)
-            .lineTo(M + FULL_W, bRowY)
-            .stroke();
-        }
-
-        const labelColWidth = isLogist ? LOGIST_LABEL_COL : B_LABEL_COL;
-        const valueX = isLogist ? LOGIST_VALUE_X : B_VALUE_X;
-        const valueW = isLogist ? availBW_LOGIST : availBW;
-
-        doc.font('Sans-Bold').fontSize(6.5);
-        doc.text(row.label, M + PAD, bRowY + PAD, {
-          width: labelColWidth - 2 * PAD,
-          lineBreak: false,
-          ellipsis: false,
-        });
-
-        doc.font('Sans').fontSize(8);
-        doc.text(val, valueX + PAD, bRowY + PAD, {
-          width: valueW,
-          lineBreak: true,
-          height: row.h - 2 * PAD,
-          ellipsis: true,
-        });
-
-        bRowY += row.h;
-      }
+      this.drawThermalReceipt(doc, this.receiptValues(order), PAGE_W, PAGE_H);
     }
 
     doc.end();
@@ -926,5 +507,445 @@ ${pages.join('\n')}
       doc.on('end', () => resolve(Buffer.concat(chunks)));
       doc.on('error', reject);
     });
+  }
+
+  /**
+   * Bitta 100×60 mm chek. Qator balandliklari matnga qarab hisoblanadi:
+   * avval qatorlar qat'iy edi — almashtirish banneri qo'shilganda
+   * «Jo'natuvchi» qatori ~2 pt bo'lib qolib, do'kon nomi va sana pastki
+   * jadval ustiga chiqib ketardi; mahsulot, mo'ljal va izoh esa doim bir
+   * qatorga kesilardi (5 ta mahsulotdan faqat birinchisi ko'rinardi).
+   *
+   * Hammasi faqat qora: termal printer kulrangni nuqtalab bosadi.
+   */
+  private drawThermalReceipt(
+    doc: any,
+    v: ReceiptValues,
+    PAGE_W: number,
+    PAGE_H: number,
+  ): void {
+    const R = 'Sans';
+    const B = 'Sans-Bold';
+    const M = 2 * MM; // tashqi chet
+    const FULL_W = PAGE_W - 2 * M;
+    const PADX = 3;
+    const PADY = 2;
+    const FRAME = 0.8;
+    const RULE = 0.45;
+    const LBL_FS = 5.6;
+    const LBL_SP = 0.25;
+
+    const lineH = (font: string, size: number) =>
+      doc.font(font).fontSize(size).currentLineHeight(true);
+    const textW = (s: string, font: string, size: number, sp = 0) =>
+      doc.font(font).fontSize(size).widthOfString(s, { characterSpacing: sp });
+    const linesFor = (s: string, font: string, size: number, width: number) => {
+      doc.font(font).fontSize(size);
+      const h = doc.heightOfString(s, { width, lineGap: 0 });
+      return Math.max(1, Math.round(h / doc.currentLineHeight(true)));
+    };
+    /** Bir qatorga sig'dirish — kerak bo'lsa oxiri «…» bilan qisqartiriladi. */
+    const fitOne = (s: string, font: string, size: number, maxW: number) => {
+      if (textW(s, font, size) <= maxW) return s;
+      let lo = 0;
+      let hi = s.length;
+      while (lo < hi) {
+        const mid = Math.ceil((lo + hi) / 2);
+        if (textW(s.slice(0, mid).trimEnd() + '…', font, size) <= maxW)
+          lo = mid;
+        else hi = mid - 1;
+      }
+      return s.slice(0, lo).trimEnd() + '…';
+    };
+    const label = (s: string, x: number, y: number) => {
+      doc.font(B).fontSize(LBL_FS).fillColor('#000');
+      doc.text(s, x, y, { lineBreak: false, characterSpacing: LBL_SP });
+    };
+    const hRule = (x1: number, x2: number, y: number, w = RULE) => {
+      doc.lineWidth(w).moveTo(x1, y).lineTo(x2, y).stroke('#000');
+    };
+
+    // ====== ALMASHTIRISH BANNERI (tepada — qora fon, oq qalin matn) ======
+    let tableTop = M;
+    if (v.replacement) {
+      const old = `${v.replacement.oldNo}${v.replacement.oldDate ? ` (${v.replacement.oldDate})` : ''}`;
+      const text = `ALMASHTIRISH — eski ${old} MARKETGA QAYTARILSIN`;
+      // Matn to'liq sig'guncha kichraytiriladi — avval «QAYTARILSIN» kesilib,
+      // kuryerga «eski #… MARKETGA» degan chala buyruq qolardi.
+      let fs = 7;
+      while (fs > 4.5 && textW(text, B, fs) > FULL_W - 8) fs -= 0.25;
+      const bh = fs + 5.5;
+      doc.roundedRect(M, M, FULL_W, bh, 2).fill('#000');
+      doc.font(B).fontSize(fs).fillColor('#fff');
+      doc.text(text, M + 4, M + (bh - doc.currentLineHeight()) / 2, {
+        width: FULL_W - 8,
+        align: 'center',
+        lineBreak: false,
+      });
+      doc.fillColor('#000');
+      tableTop = M + bh + 2;
+    }
+    const tableBot = PAGE_H - M;
+    const tableH = tableBot - tableTop;
+
+    // ====== CHAP PANEL o'lchamlari (logo + QR + sana) ======
+    const LEFT_W = 28 * MM; // avvalgidek
+    const RIGHT_X = M + LEFT_W;
+    const RIGHT_W = FULL_W - LEFT_W;
+    const qrSize = (v.replacement ? 16.5 : 18) * MM;
+    const logoH = BRAND_MARK === 'rizo' ? 15.5 : 11;
+    const DATE_FS = 8.5;
+    const dateLh = lineH(B, DATE_FS);
+    const leftNeed = 4 + logoH + 4 + qrSize + 3 + dateLh + 3;
+
+    // ====== ZONA A — o'ng jadval qatorlari ======
+    const aLabels = ['F.I.O', 'TELEFON', 'MANZIL', 'JAMI', "JO'NATUVCHI"];
+    const aLabelW =
+      Math.max(...aLabels.map((l) => textW(l, B, LBL_FS, LBL_SP))) + 2 * PADX;
+    // Yorliq | qiymat ustun chizig'i — qiymat chiziqdan PADX keyin boshlanadi.
+    const aColX = RIGHT_X + aLabelW;
+    const aValX = aColX + PADX;
+    const aValW = RIGHT_X + RIGHT_W - aValX - PADX;
+
+    // Ism — to'liq ko'rinsin: avval kichraytiriladi, keyin 2 qator.
+    let nameFs = 9.5;
+    while (nameFs > 7.5 && textW(v.customerName, B, nameFs) > aValW)
+      nameFs -= 0.25;
+    let nameLines = Math.min(2, linesFor(v.customerName, B, nameFs, aValW));
+    const PHONE_FS = 9;
+    const phoneText = v.extraNumber
+      ? `${v.customerPhone}\n${v.extraNumber}`
+      : v.customerPhone;
+    const phoneLines = v.extraNumber ? 2 : 1;
+    const PLACE_FS = 8.5;
+    let placeLines = Math.min(2, linesFor(v.place, R, PLACE_FS, aValW));
+    const PRICE_FS = 10.5;
+    const SENDER_FS = 8;
+    const OP_FS = 7;
+
+    const aRowsH = () => [
+      nameLines * lineH(B, nameFs) + 2 * PADY,
+      phoneLines * lineH(B, PHONE_FS) + 2 * PADY,
+      placeLines * lineH(R, PLACE_FS) + 2 * PADY,
+      lineH(B, PRICE_FS) + 2 * PADY,
+      lineH(B, SENDER_FS) + 2 * PADY,
+    ];
+
+    // ====== ZONA B — mahsulot, mo'ljal, izoh, muammo bo'lsa ======
+    const B_FS = 7.5;
+    const B_PADY = 1.6;
+    const bLh = lineH(R, B_FS);
+    const CONTACT_FS = 7.5;
+    const contactH = lineH(B, CONTACT_FS) + 2 * B_PADY;
+    const bRowH = (lines: number) => lines * bLh + 2 * B_PADY;
+    const zbMin = 3 * bRowH(1) + contactH;
+
+    let aH = aRowsH();
+    // Zona A pastki jadvalni siqib qo'ymasin: avval ism va manzil 1 qatorga.
+    if (
+      Math.max(
+        leftNeed,
+        aH.reduce((s, h) => s + h, 0),
+      ) >
+      tableH - zbMin
+    ) {
+      nameLines = 1;
+      placeLines = 1;
+      while (nameFs > 7 && textW(v.customerName, B, nameFs) > aValW)
+        nameFs -= 0.25;
+      aH = aRowsH();
+    }
+    const aSum = aH.reduce((s, h) => s + h, 0);
+    const zoneAH = Math.min(tableH - zbMin, Math.max(leftNeed, aSum));
+    const aExtra = Math.max(0, zoneAH - aSum) / aH.length;
+    const zoneBY = tableTop + zoneAH;
+    const zoneBH = tableBot - zoneBY;
+
+    const bLabels = ['MAHSULOT', "MO'LJAL", 'IZOH'];
+    const bLabelW =
+      Math.max(...bLabels.map((l) => textW(l, B, LBL_FS, LBL_SP))) + 2 * PADX;
+    const bColX = M + bLabelW;
+    const bValX = bColX + PADX;
+    const bValW = M + FULL_W - bValX - PADX;
+    const bTexts = [v.products, v.address, v.comment];
+    const caps = [3, 2, 2];
+    const need = bTexts.map((t, i) =>
+      Math.min(caps[i], linesFor(t, R, B_FS, bValW)),
+    );
+    const bTotal = () => need.reduce((s, n) => s + bRowH(n), 0) + contactH;
+    // Joy yetmasa — avval izoh, keyin mo'ljal, oxirida mahsulot qisqaradi.
+    for (const i of [2, 1, 0, 0]) {
+      if (bTotal() <= zoneBH) break;
+      if (need[i] > 1) need[i] -= 1;
+    }
+    const bExtra = Math.max(0, zoneBH - bTotal()) / 3;
+
+    // ====== RAMKA va chiziqlar ======
+    doc
+      .lineWidth(FRAME)
+      .roundedRect(M, tableTop, FULL_W, tableH, 2.5)
+      .stroke('#000');
+    doc
+      .lineWidth(0.6)
+      .moveTo(RIGHT_X, tableTop)
+      .lineTo(RIGHT_X, zoneBY)
+      .stroke('#000');
+    hRule(M, M + FULL_W, zoneBY, FRAME);
+    const vRule = (x: number, y1: number, y2: number) => {
+      doc.lineWidth(RULE).moveTo(x, y1).lineTo(x, y2).stroke('#000');
+    };
+    vRule(aColX, tableTop, zoneBY);
+
+    // ====== CHAP PANEL ======
+    const logoY = tableTop + 4;
+    if (BRAND_MARK === 'rizo') {
+      const lw = (logoH * 99) / 48;
+      drawRizoWordmark(doc, M + (LEFT_W - lw) / 2, logoY, logoH);
+    } else {
+      // Avvalgi BeePost belgisi + nom (o'zgarmagan)
+      const markW = 29 * 0.5;
+      let brandFs = 11;
+      while (
+        brandFs > 7 &&
+        markW + 3 + textW(BRAND_UPPER, B, brandFs) > LEFT_W - 6
+      )
+        brandFs -= 0.25;
+      const brandW = textW(BRAND_UPPER, B, brandFs);
+      const sx = M + (LEFT_W - (markW + 3 + brandW)) / 2;
+      drawBeepostMark(doc, sx, logoY);
+      doc.font(B).fontSize(brandFs).fillColor('#000');
+      doc.text(BRAND_UPPER, sx + markW + 3, logoY + (logoH - brandFs) / 2, {
+        lineBreak: false,
+      });
+    }
+
+    // Sana — pastda, markazda
+    const dateY = zoneBY - 3 - dateLh;
+    doc.font(B).fontSize(DATE_FS).fillColor('#000');
+    doc.text(v.date, M, dateY, {
+      width: LEFT_W,
+      align: 'center',
+      lineBreak: false,
+    });
+
+    // QR (vektor) + buyurtma raqami chapida vertikal — logo va sana orasida.
+    // Avval 180 px rasm 20 mm ga cho'zilardi: modul chetlari printer
+    // drayverida xiralashib, nuqtalab bosilardi.
+    const qrTop = logoY + logoH + (dateY - (logoY + logoH) - qrSize) / 2;
+    const NO_FS = 8.5;
+    // QR panelning o'rtasida (avvalgidek); raqam — chapdagi bo'sh joy o'rtasida.
+    const qrX = M + (LEFT_W - qrSize) / 2;
+    if (v.qrValue) {
+      try {
+        const qr = (QRCode as any).create(v.qrValue, {
+          errorCorrectionLevel: 'M',
+        });
+        const n: number = qr.modules.size;
+        const ms = qrSize / n;
+        const eps = 0.05; // qo'shni modullar orasida oq tirqish qolmasin
+        for (let r = 0; r < n; r++) {
+          let c = 0;
+          while (c < n) {
+            if (qr.modules.get(r, c)) {
+              const s = c;
+              while (c < n && qr.modules.get(r, c)) c++;
+              doc.rect(
+                qrX + s * ms,
+                qrTop + r * ms,
+                (c - s) * ms + eps,
+                ms + eps,
+              );
+            } else c++;
+          }
+        }
+        doc.fill('#000');
+      } catch {}
+    }
+    if (v.orderNumber) {
+      doc.save();
+      doc.font(B).fontSize(NO_FS);
+      const tw = doc.widthOfString(v.orderNumber);
+      const th = doc.currentLineHeight();
+      const cx = M + (qrX - M) / 2;
+      const cy = qrTop + qrSize / 2;
+      doc.rotate(-90, { origin: [cx, cy] });
+      doc.text(v.orderNumber, cx - tw / 2, cy - th / 2, { lineBreak: false });
+      doc.restore();
+    }
+
+    // ====== O'NG PANEL — Zona A ======
+    let y = tableTop;
+    const rowBlock = (rowH: number, blockH: number) => y + (rowH - blockH) / 2;
+    const labelAt = (s: string, blockTop: number, firstLh: number) =>
+      label(
+        s,
+        RIGHT_X + PADX,
+        blockTop + (firstLh - lineH(B, LBL_FS)) / 2 + 0.3,
+      );
+
+    // F.I.O
+    {
+      const h = aH[0] + aExtra;
+      const lh = lineH(B, nameFs);
+      const top = rowBlock(h, nameLines * lh);
+      labelAt(aLabels[0], top, lh);
+      doc.font(B).fontSize(nameFs);
+      doc.text(
+        nameLines === 1
+          ? fitOne(v.customerName, B, nameFs, aValW)
+          : v.customerName,
+        aValX,
+        top,
+        {
+          width: aValW,
+          height: nameLines * lh + 0.5,
+          ellipsis: true,
+          lineGap: 0,
+        },
+      );
+      y += h;
+      hRule(RIGHT_X, M + FULL_W, y);
+    }
+    // TELEFON
+    {
+      const h = aH[1] + aExtra;
+      const lh = lineH(B, PHONE_FS);
+      const top = rowBlock(h, phoneLines * lh);
+      labelAt(aLabels[1], top, lh);
+      doc.font(B).fontSize(PHONE_FS);
+      doc.text(phoneText, aValX, top, {
+        width: aValW,
+        height: phoneLines * lh + 0.5,
+        ellipsis: true,
+        lineGap: 0,
+      });
+      y += h;
+      hRule(RIGHT_X, M + FULL_W, y);
+    }
+    // MANZIL
+    {
+      const h = aH[2] + aExtra;
+      const lh = lineH(R, PLACE_FS);
+      const top = rowBlock(h, placeLines * lh);
+      labelAt(aLabels[2], top, lh);
+      doc.font(R).fontSize(PLACE_FS);
+      doc.text(
+        placeLines === 1 ? fitOne(v.place, R, PLACE_FS, aValW) : v.place,
+        aValX,
+        top,
+        {
+          width: aValW,
+          height: placeLines * lh + 0.5,
+          ellipsis: true,
+          lineGap: 0,
+        },
+      );
+      y += h;
+      hRule(RIGHT_X, M + FULL_W, y);
+    }
+    // JAMI — summa + yetkazish turi (qora yorliq)
+    {
+      const h = aH[3] + aExtra;
+      const BADGE_FS = 6;
+      const bw = textW(v.deliver, B, BADGE_FS, 0.3) + 6;
+      // Katta summa yorliq bilan birga sig'sin (yorliq ramkaga tegmasin).
+      let priceFs = PRICE_FS;
+      while (priceFs > 8 && textW(v.price, B, priceFs) + 5 + bw > aValW)
+        priceFs -= 0.25;
+      const lh = lineH(B, priceFs);
+      const top = rowBlock(h, lh);
+      labelAt(aLabels[3], top, lh);
+      doc.font(B).fontSize(priceFs).fillColor('#000');
+      doc.text(v.price, aValX, top, { lineBreak: false });
+      const pw = textW(v.price, B, priceFs);
+      const bh = lineH(B, BADGE_FS) + 2;
+      const bx = aValX + pw + 5;
+      const by = top + (lh - bh) / 2;
+      doc.roundedRect(bx, by, bw, bh, 1.5).fill('#000');
+      doc.font(B).fontSize(BADGE_FS).fillColor('#fff');
+      doc.text(v.deliver, bx + 3, by + 1.1, {
+        lineBreak: false,
+        characterSpacing: 0.3,
+      });
+      doc.fillColor('#000');
+      y += h;
+      hRule(RIGHT_X, M + FULL_W, y);
+    }
+    // JO'NATUVCHI — do'kon (qalin) · operator
+    {
+      const h = zoneBY - y;
+      let s = 1;
+      const op = v.operator ? ` · ${v.operator}` : '';
+      while (
+        s > 0.8 &&
+        textW(v.market, B, SENDER_FS * s) + (op ? textW(op, R, OP_FS * s) : 0) >
+          aValW
+      )
+        s -= 0.05;
+      const lh = lineH(B, SENDER_FS * s);
+      const top = y + (h - lh) / 2;
+      labelAt(aLabels[4], top, lh);
+      // Do'kon nomi ustun: operatorga kamida 30% (yoki o'zi qisqaroq bo'lsa shuncha).
+      const opMin = op ? Math.min(textW(op, R, OP_FS * s), aValW * 0.3) : 0;
+      const market = fitOne(v.market, B, SENDER_FS * s, aValW - opMin);
+      const mw = textW(market, B, SENDER_FS * s);
+      doc
+        .font(B)
+        .fontSize(SENDER_FS * s)
+        .fillColor('#000');
+      doc.text(market, aValX, top, { lineBreak: false });
+      if (op) {
+        const opFit = fitOne(op, R, OP_FS * s, aValW - mw);
+        doc.font(R).fontSize(OP_FS * s);
+        doc.text(
+          opFit,
+          aValX + mw,
+          top + (lh - lineH(R, OP_FS * s)) / 2 + 0.6,
+          {
+            lineBreak: false,
+          },
+        );
+      }
+    }
+
+    // ====== ZONA B ======
+    y = zoneBY;
+    for (let i = 0; i < 3; i++) {
+      const h = bRowH(need[i]) + bExtra;
+      const top = y + (h - need[i] * bLh) / 2;
+      label(bLabels[i], M + PADX, top + (bLh - lineH(B, LBL_FS)) / 2 + 0.3);
+      doc.font(R).fontSize(B_FS).fillColor('#000');
+      const t = need[i] === 1 ? fitOne(bTexts[i], R, B_FS, bValW) : bTexts[i];
+      doc.text(t, bValX, top, {
+        width: bValW,
+        height: need[i] * bLh + 0.5,
+        ellipsis: true,
+        lineGap: 0,
+      });
+      vRule(bColX, y, y + h);
+      y += h;
+      hRule(M, M + FULL_W, y, i === 2 ? 0.6 : RULE);
+    }
+    // MUAMMO BO'LSA — market operator raqamlari
+    {
+      const lbl = "MUAMMO BO'LSA";
+      const lw = textW(lbl, B, LBL_FS, LBL_SP) + 2 * PADX;
+      const lh = lineH(B, CONTACT_FS);
+      const top = y + (tableBot - y - lh) / 2;
+      label(lbl, M + PADX, top + (lh - lineH(B, LBL_FS)) / 2 + 0.3);
+      vRule(M + lw, y, tableBot);
+      const contact = v.contactPhones.length
+        ? v.contactPhones.join('   ·   ')
+        : '-';
+      doc.font(B).fontSize(CONTACT_FS).fillColor('#000');
+      doc.text(
+        fitOne(contact, B, CONTACT_FS, FULL_W - lw - 2 * PADX),
+        M + lw + PADX,
+        top,
+        {
+          lineBreak: false,
+        },
+      );
+    }
   }
 }

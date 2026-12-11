@@ -19,3 +19,19 @@ export const BRAND_NAME = String(process.env.BRAND_NAME ?? '').trim() || 'BeePos
 
 /** Chekdagi logotip yonidagi katta harfli yozuv (`BEEPOST` / `RIZO`). */
 export const BRAND_UPPER = BRAND_NAME.toUpperCase();
+
+/**
+ * Chekdagi brend belgisi — nom bilan bir qatorda KO'RINADIGAN brendning
+ * bir qismi (xatti-harakat emas, shu sabab flag ochilmaydi):
+ *   - `rizo`    — «Marka bloki» tasmasi (nomning o'zi, yonida yozuv yo'q);
+ *   - `beepost` — avvalgi BeePost belgisi + `BRAND_UPPER` yozuvi.
+ * Boshqa har qanday nom — `beepost` (sukut, avvalgidek).
+ */
+export type BrandMark = 'rizo' | 'beepost';
+export const brandMarkFor = (name: string): BrandMark =>
+  String(name ?? '')
+    .trim()
+    .toLowerCase() === 'rizo'
+    ? 'rizo'
+    : 'beepost';
+export const BRAND_MARK: BrandMark = brandMarkFor(BRAND_NAME);

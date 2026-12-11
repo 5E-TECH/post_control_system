@@ -37,6 +37,16 @@ function formatDate(timestamp: string | number): string {
   });
 }
 
+/**
+ * Uzun ism 2 qatordan oshmasin: avval 3+ qatorli ism QR, viloyat va
+ * buyurtma sonini 60 mm etiketkadan butunlay chiqarib yuborardi.
+ */
+function nameSizeClass(name: string): string {
+  if (name.length > 34) return " name-sm";
+  if (name.length > 22) return " name-md";
+  return "";
+}
+
 export async function generateCourierReceipt(data: CourierReceiptData): Promise<void> {
   const qrValue = `post_${data.qrCodeToken}`;
   /**
@@ -59,8 +69,10 @@ export async function generateCourierReceipt(data: CourierReceiptData): Promise<
 <meta charset="utf-8">
 <title>Pochta cheki - ${regionName}</title>
 <style>
+  /* size — faqat eni va bo'yi («… landscape» bilan yozuv noto'g'ri: brauzer
+     uni e'tiborsiz qoldirib, A4/Letter qog'oziga chiqarardi). */
   @page {
-    size: 100mm 60mm landscape;
+    size: 100mm 60mm;
     margin: 0;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -110,7 +122,14 @@ export async function generateCourierReceipt(data: CourierReceiptData): Promise<
     margin-bottom: 1mm;
     word-wrap: break-word;
     overflow-wrap: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex-shrink: 0;
   }
+  .courier-name.name-md { font-size: 13pt; }
+  .courier-name.name-sm { font-size: 11.5pt; }
   /* Telefon — kattaroq */
   .courier-phone {
     font-size: 12pt;
@@ -178,7 +197,7 @@ export async function generateCourierReceipt(data: CourierReceiptData): Promise<
       <div class="date">${date}</div>
     </div>
     <div class="divider"></div>
-    <div class="courier-name">${courierName}</div>
+    <div class="courier-name${nameSizeClass(data.courierName)}">${courierName}</div>
     <div class="courier-phone">${phone}</div>
     <div class="bottom">
       <div class="qr-box">

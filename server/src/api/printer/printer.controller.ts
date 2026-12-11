@@ -9,6 +9,7 @@ import { AcceptRoles } from 'src/common/decorator/roles.decorator';
 import { Roles } from 'src/common/enums';
 import { CurrentUser } from 'src/common/decorator/user.decorator';
 import { JwtPayload } from 'src/common/utils/types/user.type';
+import { BRAND_NAME } from 'src/config/brand';
 
 @ApiTags('Printer')
 @ApiBearerAuth()
@@ -52,7 +53,8 @@ export class PrinterController {
     );
     res.set({
       'Content-Type': 'application/pdf',
-      'Content-Disposition': `inline; filename="rizo-chek-${Date.now()}.pdf"`,
+      // Fayl nomi brend bo'yicha (avval BeePost'da ham `rizo-chek-…` edi).
+      'Content-Disposition': `inline; filename="${BRAND_NAME.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'chek'}-chek-${Date.now()}.pdf"`,
       'Content-Length': pdfBuffer.length,
     });
     res.end(pdfBuffer);
