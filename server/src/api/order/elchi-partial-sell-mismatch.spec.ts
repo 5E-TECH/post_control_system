@@ -66,3 +66,75 @@ describe('OrderService — Elchi qisman sotuv: narx pasayishi = mismatch', () =>
     expect(res.kind).toBe('applied');
   });
 });
+
+describe('OrderService — Elchi qisman sotuv E6: Elchi o‘zi aytadi', () => {
+  it('`partial` bilan narx pasaydi -> applied (nomuvofiqlik YO‘Q), asl narx saqlanadi, izohda qolgan qism', async () => {
+    const svc = buildSvc(180000);
+    const res = await svc.markDeliveredByElchi('o-1', 'courier-1', 90000, {
+      totalPrice: 90000,
+      partial: { remainingTotalPrice: 90000, remainingShipmentId: '561' },
+    });
+    expect(res.kind).toBe('applied');
+    expect(svc.orderRepo.update).toHaveBeenCalledWith(
+      { id: 'o-1' },
+      { original_total_price: 180000 },
+    );
+    const [, , sellDto] = svc.sellOrder.mock.calls[0];
+    expect(sellDto.comment).toMatch(/qisman sotdi/);
+    expect(sellDto.comment).toMatch(/#561/);
+  });
+
+  it('narx tushirib sotuv (`remainingShipmentId: null`) -> applied, izohda «narxni pasaytirib»', async () => {
+    const svc = buildSvc(180000);
+    const res = await svc.markDeliveredByElchi('o-1', 'courier-1', 150000, {
+      totalPrice: 150000,
+      partial: { remainingTotalPrice: 0, remainingShipmentId: null },
+    });
+    expect(res.kind).toBe('applied');
+    const [, , sellDto] = svc.sellOrder.mock.calls[0];
+    expect(sellDto.comment).toMatch(/narxni pasaytirib/);
+  });
+
+  it('belgisiz (solishtiruv GET), lekin qolgan qism bolasi BOR -> qisman sotuv deb tanilib applied', async () => {
+    const svc = buildSvc(180000);
+    svc.dataSource = {
+      query: jest
+        .fn()
+        .mockResolvedValue([
+          { total_price: '90000', elchi_shipment_id: '561' },
+        ]),
+    };
+    const res = await svc.markDeliveredByElchi('o-1', 'courier-1', 90000, {
+      totalPrice: 90000,
+    });
+    expect(res.kind).toBe('applied');
+    expect(svc.dataSource.query.mock.calls[0][1]).toEqual(['o-1']);
+  });
+
+  it('belgisiz va bola YO‘Q -> avvalgidek mismatch', async () => {
+    const svc = buildSvc(180000);
+    svc.dataSource = { query: jest.fn().mockResolvedValue([]) };
+    const res = await svc.markDeliveredByElchi('o-1', 'courier-1', 90000, {
+      totalPrice: 90000,
+    });
+    expect(res.kind).toBe('mismatch');
+  });
+
+  it('asl narx ALLAQACHON saqlangan (qayta urinish) -> ustidan yozilmaydi', async () => {
+    const svc = buildSvc(180000);
+    svc.orderRepo.findOne.mockResolvedValue({
+      id: 'o-1',
+      status: Order_status.WAITING,
+      total_price: 180000,
+      original_total_price: 250000,
+    });
+    await svc.markDeliveredByElchi('o-1', 'courier-1', 90000, {
+      totalPrice: 90000,
+      partial: { remainingTotalPrice: 90000, remainingShipmentId: '561' },
+    });
+    expect(svc.orderRepo.update).not.toHaveBeenCalledWith(
+      { id: 'o-1' },
+      expect.objectContaining({ original_total_price: expect.anything() }),
+    );
+  });
+});

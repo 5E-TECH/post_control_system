@@ -113,4 +113,42 @@ export interface ElchiWebhookPayload {
   note?: string | null;
 
   occurred_at?: string;
+
+  /**
+   * ===== Qisman sotuv (Elchi E6, Elchi-Backend PR #916, §6.5.4) =====
+   *
+   * Faqat QO'SHIMCHA maydonlar: to'liq sotuv tanasi o'zgarmaydi.
+   *
+   * `shipment.status_changed` (sold / paid / partly_paid) — qisman sotuv
+   * PAYTIDAGI hodisada `partial_sale: true` va quyidagilar keladi.
+   * `total_price` — sotilgan qism; `original_total_price` = `total_price +
+   * remaining_total_price`. Narx tushirib sotuvda (soni o'zgarmagan)
+   * `remaining_items: []`, `remaining_total_price: 0`,
+   * `remaining_shipment_id: null`.
+   */
+  partial_sale?: boolean;
+  original_total_price?: number | null;
+  sold_items?: ElchiRemainderItem[] | null;
+  remaining_items?: ElchiRemainderItem[] | null;
+  remaining_total_price?: number | null;
+  /** Qolgan qism Elchi posilkasi id'si (bola). */
+  remaining_shipment_id?: string | number | null;
+
+  /**
+   * `shipment.remainder_status_changed` — qolgan qism holati. `shipment_id`
+   * va `external_order_id` ASL posilkaniki, bola `remaining_shipment_id` da;
+   * `total_price` — qolgan qism summasi.
+   */
+  /** Qolgan qism yorlig'idagi Elchi QR (`CANCEL-…`) — topshirishda skanerlanadi. */
+  remaining_qr_code_token?: string | null;
+  /** Faqat `status: "merged"` da — qolgan qism qaysi posilkaga qo'shildi. */
+  merged_into_shipment_id?: string | number | null;
+}
+
+/** Qisman sotuvdagi mahsulot qatori (mahsulot boshiga narx YO'Q). */
+export interface ElchiRemainderItem {
+  /** Biz §5.2 da yuborgan mahsulot UUID'i; noaniq bo'lsa `null` — `name` bo'yicha. */
+  external_product_id?: string | null;
+  name?: string | null;
+  quantity?: number | null;
 }

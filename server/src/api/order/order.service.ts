@@ -139,6 +139,15 @@ export type LdgTerminalResult =
   | { kind: 'mismatch'; reason: string };
 
 /**
+ * Elchi qisman sotuvi (E6, `partial_sale: true`) — `markDeliveredByElchi` uchun.
+ * `remainingShipmentId` null — narx tushirib sotuv (qaytadigan mahsulot yo'q).
+ */
+export interface ElchiPartialSaleInfo {
+  remainingTotalPrice: number;
+  remainingShipmentId: string | null;
+}
+
+/**
  * Tashqi provayder (Elchi) webhookidan kelgan terminal amal natijasi.
  * Shakli `LdgTerminalResult` bilan bir xil — ataylab alohida tur, chunki LDG
  * prod'da ishlayapti va uning turini qayta nomlash xavfli.
@@ -8260,6 +8269,42 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
   }
 
   /**
+   * Elchi qisman sotuvidan qolgan qism bola buyurtmasi (E6) — bo'lsa, uning
+   * summasi va Elchi id'si. Topilmasa yoki so'rov xato bersa `null` (sotuv
+   * avvalgidek «qisman sotuv ehtimoli» nomuvofiqligi bilan o'tadi).
+   */
+  private async findElchiRemainderInfo(
+    orderId: string,
+  ): Promise<ElchiPartialSaleInfo | null> {
+    try {
+      const rows: Array<{ total_price: string; elchi_shipment_id: string }> =
+        await this.dataSource.query(
+          `SELECT o."total_price", s."elchi_shipment_id"
+             FROM "elchi_shipment" s
+             JOIN "order" o ON o."id" = s."order_id"
+            WHERE o."parent_order_id" = $1
+              AND o."deleted_at" IS NULL
+              AND s."remainder_of_shipment_id" IS NOT NULL
+            LIMIT 1`,
+          [orderId],
+        );
+      const row = rows?.[0];
+      if (!row) return null;
+      return {
+        remainingTotalPrice: Number(row.total_price) || 0,
+        remainingShipmentId: row.elchi_shipment_id ?? null,
+      };
+    } catch (error) {
+      this.logger.warn(
+        `Elchi qolgan qism tekshirilmadi (${orderId}): ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+      return null;
+    }
+  }
+
+  /**
    * Elchi `sold` (yoki `paid`/`partly_paid`) yubordi — sotuv oqimini ishga
    * tushiradi.
    *
@@ -8332,7 +8377,17 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
      * Ilgari PCS bularni BILMASDI va o'zining eski narxi bilan sotardi —
      * kassaga xato summa tushardi va farq jimgina qolib ketardi.
      */
-    remote?: { totalPrice?: number | null; extraCost?: number | null },
+    remote?: {
+      totalPrice?: number | null;
+      extraCost?: number | null;
+      /**
+       * Elchi QISMAN SOTUVNI aniq aytdi (E6, `partial_sale: true`). Narx
+       * pasayishi endi taxmin emas: nomuvofiqlik qo'yilmaydi, qolgan qism
+       * (bo'lsa) alohida bola buyurtma bo'lib kuzatiladi
+       * (`ElchiRemainderService`).
+       */
+      partial?: ElchiPartialSaleInfo | null;
+    },
     ctx: ElchiTerminalContext = {},
   ): Promise<ExternalTerminalResult> {
     let order = await this.orderRepo.findOne({ where: { id: orderId } });
@@ -8423,6 +8478,11 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
      * bilmaydi (faqat `total_price` pasayishini ko'radi). Qolgan mol qayerda,
      * kim javobgar ekani jimgina yo'qolardi.
      *
+     * E6 (Elchi-Backend PR #916): Elchi endi qisman sotuvni `partial_sale`
+     * bilan aytadi va qolgan qism `shipment.remainder_status_changed` bilan
+     * kuzatiladi (`ElchiRemainderService`) — bunday sotuv nomuvofiqlik EMAS.
+     * Quyidagi chora faqat belgisiz (eski Elchi / solishtiruv) holat uchun.
+     *
      * To'liq yechim (bola posilka hodisasi + qaytish yozuvi) katta ish.
      * Hozircha eng muhimi — JIMLIKNI yo'qotish: narx pasaysa sotuv baribir
      * o'tadi (yig'ilgan pul yoziladi), LEKIN posilkaga NOMUVOFIQLIK belgisi
@@ -8433,11 +8493,40 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
     const remoteTotal = Number(remote?.totalPrice ?? NaN);
     const priceDropped =
       Number.isFinite(remoteTotal) && remoteTotal < originalTotal - 0.01;
+    /**
+     * Belgisiz sotuv (solishtiruv `GET` — Elchi u yerda qisman sotuv
+     * maydonlarini bermaydi), lekin qolgan qism hodisasi allaqachon kelib,
+     * bola buyurtma ochilgan bo'lsa — bu ham qisman sotuv.
+     */
+    const partial =
+      remote?.partial ??
+      (priceDropped ? await this.findElchiRemainderInfo(orderId) : null);
+
+    /**
+     * QISMAN SOTUV (E6) — asl narx saqlanadi, xuddi Rizo'ning o'z qisman
+     * sotuvidagidek (`partlySold`: `original_total_price`). Elchi sotuvni
+     * qaytarsa `rollbackOrderToWaiting` → `mergePartialChildrenBack` narxni
+     * va bola buyurtmadagi mahsulotlarni shundan tiklaydi.
+     */
+    if (partial && priceDropped && order.original_total_price == null) {
+      await this.orderRepo.update(
+        { id: orderId },
+        { original_total_price: originalTotal },
+      );
+    }
 
     const priceNote = await this.acceptElchiPriceChange(
       orderId,
       remote?.totalPrice,
     );
+    const fmtSum = (v: number) => Math.round(v).toLocaleString('uz-UZ');
+    const partialNote = !partial
+      ? ''
+      : partial.remainingShipmentId
+        ? `Elchi qisman sotdi: qolgan qism (${fmtSum(
+            partial.remainingTotalPrice,
+          )} so'm) Elchi #${partial.remainingShipmentId} bilan qaytadi`
+        : "Elchi narxni pasaytirib sotdi (mahsulot soni o'zgarmagan)";
 
     /**
      * Elchi yozgan qo'shimcha xarajat. Chegara ikki tizimda BIR XIL
@@ -8455,6 +8544,7 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
           ).toLocaleString('uz-UZ')} so'm)`
         : 'Elchi yetkazib berdi',
       priceNote,
+      partialNote,
     ]
       .filter(Boolean)
       .join(' ');
@@ -8469,7 +8559,9 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
       // Sotuv o'tdi. Narx PASAYGAN bo'lsa — qisman sotuv ehtimoli: posilkani
       // nomuvofiqlik deb belgilaymiz (chaqiruvchi shipment.mismatch_at qo'yadi),
       // jimgina o'tib ketmasin.
-      if (priceDropped) {
+      // Elchi qisman sotuvni O'ZI aytgan bo'lsa (E6) — taxmin emas, nomuvofiqlik
+      // ham emas: qolgan qism alohida kuzatiladi.
+      if (priceDropped && !partial) {
         const gap = Math.round(originalTotal - remoteTotal);
         const reason =
           `Elchi narxni pasaytirdi: ${originalTotal} -> ${remoteTotal} so'm ` +
