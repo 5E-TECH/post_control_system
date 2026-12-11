@@ -36,19 +36,17 @@ describe("superadmin va admin menyulari", () => {
   const admin = links("AdminSidebar.tsx");
 
   /**
-   * Ikkala rol ham ko'rishi SHART bo'lgan sahifalar. Bu ro'yxat
-   * `routes.tsx` da `RequireRole roles={["superadmin", "admin"]}`
-   * bilan himoyalangan sahifalardan kelib chiqadi — ya'ni ruxsati bor,
-   * demak menyusi ham bo'lishi kerak.
+   * Ega (2026-12-11): «Shtraflar» hozircha Rizo menyusidan YASHIRILGAN
+   * (sahifa va server qoladi, faqat menyuda yo'q). Ikkala menyuda ham
+   * birdek yo'q bo'lishi kerak — biri qaytib, ikkinchisi qolib ketmasin.
+   * Qayta yoqilganda ikkala menyuga birga qaytaring va bu yerda
+   * «ikkalasida ham bor» tekshiruviga almashtiring.
    */
-  const MUST_BE_IN_BOTH = ["/courier-penalty"];
+  const HIDDEN_FROM_BOTH = ["/courier-penalty"];
 
-  it.each(MUST_BE_IN_BOTH)("%s superadmin menyusida bor", (route) => {
-    expect(superadmin).toContain(route);
-  });
-
-  it.each(MUST_BE_IN_BOTH)("%s admin menyusida bor", (route) => {
-    expect(admin).toContain(route);
+  it.each(HIDDEN_FROM_BOTH)("%s ikkala menyuda ham yashirilgan", (route) => {
+    expect(superadmin).not.toContain(route);
+    expect(admin).not.toContain(route);
   });
 
   /**

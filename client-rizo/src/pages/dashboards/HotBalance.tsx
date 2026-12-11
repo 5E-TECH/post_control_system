@@ -26,11 +26,44 @@ import {
 /** «Hot balans» ko'rinadigan rollar — server ham faqat shularga ochiq. */
 const HOT_ROLES = ["superadmin", "admin", "market", "courier"];
 
+/**
+ * Summa ma'nosiga qarab rang (ega, 2026-12-11). «Moliyaviy tarozi» bilan
+ * bir xil til: yashil — tushum/daromad, qizil — biz to'laydigan yoki qarz,
+ * sariq — yig'ib olinishi kerak bo'lgan pul, havorang — ma'lumot uchun.
+ * To'q fonda o'qilishi uchun och tuslar; kichik raqamlar uchun yanada ochroq.
+ */
+type Tone = "good" | "bad" | "warn" | "info";
+
+const TONE_VALUE: Record<Tone, string> = {
+  good: "text-emerald-300",
+  bad: "text-red-300",
+  warn: "text-amber-300",
+  info: "text-sky-200",
+};
+
+const TONE_VALUE_SMALL: Record<Tone, string> = {
+  good: "text-emerald-200",
+  bad: "text-red-200",
+  warn: "text-amber-200",
+  info: "text-sky-100",
+};
+
+const TONE_BAR: Record<Tone, string> = {
+  good: "border-emerald-300",
+  bad: "border-red-300",
+  warn: "border-amber-300",
+  info: "border-sky-200",
+};
+
+/** Ishorasi muhim summa: manfiy — qizil, aks holda yashil. */
+const signTone = (value: number): Tone => (value < 0 ? "bad" : "good");
+
 interface Cell {
   label: string;
   value: number;
   note: string;
   icon: ReactNode;
+  tone: Tone;
   /** Asosiy raqam — fon biroz yorqinroq. */
   strong?: boolean;
 }
@@ -47,8 +80,10 @@ const HeroCell = ({
   className?: string;
 }) => (
   <div
+    data-tone={cell.tone}
     className={cx(
-      "flex min-w-0 flex-col gap-1.5 rounded-bp-in px-3.5 py-3",
+      "flex min-w-0 flex-col gap-1.5 rounded-bp-in border-l-[3px] px-3.5 py-3",
+      TONE_BAR[cell.tone],
       cell.strong ? "bg-white/20" : "bg-white/[0.08]",
       className,
     )}
@@ -57,7 +92,12 @@ const HeroCell = ({
       {cell.icon}
       <span className="truncate">{cell.label}</span>
     </span>
-    <b className="truncate text-xl font-bold tracking-[-0.02em] tabular-nums sm:text-2xl">
+    <b
+      className={cx(
+        "truncate text-xl font-bold tracking-[-0.02em] tabular-nums sm:text-2xl",
+        TONE_VALUE[cell.tone],
+      )}
+    >
       {formatSum(cell.value)}{" "}
       <span className="text-xs font-medium text-white/85">{unit}</span>
     </b>
@@ -149,24 +189,28 @@ const AdminView = ({ d, at }: { d: AdminHot; at: string }) => {
       value: d.inCirculation.amount,
       note: t("hot.ordersOnRoad", { n: d.inCirculation.count }),
       icon: <Truck className={ICON} />,
+      tone: "info",
     },
     {
       label: t("hot.soldToday"),
       value: d.soldToday.amount,
       note: t("hot.ordersSold", { n: d.soldToday.count }),
       icon: <CheckCircle className={ICON} />,
+      tone: "good",
     },
     {
       label: t("hot.payableToMarkets"),
       value: d.payableToMarkets.amount,
       note: t("hot.toMarkets", { n: d.payableToMarkets.count }),
       icon: <Store className={ICON} />,
+      tone: "bad",
     },
     {
       label: t("hot.cashAtCouriers"),
       value: d.cashAtCouriers.amount,
       note: t("hot.couriersMustHand", { n: d.cashAtCouriers.count }),
       icon: <Wallet className={ICON} />,
+      tone: "warn",
     },
     {
       label: t("hot.marginToday"),
@@ -178,6 +222,7 @@ const AdminView = ({ d, at }: { d: AdminHot; at: string }) => {
         ) : (
           <TrendingUp className={ICON} />
         ),
+      tone: signTone(d.marginToday),
       strong: true,
     },
   ];
@@ -205,18 +250,21 @@ const MarketView = ({ d, at }: { d: MarketHot; at: string }) => {
       value: d.handedToday.amount,
       note: t("hot.ordersNotSold", { n: d.handedToday.count }),
       icon: <Package className={ICON} />,
+      tone: "info",
     },
     {
       label: t("hot.inTransit"),
       value: d.inTransit.amount,
       note: t("hot.ordersWaiting", { n: d.inTransit.count }),
       icon: <Truck className={ICON} />,
+      tone: "warn",
     },
     {
       label: t("hot.soldToday"),
       value: d.soldToday.amount,
       note: t("hot.ordersSoldByCouriers", { n: d.soldToday.count }),
       icon: <CheckCircle className={ICON} />,
+      tone: "good",
     },
     {
       label: t("hot.available"),
@@ -226,6 +274,7 @@ const MarketView = ({ d, at }: { d: MarketHot; at: string }) => {
           ? t("hot.debt", { sum: formatSum(d.debt) })
           : t("hot.cashboxBalance"),
       icon: <HandCoins className={ICON} />,
+      tone: d.debt > 0 ? "bad" : signTone(d.available),
       strong: true,
     },
   ];
@@ -245,17 +294,24 @@ const MarketView = ({ d, at }: { d: MarketHot; at: string }) => {
 
 const CourierView = ({ d, at }: { d: CourierHot; at: string }) => {
   const { t } = useTranslation("dashboard");
-  const cells = [
+  const cells: Omit<Cell, "icon">[] = [
     {
       label: t("hot.soldByMe"),
       value: d.soldToday.amount,
       note: t("hot.ordersCount", { n: d.soldToday.count }),
+      tone: "good",
     },
-    { label: t("hot.earnedToday"), value: d.earnedToday, note: t("hot.today") },
+    {
+      label: t("hot.earnedToday"),
+      value: d.earnedToday,
+      note: t("hot.today"),
+      tone: "good",
+    },
     {
       label: t("hot.inHand"),
       value: d.inHand.amount,
       note: t("hot.ordersCount", { n: d.inHand.count }),
+      tone: "info",
     },
   ];
   return (
@@ -277,7 +333,13 @@ const CourierView = ({ d, at }: { d: CourierHot; at: string }) => {
       </span>
       <span className="flex flex-col gap-0.5">
         <span className="text-xs text-white/90">{t("hot.cashOnHand")}</span>
-        <b className="text-[32px] leading-tight font-bold tracking-[-0.02em] tabular-nums">
+        <b
+          data-tone="warn"
+          className={cx(
+            "text-[32px] leading-tight font-bold tracking-[-0.02em] tabular-nums",
+            TONE_VALUE.warn,
+          )}
+        >
           {formatSum(d.cashOnHand)}{" "}
           <span className="text-sm font-medium text-white/90">UZS</span>
         </b>
@@ -286,10 +348,14 @@ const CourierView = ({ d, at }: { d: CourierHot; at: string }) => {
         {cells.map((c) => (
           <div
             key={c.label}
-            className="flex min-w-0 flex-[1_1_110px] flex-col gap-0.5 rounded-bp-in bg-white/10 px-3 py-2.5"
+            data-tone={c.tone}
+            className={cx(
+              "flex min-w-0 flex-[1_1_110px] flex-col gap-0.5 rounded-bp-in border-l-[3px] bg-white/10 px-3 py-2.5",
+              TONE_BAR[c.tone],
+            )}
           >
             <span className="truncate text-xs text-white/90">{c.label}</span>
-            <b className="truncate text-base tabular-nums">
+            <b className={cx("truncate text-base tabular-nums", TONE_VALUE_SMALL[c.tone])}>
               {formatSum(c.value)}
             </b>
             <span className="truncate text-xs text-white/85">{c.note}</span>
