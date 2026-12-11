@@ -10,6 +10,20 @@ export const useApiNotification = () => {
     title: string,
     defaultMsg?: string
   ) => {
+    // Xato obyekti umuman yo'q (`null` / `undefined`) — demak so'rov
+    // yuborilmagan, muammo shu ekranda: brauzer yangi oynani to'sdi, buyurtma
+    // tanlanmagan, telefon raqami to'liq emas va h.k. Bunda pastdagi
+    // «Serverda nosozlik» izohi foydalanuvchini adashtirardi — faqat sarlavha
+    // (yoki aniq berilgan `defaultMsg`) ko'rsatiladi.
+    if (err == null) {
+      api.error({
+        message: title,
+        description: defaultMsg,
+        placement: "topRight",
+      });
+      return;
+    }
+
     const status = err?.response?.status;
 
     // 🔥 Backend dan kelgan error messageni olish
