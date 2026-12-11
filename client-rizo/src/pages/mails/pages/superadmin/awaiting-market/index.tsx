@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { Pagination, type PaginationProps } from "antd";
 import { useTranslation } from "react-i18next";
 import {
-  AlertTriangle,
   ChevronRight,
   Package,
   Phone,
@@ -211,7 +210,7 @@ function AwaitingMarket() {
       <>
       {/* ⚠️ Plitkalar OMBORNING umumiy holati: qidiruv ularni toraytirmaydi
           (server ham shu mantiqda hisoblaydi). */}
-      <div className="flex flex-col gap-2 md:grid md:grid-cols-2 md:gap-4 xl:grid-cols-4">
+      <div className="flex flex-col gap-2 md:grid md:grid-cols-3 md:gap-4">
         <div className={STAT}>
           <div className={STAT_LABEL}>
             {t("statTotalParcels")}
@@ -235,20 +234,6 @@ function AwaitingMarket() {
           </div>
           <div className={cx(STAT_VALUE, "text-bp-text")}>
             {money(Number(data?.total_price ?? 0))}
-          </div>
-        </div>
-        <div className={STAT}>
-          <div className={STAT_LABEL}>
-            {t("statEscalated")}
-          </div>
-          <div
-            className={`${STAT_VALUE} ${
-              Number(data?.total_escalated ?? 0) > 0
-                ? "text-bp-danger"
-                : "text-bp-text"
-            }`}
-          >
-            {Number(data?.total_escalated ?? 0)}
           </div>
         </div>
       </div>
@@ -358,12 +343,6 @@ function AwaitingMarket() {
                   >
                     <RefreshCw className="size-3" />
                     {t("replacementReturns", { count: m.replacement_count })}
-                  </span>
-                )}
-                {m.escalated_count > 0 && (
-                  <span className={cx(CHIP, TONE_SOFT.red)}>
-                    <AlertTriangle className="size-3" />
-                    {t("escalatedCount", { count: m.escalated_count })}
                   </span>
                 )}
                 {m.consent_required && (
@@ -522,12 +501,6 @@ function AwaitingMarket() {
                             {t("replacementReturns", {
                               count: m.replacement_count,
                             })}
-                          </span>
-                        )}
-                        {m.escalated_count > 0 && (
-                          <span className={cx(CHIP, TONE_SOFT.red)}>
-                            <AlertTriangle className="size-3" />
-                            {t("escalatedCount", { count: m.escalated_count })}
                           </span>
                         )}
                         {m.consent_required && (

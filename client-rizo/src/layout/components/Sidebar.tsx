@@ -12,7 +12,6 @@ import {
   Settings,
   Megaphone,
   Warehouse,
-  Gavel,
 } from "../../shared/ui/icons";
 import SidebarNav from "./SidebarNav";
 import { bottomSlots, type RoleNavProps } from "./navSlots";
@@ -38,7 +37,6 @@ const Sidebar = ({ variant }: RoleNavProps) => {
     { to: "/products", icon: <Apple />, label: t("products") },
     { to: "/all-users", icon: <UserRound />, label: t("users") },
     { to: "/payments", icon: <CreditCard />, label: t("payments") },
-    { to: "/courier-penalty", icon: <Gavel />, label: t("courier_penalty") },
     { to: "/m-balance", icon: <Scale />, label: t("balance") },
     { to: "/regions", icon: <MapPinned />, label: t("region") },
     { to: "/send-message", icon: <Megaphone />, label: t("notifications") },

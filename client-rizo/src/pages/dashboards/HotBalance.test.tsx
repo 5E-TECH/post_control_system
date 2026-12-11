@@ -114,6 +114,80 @@ describe("HotBalance", () => {
     expect(screen.getByText("18 ta buyurtma")).toBeInTheDocument();
   });
 
+  /**
+   * Summa ma'nosiga qarab rang (ega, 2026-12-11): yashil — tushum/daromad,
+   * qizil — to'lanadigan yoki qarz, sariq — yig'ib olinadigan, havorang —
+   * ma'lumot.
+   */
+  const toneOf = (text: string) =>
+    screen.getByText(text).closest("[data-tone]")?.getAttribute("data-tone");
+
+  it("ranglar: admin summalari ma'nosiga qarab", () => {
+    show("admin", {
+      role: "admin",
+      mainCashbox: 0,
+      inCirculation: { count: 312, amount: 48_620_000 },
+      soldToday: { count: 96, amount: 12_380_000 },
+      payableToMarkets: { count: 34, amount: 18_450_000 },
+      cashAtCouriers: { count: 19, amount: 7_820_000 },
+      marginToday: 2_840_000,
+      marginYesterday: 2_526_000,
+      marginChangePct: 12.4,
+    });
+    expect(toneOf("48 620 000")).toBe("info");
+    expect(toneOf("12 380 000")).toBe("good");
+    expect(toneOf("18 450 000")).toBe("bad");
+    expect(toneOf("7 820 000")).toBe("warn");
+    expect(toneOf("2 840 000")).toBe("good");
+  });
+
+  it("ranglar: manfiy daromad qizil", () => {
+    show("admin", {
+      role: "admin",
+      mainCashbox: 0,
+      inCirculation: { count: 0, amount: 0 },
+      soldToday: { count: 0, amount: 0 },
+      payableToMarkets: { count: 0, amount: 0 },
+      cashAtCouriers: { count: 0, amount: 0 },
+      marginToday: -50_000,
+      marginYesterday: 10_000,
+      marginChangePct: -600,
+    });
+    expect(toneOf("-50 000")).toBe("bad");
+  });
+
+  it("ranglar: market qarzi bo'lsa qizil, bo'lmasa yashil", () => {
+    const base = {
+      role: "market" as const,
+      inTransit: { count: 38, amount: 6_240_000 },
+      handedToday: { count: 14, amount: 2_150_000 },
+      soldToday: { count: 21, amount: 3_180_000 },
+    };
+    const { unmount } = show("market", { ...base, available: 0, debt: 45_000 });
+    expect(toneOf("2 150 000")).toBe("info");
+    expect(toneOf("6 240 000")).toBe("warn");
+    expect(toneOf("3 180 000")).toBe("good");
+    expect(toneOf("0")).toBe("bad");
+    unmount();
+
+    show("market", { ...base, available: 900_000, debt: 0 });
+    expect(toneOf("900 000")).toBe("good");
+  });
+
+  it("ranglar: kuryer qo'lidagi naqd sariq, topgani yashil", () => {
+    show("courier", {
+      role: "courier",
+      inHand: { count: 18, amount: 4_210_000 },
+      soldToday: { count: 12, amount: 1_240_000 },
+      earnedToday: 180_000,
+      cashOnHand: 3_480_000,
+    });
+    expect(toneOf("3 480 000")).toBe("warn");
+    expect(toneOf("1 240 000")).toBe("good");
+    expect(toneOf("180 000")).toBe("good");
+    expect(toneOf("4 210 000")).toBe("info");
+  });
+
   it("registrator/logist/operator — so'rov yuborilmaydi, karta yo'q", () => {
     for (const role of ["registrator", "logist", "operator", ""]) {
       const { container, unmount } = show(role);
