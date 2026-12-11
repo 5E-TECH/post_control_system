@@ -63,7 +63,28 @@ export interface ElchiDistrictMapRow {
   matched_automatically: boolean;
   /** DARVOZA — faqat `true` bo'lgan tumanlar Elchi'ga jo'natiladi. */
   is_enabled: boolean;
-  district?: { id: string; name: string } | null;
+  /**
+   * `sato_code` va `region` — qo'lda moslash oynasi tanlangan Elchi
+   * tumanini Rizo tumani bilan solishtirishi uchun (eski server bermasa
+   * tekshiruv «noma'lum» bo'ladi, oyna baribir ishlaydi).
+   */
+  district?: {
+    id: string;
+    name: string;
+    sato_code?: string | null;
+    region?: { id: string; name: string; sato_code?: string | null } | null;
+  } | null;
+}
+
+/** Elchi tomonidagi tuman — qo'lda moslash ro'yxati uchun. */
+export interface ElchiRemoteDistrict {
+  id: string;
+  name: string;
+  region_id: string;
+  sato_code: string | null;
+  /** Elchi viloyati (eski server bermaydi). */
+  region_name?: string | null;
+  region_sato_code?: string | null;
 }
 
 /**
@@ -85,7 +106,9 @@ export interface ElchiRegionGateRow {
   fully_open: boolean;
   unmapped_names: string[];
   /** Moslanmaganlar `id` bilan — «Moslanmagan» ustunidan qo'lda moslash uchun. */
-  unmapped?: Array<{ id: string; name: string }>;
+  unmapped?: Array<{ id: string; name: string; sato_code?: string | null }>;
+  /** Viloyat SOATO'si — moslash oynasida viloyat mosligini tekshirish uchun. */
+  region_sato_code?: string | null;
 }
 
 export interface ElchiRegionGateResult {
@@ -309,16 +332,9 @@ export const useElchiConfig = () => {
   const remoteDistricts = useQuery({
     queryKey: [ELCHI_REMOTE_DISTRICTS_KEY],
     queryFn: () =>
-      api.get("elchi/remote-districts").then((res) =>
-        unwrap<
-          Array<{
-            id: string;
-            name: string;
-            region_id: string;
-            sato_code: string | null;
-          }>
-        >(res.data),
-      ),
+      api
+        .get("elchi/remote-districts")
+        .then((res) => unwrap<ElchiRemoteDistrict[]>(res.data)),
     enabled: false,
   });
 
@@ -337,6 +353,22 @@ export const useElchiConfig = () => {
     onSuccess: () => {
       client.invalidateQueries({ queryKey: [ELCHI_DISTRICTS_KEY] });
       // Viloyat jadvali ham: moslangan tuman «Moslanmagan»dan chiqishi kerak.
+      client.invalidateQueries({ queryKey: [ELCHI_REGIONS_KEY] });
+      invalidateAll();
+    },
+  });
+
+  /**
+   * QO'LDA MOSLAMANI OLIB TASHLASH. Server tuman darvozasini ham yopadi —
+   * aks holda keyingi avtomatik moslash uni operator qarorisiz ochardi.
+   */
+  const clearDistrictMapping = useMutation({
+    mutationFn: (districtId: string) =>
+      api
+        .delete(`elchi/districts/${districtId}/mapping`)
+        .then((res) => res.data),
+    onSuccess: () => {
+      client.invalidateQueries({ queryKey: [ELCHI_DISTRICTS_KEY] });
       client.invalidateQueries({ queryKey: [ELCHI_REGIONS_KEY] });
       invalidateAll();
     },
@@ -386,6 +418,7 @@ export const useElchiConfig = () => {
     setDistrictGate,
     setRegionGate,
     setDistrictMapping,
+    clearDistrictMapping,
     provisionMarket,
     remoteDistricts,
     soatoCheck,

@@ -31,7 +31,10 @@ export interface ElchiShipmentRow {
   mismatch_at: number | null;
   mismatch_reason: string | null;
   cod_amount_sent: string;
+  /** Elchi `cod_collected` — marketga TO'LANGAN summa (oddiy sotuvda 0), yig'ilgan EMAS. */
   cod_collected_reported: string | null;
+  /** Kuryer MIJOZDAN yig'ilgan naqd (`collected_from_customer`); eski server bermaydi. */
+  collected_from_customer_reported?: string | null;
   created_at: number;
   order_number: number | null;
   order_status: string | null;

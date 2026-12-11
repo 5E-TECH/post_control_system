@@ -1118,7 +1118,13 @@ export class ElchiWebhookService {
         return this.orderService.markDeliveredByElchi(
           orderId,
           courierId,
-          payload.cod_collected,
+          /**
+           * Faqat izoh matni uchun (pul hisobiga tegmaydi). `cod_collected`
+           * EMAS: Elchi u yerga marketga to'langan summani (`paid_amount`)
+           * soladi va oddiy sotuvda u 0 — izohda «yig'ilgan: 0» chiqardi.
+           * `null` (pul ma'lumoti yo'q) — summasiz izoh.
+           */
+          payload.collected_from_customer ?? undefined,
           {
             totalPrice: payload.total_price,
             extraCost: payload.extra_cost,

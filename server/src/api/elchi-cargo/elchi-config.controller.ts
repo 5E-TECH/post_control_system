@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseUUIDPipe,
@@ -195,6 +196,20 @@ export class ElchiConfigController {
       dto.elchi_region_id ?? null,
       user,
     );
+  }
+
+  @ApiOperation({
+    summary:
+      "QO'LDA moslamani olib tashlash. Tuman darvozasi ham YOPILADI " +
+      '(aks holda keyingi avtomatik moslash uni operator qarorisiz ochardi). ' +
+      'Avtomatik moslama olib tashlanmaydi.',
+  })
+  @Delete('districts/:districtId/mapping')
+  async clearDistrictMapping(
+    @Param('districtId', ParseUUIDPipe) districtId: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.configService.clearDistrictMapping(districtId, user);
   }
 
   @ApiOperation({

@@ -8246,7 +8246,12 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
   async markDeliveredByElchi(
     orderId: string,
     elchiCourierUserId: string,
-    codCollected?: number,
+    /**
+     * Kuryer MIJOZDAN yig'ilgan summa (Elchi `collected_from_customer`) —
+     * faqat izoh matni uchun, pul hisobiga ishlatilmaydi. Elchi'ning
+     * `cod_collected` maydoni (marketga to'langan) bu yerga berilmaydi.
+     */
+    collectedFromCustomer?: number,
     /**
      * Elchi tomonidagi YAKUNIY narx va qo'shimcha xarajat.
      *
@@ -8371,8 +8376,11 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
     const remoteExtra = Math.max(0, Number(remote?.extraCost ?? 0) || 0);
 
     const sellComment = [
-      codCollected != null
-        ? `Elchi yetkazib berdi (yig'ilgan: ${codCollected})`
+      collectedFromCustomer != null &&
+      Number.isFinite(Number(collectedFromCustomer))
+        ? `Elchi yetkazib berdi (mijozdan yig'ilgan: ${Number(
+            collectedFromCustomer,
+          ).toLocaleString('uz-UZ')} so'm)`
         : 'Elchi yetkazib berdi',
       priceNote,
     ]
