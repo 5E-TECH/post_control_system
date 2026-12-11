@@ -4,12 +4,16 @@ import {
   AlertTriangle,
   CheckCircle2,
   Clock,
+  PackageX,
+  Pencil,
   RefreshCcwDot,
   RotateCcw,
   Send,
   ShieldOff,
+  Warehouse,
   XCircle,
 } from "lucide-react";
+import ElchiFixCustomerModal, { type ElchiFixTarget } from "./ElchiFixCustomerModal";
 import FilterPills from "../FilterPills";
 import {
   useElchiAdmin,
@@ -22,6 +26,42 @@ const money = (v: unknown) =>
 
 const when = (ts?: number | null) =>
   ts ? new Date(ts).toLocaleString("uz-UZ") : "—";
+
+const elchiKey = (s?: string | null) => String(s ?? "").trim().toLowerCase();
+
+/** Elchi'da yopilgan posilka — bekor / qaytish oilasi yoki `closed`. */
+const ELCHI_CLOSED = new Set([
+  "cancelled",
+  "cancelled (sent)",
+  "returned_to_market",
+  "closed",
+]);
+/** BeePostda hali yakunlanmagan, Elchi kuryeri pochtasidagi holatlar. */
+const ORDER_IN_COURIER_POST = new Set(["on the road", "waiting"]);
+
+/**
+ * Elchi'ga YETMAGAN buyurtma — posilka yaratilmagan va Elchi sababini
+ * aytgan, boshqaruv BeePostda: mijoz ma'lumotini tuzatib qayta jo'natish
+ * mumkin.
+ */
+const isFixable = (r: ElchiShipmentRow) =>
+  !r.elchi_shipment_id &&
+  !!r.last_error &&
+  !r.control_owner &&
+  r.order_status === "on the road";
+
+/**
+ * Elchi'ga TOPSHIRILMAGAN buyurtma Elchi kuryeri pochtasida qotgan:
+ * posilka Elchi'da yo'q yoki bekor qilingan, boshqaruv BeePostda. Uni
+ * omborga qaytarish yoki bekor qilish mumkin. Yakuniy tekshiruv serverda
+ * (Elchi holati GET bilan o'qiladi).
+ */
+const isStuckInBeePost = (r: ElchiShipmentRow) =>
+  !r.control_owner &&
+  ORDER_IN_COURIER_POST.has(r.order_status ?? "") &&
+  (r.elchi_shipment_id
+    ? ELCHI_CLOSED.has(elchiKey(r.elchi_status))
+    : !!r.last_error);
 
 /**
  * Jo'natmalar — Elchi'ga uzatilgan buyurtmalar ro'yxati.
@@ -38,7 +78,11 @@ export const ElchiShipmentsTab = () => {
     syncOne,
     resolveMismatch,
     reclaimControl,
+    returnToWarehouse,
+    cancelUndelivered,
   } = useElchiAdmin();
+
+  const [fixTarget, setFixTarget] = useState<ElchiFixTarget | null>(null);
 
   const [filter, setFilter] = useState<ElchiShipmentFilter>("all");
   const [search, setSearch] = useState("");
@@ -65,6 +109,72 @@ export const ElchiShipmentsTab = () => {
       const e = err as { response?: { data?: { message?: string } } };
       message.error(e.response?.data?.message ?? "Amal bajarilmadi");
     }
+  };
+
+  const orderLabel = (row: ElchiShipmentRow) =>
+    `#${row.order_number ?? row.order_id.slice(0, 8)}`;
+
+  /**
+   * Elchi'ga topshirilmagan buyurtmani omborga qaytarish.
+   * Buyurtma viloyatning yangi pochtasiga «Qabul qilingan» bo'lib tushadi.
+   */
+  const handleReturnToWarehouse = (row: ElchiShipmentRow) => {
+    Modal.confirm({
+      title: "Omborga qaytarish",
+      icon: <Warehouse className="w-5 h-5 text-amber-500" />,
+      content: (
+        <div className="space-y-2 text-sm">
+          <p>
+            Buyurtma <b>{orderLabel(row)}</b> Elchi kuryeri pochtasidan olinib,
+            omborga <b>«Qabul qilingan»</b> bo'lib qaytadi — keyin uni
+            tuzatib boshqa kuryer bilan yoki Elchi'ga qayta jo'natasiz.
+          </p>
+          <p>
+            Posilka jismonan omboringizda bo'lsagina tanlang. Elchi'da posilka
+            hali faol bo'lsa amal rad etiladi.
+          </p>
+        </div>
+      ),
+      okText: "Omborga qaytarish",
+      cancelText: "Yopish",
+      onOk: () =>
+        act(
+          () => returnToWarehouse.mutateAsync(row.order_id),
+          `Buyurtma ${orderLabel(row)} omborga qaytarildi`,
+        ),
+    });
+  };
+
+  /**
+   * Elchi'ga topshirilmagan buyurtmani BeePostda bekor qilish — mijoz voz
+   * kechdi. Posilka omborda skanerdan o'tib marketga qaytadi.
+   */
+  const handleCancelUndelivered = (row: ElchiShipmentRow) => {
+    Modal.confirm({
+      title: "Buyurtmani bekor qilish",
+      icon: <PackageX className="w-5 h-5 text-red-500" />,
+      content: (
+        <div className="space-y-2 text-sm">
+          <p>
+            Buyurtma <b>{orderLabel(row)}</b> BeePostda <b>bekor qilinadi</b>{" "}
+            (qo'shimcha xarajatsiz).
+          </p>
+          <p>
+            Posilkani omborda skanerlang — u «Market kutilmoqda» ro'yxatiga
+            tushadi va marketga qaytariladi. Elchi'da posilka hali faol bo'lsa
+            amal rad etiladi.
+          </p>
+        </div>
+      ),
+      okText: "Bekor qilish",
+      okButtonProps: { danger: true },
+      cancelText: "Yopish",
+      onOk: () =>
+        act(
+          () => cancelUndelivered.mutateAsync(row.order_id),
+          `Buyurtma ${orderLabel(row)} bekor qilindi — omborda skanerlang`,
+        ),
+    });
   };
 
   /**
@@ -299,6 +409,54 @@ export const ElchiShipmentsTab = () => {
                       />
                     </Tooltip>
                   )}
+                  {isFixable(r) && (
+                    <Tooltip title="Mijoz ma'lumotini tuzatib qayta jo'natish">
+                      <Button
+                        size="small"
+                        aria-label="Mijoz ma'lumotini tuzatish"
+                        icon={<Pencil className="w-3.5 h-3.5" />}
+                        onClick={() =>
+                          setFixTarget({
+                            orderId: r.order_id,
+                            label: orderLabel(r),
+                            name: r.customer_name,
+                            phone: r.customer_phone,
+                            address: r.address,
+                            lastError: r.last_error,
+                          })
+                        }
+                      />
+                    </Tooltip>
+                  )}
+                  {isStuckInBeePost(r) && (
+                    <Tooltip title="Omborga qaytarish (Elchi'ga topshirilmagan)">
+                      <Button
+                        size="small"
+                        aria-label="Omborga qaytarish"
+                        icon={<Warehouse className="w-3.5 h-3.5" />}
+                        loading={
+                          returnToWarehouse.isPending &&
+                          returnToWarehouse.variables === r.order_id
+                        }
+                        onClick={() => handleReturnToWarehouse(r)}
+                      />
+                    </Tooltip>
+                  )}
+                  {isStuckInBeePost(r) && (
+                    <Tooltip title="Bekor qilish (Elchi'ga topshirilmagan)">
+                      <Button
+                        size="small"
+                        danger
+                        aria-label="Bekor qilish"
+                        icon={<PackageX className="w-3.5 h-3.5" />}
+                        loading={
+                          cancelUndelivered.isPending &&
+                          cancelUndelivered.variables === r.order_id
+                        }
+                        onClick={() => handleCancelUndelivered(r)}
+                      />
+                    </Tooltip>
+                  )}
                   {!!r.elchi_shipment_id && (
                     <Tooltip title="Elchi bilan tenglashtirish">
                       <Button
@@ -345,6 +503,11 @@ export const ElchiShipmentsTab = () => {
           ]}
         />
       </Card>
+      <ElchiFixCustomerModal
+        target={fixTarget}
+        onClose={() => setFixTarget(null)}
+        onDone={() => refetch()}
+      />
     </div>
   );
 };

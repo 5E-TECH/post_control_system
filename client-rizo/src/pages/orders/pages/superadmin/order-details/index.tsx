@@ -91,11 +91,20 @@ const OrderDetails = () => {
     (status === "new" || status === "created") &&
     data?.data?.operator_id === userId;
 
+  /**
+   * Buyurtma Elchi'ga topshirilgan (B7): mijoz ma'lumoti, manzil, narx,
+   * mahsulotlar va yetkazish turi Elchi'da saqlangan — bu yerdagi
+   * o'zgarish Elchi'ga bormaydi. Tahrir yopiq, sababi ko'rsatiladi
+   * (server ham rad etadi).
+   */
+  const elchiLocked = data?.data?.control_owner === "elchi";
+
   // Umumiy edit ruxsati: operator uchun maxsus, boshqalar uchun eski logika
   const canEditDetails =
-    currentRole === "operator"
+    !elchiLocked &&
+    (currentRole === "operator"
       ? isOperatorOwnEditableOrder
-      : currentRole !== "market" && currentRole !== "courier";
+      : currentRole !== "market" && currentRole !== "courier");
 
   // Rollback state
   const [rollbackModalOpen, setRollbackModalOpen] = useState(false);
@@ -337,6 +346,24 @@ const OrderDetails = () => {
             </div>
           </div>
         </div>
+
+        {elchiLocked && (
+          <div className="flex items-start gap-3 rounded-bp-card border border-bp-border bg-violet-100 px-5 py-4 text-sm shadow-bp-card max-md:px-4 dark:bg-violet-500/15">
+            <AlertCircle className="mt-0.5 size-5 shrink-0 text-violet-700 dark:text-violet-300" />
+            <div className="flex flex-col gap-1">
+              <p className="m-0 font-bold text-violet-700 dark:text-violet-300">
+                Buyurtma Elchi'ga topshirilgan — tahrirlash yopiq
+              </p>
+              <p className="m-0 text-bp-text">
+                Mijoz ismi va telefoni, manzil, narx, mahsulotlar va yetkazish
+                turi Elchi'da saqlangan: bu yerdagi o'zgarish Elchi'ga
+                bormaydi. O'zgartirish kerak bo'lsa Elchi operatori bilan
+                bog'laning yoki Elchi sozlamalari → Jo'natmalar'da buyurtmani
+                Elchi'da bekor qiling.
+              </p>
+            </div>
+          </div>
+        )}
 
         {/*
           BEKOR QAYTARISH DALILI — «kuryerdan olganimizni qayerdan bilamiz?»
@@ -781,11 +808,18 @@ const OrderDetails = () => {
                 <label className="block text-[13px] font-semibold text-bp-text">
                   Qayerga yetkaziladi?
                 </label>
+                {elchiLocked && (
+                  <p className="m-0 text-xs text-bp-muted">
+                    Buyurtma Elchi'ga topshirilgan — yetkazish turi Elchi'da,
+                    bu yerda o'zgarmaydi. Tariflarni o'zgartirish mumkin.
+                  </p>
+                )}
                 <div className="grid grid-cols-2 gap-3 max-md:gap-2.5">
                   <button
                     type="button"
+                    disabled={elchiLocked}
                     onClick={() => handleWhereDeliverChange("center")}
-                    className={`bp-focus flex cursor-pointer items-center justify-center gap-2.5 rounded-bp-in p-3.5 transition-colors max-md:min-h-16 max-md:flex-col max-md:gap-1 max-md:p-2.5 ${
+                    className={`bp-focus flex cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 items-center justify-center gap-2.5 rounded-bp-in p-3.5 transition-colors max-md:min-h-16 max-md:flex-col max-md:gap-1 max-md:p-2.5 ${
                       editWhereDeliver === "center"
                         ? "border-[1.5px] border-blue-600 bg-blue-100 dark:border-blue-300 dark:bg-blue-500/15"
                         : "border border-bp-line bg-bp-card hover:border-bp-line-hover"
@@ -801,8 +835,9 @@ const OrderDetails = () => {
                   </button>
                   <button
                     type="button"
+                    disabled={elchiLocked}
                     onClick={() => handleWhereDeliverChange("address")}
-                    className={`bp-focus flex cursor-pointer items-center justify-center gap-2.5 rounded-bp-in p-3.5 transition-colors max-md:min-h-16 max-md:flex-col max-md:gap-1 max-md:p-2.5 ${
+                    className={`bp-focus flex cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 items-center justify-center gap-2.5 rounded-bp-in p-3.5 transition-colors max-md:min-h-16 max-md:flex-col max-md:gap-1 max-md:p-2.5 ${
                       editWhereDeliver === "address"
                         ? "border-[1.5px] border-orange-600 bg-orange-100 dark:border-orange-300 dark:bg-orange-500/15"
                         : "border border-bp-line bg-bp-card hover:border-bp-line-hover"

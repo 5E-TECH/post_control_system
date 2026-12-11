@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { Check, Printer, Trash2, ArrowLeft, Search, Package, Home, MapPin, Phone, User, Store, Calendar, Send, Loader2, CheckCircle, XCircle, RefreshCw, ChevronDown, Globe, FileText, AlertTriangle, Repeat, Truck } from "lucide-react";
+import { Check, Printer, Trash2, ArrowLeft, Search, Package, Home, MapPin, Phone, User, Store, Calendar, Send, Loader2, CheckCircle, XCircle, RefreshCw, ChevronDown, Globe, FileText, AlertTriangle, Repeat, Truck, Pencil } from "lucide-react";
 
 // Skeleton Loading Component
 const SkeletonCard = () => (
@@ -98,6 +98,9 @@ import {
   elchiGateBlockedCount,
   type ElchiGatePreview,
 } from "../../../../../shared/api/hooks/useElchiDispatch";
+import ElchiFixCustomerModal, {
+  type ElchiFixTarget,
+} from "../../../../integrations/components/elchi/ElchiFixCustomerModal";
 import CarrierApiChip from "../../../../../shared/components/carrier-api-chip";
 
 const MailDetail = () => {
@@ -337,6 +340,10 @@ const MailDetail = () => {
   } = useElchiDispatch();
 
   const [gatePreview, setGatePreview] = useState<ElchiGatePreview | null>(null);
+  /** Elchi rad etgan buyurtma — mijoz ma'lumotini tuzatish oynasi. */
+  const [elchiFixTarget, setElchiFixTarget] = useState<ElchiFixTarget | null>(
+    null,
+  );
   /** Jo'natilgandan keyin holat oynasi ochiladigan pochta. */
   const [elchiDispatchPostId, setElchiDispatchPostId] = useState<string | null>(
     null,
@@ -1248,6 +1255,11 @@ const MailDetail = () => {
         </div>
       </div>
 
+      <ElchiFixCustomerModal
+        target={elchiFixTarget}
+        onClose={() => setElchiFixTarget(null)}
+        onDone={() => refetchElchiDispatch()}
+      />
       {confirmPopup && (
         <ConfirmPopup
           isShow={confirmPopup}
@@ -1599,8 +1611,10 @@ const MailDetail = () => {
                     Elchi'ga yetmagan buyurtmalar
                   </div>
                   <p className="mt-1 text-xs text-red-500 dark:text-red-300">
-                    Ular BeePostda qoladi — Elchi ularni ko'rmaydi. Sababi
-                    tuzatilgach qayta jo'nating.
+                    Ular BeePostda qoladi — Elchi ularni ko'rmaydi. «Tuzatish»
+                    bilan mijoz ma'lumotini to'g'rilab qayta jo'nating; boshqa
+                    sabablarda Elchi sozlamalari → Jo'natmalar'da buyurtmani
+                    omborga qaytarish yoki bekor qilish mumkin.
                   </p>
                   <ul className="mt-2 space-y-2 max-h-40 overflow-y-auto">
                     {elchiDispatch?.items
@@ -1611,17 +1625,54 @@ const MailDetail = () => {
                           className="text-xs bg-white dark:bg-[#2A263D] rounded-lg p-2 border border-red-100 dark:border-red-900/40"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-gray-500 dark:text-gray-400">
-                              {item.order_id.slice(0, 8)}
+                            <span className="flex min-w-0 flex-col">
+                              <span className="font-mono text-gray-500 dark:text-gray-400">
+                                {item.order_number != null
+                                  ? `#${item.order_number}`
+                                  : item.order_id.slice(0, 8)}
+                              </span>
+                              {(item.customer_name || item.customer_phone) && (
+                                <span className="truncate text-gray-700 dark:text-gray-200">
+                                  {[item.customer_name, item.customer_phone]
+                                    .filter(Boolean)
+                                    .join(" · ")}
+                                </span>
+                              )}
                             </span>
-                            <button
-                              disabled={retryDispatch.isPending}
-                              onClick={() => handleRetryDispatch(item.order_id)}
-                              className="px-2 py-1 rounded-md bg-indigo-500 text-white text-[11px] font-medium disabled:opacity-50 flex items-center gap-1"
-                            >
-                              <RefreshCw className="w-3 h-3" />
-                              Qayta jo'natish
-                            </button>
+                            <span className="flex shrink-0 gap-1.5">
+                              {/* Elchi rad etgan, boshqaruv BeePostda — tuzatsa bo'ladi. */}
+                              {!item.control_owner &&
+                                (item.order_status ?? "on the road") ===
+                                  "on the road" && (
+                                  <button
+                                    onClick={() =>
+                                      setElchiFixTarget({
+                                        orderId: item.order_id,
+                                        label:
+                                          item.order_number != null
+                                            ? `#${item.order_number}`
+                                            : item.order_id.slice(0, 8),
+                                        name: item.customer_name,
+                                        phone: item.customer_phone,
+                                        address: item.address,
+                                        lastError: item.last_error,
+                                      })
+                                    }
+                                    className="px-2 py-1 rounded-md bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-300 text-[11px] font-medium flex items-center gap-1"
+                                  >
+                                    <Pencil className="w-3 h-3" />
+                                    Tuzatish
+                                  </button>
+                                )}
+                              <button
+                                disabled={retryDispatch.isPending}
+                                onClick={() => handleRetryDispatch(item.order_id)}
+                                className="px-2 py-1 rounded-md bg-indigo-500 text-white text-[11px] font-medium disabled:opacity-50 flex items-center gap-1"
+                              >
+                                <RefreshCw className="w-3 h-3" />
+                                Qayta jo'natish
+                              </button>
+                            </span>
                           </div>
                           {item.last_error && (
                             <p className="mt-1 text-[11px] text-red-500 dark:text-red-300 break-words">

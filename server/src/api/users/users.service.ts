@@ -89,6 +89,7 @@ import { CustomerMarketReository } from 'src/core/repository/customer-market.rep
 import { UpdateMarketDto } from './dto/update-market.dto';
 import { UpdateCustomerDto } from './dto/update-customer.dto';
 import { OrderEntity } from 'src/core/entity/order.entity';
+import { elchiEditLockedMessage } from '../elchi-cargo/utils/elchi-order-edit';
 import { PostEntity } from 'src/core/entity/post.entity';
 import { OperatorEarningEntity } from 'src/core/entity/operator-earning.entity';
 import { OperatorPaymentEntity } from 'src/core/entity/operator-payment.entity';
@@ -1978,6 +1979,42 @@ export class UserService implements OnModuleInit {
       });
       if (!customer) {
         throw new NotFoundException('Customer not found');
+      }
+
+      /**
+       * ELCHI (staging B7, 2026-12-11). Mijozning faol buyurtmasi Elchi'da
+       * bo'lsa ism/telefon Elchi posilkasida saqlangan — bu yerdagi
+       * o'zgarish Elchi'ga bormaydi va Elchi kuryeri eski raqamga qo'ng'iroq
+       * qiladi. Jimgina saqlash o'rniga rad etamiz va sababini aytamiz.
+       * Elchi'ga YETMAGAN buyurtma (`control_owner` bo'sh) to'silmaydi.
+       */
+      const nameChanges =
+        !!dto.name && String(dto.name).trim() !== String(customer.name ?? '').trim();
+      const phoneChanges =
+        !!dto.phone_number &&
+        String(dto.phone_number).trim() !==
+          String(customer.phone_number ?? '').trim();
+      if (nameChanges || phoneChanges) {
+        const elchiOrders = await queryRunner.manager.find(OrderEntity, {
+          where: {
+            customer_id: customer.id,
+            control_owner: 'elchi',
+            status: In([Order_status.ON_THE_ROAD, Order_status.WAITING]),
+          },
+          select: ['id', 'order_number'],
+        });
+        if (elchiOrders.length) {
+          const fields = [
+            ...(nameChanges ? ['mijoz ismi'] : []),
+            ...(phoneChanges ? ['mijoz telefoni'] : []),
+          ];
+          throw new ConflictException(
+            elchiEditLockedMessage(
+              elchiOrders.map((o) => o.order_number ?? o.id).join(', #'),
+              fields,
+            ),
+          );
+        }
       }
 
       if (dto.name) customer.name = dto.name;

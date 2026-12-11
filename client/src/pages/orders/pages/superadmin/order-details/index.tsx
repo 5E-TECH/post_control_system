@@ -150,11 +150,20 @@ const OrderDetails = () => {
     (status === "new" || status === "created") &&
     data?.data?.operator_id === userId;
 
+  /**
+   * Buyurtma Elchi'ga topshirilgan (B7): mijoz ma'lumoti, manzil, narx,
+   * mahsulotlar va yetkazish turi Elchi'da saqlangan — bu yerdagi
+   * o'zgarish Elchi'ga bormaydi. Tahrir yopiq, sababi ko'rsatiladi
+   * (server ham rad etadi).
+   */
+  const elchiLocked = data?.data?.control_owner === "elchi";
+
   // Umumiy edit ruxsati: operator uchun maxsus, boshqalar uchun eski logika
   const canEditDetails =
-    currentRole === "operator"
+    !elchiLocked &&
+    (currentRole === "operator"
       ? isOperatorOwnEditableOrder
-      : currentRole !== "market" && currentRole !== "courier";
+      : currentRole !== "market" && currentRole !== "courier");
 
   // Rollback state
   const [rollbackModalOpen, setRollbackModalOpen] = useState(false);
@@ -393,6 +402,24 @@ const OrderDetails = () => {
             </div>
           </div>
         </div>
+
+        {elchiLocked && (
+          <div className="flex items-start gap-3 rounded-2xl border border-violet-200 dark:border-violet-800/60 bg-violet-50 dark:bg-violet-900/20 px-5 py-4 text-sm">
+            <AlertCircle className="mt-0.5 w-5 h-5 shrink-0 text-violet-600 dark:text-violet-300" />
+            <div className="flex flex-col gap-1">
+              <p className="font-semibold text-violet-700 dark:text-violet-300">
+                Buyurtma Elchi'ga topshirilgan — tahrirlash yopiq
+              </p>
+              <p className="text-gray-700 dark:text-gray-300">
+                Mijoz ismi va telefoni, manzil, narx, mahsulotlar va yetkazish
+                turi Elchi'da saqlangan: bu yerdagi o'zgarish Elchi'ga
+                bormaydi. O'zgartirish kerak bo'lsa Elchi operatori bilan
+                bog'laning yoki Elchi sozlamalari → Jo'natmalar'da boshqaruvni
+                qaytarib oling.
+              </p>
+            </div>
+          </div>
+        )}
 
         {/*
           BEKOR QAYTARISH DALILI — «kuryerdan olganimizni qayerdan bilamiz?»
@@ -837,11 +864,18 @@ const OrderDetails = () => {
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Qayerga yetkaziladi?
                 </label>
+                {elchiLocked && (
+                  <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">
+                    Buyurtma Elchi'ga topshirilgan — yetkazish turi Elchi'da,
+                    bu yerda o'zgarmaydi. Tariflarni o'zgartirish mumkin.
+                  </p>
+                )}
                 <div className="grid grid-cols-2 gap-3">
                   <button
                     type="button"
+                    disabled={elchiLocked}
                     onClick={() => handleWhereDeliverChange("center")}
-                    className={`flex items-center justify-center gap-2.5 p-4 rounded-xl border-2 transition-all cursor-pointer ${
+                    className={`flex items-center justify-center gap-2.5 p-4 rounded-xl border-2 transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${
                       editWhereDeliver === "center"
                         ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20 dark:border-blue-400"
                         : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
@@ -857,8 +891,9 @@ const OrderDetails = () => {
                   </button>
                   <button
                     type="button"
+                    disabled={elchiLocked}
                     onClick={() => handleWhereDeliverChange("address")}
-                    className={`flex items-center justify-center gap-2.5 p-4 rounded-xl border-2 transition-all cursor-pointer ${
+                    className={`flex items-center justify-center gap-2.5 p-4 rounded-xl border-2 transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${
                       editWhereDeliver === "address"
                         ? "border-orange-500 bg-orange-50 dark:bg-orange-900/20 dark:border-orange-400"
                         : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
