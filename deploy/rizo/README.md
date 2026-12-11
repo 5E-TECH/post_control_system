@@ -89,6 +89,8 @@ BOTS_DISABLED_ACK=i-know
 # Zaxira S3 bucket'i — pastdagi «Baza zaxirasi» bo'limi. AWS kaliti
 # sozlanmaguncha BO'SH qoldiring: to'ldirilgan-u S3 ishlamasa reliz to'xtaydi.
 S3_BACKUP_BUCKET=
+# Bucket Beepost bilan umumiy — Rizo zaxiralari shu papkada (s3://<bucket>/rizo/...).
+S3_BACKUP_PREFIX=rizo
 
 # Loyiha flaglari (docs/BEEPOST-RIZO-QOIDALARI.md).
 # Admin bergan parol bilan birinchi kirishda yangi parol majburiy.
@@ -198,7 +200,10 @@ barqaror bo'lgach — reliz tegi). Tartib:
 
 Zaxirani `server/scripts/db-backup.sh` oladi (Beepost bilan bir xil). U
 bazani (`pg_dump`) va qo'shimcha xarajat isboti rasmlarini arxivlaydi.
-`S3_BACKUP_BUCKET` to'ldirilgan bo'lsa, nusxani S3 ga ham yuklaydi.
+`S3_BACKUP_BUCKET` to'ldirilgan bo'lsa, nusxani S3 ga ham yuklaydi —
+Rizo'da Beepost bucket'idagi alohida papkaga (`S3_BACKUP_PREFIX=rizo`):
+`s3://<bucket>/rizo/db-backups/` va `s3://<bucket>/rizo/proof-backups/`.
+Beepost'da papka bo'sh — uning yo'llari o'zgarmaydi.
 
 | Qachon | Qayerga | Lokal nechta qoladi |
 |---|---|---|
@@ -233,12 +238,14 @@ arxiv diskni to'ldirishi mumkin: `df -h` ni kuzating, kerak bo'lsa
 
 ### S3 ga ulash (egasi qiladi — kalit faqat egada)
 
-1. **S3 → Create bucket**: region `eu-central-1` (server bilan bir joyda),
-   «Block all public access» YOQIQ (sukut), shifrlash SSE-S3 (sukut).
-2. Bucket → **Management → Lifecycle rule**: butun bucket, joriy
-   versiyalar 60 kundan keyin o'chiriladi (Beepost'dagi kabi).
-3. **IAM → Users → Create user** `rizo-backup` (konsolga kirishsiz). Unga
-   faqat shu bucket'ga YOZISH huquqi (inline policy, `<bucket>` o'rniga nom):
+Yangi bucket kerak emas: Rizo zaxiralari Beepost bucket'idagi `rizo/`
+papkasiga tushadi. Lekin kalit **alohida** — Beepost kalitini Rizo
+serveriga KO'CHIRMANG: Rizo serveri buzilsa, Beepost zaxiralari
+(Beepost mijozlari ma'lumoti) ham qo'lga tushardi. Rizo kaliti faqat
+`rizo/` ga YOZA oladi — o'qiy ham, o'chira ham olmaydi.
+
+1. **IAM → Users → Create user** `rizo-backup` (konsolga kirishsiz). Unga
+   inline policy (`<bucket>` o'rniga Beepost bucket nomi):
 
    ```json
    {
@@ -246,29 +253,37 @@ arxiv diskni to'ldirishi mumkin: `df -h` ni kuzating, kerak bo'lsa
      "Statement": [{
        "Effect": "Allow",
        "Action": ["s3:PutObject", "s3:AbortMultipartUpload"],
-       "Resource": [
-         "arn:aws:s3:::<bucket>/db-backups/*",
-         "arn:aws:s3:::<bucket>/proof-backups/*"
-       ]
+       "Resource": "arn:aws:s3:::<bucket>/rizo/*"
      }]
    }
    ```
 
    Keyin Security credentials → Create access key → «CLI».
-4. Kalitni serverga **o'z kompyuteringizdan** kiriting (`sudo`siz —
+2. Bucket → **Management → Lifecycle rules**: 60 kunlik o'chirish qoidasi
+   BUTUN bucket'ga qo'yilganini tekshiring. Faqat `db-backups/` ga qo'yilgan
+   bo'lsa, `rizo/` uchun ham xuddi shunday qoida qo'shing — aks holda Rizo
+   zaxiralari o'chmay to'planaveradi.
+3. Kalitni serverga **o'z kompyuteringizdan** kiriting (`sudo`siz —
    cron va reliz `ubuntu` ostida ishlaydi):
 
    ```bash
    ssh -t ubuntu@<server-ip> 'aws configure'
    ```
 
-   Region: `eu-central-1`, output: `json`. Tekshirish:
+   Region: bucket turgan region, output: `json`. Tekshirish:
    `ssh ubuntu@<server-ip> 'aws sts get-caller-identity'`.
-5. `server/.env` da `S3_BACKUP_BUCKET=<bucket>` qiling va sinang:
+4. `server/.env` da `S3_BACKUP_BUCKET=<bucket>` va `S3_BACKUP_PREFIX=rizo`
+   qiling va sinang:
 
    ```bash
-   cd ~/rizo/server && bash scripts/db-backup.sh   # «✅ S3 ga yuklandi» chiqishi kerak
+   cd ~/rizo/server && bash scripts/db-backup.sh
+   # «✅ S3 ga yuklandi: s3://<bucket>/rizo/db-backups/...» chiqishi kerak
    ```
+
+> Beepost bucket'i AWS S3 emas, **Lightsail Object Storage** bo'lsa: u yerda
+> kalitni papka bilan cheklab bo'lmaydi (Lightsail kaliti butun bucket'ni
+> o'qiydi va o'chiradi). Unda Rizo uchun ALOHIDA Lightsail bucket oching va
+> `S3_BACKUP_PREFIX` ni bo'sh qoldiring.
 
 S3 yoqilgach yuklash yiqilsa, reliz migratsiyadan OLDIN to'xtaydi (ataylab:
 zaxirasiz migratsiya yo'q). Shoshilinch holatda `S3_BACKUP_BUCKET` ni

@@ -17,6 +17,8 @@
 #   - pg_dump o'rnatilgan
 #   - aws CLI o'rnatilgan + sozlangan (aws configure)
 #   - .env da S3_BACKUP_BUCKET bo'lishi kerak (yoki env var sifatida)
+#   - ixtiyoriy S3_BACKUP_PREFIX — bitta bucket'da bir nechta loyiha
+#     (masalan Rizo Beepost bucket'ida: `S3_BACKUP_PREFIX=rizo`)
 # ============================================================================
 set -euo pipefail
 
@@ -33,13 +35,32 @@ if [[ -f "$ROOT_DIR/.env" ]]; then
   }
   : "${DB_URL:=$(env_get DB_URL)}"
   : "${S3_BACKUP_BUCKET:=$(env_get S3_BACKUP_BUCKET)}"
+  : "${S3_BACKUP_PREFIX:=$(env_get S3_BACKUP_PREFIX)}"
   : "${UPLOAD_ROOT:=$(env_get UPLOAD_ROOT)}"
-  export DB_URL S3_BACKUP_BUCKET UPLOAD_ROOT
+  export DB_URL S3_BACKUP_BUCKET S3_BACKUP_PREFIX UPLOAD_ROOT
 fi
 
 if [[ -z "${DB_URL:-}" ]]; then
   echo "❌ DB_URL topilmadi. .env faylida bo'lishi kerak." >&2
   exit 1
+fi
+
+# ----- S3 papkasi (ixtiyoriy) -----
+#
+# Bitta bucket'da ikki loyiha (Beepost + Rizo) zaxirasi turadi. Fayl nomida
+# faqat sana bor — papkasiz ular `db-backups/` da ARALASHIB ketardi va
+# favqulodda tiklashda boshqa loyiha bazasini tiklab yuborish oson edi.
+#   S3_BACKUP_PREFIX=rizo  →  s3://<bucket>/rizo/db-backups/...
+# Bo'sh bo'lsa (Beepost) — yo'llar avvalgidek: s3://<bucket>/db-backups/...
+# Noto'g'ri qiymat dump'dan OLDIN to'xtatadi (deploy migratsiyaga o'tmaydi).
+S3_PREFIX="$(printf '%s' "${S3_BACKUP_PREFIX:-}" | sed -E 's|^/+||; s|/+$||')"
+if [[ -n "$S3_PREFIX" ]]; then
+  if [[ ! "$S3_PREFIX" =~ ^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$ \
+        || "/$S3_PREFIX/" == *"/./"* || "/$S3_PREFIX/" == *"/../"* ]]; then
+    echo "❌ S3_BACKUP_PREFIX noto'g'ri: '${S3_BACKUP_PREFIX}' (faqat harf, raqam, . _ - va /)." >&2
+    exit 1
+  fi
+  S3_PREFIX="$S3_PREFIX/"
 fi
 
 BACKUP_DIR="${BACKUP_DIR:-$ROOT_DIR/backups}"
@@ -86,7 +107,7 @@ if [[ -n "${S3_BACKUP_BUCKET:-}" ]]; then
     exit 1
   fi
 
-  S3_KEY="db-backups/$BACKUP_FILENAME"
+  S3_KEY="${S3_PREFIX}db-backups/$BACKUP_FILENAME"
   echo "☁️  S3 ga yuklanmoqda: s3://$S3_BACKUP_BUCKET/$S3_KEY"
 
   if ! aws s3 cp "$BACKUP_FILE" "s3://$S3_BACKUP_BUCKET/$S3_KEY" \
@@ -147,7 +168,7 @@ if [[ -n "${UPLOAD_ROOT:-}" && -d "$PROOF_DIR" ]]; then
   echo "✅ Isbot arxivi tayyor: $PROOF_FILE ($PROOF_SIZE)"
 
   if [[ -n "${S3_BACKUP_BUCKET:-}" ]]; then
-    PROOF_S3_KEY="proof-backups/$PROOF_FILENAME"
+    PROOF_S3_KEY="${S3_PREFIX}proof-backups/$PROOF_FILENAME"
     echo "☁️  S3 ga yuklanmoqda: s3://$S3_BACKUP_BUCKET/$PROOF_S3_KEY"
     if ! aws s3 cp "$PROOF_FILE" "s3://$S3_BACKUP_BUCKET/$PROOF_S3_KEY" \
           --storage-class STANDARD_IA \

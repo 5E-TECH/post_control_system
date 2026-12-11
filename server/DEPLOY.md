@@ -246,6 +246,9 @@ qaytadan navbatga qo'yadi.
 | `db-backup-*.sql.gz` | `pg_dump` | `db-backups/` |
 | `proofs-backup-*.tar.gz` | isbot fayllari | `proof-backups/` |
 
+> `S3_BACKUP_PREFIX` berilsa (Rizo: `rizo`), ikkala papka uning ichida
+> bo'ladi: `rizo/db-backups/`, `rizo/proof-backups/`. Beepost'da bo'sh.
+
 > `pg_dump` **yetarli emas**: bazada faqat faylga havola
 > (`extra_cost_proof.rel_path`) turadi. Faqat DB tiklansa, yozuv bor-u
 > **fayl yo'q** bo'ladi.
