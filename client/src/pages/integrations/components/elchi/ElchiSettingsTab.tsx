@@ -669,7 +669,7 @@ export const ElchiSettingsTab = () => {
           message="Elchi — BeePost uchun super kuryer"
           description={
             "Bu yerdan BUTUN viloyat pochtasini bir tugma bilan ochasiz — tumanlarni bittalab yoqish shart emas. " +
-            "Lekin darvoza \u201channasi yoki hech biri\u201d ishlaydi: viloyatda moslanmagan tuman qolsa, " +
+            "Lekin darvoza \u201chammasi yoki hech biri\u201d ishlaydi: viloyatda moslanmagan tuman qolsa, " +
             "o\u2018sha tumandan bitta buyurtma butun pochtani to\u2018sadi. Shuning uchun \u201cto\u2018liq ochiq\u201d " +
             "faqat JAMI tuman ochilganda yoziladi."
           }
@@ -834,7 +834,7 @@ export const ElchiSettingsTab = () => {
           type="info"
           showIcon
           message="Bu jadval faqat MOSLANGAN tumanlarni ko'rsatadi"
-          description="Viloyatni butunligicha ochish uchun yuqoridagi jadvaldan foydalaning — bu yer alohida tumanni yoqish/o'chirish uchun. Moslanmagan tumanlar bu ro'yxatda YO'Q; ular yuqorida \u201cMoslanmagan\u201d ustunida ko'rinadi va o'sha yerdan qo'lda moslanadi. \u201cSOATO bo'yicha moslash\u201d tugmasi darvozani OCHMAYDI."
+          description="Viloyatni butunligicha ochish uchun yuqoridagi jadvaldan foydalaning — bu yer alohida tumanni yoqish/o'chirish uchun. Moslanmagan tumanlar bu ro'yxatda YO'Q; ular yuqorida “Moslanmagan” ustunida ko'rinadi va o'sha yerdan qo'lda moslanadi. “SOATO bo'yicha moslash” tugmasi darvozani OCHMAYDI."
         />
 
         <Table<ElchiDistrictMapRow>

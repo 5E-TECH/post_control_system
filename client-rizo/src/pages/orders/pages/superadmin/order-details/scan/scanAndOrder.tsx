@@ -711,7 +711,7 @@ export default function ScanAndOrder() {
                   </div>
                   <div className="flex flex-col gap-0.5">
                     <h2 className="m-0 text-lg font-bold tracking-[-0.01em] text-white">Buyurtma topildi</h2>
-                    <p className="m-0 text-[13px] text-white/75 tabular-nums">#{order.data?.id?.slice(-8) || "—"}</p>
+                    <p className="m-0 text-[13px] text-white/75 tabular-nums">#{order.data?.order_number ?? order.data?.id?.slice(-8) ?? "—"}</p>
                   </div>
                 </div>
                 {getStatusBadge(orderStatus)}

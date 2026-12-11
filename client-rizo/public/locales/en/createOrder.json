@@ -69,7 +69,7 @@
         "whereDeliverCenter": "center",
         "whereDeliverAddress": "address",
         "comment": "Comment (optional)",
-        "commentPlaceholder": "Keep your account secure with authentication step"
+        "commentPlaceholder": "Enter a comment (optional)"
     },
     "noComment": "No comment available",
     "extraPhone": "Additional number"

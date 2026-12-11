@@ -236,6 +236,16 @@ export const useElchiAdmin = () => {
         api
           .get("elchi/admin/settlement", { params })
           .then((res) => unwrap<ElchiSettlement>(res.data)),
+      /**
+       * Pul raqamlari Elchi webhooklari bilan JIM o'zgaradi (sotuv, qaytarish,
+       * to'lov). Umumiy 2 daqiqalik `staleTime` bilan ekran eski qarzni
+       * ko'rsatib turardi — sahifani qayta ochmaguncha (e2e, 2026-12-11).
+       * Shu bois: ochilganda doim, oynaga qaytganda va har daqiqada yangilanadi.
+       * So'rov faqat bizning bazamizga — Elchi'ga yuk tushmaydi.
+       */
+      refetchOnMount: "always",
+      refetchOnWindowFocus: true,
+      refetchInterval: 60_000,
     });
 
   const invalidateShipments = () => {

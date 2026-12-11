@@ -680,7 +680,7 @@ export default function ScanAndOrder() {
                   </div>
                   <div>
                     <h2 className="text-white font-bold text-lg">Buyurtma topildi</h2>
-                    <p className="text-white/70 text-sm">#{order.data?.id?.slice(-8) || "—"}</p>
+                    <p className="text-white/70 text-sm">#{order.data?.order_number ?? order.data?.id?.slice(-8) ?? "—"}</p>
                   </div>
                 </div>
                 {getStatusBadge(orderStatus)}

@@ -9,7 +9,10 @@ import { useApiNotification } from "../../../../shared/hooks/useApiNotification"
 import type { RootState } from "../../../../app/store";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import { DEFAULT_PRODUCT_IMAGE } from "../../../../shared/const";
+import {
+  DEFAULT_PRODUCT_IMAGE,
+  ORDER_COMMENT_MAX,
+} from "../../../../shared/const";
 import {
   Edit3,
   Trash2,
@@ -505,6 +508,7 @@ const Details: FC<IProps> = ({
                 <TextArea
                   rows={3}
                   value={updatedComment}
+                  maxLength={ORDER_COMMENT_MAX}
                   onChange={(e) => setComment(e.target.value)}
                   placeholder="Izoh kiriting..."
                   className="w-full resize-none rounded-bp-ctl! dark:border-bp-line! dark:bg-bp-card! dark:text-bp-text! dark:placeholder:text-bp-faint!"
