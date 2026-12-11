@@ -594,7 +594,9 @@ export default function ScanAndOrder() {
       partly_paid: { icon: <DollarSign className="size-3.5" />, label: "Qisman to'langan", color: TONE_SOFT.orange },
       sent: { icon: <Send className="size-3.5" />, label: "Yuborilgan", color: TONE_SOFT.brand },
     };
-    const config = statusConfig[status] || { icon: <Package className="size-3.5" />, label: status, color: TONE_SOFT.neutral };
+    // Ro'yxatda yo'q holat (yangi, qabul qilingan, yopilgan...) xom inglizcha
+    // kalit bilan chiqardi (e2e, 2026-12-11) — nomi status.json dan olinadi.
+    const config = statusConfig[status] || { icon: <Package className="size-3.5" />, label: tStatus(status, { defaultValue: status }), color: TONE_SOFT.neutral };
     return (
       <span className={`inline-flex h-[26px] items-center gap-1.5 rounded-bp-pill px-2.5 text-xs font-semibold ${config.color}`}>
         {config.icon}
