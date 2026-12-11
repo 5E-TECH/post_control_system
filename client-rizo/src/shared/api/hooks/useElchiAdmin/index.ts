@@ -124,6 +124,11 @@ export interface ElchiSettlement {
     /** Elchi ushlab qolgan tarif — Elchi O'ZI aytadi (audit M2). */
     elchi_fee: number;
     /**
+     * Elchi ushlagan qo'shimcha xarajat (kuryer haqi) — bekor va sotuvdagi.
+     * `debt` dan allaqachon ayirilgan; eski server bermasa — 0.
+     */
+    extra_cost?: number;
+    /**
      * Yangi pul maydonlari YO'Q posilkalar soni.
      *
      * Ular yig'indiga kirmaydi (rost bilan yolg'onni qo'shmaslik uchun),
