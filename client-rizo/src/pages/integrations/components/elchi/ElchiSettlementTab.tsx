@@ -235,6 +235,22 @@ export const ElchiSettlementTab = () => {
             title="Elchi ushlagan (tarif)"
             value={money(overall?.elchi_fee ?? 0)}
           />
+          {/*
+            Qo'shimcha xarajat (kuryer haqi) qarzdan ayiriladi (server `sumMoney`),
+            lekin ekranda yo'q edi — kataklar qarzga yig'ilmasdi (e2e, 2026-12-11:
+            670 000 − 150 000 − 100 000 ≠ 405 000).
+          */}
+          <Statistic
+            className={STAT_TILE}
+            title={
+              <Tooltip title="Elchi kuryer haqi sifatida ushlab qolgan summa — bekor yoki sotuvdagi qo'shimcha xarajat. Qarzdan ayiriladi.">
+                <span className="cursor-help underline decoration-dotted underline-offset-2">
+                  Elchi ushlagan (qo'shimcha xarajat)
+                </span>
+              </Tooltip>
+            }
+            value={money(overall?.extra_cost ?? 0)}
+          />
           <Statistic
             className={STAT_TILE}
             title="Elchi to'lagan"

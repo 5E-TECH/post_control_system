@@ -26,6 +26,7 @@ const SETTLEMENT = {
     paid_by_elchi: 1_000_000,
     debt: 0,
     elchi_fee: 0,
+    extra_cost: 15_000,
     unreported_count: 0,
   },
   payments: [
@@ -149,5 +150,15 @@ describe("Elchi hisob-kitob — to'lov manbai (pul-8)", () => {
     release([]);
     await waitFor(() => expect(addMutate).toHaveBeenCalledTimes(1));
     expect(findSimilar).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Elchi hisob-kitob — qoldiq kataklari", () => {
+  it("qarzdan ayirilgan qo'shimcha xarajat alohida katakda ko'rinadi (e2e, 2026-12-11)", () => {
+    render(<ElchiSettlementTab />);
+    const title = screen.getByText("Elchi ushlagan (qo'shimcha xarajat)");
+    const tile = title.closest(".ant-statistic") as HTMLElement;
+    expect(tile).not.toBeNull();
+    expect(tile.textContent).toContain(`${(15_000).toLocaleString("uz-UZ")} so'm`);
   });
 });
