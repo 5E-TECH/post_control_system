@@ -86,8 +86,11 @@ FFMPEG_PATH=/usr/bin/ffmpeg
 BOTS_ENABLED=false
 BOTS_DISABLED_ACK=i-know
 
-# Bo'sh — zaxira faqat lokal (server/backups, oxirgi 3 tasi).
+# Zaxira S3 bucket'i — pastdagi «Baza zaxirasi» bo'limi. AWS kaliti
+# sozlanmaguncha BO'SH qoldiring: to'ldirilgan-u S3 ishlamasa reliz to'xtaydi.
 S3_BACKUP_BUCKET=
+# Bucket Beepost bilan umumiy — Rizo zaxiralari shu papkada (s3://<bucket>/rizo/...).
+S3_BACKUP_PREFIX=rizo
 
 # Loyiha flaglari (docs/BEEPOST-RIZO-QOIDALARI.md).
 # Admin bergan parol bilan birinchi kirishda yangi parol majburiy.
@@ -192,6 +195,111 @@ barqaror bo'lgach — reliz tegi). Tartib:
    `deploy/rizo/server-deploy.sh` ni ishga tushiradi: build → baza zaxirasi
    → migratsiya → backend restart + health → frontend almashadi.
    Biror qadam yiqilsa ishlab turgan tizim tegilmay qoladi.
+
+## Baza zaxirasi
+
+Zaxirani `server/scripts/db-backup.sh` oladi (Beepost bilan bir xil). U
+bazani (`pg_dump`) va qo'shimcha xarajat isboti rasmlarini arxivlaydi.
+`S3_BACKUP_BUCKET` to'ldirilgan bo'lsa, nusxani S3 ga ham yuklaydi —
+Rizo'da Beepost bucket'idagi alohida papkaga (`S3_BACKUP_PREFIX=rizo`):
+`s3://<bucket>/rizo/db-backups/` va `s3://<bucket>/rizo/proof-backups/`.
+Beepost'da papka bo'sh — uning yo'llari o'zgarmaydi.
+
+| Qachon | Qayerga | Lokal nechta qoladi |
+|---|---|---|
+| Har relizda, migratsiyadan oldin (`server-deploy.sh`) | `~/rizo/server/backups/` (+ S3) | oxirgi 3 tasi |
+| Har kuni 03:00 Toshkent (cron, 22:00 UTC) | `~/rizo-data/backups/` (+ S3) | oxirgi 7 tasi |
+
+⚠️ S3 sozlanmaguncha baza ham, zaxiralar ham BITTA serverda turadi. Server
+yoki disk yo'qolsa, zaxiralar ham yo'qoladi. Shuning uchun Lightsail'da
+avtomatik kunlik snapshot'ni ham yoqing (Lightsail → instance →
+Snapshots → Automatic snapshots).
+
+### Kunlik cron (server, `ubuntu` foydalanuvchisi)
+
+```bash
+sudo snap install aws-cli --classic        # S3 uchun; cron PATH'iga /snap/bin kiradi
+mkdir -p ~/rizo-data/backups && chmod 700 ~/rizo-data/backups
+crontab -e
+```
+
+```cron
+# Rizo: har kungi baza zaxirasi - 03:00 Toshkent (22:00 UTC).
+PATH=/snap/bin:/usr/local/bin:/usr/bin:/bin
+0 22 * * * cd /home/ubuntu/rizo/server && BACKUP_DIR=/home/ubuntu/rizo-data/backups KEEP_LOCAL_BACKUPS=7 flock -n /tmp/rizo-db-backup.lock bash scripts/db-backup.sh >> /home/ubuntu/rizo-data/backup.log 2>&1
+```
+
+Natija: `tail ~/rizo-data/backup.log`. Xabarnoma yo'q, shuning uchun log'ni
+vaqti-vaqti bilan ko'rib turing.
+
+⚠️ Isbot arxivi har safar TO'LIQ olinadi. Rasmlar ko'paygach lokal 7 + 3
+arxiv diskni to'ldirishi mumkin: `df -h` ni kuzating, kerak bo'lsa
+`KEEP_LOCAL_BACKUPS` ni kamaytiring.
+
+### S3 ga ulash (egasi qiladi — kalit faqat egada)
+
+Yangi bucket kerak emas: Rizo zaxiralari Beepost bucket'idagi `rizo/`
+papkasiga tushadi. Lekin kalit **alohida** — Beepost kalitini Rizo
+serveriga KO'CHIRMANG: Rizo serveri buzilsa, Beepost zaxiralari
+(Beepost mijozlari ma'lumoti) ham qo'lga tushardi. Rizo kaliti faqat
+`rizo/` ga YOZA oladi — o'qiy ham, o'chira ham olmaydi.
+
+1. **IAM → Users → Create user** `rizo-backup` (konsolga kirishsiz). Unga
+   inline policy (`<bucket>` o'rniga Beepost bucket nomi):
+
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [{
+       "Effect": "Allow",
+       "Action": ["s3:PutObject", "s3:AbortMultipartUpload"],
+       "Resource": "arn:aws:s3:::<bucket>/rizo/*"
+     }]
+   }
+   ```
+
+   Keyin Security credentials → Create access key → «CLI».
+2. Bucket → **Management → Lifecycle rules**: 60 kunlik o'chirish qoidasi
+   BUTUN bucket'ga qo'yilganini tekshiring. Faqat `db-backups/` ga qo'yilgan
+   bo'lsa, `rizo/` uchun ham xuddi shunday qoida qo'shing — aks holda Rizo
+   zaxiralari o'chmay to'planaveradi.
+3. Kalitni serverga **o'z kompyuteringizdan** kiriting (`sudo`siz —
+   cron va reliz `ubuntu` ostida ishlaydi):
+
+   ```bash
+   ssh -t ubuntu@<server-ip> 'aws configure'
+   ```
+
+   Region: bucket turgan region, output: `json`. Tekshirish:
+   `ssh ubuntu@<server-ip> 'aws sts get-caller-identity'`.
+4. `server/.env` da `S3_BACKUP_BUCKET=<bucket>` va `S3_BACKUP_PREFIX=rizo`
+   qiling va sinang:
+
+   ```bash
+   cd ~/rizo/server && bash scripts/db-backup.sh
+   # «✅ S3 ga yuklandi: s3://<bucket>/rizo/db-backups/...» chiqishi kerak
+   ```
+
+> Beepost bucket'i AWS S3 emas, **Lightsail Object Storage** bo'lsa: u yerda
+> kalitni papka bilan cheklab bo'lmaydi (Lightsail kaliti butun bucket'ni
+> o'qiydi va o'chiradi). Unda Rizo uchun ALOHIDA Lightsail bucket oching va
+> `S3_BACKUP_PREFIX` ni bo'sh qoldiring.
+
+S3 yoqilgach yuklash yiqilsa, reliz migratsiyadan OLDIN to'xtaydi (ataylab:
+zaxirasiz migratsiya yo'q). Shoshilinch holatda `S3_BACKUP_BUCKET` ni
+bo'shating: lokal zaxira baribir olinadi.
+
+### Zaxirani tiklab tekshirish
+
+Asosiy bazaga tegmaydi — vaqtinchalik bo'sh bazaga tiklaydi:
+
+```bash
+cd ~/rizo/server
+sudo -u postgres createdb -O <db-user> rizo_restore_check
+VERIFY_DB_URL=postgres://<db-user>:<parol>@localhost:5432/rizo_restore_check \
+  bash scripts/verify-backup.sh ~/rizo-data/backups/db-backup-<sana>.sql.gz
+sudo -u postgres dropdb rizo_restore_check
+```
 
 ## Telegram botlar
 
