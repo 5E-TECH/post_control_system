@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  centerReceiveAction,
   formatMoment,
   resolveReturnStage,
   returnStageDisplay,
@@ -207,5 +208,55 @@ describe("returnAgeTone — bitta chegara to'plami", () => {
       expect(idx).toBeGreaterThanOrEqual(last);
       last = idx;
     }
+  });
+});
+
+/**
+ * Elchi/LDG qaytargan posilka pochtaga kirmaydi — omborga faqat skaner
+ * sahifasidagi tugma orqali qabul qilinadi. Tugma QAYERDA chiqishi shu
+ * yerda qulflangan.
+ */
+describe("centerReceiveAction", () => {
+  const elchiReturn = { status: "cancelled (sent)", canceled_post_id: null };
+
+  it("pochtasiz qaytgan posilka, ombor xodimi → qabul qilish", () => {
+    for (const role of ["superadmin", "admin", "registrator"]) {
+      expect(centerReceiveAction(elchiReturn, role)).toBe("receive");
+    }
+  });
+
+  it("boshqa rollarga tugma chiqmaydi", () => {
+    for (const role of ["courier", "market", "operator", "logist", null]) {
+      expect(centerReceiveAction(elchiReturn, role)).toBeNull();
+    }
+  });
+
+  it("bekor qilingan pochta ichidagi posilka — pochta bilan qabul qilinadi", () => {
+    expect(
+      centerReceiveAction(
+        { status: "cancelled (sent)", canceled_post_id: "post-1" },
+        "registrator",
+      ),
+    ).toBeNull();
+  });
+
+  it("allaqachon omborda → topshirish ko'rsatmasi", () => {
+    expect(
+      centerReceiveAction(
+        {
+          status: "cancelled (sent)",
+          canceled_post_id: "post-1",
+          center_received_at: 1_760_000_000_000,
+        },
+        "admin",
+      ),
+    ).toBe("at-center");
+  });
+
+  it("qaytish zanjirida bo'lmagan buyurtma — amal yo'q", () => {
+    for (const status of ["cancelled", "closed", "waiting", "sold"]) {
+      expect(centerReceiveAction({ status }, "superadmin")).toBeNull();
+    }
+    expect(centerReceiveAction(null, "superadmin")).toBeNull();
   });
 });

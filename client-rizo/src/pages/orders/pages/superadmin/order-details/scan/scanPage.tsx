@@ -6,6 +6,7 @@ import { useSelector } from "react-redux";
 import type { RootState } from "../../../../../../app/store";
 import { api } from "../../../../../../shared/api";
 import { normalizeQrToken } from "../../../../../../shared/helpers/normalizeQrToken";
+import { useHardwareScanner } from "../../../../../../shared/hooks/useHardwareScanner";
 import {
   ArrowLeft,
   QrCode,
@@ -189,6 +190,11 @@ export default function ScanPage() {
     },
     [isCourier, handleCourierScan, isScanning, scanSuccess, navigate],
   );
+
+  // Apparat (USB) skaner: ombordagi kompyuterda kamera bo'lmaydi. Kamera
+  // bilan bir xil yo'l — bitta skan → amallar sahifasi. Kuryer kamerada
+  // doimiy rejimda ishlaydi, unga tegilmaydi.
+  useHardwareScanner({ enabled: !isCourier, onToken: handleScan });
 
   const handleError = () => {
     setError("Kamera yuklanmadi yoki ruxsat berilmadi");
@@ -408,6 +414,7 @@ export default function ScanPage() {
                   <li>• QR kodni to'g'ri yorug'likda skanerlang</li>
                   <li>• Kamerani QR kodga yaqinlashtiring</li>
                   <li>• Qorong'ida chiroqni yoqing</li>
+                  {!isCourier && <li>• Kompyuterda USB skaner ham ishlaydi</li>}
                 </ul>
               </div>
             </div>
