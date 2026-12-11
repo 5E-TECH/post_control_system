@@ -150,3 +150,47 @@ export function returnAgeTone(days: number): string {
     return "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300";
   return "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400";
 }
+
+/**
+ * Qaytgan posilkani omborga (markazga) qabul qila oladigan rollar —
+ * server `POST order/receive/:id` ruxsati bilan AYNAN bir xil.
+ */
+export const CENTER_RECEIVE_ROLES: readonly string[] = [
+  "superadmin",
+  "admin",
+  "registrator",
+];
+
+export interface CenterReceiveSource extends ReturnStageSource {
+  canceled_post_id?: string | null;
+}
+
+/**
+ * SKANER SAHIFASIDA QAYTGAN POSILKA UCHUN AMAL.
+ *
+ * ⚠️ NEGA KERAK. Elchi/LDG qaytargan posilka bekor qilingan pochtaga KIRMAYDI
+ * (`canceled_post_id` ataylab null), shuning uchun u «Qaytgan pochtalar»da
+ * ko'rinmaydi. Uni omborga qabul qilishning (1-bosqich) yagona yo'li —
+ * bitta-bitta skanerlash (server `receiveWithScaner`). Avval bu faqat
+ * «Bugungi buyurtmalar» ichidagi market sahifasida ishlardi, u sahifa esa
+ * marketda yangi buyurtma bo'lmasa ochilmaydi — ya'ni qaytgan posilkani
+ * omborga qabul qilishning amalda yo'li yo'q edi.
+ *
+ *  - "receive"   — posilka hali yo'lda: «Omborga qabul qilish» tugmasi;
+ *  - "at-center" — allaqachon omborda: marketga topshirish «Market
+ *                  kutilmoqda» bo'limida (market QR yoki PIN bilan);
+ *  - null        — amal yo'q: zanjirda emas, rol ruxsatsiz yoki posilka
+ *                  bekor qilingan POCHTA ichida (u pochta bilan birga
+ *                  qabul qilinadi — bu yerda alohida qabul qilinmaydi).
+ */
+export function centerReceiveAction(
+  order: CenterReceiveSource | null | undefined,
+  role: string | null | undefined,
+): "receive" | "at-center" | null {
+  if (!order || order.status !== CANCELLED_SENT) return null;
+  if (!role || !CENTER_RECEIVE_ROLES.includes(role)) return null;
+  const stage = resolveReturnStage(order);
+  if (stage === "center") return "at-center";
+  if (stage === "courier" && order.canceled_post_id == null) return "receive";
+  return null;
+}

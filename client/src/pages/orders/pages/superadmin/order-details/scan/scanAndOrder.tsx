@@ -31,7 +31,9 @@ import {
   Edit3,
   DollarSign,
   MessageSquare,
+  Warehouse,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import {
   Form,
   Input,
@@ -45,6 +47,10 @@ import { api } from "../../../../../../shared/api";
 import ExtraCostProofField, {
   type ProofFieldValue,
 } from "../../../../../../shared/components/ExtraCostProofField";
+import {
+  centerReceiveAction,
+  returnStageDisplay,
+} from "../../../../../../shared/lib/returnStage";
 
 interface OrderItem {
   product_id: string;
@@ -165,12 +171,39 @@ export default function ScanAndOrder() {
     courierReceiveOrderByScanerById,
     rollbackOrder,
     joinPostRefusalProduct,
-    receivePostByScan
+    receivePostByScan,
+    receiveOrderByScanerById,
   } = useOrder();
 
   const [form] = Form.useForm<FieldType>();
 
   const id = order?.data?.id;
+
+  // Qaytgan posilka (Elchi/LDG — pochtasiz): omborga qabul qilish amali.
+  // Batafsil izoh: `centerReceiveAction`.
+  const { t: tStatus } = useTranslation("status");
+  const returnAction = centerReceiveAction(order?.data, role);
+  const stageBadge =
+    orderStatus === "cancelled (sent)" ? returnStageDisplay(order?.data) : null;
+
+  const handleReceiveReturn = () => {
+    const marketId = order?.data?.user_id;
+    const qrToken = order?.data?.qr_code_token || token;
+    if (!marketId || !qrToken) return;
+    receiveOrderByScanerById.mutate(
+      { id: qrToken, data: { marketId } },
+      {
+        onSuccess: () => {
+          setIsShow(false);
+          handleSuccess("Omborga qabul qilindi — market olib ketishi kutilmoqda");
+          navigate(-1);
+        },
+        onError: (err) => {
+          handleApiError(err, "Omborga qabul qilib bo'lmadi");
+        },
+      },
+    );
+  };
   const onFinish: FormProps<FieldType>["onFinish"] = (data) => {
     // extraCostValue dan raqam olish (formatlangan stringdan)
     const parsedExtraCost = extraCostValue
@@ -510,6 +543,19 @@ export default function ScanAndOrder() {
 
   // Status badge renderer
   const getStatusBadge = (status: string) => {
+    // Qaytish yo'lidagi posilka: xom «cancelled (sent)» o'rniga bosqich
+    // (kuryerda / markazda) — tugma qaysi bosqichda ekanini shu aytadi.
+    if (status === "cancelled (sent)" && stageBadge) {
+      return (
+        <span
+          title={tStatus(stageBadge.titleKey)}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${stageBadge.tone}`}
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+          {tStatus(stageBadge.labelKey)}
+        </span>
+      );
+    }
     const statusConfig: Record<string, { icon: React.ReactNode; label: string; color: string }> = {
       waiting: { icon: <Clock className="w-3.5 h-3.5" />, label: "Kutilmoqda", color: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400" },
       "on the road": { icon: <Truck className="w-3.5 h-3.5" />, label: "Yo'lda", color: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400" },
@@ -1044,6 +1090,25 @@ export default function ScanAndOrder() {
 
                 {/* Action Buttons */}
                 <div className="mt-5 space-y-3">
+                  {/* Qaytgan posilka — omborga qabul qilish (1-bosqich) */}
+                  {returnAction === "receive" && (
+                    <button
+                      type="button"
+                      onClick={handleReceiveReturn}
+                      disabled={receiveOrderByScanerById.isPending}
+                      className="w-full h-14 px-4 bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 disabled:opacity-60 text-white font-semibold rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-purple-500/25 transition-all active:scale-[0.98] touch-manipulation"
+                    >
+                      <Warehouse className="w-5 h-5" />
+                      Omborga qabul qilish
+                    </button>
+                  )}
+                  {returnAction === "at-center" && (
+                    <p className="m-0 p-3.5 rounded-xl bg-gray-50 dark:bg-gray-800/60 text-sm text-gray-600 dark:text-gray-300">
+                      Posilka omborda. Marketga «Market kutilmoqda» bo'limida,
+                      market QR yoki PIN bilan topshiriladi.
+                    </p>
+                  )}
+
                   {/* Courier receive button */}
                   {orderStatus === "on the road" && role === "courier" && (
                     <button

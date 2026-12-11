@@ -31,7 +31,9 @@ import {
   Edit3,
   DollarSign,
   MessageSquare,
+  Warehouse,
 } from "../../../../../../shared/ui/icons";
+import { useTranslation } from "react-i18next";
 import {
   Form,
   Input,
@@ -46,6 +48,10 @@ import ExtraCostProofField, {
   type ProofFieldValue,
 } from "../../../../../../shared/components/ExtraCostProofField";
 import { Button, TONE_SOFT, cx } from "../../../../../../shared/ui/bp";
+import {
+  centerReceiveAction,
+  returnStageDisplay,
+} from "../../../../../../shared/lib/returnStage";
 
 // «Okean» bo'laklari (faqat ko'rinish).
 /** Telefonda katta asosiy/ikkinchi amal tugmasi (56 px). */
@@ -192,12 +198,39 @@ export default function ScanAndOrder() {
     courierReceiveOrderByScanerById,
     rollbackOrder,
     joinPostRefusalProduct,
-    receivePostByScan
+    receivePostByScan,
+    receiveOrderByScanerById,
   } = useOrder();
 
   const [form] = Form.useForm<FieldType>();
 
   const id = order?.data?.id;
+
+  // Qaytgan posilka (Elchi/LDG — pochtasiz): omborga qabul qilish amali.
+  // Batafsil izoh: `centerReceiveAction`.
+  const { t: tStatus } = useTranslation("status");
+  const returnAction = centerReceiveAction(order?.data, role);
+  const stageBadge =
+    orderStatus === "cancelled (sent)" ? returnStageDisplay(order?.data) : null;
+
+  const handleReceiveReturn = () => {
+    const marketId = order?.data?.user_id;
+    const qrToken = order?.data?.qr_code_token || token;
+    if (!marketId || !qrToken) return;
+    receiveOrderByScanerById.mutate(
+      { id: qrToken, data: { marketId } },
+      {
+        onSuccess: () => {
+          setIsShow(false);
+          handleSuccess("Omborga qabul qilindi — market olib ketishi kutilmoqda");
+          navigate(-1);
+        },
+        onError: (err) => {
+          handleApiError(err, "Omborga qabul qilib bo'lmadi");
+        },
+      },
+    );
+  };
   const onFinish: FormProps<FieldType>["onFinish"] = (data) => {
     // extraCostValue dan raqam olish (formatlangan stringdan)
     const parsedExtraCost = extraCostValue
@@ -539,6 +572,19 @@ export default function ScanAndOrder() {
 
   // Status badge renderer
   const getStatusBadge = (status: string) => {
+    // Qaytish yo'lidagi posilka: xom «cancelled (sent)» o'rniga bosqich
+    // (kuryerda / markazda) — tugma qaysi bosqichda ekanini shu aytadi.
+    if (status === "cancelled (sent)" && stageBadge) {
+      return (
+        <span
+          title={tStatus(stageBadge.titleKey)}
+          className={`inline-flex h-[26px] items-center gap-1.5 rounded-bp-pill px-2.5 text-xs font-semibold ${stageBadge.tone}`}
+        >
+          <RotateCcw className="size-3.5" />
+          {tStatus(stageBadge.labelKey)}
+        </span>
+      );
+    }
     const statusConfig: Record<string, { icon: React.ReactNode; label: string; color: string }> = {
       waiting: { icon: <Clock className="size-3.5" />, label: "Kutilmoqda", color: TONE_SOFT.orange },
       "on the road": { icon: <Truck className="size-3.5" />, label: "Yo'lda", color: TONE_SOFT.blue },
@@ -1080,6 +1126,26 @@ export default function ScanAndOrder() {
 
                 {/* Action Buttons */}
                 <div className="flex flex-col gap-2.5 empty:hidden">
+                  {/* Qaytgan posilka — omborga qabul qilish (1-bosqich) */}
+                  {returnAction === "receive" && (
+                    <Button
+                      variant="primary"
+                      size="lg"
+                      onClick={handleReceiveReturn}
+                      disabled={receiveOrderByScanerById.isPending}
+                      className={cx(BIG_BTN, "font-bold!")}
+                    >
+                      <Warehouse />
+                      Omborga qabul qilish
+                    </Button>
+                  )}
+                  {returnAction === "at-center" && (
+                    <p className={cx(INNER, "m-0 p-3.5 text-sm leading-[1.45] text-bp-muted")}>
+                      Posilka omborda. Marketga «Market kutilmoqda» bo'limida,
+                      market QR yoki PIN bilan topshiriladi.
+                    </p>
+                  )}
+
                   {/* Courier receive button */}
                   {orderStatus === "on the road" && role === "courier" && (
                     <Button
