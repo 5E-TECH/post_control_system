@@ -18,6 +18,7 @@ import { ElchiWebhookController } from './elchi-webhook.controller';
 import { ElchiReconcileService } from './elchi-reconcile.service';
 import { ElchiAdminService } from './elchi-admin.service';
 import { ElchiAdminController } from './elchi-admin.controller';
+import { ElchiOrderRecoveryService } from './elchi-order-recovery.service';
 import { OrderModule } from '../order/order.module';
 
 /**
@@ -68,6 +69,7 @@ import { OrderModule } from '../order/order.module';
     ElchiWebhookService,
     ElchiReconcileService,
     ElchiAdminService,
+    ElchiOrderRecoveryService,
   ],
   exports: [
     ElchiApiService,

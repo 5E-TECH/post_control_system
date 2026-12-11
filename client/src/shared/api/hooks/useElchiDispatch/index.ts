@@ -75,7 +75,24 @@ export interface ElchiDispatchStatus {
     elchi_shipment_id: string | null;
     last_error: string | null;
     send_attempts: number;
+    /**
+     * Faqat YETMAGAN buyurtmada (eski server bermaydi) — operator uni
+     * raqami bilan taniydi va mijoz ma'lumotini shu oynada tuzatadi.
+     */
+    order_number?: number | null;
+    order_status?: string | null;
+    control_owner?: string | null;
+    customer_name?: string | null;
+    customer_phone?: string | null;
+    address?: string | null;
   }>;
+}
+
+/** Elchi'ga yetmagan buyurtmaning tuzatiladigan ma'lumoti (1-topilma). */
+export interface ElchiCustomerFix {
+  client_name?: string;
+  client_phone_number?: string;
+  address?: string;
 }
 
 const unwrap = <T,>(raw: unknown): T =>
@@ -148,5 +165,17 @@ export const useElchiDispatch = () => {
         .then((res) => res.data),
   });
 
-  return { previewGate, useDispatchStatus, retryDispatch };
+  /**
+   * Elchi rad etgan (posilka yaratilmagan) buyurtmaning mijoz ma'lumoti va
+   * manzilini tuzatish (1-topilma). Buyurtma «Yo'lda», lekin Elchi uni
+   * ko'rmaydi — server faqat shu holatda ruxsat beradi; Elchi'da posilka
+   * bo'lsa rad etadi va sababini aytadi. Tumanni bu yerda o'zgartirib
+   * bo'lmaydi (pochta Elchi kuryerida).
+   */
+  const fixCustomer = useMutation({
+    mutationFn: ({ orderId, data }: { orderId: string; data: ElchiCustomerFix }) =>
+      api.patch(`order/${orderId}/address`, data).then((res) => res.data),
+  });
+
+  return { previewGate, useDispatchStatus, retryDispatch, fixCustomer };
 };

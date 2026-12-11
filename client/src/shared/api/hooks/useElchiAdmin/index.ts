@@ -43,6 +43,8 @@ export interface ElchiShipmentRow {
   control_owner: string | null;
   customer_name: string | null;
   customer_phone: string | null;
+  /** Buyurtma manzili — yetmagan buyurtmani tuzatish oynasi uchun (eski server bermaydi). */
+  address?: string | null;
   district_name: string | null;
   region_name: string | null;
   market_name: string | null;
@@ -257,6 +259,38 @@ export const useElchiAdmin = () => {
     onSuccess: invalidateShipments,
   });
 
+  /**
+   * ELCHI'GA TOPSHIRILMAGAN BUYURTMA (2-topilma) — Elchi'da posilka yo'q
+   * (yaratilmagan) yoki bekor qilingan, boshqaruv Rizo'da, lekin buyurtma
+   * Elchi kuryeri pochtasida «Yo'lda» qotgan.
+   *
+   * `returnToWarehouse` — viloyatning yangi pochtasiga «Qabul qilingan»
+   * bo'lib qaytadi (tuzatib qayta jo'natish uchun).
+   * `cancelUndelivered` — bekor: posilka omborda skanerdan o'tib marketga
+   * qaytadi.
+   */
+  const invalidateOrders = () => {
+    invalidateShipments();
+    client.invalidateQueries({ queryKey: ["order"] });
+    client.invalidateQueries({ queryKey: ["post"] });
+  };
+
+  const returnToWarehouse = useMutation({
+    mutationFn: (orderId: string) =>
+      api
+        .post(`elchi/orders/${orderId}/return-to-warehouse`)
+        .then((res) => res.data),
+    onSuccess: invalidateOrders,
+  });
+
+  const cancelUndelivered = useMutation({
+    mutationFn: (orderId: string) =>
+      api
+        .post(`elchi/orders/${orderId}/cancel-undelivered`)
+        .then((res) => res.data),
+    onSuccess: invalidateOrders,
+  });
+
   const reprocessWebhook = useMutation({
     mutationFn: (eventId: string) =>
       api
@@ -309,6 +343,8 @@ export const useElchiAdmin = () => {
     syncOne,
     redispatch,
     reclaimControl,
+    returnToWarehouse,
+    cancelUndelivered,
     reprocessWebhook,
     addPayment,
     deletePayment,

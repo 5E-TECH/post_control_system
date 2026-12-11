@@ -118,6 +118,13 @@ import { ExtraCostAction } from 'src/common/enums';
 import { FinancialBalanceHistoryEntity } from 'src/core/entity/financial-balance-history.entity';
 import { calculateFinancialBalance } from 'src/common/utils/financial-balance.util';
 import { ActivityLogService } from '../activity-log/activity-log.service';
+import { ElchiShipmentEntity } from 'src/core/entity/elchi-shipment.entity';
+import {
+  elchiEditLockedMessage,
+  elchiHeldFieldsTouched,
+  isElchiControlled,
+  isElchiUndispatchedEditable,
+} from '../elchi-cargo/utils/elchi-order-edit';
 
 /**
  * LDG webhook terminal handler natijasi:
@@ -1698,6 +1705,23 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
       });
       if (!editingOrder) {
         throw new NotFoundException('Order not found');
+      }
+
+      // === ELCHI: posilka Elchi'da — u saqlagan maydonlar bu yerda o'zgarmaydi (B7) ===
+      //
+      // Ilgari tahrir jim o'tardi (yoki umumiy inglizcha xato) va o'zgarish
+      // Elchi'ga bormasdi: kuryer eski telefonga qo'ng'iroq qilib, eski
+      // narxni yig'ardi. Tariflar — Rizo'ning ichki hisobi, ular ochiq.
+      if (isElchiControlled(editingOrder)) {
+        const touched = elchiHeldFieldsTouched(
+          editingOrder as unknown as Record<string, unknown>,
+          updateOrderDto as unknown as Record<string, unknown>,
+        );
+        if (touched.length) {
+          throw new ConflictException(
+            elchiEditLockedMessage(editingOrder.order_number, touched),
+          );
+        }
       }
 
       // Tahrirdan OLDINGI holat — tracking/audit logda "eski → yangi" ko'rsatish uchun.
@@ -7121,18 +7145,60 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
         throw new NotFoundException('Order not found');
       }
 
-      // Faqat NEW yoki RECEIVED statusdagi orderlarni tahrirlash mumkin
+      // ELCHI: posilka Elchi'da — mijoz ma'lumoti va manzil Elchi'da
+      // saqlangan, bu yerdagi o'zgarish unga bormaydi (B7). Sababi aytiladi.
+      if (isElchiControlled(order)) {
+        const touched = elchiHeldFieldsTouched(
+          order as unknown as Record<string, unknown>,
+          updateOrderAddressDto as unknown as Record<string, unknown>,
+        );
+        throw new ConflictException(
+          elchiEditLockedMessage(order.order_number, touched),
+        );
+      }
+
+      /**
+       * ELCHI'GA YETMAGAN BUYURTMA (staging 1-topilma, 2026-12-11).
+       *
+       * Pochta Elchi vakil-kuryeriga jo'natilgach buyurtma «Yo'lda» bo'ladi.
+       * Elchi posilkani rad etsa (masalan telefon xato), dispatch oynasi
+       * «sababi tuzatilgach qayta jo'nating» deydi — lekin bu yerdagi
+       * holat qoidasi tahrirni to'sardi va operator sababni tuzata olmasdi.
+       * Endi shu holatda mijoz ismi/telefoni va manzilni tuzatish mumkin;
+       * tuman emas (pochta allaqachon kuryerda, uni ko'chirib bo'lmaydi).
+       */
+      let elchiUndispatched = false;
       if (
         order.status !== Order_status.NEW &&
         order.status !== Order_status.RECEIVED
       ) {
-        throw new BadRequestException(
-          "Bu holatdagi buyurtma manzilini o'zgartirish mumkin emas",
-        );
+        const shipment =
+          order.status === Order_status.ON_THE_ROAD
+            ? await queryRunner.manager.findOne(ElchiShipmentEntity, {
+                where: { order_id: order.id },
+              })
+            : null;
+        elchiUndispatched = isElchiUndispatchedEditable(order, shipment);
+        if (!elchiUndispatched) {
+          throw new BadRequestException(
+            "Bu holatdagi buyurtma manzilini o'zgartirish mumkin emas",
+          );
+        }
+        if (
+          updateOrderAddressDto.district_id &&
+          updateOrderAddressDto.district_id !== order.district_id
+        ) {
+          throw new BadRequestException(
+            "Elchi'ga yetmagan buyurtmaning tumanini o'zgartirib bo'lmaydi — " +
+              'pochta Elchi kuryerida. Tuman moslashini Elchi sozlamalarida ' +
+              "tuzating yoki buyurtmani omborga qaytaring.",
+          );
+        }
       }
 
-      // District mavjudligini tekshirish
-      if (updateOrderAddressDto.district_id) {
+      // District mavjudligini tekshirish (Elchi holatida tuman o'zgarmaydi —
+      // yuqorida tekshirildi, pochta mantiqiga tegilmaydi).
+      if (updateOrderAddressDto.district_id && !elchiUndispatched) {
         const district = await queryRunner.manager.findOne(DistrictEntity, {
           where: { id: updateOrderAddressDto.district_id },
         });
@@ -7225,8 +7291,14 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
           district_id: order.district_id,
           address: order.address,
         },
-        description: `Buyurtma #${order.order_number} manzili yangilandi`,
+        description: elchiUndispatched
+          ? `Buyurtma #${order.order_number} — Elchi'ga yetmagan, mijoz ` +
+            `ma'lumoti/manzil tuzatildi (qayta jo'natish kerak)`
+          : `Buyurtma #${order.order_number} manzili yangilandi`,
         user,
+        ...(elchiUndispatched
+          ? { metadata: { source: 'elchi_undispatched_fix' } }
+          : {}),
       });
 
       return successRes(order, 200, 'Order address updated');
@@ -9097,6 +9169,267 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
       return { kind: 'mismatch', reason: cancelled.issue, ...settled };
     }
     return { kind: 'applied', ...settled };
+  }
+
+  // ============ ELCHI'GA TOPSHIRILMAGAN BUYURTMA — ADMIN AMALLARI ============
+
+  /**
+   * Elchi vakil-kuryeri pochtasida turgan, lekin Elchi'da posilkasi YO'Q
+   * (yaratilmagan) yoki BEKOR qilingan buyurtma — Rizo boshqaruvida
+   * (staging 2-topilma, 2026-12-11).
+   *
+   * Qanday paydo bo'ladi: «Elchi'da bekor qilish» `new` posilkada
+   * boshqaruvni Rizo'ga qaytaradi (posilka Elchi'ga topshirilmagan), Elchi
+   * posilkani umuman yaratmagan (`last_error`), yoki «Boshqaruvni qaytarib
+   * olish». Shundan keyin Elchi xabarlari ataylab qo'llanmaydi, buyurtma
+   * esa «Yo'lda» qotadi: uni faqat kuryer roli bekor qila olardi, vakil-kuryer
+   * esa virtual — hech kim u bilan kirmaydi.
+   *
+   * Elchi tomonidagi tekshiruv (posilka holati) `ElchiOrderRecoveryService`
+   * da; bu yerda faqat Rizo holati, QULF OSTIDA qayta tekshiriladi.
+   */
+  private async lockUndeliveredElchiOrder(
+    manager: EntityManager,
+    orderId: string,
+    elchiCourierUserId: string,
+  ): Promise<{ order: OrderEntity; post: PostEntity }> {
+    const order = await manager.findOne(OrderEntity, {
+      where: { id: orderId },
+      lock: { mode: 'pessimistic_write' },
+    });
+    if (!order) {
+      throw new NotFoundException('Buyurtma topilmadi');
+    }
+    if (isElchiControlled(order)) {
+      throw new ConflictException(
+        "Buyurtma Elchi boshqaruvida — avval «Elchi'da bekor qilish» ni " +
+          "bajaring (posilka Elchi'ga topshirilmagan bo'lsa boshqaruv " +
+          "Rizo'ga qaytadi)",
+      );
+    }
+    if (
+      order.status !== Order_status.ON_THE_ROAD &&
+      order.status !== Order_status.WAITING
+    ) {
+      throw new BadRequestException(
+        `Buyurtma holati «${orderStatusUz(order.status)}» — bu amal faqat ` +
+          "Elchi kuryeridagi yo'ldagi buyurtma uchun",
+      );
+    }
+    const post = order.post_id
+      ? await manager.findOne(PostEntity, { where: { id: order.post_id } })
+      : null;
+    if (!post || post.courier_id !== elchiCourierUserId) {
+      throw new BadRequestException(
+        "Buyurtma Elchi kuryeri pochtasida emas — bu amal faqat Elchi'ga " +
+          'topshirilmagan buyurtma uchun',
+      );
+    }
+    return { order, post };
+  }
+
+  /**
+   * OMBORGA QAYTARISH — buyurtma Elchi kuryeri pochtasidan olinib, o'z
+   * viloyatining yangi pochtasiga «Qabul qilingan» bo'lib qaytadi
+   * (`approveReturnRequests` bilan bir xil naqsh). Shundan keyin uni
+   * tuzatib boshqa kuryer bilan yoki Elchi'ga qayta jo'natish mumkin.
+   *
+   * `inTransaction` — Elchi tomoni (yaratilmagan posilka qatorini o'chirish)
+   * shu commit'da bajariladi.
+   */
+  async returnElchiUndeliveredToWarehouse(
+    orderId: string,
+    elchiCourierUserId: string,
+    actor: JwtPayload,
+    options?: { inTransaction?: InTransactionHook },
+  ): Promise<{
+    order_id: string;
+    order_number: number | null;
+    status: Order_status;
+    post_id: string;
+  }> {
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+    try {
+      const manager = queryRunner.manager;
+      const { order, post: oldPost } = await this.lockUndeliveredElchiOrder(
+        manager,
+        orderId,
+        elchiCourierUserId,
+      );
+      const previousStatus = order.status;
+
+      // Yangi pochta tumanning XIZMAT viloyati bo'yicha (newPosts() bilan bir xil).
+      let regionId: string | null = null;
+      if (order.district_id) {
+        const district = await manager.findOne(DistrictEntity, {
+          where: { id: order.district_id },
+        });
+        regionId = district?.assigned_region ?? null;
+      }
+      if (!regionId && order.customer_id) {
+        const customer = await manager.findOne(UserEntity, {
+          where: { id: order.customer_id },
+          relations: ['district'],
+        });
+        regionId = customer?.district?.assigned_region ?? null;
+      }
+      if (!regionId) {
+        throw new BadRequestException(
+          "Buyurtma tumani viloyatga biriktirilmagan — omborga qaytarib bo'lmaydi",
+        );
+      }
+
+      let newPost = await manager.findOne(PostEntity, {
+        where: { region_id: regionId, status: Post_status.NEW },
+      });
+      if (!newPost) {
+        newPost = await manager.save(
+          manager.create(PostEntity, {
+            region_id: regionId,
+            qr_code_token: generateCustomToken(),
+            post_total_price: 0,
+            order_quantity: 0,
+            status: Post_status.NEW,
+          }),
+        );
+      }
+
+      const price = Number(order.total_price ?? 0) || 0;
+      await manager.update(
+        PostEntity,
+        { id: oldPost.id },
+        {
+          order_quantity: Math.max(0, (Number(oldPost.order_quantity) || 0) - 1),
+          post_total_price: Math.max(
+            0,
+            (Number(oldPost.post_total_price) || 0) - price,
+          ),
+        },
+      );
+      // update() — save() yuklangan relation bilan post_id ni qaytarib yozardi.
+      await manager.update(
+        OrderEntity,
+        { id: order.id },
+        {
+          status: Order_status.RECEIVED,
+          post_id: newPost.id,
+          return_requested: false,
+        },
+      );
+      await manager.update(
+        PostEntity,
+        { id: newPost.id },
+        {
+          order_quantity: (Number(newPost.order_quantity) || 0) + 1,
+          post_total_price: (Number(newPost.post_total_price) || 0) + price,
+        },
+      );
+
+      if (options?.inTransaction) await options.inTransaction(queryRunner);
+      await queryRunner.commitTransaction();
+
+      this.activityLog.log({
+        entity_type: 'order',
+        entity_id: order.id,
+        action: 'elchi_returned_to_warehouse',
+        old_value: { status: previousStatus, post_id: oldPost.id },
+        new_value: {
+          order_number: order.order_number,
+          status: Order_status.RECEIVED,
+          post_id: newPost.id,
+        },
+        description:
+          `Buyurtma #${order.order_number} Elchi'ga topshirilmagan — ` +
+          `Elchi kuryeri pochtasidan omborga qaytarildi`,
+        user: actor,
+        metadata: { source: 'elchi_undelivered' },
+      });
+
+      return {
+        order_id: order.id,
+        order_number: order.order_number ?? null,
+        status: Order_status.RECEIVED,
+        post_id: newPost.id,
+      };
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      catchError(error);
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }
+  }
+
+  /**
+   * BEKOR QILISH — mijoz voz kechdi. Vakil-kuryer nomidan odatdagi
+   * `cancelOrder` (xarajatsiz), so'ng `CANCELLED_SENT`: posilka omborda,
+   * skaner uni qabul qiladi va marketga qaytarish navbatiga tushadi
+   * (`markReturnedByElchi` bilan bir xil yakun — vakil-kuryer
+   * qaytarish-pochtasi oqimida qatnashmaydi).
+   */
+  async cancelElchiUndelivered(
+    orderId: string,
+    elchiCourierUserId: string,
+    actor: JwtPayload,
+    options?: { inTransaction?: InTransactionHook },
+  ): Promise<{
+    order_id: string;
+    order_number: number | null;
+    status: Order_status;
+  }> {
+    // Rizo holatini qulf ostida oldindan tekshiramiz (aniq xabar uchun);
+    // `cancelOrder` o'zi ham qulf + holat + boshqaruv guardi bilan qayta
+    // tekshiradi.
+    await this.dataSource.transaction((manager) =>
+      this.lockUndeliveredElchiOrder(manager, orderId, elchiCourierUserId),
+    );
+
+    await this.cancelOrder(
+      this.elchiActor(elchiCourierUserId),
+      orderId,
+      { comment: "Elchi'ga topshirilmagan — admin bekor qildi", extraCost: 0 },
+      options?.inTransaction ? { inTransaction: options.inTransaction } : {},
+    );
+
+    const res = await this.orderRepo.update(
+      {
+        id: orderId,
+        status: In([Order_status.CANCELLED]),
+        center_received_at: IsNull(),
+      },
+      { status: Order_status.CANCELLED_SENT },
+    );
+    const fresh = await this.orderRepo.findOne({ where: { id: orderId } });
+    if ((res.affected ?? 0) === 0) {
+      this.logger.warn(
+        `Elchi topshirilmagan bekor: CANCELLED_SENT qo'yilmadi (order=${orderId}, ` +
+          `hozir ${fresh?.status ?? 'unknown'})`,
+      );
+    }
+
+    this.activityLog.log({
+      entity_type: 'order',
+      entity_id: orderId,
+      action: 'elchi_undelivered_cancelled',
+      old_value: {},
+      new_value: {
+        order_number: fresh?.order_number,
+        status: fresh?.status,
+      },
+      description:
+        `Buyurtma #${fresh?.order_number ?? orderId} Elchi'ga topshirilmagan — ` +
+        `admin bekor qildi (omborda, marketga qaytarish kutilmoqda)`,
+      user: actor,
+      metadata: { source: 'elchi_undelivered' },
+    });
+
+    return {
+      order_id: orderId,
+      order_number: fresh?.order_number ?? null,
+      status: (fresh?.status ?? Order_status.CANCELLED_SENT) as Order_status,
+    };
   }
 
   // ==================== BULK OPERATIONS (KURIER UCHUN) ====================

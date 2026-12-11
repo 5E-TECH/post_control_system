@@ -28,6 +28,7 @@ import { Roles } from 'src/common/enums';
 import { ElchiConfigService } from './elchi-config.service';
 import { ElchiShipmentService } from './elchi-shipment.service';
 import { ElchiReconcileService } from './elchi-reconcile.service';
+import { ElchiOrderRecoveryService } from './elchi-order-recovery.service';
 import { UpdateElchiConfigDto } from './dto/elchi-config.dto';
 import { BRAND_NAME } from 'src/config/brand';
 
@@ -84,6 +85,7 @@ export class ElchiConfigController {
     private readonly configService: ElchiConfigService,
     private readonly shipmentService: ElchiShipmentService,
     private readonly reconcileService: ElchiReconcileService,
+    private readonly recoveryService: ElchiOrderRecoveryService,
   ) {}
 
   // ===================== SOZLAMA =====================
@@ -362,5 +364,35 @@ export class ElchiConfigController {
       sync = null;
     }
     return { ...result, sync };
+  }
+
+  // ============ ELCHI'GA TOPSHIRILMAGAN BUYURTMA (2-topilma) ============
+
+  @ApiOperation({
+    summary:
+      "Elchi'ga topshirilmagan (posilka yaratilmagan yoki Elchi'da bekor " +
+      'qilingan) buyurtmani Elchi kuryeri pochtasidan OMBORGA qaytarish — ' +
+      "«Qabul qilingan», viloyatning yangi pochtasida.",
+  })
+  @Post('orders/:orderId/return-to-warehouse')
+  async returnToWarehouse(
+    @Param('orderId', ParseUUIDPipe) orderId: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.recoveryService.returnToWarehouse(orderId, user);
+  }
+
+  @ApiOperation({
+    summary:
+      "Elchi'ga topshirilmagan buyurtmani " +
+      BRAND_NAME +
+      "'da BEKOR qilish — posilka omborda, skanerdan keyin marketga qaytadi.",
+  })
+  @Post('orders/:orderId/cancel-undelivered')
+  async cancelUndelivered(
+    @Param('orderId', ParseUUIDPipe) orderId: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.recoveryService.cancel(orderId, user);
   }
 }

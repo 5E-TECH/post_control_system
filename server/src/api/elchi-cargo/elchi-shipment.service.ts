@@ -786,6 +786,16 @@ export class ElchiShipmentService {
       elchi_shipment_id: string | null;
       last_error: string | null;
       send_attempts: number;
+      /**
+       * Faqat YETMAGAN buyurtmada — operator uni raqami bilan taniydi va
+       * mijoz ma'lumotini shu oynaning o'zida tuzatadi (1-topilma).
+       */
+      order_number?: number | null;
+      order_status?: string | null;
+      control_owner?: string | null;
+      customer_name?: string | null;
+      customer_phone?: string | null;
+      address?: string | null;
     }>;
   }> {
     const rows = await this.shipmentRepo.find({
@@ -793,12 +803,38 @@ export class ElchiShipmentService {
       select: ['order_id', 'elchi_shipment_id', 'last_error', 'send_attempts'],
     });
 
-    const items = rows.map((row) => ({
-      order_id: row.order_id,
-      elchi_shipment_id: row.elchi_shipment_id,
-      last_error: row.last_error,
-      send_attempts: row.send_attempts ?? 0,
-    }));
+    const failedIds = rows
+      .filter((row) => !row.elchi_shipment_id && row.last_error)
+      .map((row) => row.order_id);
+    const failedOrders = failedIds.length
+      ? await this.orderRepo.find({
+          where: { id: In(failedIds) },
+          relations: ['customer'],
+        })
+      : [];
+    const byId = new Map(
+      (failedOrders ?? []).map((order) => [order.id, order] as const),
+    );
+
+    const items = rows.map((row) => {
+      const order = byId.get(row.order_id);
+      return {
+        order_id: row.order_id,
+        elchi_shipment_id: row.elchi_shipment_id,
+        last_error: row.last_error,
+        send_attempts: row.send_attempts ?? 0,
+        ...(order
+          ? {
+              order_number: order.order_number ?? null,
+              order_status: order.status ?? null,
+              control_owner: order.control_owner ?? null,
+              customer_name: order.customer?.name ?? null,
+              customer_phone: order.customer?.phone_number ?? null,
+              address: order.address ?? null,
+            }
+          : {}),
+      };
+    });
 
     return {
       total: items.length,
@@ -865,6 +901,27 @@ export class ElchiShipmentService {
     // Spec'larda servis `Object.create` bilan yasaladi — initsializator yo'q.
     if (!this.inFlightOrders) this.inFlightOrders = new Set<string>();
     return this.inFlightOrders;
+  }
+
+  /**
+   * Buyurtma bo'yicha amalni Elchi'ga jo'natish bilan PARALLEL bo'lmagan
+   * holda bajaradi (auto-retry yoki «Qayta jo'natish» shu paytda ketmaydi,
+   * ular ham shu to'plamni tekshiradi). Omborga qaytarish / bekor qilish
+   * yuborilayotgan posilka bilan poygaga kirmasligi uchun.
+   */
+  async runExclusive<T>(orderId: string, fn: () => Promise<T>): Promise<T> {
+    const inFlight = this.inFlightOrderIds();
+    if (inFlight.has(orderId)) {
+      throw new ConflictException(
+        "Buyurtma hozir Elchi'ga yuborilmoqda — birozdan keyin qayta urining",
+      );
+    }
+    inFlight.add(orderId);
+    try {
+      return await fn();
+    } finally {
+      inFlight.delete(orderId);
+    }
   }
 
   async createShipmentForOrder(
@@ -1646,7 +1703,7 @@ export class ElchiShipmentService {
   }
 
   /** Elchi'dagi joriy holat (normallashtirilgan); o'qib bo'lmasa `null`. */
-  private async readElchiStatus(
+  async readElchiStatus(
     elchiShipmentId: string,
   ): Promise<string | null> {
     try {
