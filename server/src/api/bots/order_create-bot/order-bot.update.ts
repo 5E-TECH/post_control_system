@@ -430,10 +430,12 @@ export class OrderBotUpdate {
       const webApp = { reply_markup: this.orderBotService.openWebApp() };
       if (res.reason === 'insufficient') {
         await ctx.reply(
-          `💳 AI balans yetarli emas (kerak: ${this.formatSom(
-            res.price || 0,
-          )} so'm, qoldi: ${this.formatSom(res.balance || 0)} so'm).\n` +
-            "To'lov qilib qayta urinib ko'ring yoki WebApp formasidan foydalaning.",
+          this.aiBalanceService.pricingHidden()
+            ? '🤖 AI hozircha mavjud emas. Iltimos, WebApp formasidan foydalaning.'
+            : `💳 AI balans yetarli emas (kerak: ${this.formatSom(
+                res.price || 0,
+              )} so'm, qoldi: ${this.formatSom(res.balance || 0)} so'm).\n` +
+                "To'lov qilib qayta urinib ko'ring yoki WebApp formasidan foydalaning.",
           webApp,
         );
       } else if (res.reason === 'disabled' || res.reason === 'ai_off') {
@@ -682,6 +684,7 @@ export class OrderBotUpdate {
       `✅ Yaratilgan: ${created} ta\n` +
       `🟢 Tayyor: ${ready} ta\n` +
       `⚠️ Kamchilikli: ${deficient} ta`;
+    if (this.aiBalanceService.pricingHidden()) return text;
     const state = await this.aiBalanceService.getState(marketId);
     if (state) {
       text +=
@@ -1128,7 +1131,9 @@ export class OrderBotUpdate {
   private createReasonText(reason?: string): string {
     switch (reason) {
       case 'insufficient':
-        return "💳 AI balans yetarli emas — to'lov qilib qayta urinib ko'ring.";
+        return this.aiBalanceService.pricingHidden()
+          ? '🤖 AI hozircha mavjud emas.'
+          : "💳 AI balans yetarli emas — to'lov qilib qayta urinib ko'ring.";
       case 'duplicate':
         return '♻️ Bu buyurtma yaqinda allaqachon yaratilgan (dublikat).';
       case 'invalid_price':
@@ -1145,7 +1150,7 @@ export class OrderBotUpdate {
   // "💳 AI balans: X so'm" qo'shimchasi (undefined bo'lsa — ozod, ko'rsatilmaydi)
   private aiBalanceSuffix(ctx: MyContext): string {
     const b = ctx.session.ai_balance_display;
-    if (b == null) return '';
+    if (b == null || this.aiBalanceService.pricingHidden()) return '';
     return `\n\n💳 AI balans: ${this.formatSom(b)} so'm`;
   }
 
@@ -1170,10 +1175,15 @@ export class OrderBotUpdate {
       await ctx.reply('Balans topilmadi.');
       return;
     }
+    const status = `⚡ AI holati: ${state.enabled ? 'yoqilgan ✅' : "o'chirilgan ❌"}`;
+    if (this.aiBalanceService.pricingHidden()) {
+      await ctx.reply(status);
+      return;
+    }
     await ctx.reply(
       `💳 AI balans: ${this.formatSom(state.balance)} so'm\n` +
         `📦 Bir buyurtma narxi: ${this.formatSom(state.price)} so'm\n` +
-        `⚡ AI holati: ${state.enabled ? 'yoqilgan ✅' : "o'chirilgan ❌"}`,
+        status,
     );
   }
 

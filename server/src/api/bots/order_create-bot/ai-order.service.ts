@@ -400,8 +400,7 @@ export class AiOrderService {
         return {
           ok: false,
           reason: charge.reason,
-          balance: charge.balance,
-          price: charge.price,
+          ...this.aiBalance.visiblePricing(charge.balance, charge.price),
         };
       }
     }
@@ -459,7 +458,11 @@ export class AiOrderService {
         user,
         OrderCreatedSource.AI,
       );
-      return { ok: true, order, balance: charge?.balance };
+      return {
+        ok: true,
+        order,
+        ...this.aiBalance.visiblePricing(charge?.balance),
+      };
     } catch (err) {
       // createOrder xato berdi (masalan add_order o'chiq / operator telefoni
       // majburiy) — orphan customer'ni tozalab, yechilgan pulni qaytaramiz.
@@ -507,8 +510,7 @@ export class AiOrderService {
     return {
       available,
       enabled: state.enabled,
-      balance: state.balance,
-      price: state.price,
+      ...this.aiBalance.visiblePricing(state.balance, state.price),
       reason: available
         ? undefined
         : !state.enabled
@@ -926,8 +928,7 @@ export class AiOrderService {
         return {
           ok: false,
           reason: 'insufficient',
-          balance: state.balance,
-          price: state.price,
+          ...this.aiBalance.visiblePricing(state.balance, state.price),
         };
       }
 
@@ -951,8 +952,7 @@ export class AiOrderService {
           return {
             ok: false,
             reason: 'insufficient',
-            balance: charge.balance,
-            price: charge.price,
+            ...this.aiBalance.visiblePricing(charge.balance, charge.price),
           };
         }
         reanalysisCharged = true;
@@ -1077,7 +1077,7 @@ export class AiOrderService {
           results.push({
             ok: false,
             reason: charge.reason,
-            balance: charge.balance,
+            ...this.aiBalance.visiblePricing(charge.balance),
             customer_name: o.customer_name,
           });
           continue;
@@ -1149,7 +1149,7 @@ export class AiOrderService {
         results.push({
           ok: true,
           order_number: res?.data?.order_number,
-          balance: charge?.balance,
+          ...this.aiBalance.visiblePricing(charge?.balance),
           customer_name: o.customer_name,
           pending_approval: pendingApproval,
         });

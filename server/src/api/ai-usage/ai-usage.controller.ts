@@ -5,6 +5,7 @@ import { AcceptRoles } from 'src/common/decorator/roles.decorator';
 import { Roles } from 'src/common/enums';
 import { JwtGuard } from 'src/common/guards/jwt-auth.guard';
 import { RolesGuard } from 'src/common/guards/roles.guard';
+import { AiPricingVisibleGuard } from 'src/common/guards/ai-pricing-visible.guard';
 
 /**
  * AI dashboard — real xarajat va AI buyurtma analitikasi. Faqat superadmin/admin
@@ -12,6 +13,7 @@ import { RolesGuard } from 'src/common/guards/roles.guard';
  */
 @ApiTags('AI Usage')
 @ApiBearerAuth()
+@UseGuards(AiPricingVisibleGuard)
 @Controller('ai-usage')
 export class AiUsageController {
   constructor(private readonly aiUsage: AiUsageService) {}

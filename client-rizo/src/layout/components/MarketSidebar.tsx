@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { House, ShoppingBag, Apple, Calendar1, CreditCard, Users, Bot, Receipt, PackageCheck } from "../../shared/ui/icons";
+import { House, ShoppingBag, Apple, Calendar1, CreditCard, Users, Receipt, PackageCheck } from "../../shared/ui/icons";
 import SidebarNav from "./SidebarNav";
 import { bottomSlots, type RoleNavProps } from "./navSlots";
 import { useTranslation } from "react-i18next";
@@ -49,7 +49,6 @@ const MarketSidebar = ({ variant }: RoleNavProps) => {
       badge: Number(returnCounts?.awaiting ?? 0),
     },
     { to: "/market-operators", icon: <Users />, label: t("market_operators") },
-    { to: "/ai-balance", icon: <Bot />, label: t("ai_balance") },
   ];
 
   return <SidebarNav links={links} variant={variant} bottom={bottomSlots("market", t)} />;

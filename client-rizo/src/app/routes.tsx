@@ -68,7 +68,6 @@ const CreateOrder = lazy(
 const AiCreateOrder = lazy(
   () => import("../pages/orders/pages/superadmin/ai-create-order")
 );
-const MarketAiBalance = lazy(() => import("../pages/ai-balance"));
 const CashDetail = lazy(() => import("../pages/payments/pages/cashDetail"));
 const CardDetail = lazy(() => import("../pages/payments/pages/cardDetail"));
 const CashDetailMarketCourier = lazy(
@@ -485,7 +484,6 @@ const AppRouters = () => {
                 </RequireRole>
               ),
             },
-            { path: "ai-balance", element: <MarketAiBalance /> },
             { path: "my-region", element: <MyRegion /> },
             // Rollar endi Settings ichida — eski URL redirect
             {

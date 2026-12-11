@@ -50,6 +50,23 @@ export class AiBalanceService {
     return EXEMPT_ROLES.includes(role);
   }
 
+  /** `FEATURE_HIDE_AI_PRICING`: AI balans/narx foydalanuvchiga ko'rsatilmaydi. */
+  pricingHidden(): boolean {
+    return config.FEATURE_HIDE_AI_PRICING;
+  }
+
+  /**
+   * Javobga qo'shiladigan balans/narx. Narx yashirin bo'lsa — bo'sh obyekt
+   * (maydonlar umuman yo'q); aks holda avvalgidek.
+   */
+  visiblePricing(
+    balance?: number,
+    price?: number,
+  ): { balance?: number; price?: number } {
+    if (this.pricingHidden()) return {};
+    return price === undefined ? { balance } : { balance, price };
+  }
+
   private defaultPrice(): number {
     return Number(config.AI_PRICE_PER_ORDER) || 300;
   }
