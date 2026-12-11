@@ -139,6 +139,18 @@ describe("ScanAndOrder — qaytgan posilkani omborga qabul qilish", () => {
     expect(screen.queryByText("#order-1")).not.toBeInTheDocument();
   });
 
+  it.each([
+    ["received", "Qabul qilingan"],
+    ["new", "Yangi"],
+    ["closed", "Yopilgan"],
+  ])("«%s» holati xom kalit emas, nomi bilan chiqadi (e2e topilmasi)", async (status, label) => {
+    m.order = elchiReturn({ status });
+    renderPage();
+
+    expect(await screen.findByText(label)).toBeInTheDocument();
+    expect(screen.queryByText(status)).not.toBeInTheDocument();
+  });
+
   it("kuryerga tugma chiqmaydi", async () => {
     m.role = "courier";
     renderPage();
