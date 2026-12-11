@@ -72,7 +72,9 @@ export async function generateElchiBagLabel(
 <meta charset="utf-8">
 <title>Elchi qop yorlig'i - ${regionName}</title>
 <style>
-  @page { size: 100mm 60mm landscape; margin: 0; }
+  /* size — faqat eni va bo'yi («… landscape» bilan yozuv noto'g'ri: brauzer
+     uni e'tiborsiz qoldirib, A4/Letter qog'oziga chiqarardi). */
+  @page { size: 100mm 60mm; margin: 0; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
     font-family: Arial, Helvetica, sans-serif;

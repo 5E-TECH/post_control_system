@@ -37,7 +37,9 @@ xohlamasa, o'zgarish **flag orqasida** qo'shiladi.
    ertaga xuddi shu funksiyani Beepost ham xohlashi mumkin.
 3. **`BRAND_NAME` faqat ko'rinadigan nom uchun.** Kodda
    `if (BRAND_NAME === 'Rizo')` kabi xatti-harakat tarmog'i **taqiqlanadi** —
-   buning uchun flag ochiladi.
+   buning uchun flag ochiladi. Yagona istisno — nom bilan birga ko'rinadigan
+   brend belgisi: chekdagi logotip `BRAND_MARK` (`server/src/config/brand.ts`)
+   orqali tanlanadi (Rizo — «Marka bloki», boshqa — BeePost belgisi).
 4. **Flag bitta joyda e'lon qilinadi:** `server/src/config/index.ts` da
    `flagEnv('FEATURE_…')` bilan, izohi bilan birga. Shuningdek
    `server/.env.example` da (bo'sh qiymat bilan) va pastdagi

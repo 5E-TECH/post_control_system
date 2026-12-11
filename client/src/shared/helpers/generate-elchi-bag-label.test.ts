@@ -56,6 +56,9 @@ describe("Elchi qop yorlig'i", () => {
     expect(html).toContain("93A4B5");
     expect(html).toContain("&lt;b&gt;Toshkent&lt;/b&gt;");
     expect(html).not.toContain("<b>Toshkent</b>");
+    // @page — faqat eni va bo'yi («… landscape» bilan brauzer uni tashlab yuboradi)
+    expect(html).toContain("@page { size: 100mm 60mm; margin: 0; }");
+    expect(html).not.toMatch(/size:\s*100mm 60mm landscape/);
   });
 
   it("token bo'sh yoki oyna to'silgan — `false`", async () => {
