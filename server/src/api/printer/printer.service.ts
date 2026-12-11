@@ -355,10 +355,11 @@ export class PrinterService {
   .brand-wordmark{height:4.2mm;width:auto;display:block}
   .logo-svg{width:12px;height:9px;flex-shrink:0}
   .brand-text{font-size:9px;font-weight:bold;letter-spacing:0.3px}
-  .qr-row{display:flex;align-items:center;justify-content:center;gap:2px}
-  .qr{width:16.5mm;height:16.5mm;display:block}
+  /* QR panel o'rtasida; buyurtma raqami — chapdagi bo'sh joy o'rtasida */
+  .qr-row{align-self:stretch;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+  .qr{grid-row:1;grid-column:2;width:16.5mm;height:16.5mm;display:block}
   .has-banner .qr{width:14mm;height:14mm}
-  .order-no-v{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10.5px;font-weight:bold;letter-spacing:0.4px;line-height:1;white-space:nowrap}
+  .order-no-v{grid-row:1;grid-column:1;justify-self:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:10.5px;font-weight:bold;letter-spacing:0.4px;line-height:1;white-space:nowrap}
   .date-text{font-size:8.5px;font-weight:bold;letter-spacing:0.2px}
 
   .right-panel{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -367,7 +368,14 @@ export class PrinterService {
     display:flex;align-items:center;
     border-bottom:0.5px solid #aaa;
     padding:1.5px 0;
+    position:relative;
   }
+  /* Yorliq | qiymat ustun chizig'i — qatorning to'liq bo'yi bo'ylab */
+  .a-row::before,.b-row::before{
+    content:'';position:absolute;top:0;bottom:0;left:15mm;
+    border-left:0.5px solid #000;
+  }
+  .b-row-last::before{left:19mm}
   .a-row-last{border-bottom:none}
 
   .lbl{
@@ -381,7 +389,7 @@ export class PrinterService {
   .val{
     flex:1;min-width:0;
     font-size:9px;line-height:1.2;
-    padding-right:3px;
+    padding:0 3px 0 4px;
     overflow:hidden;
   }
   .clamp-2{
@@ -410,6 +418,7 @@ export class PrinterService {
     border-bottom:0.5px solid #aaa;
     padding:1px 0;
     overflow:hidden;
+    position:relative;
   }
   .b-grow{flex:1 1 0;min-height:0}
   .b-prod{flex-grow:1.4}
@@ -419,7 +428,7 @@ export class PrinterService {
   .val-b{
     flex:1;min-width:0;
     font-size:7.5px;line-height:1.15;
-    padding-right:3px;
+    padding:0 3px 0 4px;
   }
   .val-contact{font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .val-contact .sep{margin:0 5px}
@@ -580,7 +589,7 @@ ${pages.join('\n')}
     const tableH = tableBot - tableTop;
 
     // ====== CHAP PANEL o'lchamlari (logo + QR + sana) ======
-    const LEFT_W = 27 * MM;
+    const LEFT_W = 28 * MM; // avvalgidek
     const RIGHT_X = M + LEFT_W;
     const RIGHT_W = FULL_W - LEFT_W;
     const qrSize = (v.replacement ? 16.5 : 18) * MM;
@@ -593,7 +602,9 @@ ${pages.join('\n')}
     const aLabels = ['F.I.O', 'TELEFON', 'MANZIL', 'JAMI', "JO'NATUVCHI"];
     const aLabelW =
       Math.max(...aLabels.map((l) => textW(l, B, LBL_FS, LBL_SP))) + 2 * PADX;
-    const aValX = RIGHT_X + aLabelW;
+    // Yorliq | qiymat ustun chizig'i — qiymat chiziqdan PADX keyin boshlanadi.
+    const aColX = RIGHT_X + aLabelW;
+    const aValX = aColX + PADX;
     const aValW = RIGHT_X + RIGHT_W - aValX - PADX;
 
     // Ism — to'liq ko'rinsin: avval kichraytiriladi, keyin 2 qator.
@@ -653,7 +664,8 @@ ${pages.join('\n')}
     const bLabels = ['MAHSULOT', "MO'LJAL", 'IZOH'];
     const bLabelW =
       Math.max(...bLabels.map((l) => textW(l, B, LBL_FS, LBL_SP))) + 2 * PADX;
-    const bValX = M + bLabelW;
+    const bColX = M + bLabelW;
+    const bValX = bColX + PADX;
     const bValW = M + FULL_W - bValX - PADX;
     const bTexts = [v.products, v.address, v.comment];
     const caps = [3, 2, 2];
@@ -679,6 +691,10 @@ ${pages.join('\n')}
       .lineTo(RIGHT_X, zoneBY)
       .stroke('#000');
     hRule(M, M + FULL_W, zoneBY, FRAME);
+    const vRule = (x: number, y1: number, y2: number) => {
+      doc.lineWidth(RULE).moveTo(x, y1).lineTo(x, y2).stroke('#000');
+    };
+    vRule(aColX, tableTop, zoneBY);
 
     // ====== CHAP PANEL ======
     const logoY = tableTop + 4;
@@ -717,11 +733,8 @@ ${pages.join('\n')}
     // drayverida xiralashib, nuqtalab bosilardi.
     const qrTop = logoY + logoH + (dateY - (logoY + logoH) - qrSize) / 2;
     const NO_FS = 8.5;
-    const noTh = v.orderNumber ? lineH(B, NO_FS) : 0;
-    const NO_GAP = v.orderNumber ? 4 : 0;
-    const groupW = noTh + NO_GAP + qrSize;
-    const gx = M + (LEFT_W - groupW) / 2;
-    const qrX = gx + noTh + NO_GAP;
+    // QR panelning o'rtasida (avvalgidek); raqam — chapdagi bo'sh joy o'rtasida.
+    const qrX = M + (LEFT_W - qrSize) / 2;
     if (v.qrValue) {
       try {
         const qr = (QRCode as any).create(v.qrValue, {
@@ -753,7 +766,7 @@ ${pages.join('\n')}
       doc.font(B).fontSize(NO_FS);
       const tw = doc.widthOfString(v.orderNumber);
       const th = doc.currentLineHeight();
-      const cx = gx + noTh / 2;
+      const cx = M + (qrX - M) / 2;
       const cy = qrTop + qrSize / 2;
       doc.rotate(-90, { origin: [cx, cy] });
       doc.text(v.orderNumber, cx - tw / 2, cy - th / 2, { lineBreak: false });
@@ -909,6 +922,7 @@ ${pages.join('\n')}
         ellipsis: true,
         lineGap: 0,
       });
+      vRule(bColX, y, y + h);
       y += h;
       hRule(M, M + FULL_W, y, i === 2 ? 0.6 : RULE);
     }
@@ -919,13 +933,14 @@ ${pages.join('\n')}
       const lh = lineH(B, CONTACT_FS);
       const top = y + (tableBot - y - lh) / 2;
       label(lbl, M + PADX, top + (lh - lineH(B, LBL_FS)) / 2 + 0.3);
+      vRule(M + lw, y, tableBot);
       const contact = v.contactPhones.length
         ? v.contactPhones.join('   ·   ')
         : '-';
       doc.font(B).fontSize(CONTACT_FS).fillColor('#000');
       doc.text(
         fitOne(contact, B, CONTACT_FS, FULL_W - lw - 2 * PADX),
-        M + lw,
+        M + lw + PADX,
         top,
         {
           lineBreak: false,
