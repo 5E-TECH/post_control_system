@@ -374,16 +374,26 @@ export class ElchiReconcileService {
              * qabul qilinmasdi. Bola Rizo'da hali BEKOR (qaytish kutilmoqda),
              * o'chirilmagan va nomuvofiqliksiz ekan — asl posilka so'raladi
              * (`remainders[]` uning javobida keladi).
+             *
+             * Qaytish yo'lidagi bola (`CANCELLED_SENT`) ham — Elchi uni hali
+             * marketga topshirmagan (`returned_to_market` / `closed`) bo'lsa:
+             * filial/markazda turgan qismni Elchi qayta ochib sotishi mumkin,
+             * webhook yo'qolsa Rizo buni faqat shu yo'l bilan ko'radi.
              */
             'OR EXISTS (SELECT 1 FROM "elchi_shipment" rc ' +
             'INNER JOIN "order" ro ON ro."id" = rc."order_id" ' +
             'WHERE rc."remainder_of_shipment_id" = s.id ' +
             'AND rc."mismatch_at" IS NULL ' +
             'AND ro."deleted_at" IS NULL ' +
-            'AND ro."status" = :remainderOpen))',
+            'AND (ro."status" = :remainderOpen ' +
+            'OR (ro."status" = :remainderReturning ' +
+            'AND (rc."elchi_status" IS NULL ' +
+            'OR LOWER(rc."elchi_status") NOT IN (:...remainderQuiet))))))',
           {
             terminal: TERMINAL_ELCHI_STATUSES,
             remainderOpen: Order_status.CANCELLED,
+            remainderReturning: Order_status.CANCELLED_SENT,
+            remainderQuiet: ['returned_to_market', 'closed', 'merged'],
           },
         )
         .orderBy('s.last_synced_at', 'ASC', 'NULLS FIRST')
@@ -689,6 +699,12 @@ export class ElchiReconcileService {
    *     qo'shilganda ham, o'qiy olmaganda ham maydonni bermaydi. Bu ikkisini
    *     ajratib bo'lmaydi, shuning uchun avvalgi qoida: kuryerdagi bola
    *     qo'shilgan deb olinadi (eng ko'p uchraydigan holat).
+   *     ⚠️ Rizo'da rollback ALLAQACHON qo'llangan bo'lsa (ajratilgan bolalar)
+   *     bu taxmin xavfli: avvalgi sotuvdan qolib, filial/markazda qabul
+   *     qilingan qism ham `CANCELLED` va ajratilgan, Elchi esa uni hech qachon
+   *     qo'shmaydi (Elchi-Backend #926). Bunda bola faqat SUMMA mos kelsa
+   *     qo'shiladi: Rizo asl buyurtmasi + bola = Elchi asl posilkasi.
+   *     (Elchi partner GET qolgan qismni alohida qaytarmaydi — 404.)
    */
   private async reconcileMergedRemainders(
     config: ElchiConfigEntity,
@@ -697,9 +713,17 @@ export class ElchiReconcileService {
     fetchedAt: number,
   ): Promise<'applied' | null> {
     if (!isElchiRollbackTarget(remote?.status)) return null;
+    // Elchi ro'yxatni 50 ta bilan cheklaydi — to'lgan ro'yxatda yo'q qism
+    // qo'shilgan emas, shunchaki kesilgan bo'lishi mumkin: xulosa yo'q.
+    if (
+      Array.isArray(remote?.remainders) &&
+      remote.remainders.length >= MAX_REMAINDERS
+    ) {
+      return null;
+    }
     const rootOrder = await this.orderRepo.findOne({
       where: { id: shipment.order_id },
-      select: ['id', 'status'],
+      select: ['id', 'status', 'total_price'],
     });
     if (!rootOrder) return null;
     const rolledBack = rootOrder.status === Order_status.WAITING;
@@ -722,9 +746,11 @@ export class ElchiReconcileService {
         status: Order_status.CANCELLED,
         partial_detached_at: rolledBack ? Not(IsNull()) : IsNull(),
       },
-      select: ['id'],
+      select: ['id', 'total_price'],
     });
-    const atCourierIds = new Set(atCourier.map((o) => o.id));
+    const childTotal = new Map(
+      atCourier.map((o) => [o.id, Number(o.total_price) || 0]),
+    );
     const listed = Array.isArray(remote?.remainders)
       ? new Set(
           remote.remainders.map((r) =>
@@ -733,11 +759,24 @@ export class ElchiReconcileService {
         )
       : null;
 
+    const remoteTotal = Number(remote?.total_price ?? NaN);
+    let rizoTotal = Number(rootOrder.total_price) || 0;
     let outcome: 'applied' | null = null;
     for (const s of candidates) {
       const remainingId = String(s.elchi_shipment_id).trim();
-      if (!atCourierIds.has(s.order_id)) continue;
+      const price = childTotal.get(s.order_id);
+      if (price === undefined) continue;
       if (listed?.has(remainingId)) continue;
+      if (rolledBack && !listed) {
+        const withChild = rizoTotal + price;
+        if (
+          !Number.isFinite(remoteTotal) ||
+          Math.abs(withChild - remoteTotal) > 0.01
+        ) {
+          continue;
+        }
+        rizoTotal = withChild;
+      }
       const res = await this.webhookService.applyStatusUpdate(
         config,
         {
