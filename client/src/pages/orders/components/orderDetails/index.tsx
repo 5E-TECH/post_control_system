@@ -28,6 +28,7 @@ import {
   Home,
   MinusCircle,
 } from "lucide-react";
+import { canEditOrderContents } from "../../../../shared/lib/orderEdit";
 
 interface IProps {
   items: any[];
@@ -49,6 +50,8 @@ interface IProps {
   comment: string;
   deleveryStatus: string;
   status?: string;
+  /** Buyurtma Elchi boshqaruvida — tahrir yopiq (server ham rad etadi). */
+  elchiLocked?: boolean;
 }
 
 const Details: FC<IProps> = ({
@@ -61,6 +64,7 @@ const Details: FC<IProps> = ({
   comment,
   deleveryStatus,
   status,
+  elchiLocked = false,
 }) => {
   const { t } = useTranslation("orderList");
   const { id } = useParams();
@@ -162,7 +166,7 @@ const Details: FC<IProps> = ({
               </p>
             </div>
           </div>
-          {status === "new" && role !== "courier" && (
+          {canEditOrderContents({ status, role, elchiLocked }) && (
             <button
               onClick={() => setIsModalOpen(true)}
               className="flex items-center gap-2 px-3 py-2 bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 rounded-xl text-sm font-medium hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors cursor-pointer"

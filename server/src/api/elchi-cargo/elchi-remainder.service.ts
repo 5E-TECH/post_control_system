@@ -19,6 +19,7 @@ import {
   isElchiSaleStatus,
   normalizeElchiStatus,
 } from './utils/elchi-status.mapper';
+import { mentionsElchiShipment } from './utils/elchi-mismatch-text';
 
 /**
  * Elchi qisman sotuvdan qolgan qism hodisasi (E6, Elchi-Backend PR #916,
@@ -365,7 +366,8 @@ export class ElchiRemainderService {
         remainingId,
       );
       if (nested) {
-        await this.flagMismatch(parent, nested);
+        // Solishtiruv shu nabirani allaqachon yozgan bo'lsa — takrorlanmaydi.
+        await this.flagMismatch(parent, nested, remainingId);
         // 200 — Elchi qayta urmasin; holat qo'lda hal qilinadi.
         return { status: 'success', message: `Nomuvofiqlik: ${nested}` };
       }
@@ -623,12 +625,19 @@ export class ElchiRemainderService {
     return parent;
   }
 
+  /**
+   * `aboutElchiId` — sabab shu Elchi posilkasi haqida bo'lsa: matnda u
+   * allaqachon tilga olingan bo'lsa (boshqa yo'l, masalan solishtiruv,
+   * yozgan) qayta yozilmaydi.
+   */
   private async flagMismatch(
     shipment: ElchiShipmentEntity,
     reason: string,
+    aboutElchiId?: string,
   ): Promise<void> {
     const prev = String(shipment.mismatch_reason ?? '').trim();
     if (prev.includes(reason)) return;
+    if (aboutElchiId && mentionsElchiShipment(prev, aboutElchiId)) return;
     shipment.mismatch_at = Date.now();
     shipment.mismatch_reason = prev ? `${prev} | ${reason}` : reason;
     await this.shipmentRepo.update(
