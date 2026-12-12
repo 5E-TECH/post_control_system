@@ -8548,9 +8548,29 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
      * maydonlarini bermaydi), lekin qolgan qism hodisasi allaqachon kelib,
      * bola buyurtma ochilgan bo'lsa — bu ham qisman sotuv.
      */
+    /**
+     * ⚠️ Narx pasaymagan bo'lsa — qisman sotuv EMAS (to'liq sotuv). Elchi
+     * GET javobi oldingi sotuvdan qolgan bola bor posilkada to'liq sotuvdan
+     * keyin ham `partial_sale: true` + eski bola id'sini qaytaradi (Elchi
+     * qaysi sotuv qaysi bolani ochganini saqlamaydi) — izohda soxta «qolgan
+     * qism … bilan qaytadi» chiqmasin.
+     *
+     * Qayta urinish: birinchi urinish narxni allaqachon tushirgan bo'lsa
+     * (`acceptElchiPriceChange` sotuvdan oldin yozadi), pasayish asl narx
+     * (`original_total_price`) bo'yicha ko'rinadi.
+     */
+    const savedOriginal =
+      order.original_total_price != null
+        ? Number(order.original_total_price)
+        : NaN;
+    const belowSavedOriginal =
+      Number.isFinite(remoteTotal) &&
+      Number.isFinite(savedOriginal) &&
+      remoteTotal < savedOriginal - 0.01;
     const partial =
-      remote?.partial ??
-      (priceDropped ? await this.findElchiRemainderInfo(orderId) : null);
+      priceDropped || belowSavedOriginal
+        ? (remote?.partial ?? (await this.findElchiRemainderInfo(orderId)))
+        : null;
 
     /**
      * QISMAN SOTUV (E6) — asl narx saqlanadi, xuddi Rizo'ning o'z qisman
