@@ -191,6 +191,24 @@ describe('elchiPayloadFromRemote — qisman sotuv maydonlari (#918)', () => {
   });
 });
 
+describe('elchiRemainderPayloadFromRemote — ota posilka id', () => {
+  it('`parent_shipment_id` kelsa uzatiladi, kelmasa kalit qo‘shilmaydi', () => {
+    const at = Date.parse('2026-12-12T10:00:00Z');
+    const withParent = elchiRemainderPayloadFromRemote(
+      parent(),
+      { ...REMAINDER, parent_shipment_id: 595 } as any,
+      at,
+    );
+    expect(withParent.parent_shipment_id).toBe('595');
+    const without = elchiRemainderPayloadFromRemote(
+      parent(),
+      REMAINDER as any,
+      at,
+    );
+    expect('parent_shipment_id' in without).toBe(false);
+  });
+});
+
 describe('remainderSnapshotChanged', () => {
   const child = {
     elchi_status: 'cancelled',

@@ -13,7 +13,11 @@ export const ELCHI_SIGNATURE_HEADER = 'x-elchi-signature';
 
 /** Webhook jurnalidagi qayta ishlash holati. */
 export type ElchiWebhookStatus =
-  'success' | 'failed' | 'skipped' | 'invalid_signature' | 'replay';
+  | 'success'
+  | 'failed'
+  | 'skipped'
+  | 'invalid_signature'
+  | 'replay';
 
 export interface ElchiWebhookPayload {
   /** Hozircha yagona qiymat: `shipment.status_changed`. */
@@ -141,6 +145,13 @@ export interface ElchiWebhookPayload {
    */
   /** Qolgan qism yorlig'idagi Elchi QR (`CANCEL-…`) — topshirishda skanerlanadi. */
   remaining_qr_code_token?: string | null;
+  /**
+   * Qolgan qism TO'G'RIDAN-TO'G'RI qaysi posilkadan ajralgan (Elchi id).
+   * Bolada — asl posilka, nabirada (qolgan qismning qisman sotuvidan qolgan
+   * qism) — bola. Ixtiyoriy: kelmasa Rizo ehtiyot yo'lini tutadi
+   * (`ElchiRemainderService.nestedRemainderReason`).
+   */
+  parent_shipment_id?: string | number | null;
   /** Faqat `status: "merged"` da — qolgan qism qaysi posilkaga qo'shildi. */
   merged_into_shipment_id?: string | number | null;
 }

@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IsNull, Repository } from 'typeorm';
+import { In, IsNull, Repository } from 'typeorm';
 import { Order_status } from 'src/common/enums';
 import { ElchiConfigEntity } from 'src/core/entity/elchi-config.entity';
 import { ElchiShipmentEntity } from 'src/core/entity/elchi-shipment.entity';
@@ -358,6 +358,17 @@ export class ElchiRemainderService {
           message: `${label} Rizo'da ochilmagan edi — qo'shilish qayd etilmadi`,
         };
       }
+      // NABIRA HIMOYASI — `nestedRemainderReason` izohiga qarang.
+      const nested = await this.nestedRemainderReason(
+        parent,
+        payload,
+        remainingId,
+      );
+      if (nested) {
+        await this.flagMismatch(parent, nested);
+        // 200 — Elchi qayta urmasin; holat qo'lda hal qilinadi.
+        return { status: 'success', message: `Nomuvofiqlik: ${nested}` };
+      }
       const ensured = await this.ensureRemainder(parent, {
         remainingShipmentId: remainingId,
         items: Array.isArray(payload.remaining_items)
@@ -514,6 +525,83 @@ export class ElchiRemainderService {
     return { status: 'success', message: `Nomuvofiqlik: ${reason}`, child };
   }
 
+  /**
+   * ⚠️ NABIRA HIMOYASI — Rizo'da hali yo'q qolgan qism ASL posilkaning
+   * to'g'ridan-to'g'ri bolasimi?
+   *
+   * Elchi qolgan qismning o'zini qisman sotsa, undan yana qolgan qism
+   * (nabira) ajraladi. Uning hodisasida `external_order_id` ASL buyurtmaniki
+   * bo'ladi, `ensureRemainder` esa mahsulotni ASL buyurtmadan ayiradi —
+   * nabira ochilsa asl buyurtmaning SOTILGAN mahsuloti noto'g'ri kamayardi.
+   * Qolgan qismning qayta sotuvi Rizo'da baribir qo'lda hal qilinadi, shuning
+   * uchun nabira ham ochilmaydi: sabab (nomuvofiqlik) qaytadi.
+   *
+   * 1. Elchi `parent_shipment_id` bersa — shu hal qiladi.
+   * 2. Bermasa (eski Elchi):
+   *    - hodisadagi `shipment_id` asl posilkaniki emas;
+   *    - asl buyurtmaning TIRIK (qo'shilmagan, ajratilmagan) bolasi allaqachon
+   *      bor — bitta sotuvdan bitta to'g'ridan-to'g'ri bola chiqadi, yangi
+   *      sotuv esa rollbackdan keyin bo'ladi (rollback bolalarni qo'shadi yoki
+   *      ajratadi);
+   *    - asl buyurtmaning biror qolgan qismi Elchi'da qayta ochilgan/sotilgan.
+   *    Shulardan biri bo'lsa — ochilmaydi (ehtiyot: qo'lda tekshiriladi).
+   */
+  private async nestedRemainderReason(
+    parent: ElchiShipmentEntity,
+    payload: ElchiWebhookPayload,
+    remainingId: string,
+  ): Promise<string | null> {
+    const rootId = String(parent.elchi_shipment_id ?? '').trim();
+    const head = `Elchi qolgan qismi (Elchi #${remainingId}) `;
+    const tail =
+      ` — Rizo uni asl buyurtmadan ochmadi (asl buyurtmaning sotilgan ` +
+      `mahsuloti noto'g'ri kamaymasin), qo'lda tekshiring`;
+
+    const declared = String(payload.parent_shipment_id ?? '').trim();
+    if (declared) {
+      if (!rootId || declared === rootId) return null;
+      return `${head}asl posilkadan emas, Elchi #${declared} qolgan qismidan ajralgan${tail}`;
+    }
+
+    const eventShipment = String(payload.shipment_id ?? '').trim();
+    if (eventShipment && rootId && eventShipment !== rootId) {
+      return `${head}boshqa posilkaga (Elchi #${eventShipment}) tegishli${tail}`;
+    }
+
+    const siblings = await this.shipmentRepo.find({
+      where: { remainder_of_shipment_id: parent.id },
+      select: ['id', 'order_id', 'elchi_shipment_id', 'elchi_status'],
+    });
+    if (!siblings.length) return null;
+
+    const reopened = siblings.find((s) => !remainderAtRest(s.elchi_status));
+    if (reopened) {
+      return (
+        `${head}qaysi posilkadan ajralgani noma'lum: asl buyurtmaning ` +
+        `boshqa qolgan qismi (Elchi #${reopened.elchi_shipment_id}) Elchi'da ` +
+        `«${reopened.elchi_status}» holatida${tail}`
+      );
+    }
+
+    // Soft-delete qilingan (qo'shilgan) bolalar `find` da chiqmaydi.
+    const live = await this.orderRepo.find({
+      where: {
+        id: In(siblings.map((s) => s.order_id)),
+        partial_detached_at: IsNull(),
+      },
+      select: ['id', 'order_number'],
+    });
+    if (live.length) {
+      const known = siblings.find((s) => s.order_id === live[0].id);
+      return (
+        `${head}qaysi posilkadan ajralgani noma'lum: shu sotuvning qolgan ` +
+        `qismi (Elchi #${known?.elchi_shipment_id ?? '-'}, Rizo ` +
+        `#${live[0].order_number ?? live[0].id}) allaqachon bor${tail}`
+      );
+    }
+    return null;
+  }
+
   private async findParent(
     payload: ElchiWebhookPayload,
   ): Promise<ElchiShipmentEntity | null> {
@@ -552,6 +640,16 @@ export class ElchiRemainderService {
     );
     this.logger.warn(`ELCHI qolgan qism nomuvofiqlik: ${reason}`);
   }
+}
+
+/**
+ * Qolgan qism «tinch» holatdami: bekor / qaytishda / qaytgan / qo'shilgan
+ * (yoki holati hali noma'lum). Boshqa har qanday holat — Elchi uni qayta
+ * ochgan yoki sotgan.
+ */
+function remainderAtRest(status?: string | null): boolean {
+  const s = normalizeElchiStatus(String(status ?? ''));
+  return !s || isElchiCancelFamily(s) || s === 'closed' || s === 'merged';
 }
 
 function parseOccurredAt(raw?: string | null): number | null {
