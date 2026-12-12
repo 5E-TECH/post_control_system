@@ -1233,6 +1233,8 @@ describe('[pul-1] solishtiruv xarajat farqini ham ko‘radi', () => {
     svc.shipmentRepo = {
       createQueryBuilder: jest.fn(() => qb),
       findOne: jest.fn().mockResolvedValue(shipment),
+      // Rizo bilgan qolgan qismlar (`reconcileMergedRemainders`) — bu sinovlarda yo'q.
+      find: jest.fn().mockResolvedValue([]),
       update: jest.fn(() => Promise.resolve({ affected: 1 })),
     };
     svc.orderRepo = {

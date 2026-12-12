@@ -4996,6 +4996,144 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
   }
 
   /**
+   * ⚠️ ELCHI QOLGAN QISMLARI — QO'SHILISH FAQAT ELCHI SIGNALI BO'YICHA.
+   *
+   * Elchi sotuvni orqaga qaytarganda qolgan qismni asl posilkaga o'zi qo'shadi
+   * yoki qo'shmaydi (masalan bekorlar pochtasiga solingan, lekin hali
+   * jo'natilmagan qismni qo'shmaydi — Rizo'ga bu bosqichda hodisa ham
+   * kelmaydi). Qaysi biri qo'shilgani faqat `merged` hodisasidan ma'lum
+   * (Elchi hamkor hujjati §6.5.4). Rizo holatdan taxmin qilsa (`CANCELLED` →
+   * qo'shiladi) ikki tizim ajraladi.
+   *
+   * Shuning uchun buyurtma Elchi boshqaruvida bo'lsa (`control_owner='elchi'`)
+   * Elchi qolgan qismi (`elchi_shipment.remainder_of_shipment_id`) faqat
+   * `elchi_status='merged'` bo'lsa qo'shiladi; qolganlari ajratiladi
+   * (`partial_detached_at`). `merged` rollbackdan keyin kechikib kelsa
+   * `mergeDetachedElchiChild` qo'shadi; webhook yo'qolsa solishtiruv
+   * signalni tiklaydi (`ElchiReconcileService`).
+   *
+   * Boshqaruv Rizo'da bo'lsa (o'z qisman sotuvi yoki boshqaruv qaytarib
+   * olingan) — avvalgi qoida: `CANCELLED` bola qo'shiladi.
+   *
+   * @returns qo'shilMAYDIGAN (signalsiz) Elchi bolalari id'lari.
+   */
+  private async elchiUnmergedChildren(
+    queryRunner: QueryRunner,
+    order: OrderEntity,
+    candidates: OrderEntity[],
+  ): Promise<Set<string>> {
+    if (!candidates.length) return new Set();
+    if (
+      String(order.control_owner ?? '')
+        .trim()
+        .toLowerCase() !== 'elchi'
+    ) {
+      return new Set();
+    }
+    const rows = (await queryRunner.query(
+      `SELECT order_id, elchi_status FROM elchi_shipment
+        WHERE order_id = ANY($1) AND remainder_of_shipment_id IS NOT NULL`,
+      [candidates.map((child) => child.id)],
+    )) as Array<{ order_id: string; elchi_status: string | null }>;
+    return new Set(
+      (rows ?? [])
+        .filter(
+          (row) =>
+            String(row.elchi_status ?? '')
+              .trim()
+              .toLowerCase() !== 'merged',
+        )
+        .map((row) => row.order_id),
+    );
+  }
+
+  /**
+   * KECHIKKAN `merged` — rollback Elchi qolgan qismini signalsiz ajratgan
+   * (`partial_detached_at`), keyin Elchi uni asl posilkaga qo'shganini aytdi.
+   * Bola hali kuryerda (`CANCELLED`), asl buyurtma `WAITING` bo'lsa —
+   * `mergePartialChildrenBack` dagidek qo'shiladi: mahsulotlar qaytadi, narx
+   * va dona qo'shiladi, bola soft-delete. Aks holda sabab qaytadi
+   * (chaqiruvchi nomuvofiqlik belgilaydi).
+   */
+  async mergeDetachedElchiChild(
+    childOrderId: string,
+  ): Promise<{ merged: true } | { merged: false; reason: string }> {
+    return this.dataSource.transaction(async (m) => {
+      const child = await m.findOne(OrderEntity, {
+        where: { id: childOrderId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!child?.parent_order_id) {
+        return { merged: false, reason: 'bola buyurtma topilmadi' };
+      }
+      if (
+        child.status !== Order_status.CANCELLED ||
+        child.partial_detached_at == null
+      ) {
+        return {
+          merged: false,
+          reason:
+            child.status !== Order_status.CANCELLED
+              ? `bola buyurtma holati: ${child.status}`
+              : 'bola buyurtma ajratilmagan',
+        };
+      }
+      const parent = await m.findOne(OrderEntity, {
+        where: { id: child.parent_order_id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!parent || parent.status !== Order_status.WAITING) {
+        return {
+          merged: false,
+          reason: `asl buyurtma holati: ${parent?.status ?? 'topilmadi'}`,
+        };
+      }
+
+      const parentItems = await m.find(OrderItemEntity, {
+        where: { orderId: parent.id },
+      });
+      const childItems = await m.find(OrderItemEntity, {
+        where: { orderId: child.id },
+      });
+      for (const ci of childItems) {
+        const parentIt = parentItems.find(
+          (it) => it.productId === ci.productId,
+        );
+        if (parentIt) {
+          parentIt.quantity = Number(parentIt.quantity) + Number(ci.quantity);
+          await m.save(parentIt);
+        } else {
+          const recreated = await m.save(
+            m.create(OrderItemEntity, {
+              productId: ci.productId,
+              quantity: Number(ci.quantity),
+              orderId: parent.id,
+            }),
+          );
+          parentItems.push(recreated);
+        }
+      }
+      await m.update(
+        OrderEntity,
+        { id: parent.id },
+        {
+          total_price:
+            (Number(parent.total_price) || 0) +
+            (Number(child.total_price) || 0),
+          product_quantity:
+            (Number(parent.product_quantity) || 0) +
+            (Number(child.product_quantity) || 0),
+        },
+      );
+      await m.softDelete(OrderEntity, { id: child.id });
+      this.logger.log(
+        `Elchi qolgan qismi kechikib qo'shildi: child=${child.id} parent=${parent.id}`,
+      );
+      return { merged: true };
+    });
+  }
+
+  /**
    * Qisman sotilgan buyurtma rollback qilinganda undan ajratilgan "bola"
    * (CANCELLED, parent_order_id=order.id) buyurtmalarni asosiy buyurtmaga QAYTA
    * BIRLASHTIRADI — narx, dona va itemlar tiklanadi, bola order soft-delete
@@ -5014,6 +5152,9 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
    *    (ularni hech bir agregatsiya order'siz sanamaydi — tekshirildi).
    *  - Qisman sotuvsiz oddiy buyurtmalarda bola bo'lmaydi → bu funksiya no-op.
    *  - Eski ma'lumotdagi bir nechta bola ham qo'llab-quvvatlanadi.
+   *  - ELCHI boshqaruvidagi buyurtmada (`control_owner='elchi'`) Elchi qolgan
+   *    qismi faqat Elchi uni HAQIQATAN qo'shgan bo'lsa (`merged` signali)
+   *    qo'shiladi — `elchiUnmergedChildren` ga qarang.
    *
    * `order` obyektining total_price/product_quantity maydonlari shu yerda
    * o'zgartiriladi, lekin saqlash chaqiruvchidagi `save(order)` ga qoldiriladi.
@@ -5023,12 +5164,20 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
     queryRunner: QueryRunner,
     order: OrderEntity,
   ): Promise<number> {
-    const children = await queryRunner.manager.find(OrderEntity, {
+    const cancelledChildren = await queryRunner.manager.find(OrderEntity, {
       where: {
         parent_order_id: order.id,
         status: Order_status.CANCELLED,
       },
     });
+    const unmergedElchi = await this.elchiUnmergedChildren(
+      queryRunner,
+      order,
+      cancelledChildren,
+    );
+    const children = cancelledChildren.filter(
+      (child) => !unmergedElchi.has(child.id),
+    );
 
     let restoredChildPrice = 0;
     let restoredQty = 0;
@@ -5087,13 +5236,21 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
      *    keyingi siklning `original_total_price` i ularsiz yozilgan, ikkinchi
      *    marta ayirilmaydi. Soft-delete qilinganlar (`find`) kirmaydi.
      */
-    const detached = await queryRunner.manager.find(OrderEntity, {
-      where: {
-        parent_order_id: order.id,
-        status: Not(Order_status.CANCELLED),
-        partial_detached_at: IsNull(),
-      },
-    });
+    const detached = [
+      ...(await queryRunner.manager.find(OrderEntity, {
+        where: {
+          parent_order_id: order.id,
+          status: Not(Order_status.CANCELLED),
+          partial_detached_at: IsNull(),
+        },
+      })),
+      // Elchi qo'shmagan (`merged` signali yo'q), Rizo'da hali kuryerdagi
+      // qolgan qism — masalan bekorlar pochtasiga solingan, lekin jo'natilmagan.
+      ...cancelledChildren.filter(
+        (child) =>
+          unmergedElchi.has(child.id) && child.partial_detached_at == null,
+      ),
+    ];
     const detachedPrice = detached.reduce(
       (sum, child) => sum + (Number(child.total_price) || 0),
       0,

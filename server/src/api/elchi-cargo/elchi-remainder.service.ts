@@ -456,17 +456,28 @@ export class ElchiRemainderService {
       });
       if (parentOrder && isElchiSaleStatus(parentOrder.status)) {
         // Asl posilkaning rollbacki hali kelmagan — u kelganda Rizo bolani
-        // o'zi qo'shadi (CANCELLED bo'lsa).
+        // shu signal bo'yicha qo'shadi (`OrderService.elchiUnmergedChildren`).
         return {
           status: 'success',
           message: `${label} asl posilkaga qo'shildi — asl buyurtma rollbacki kutilmoqda`,
           child,
         };
       }
+      // Signal rollbackdan KEYIN keldi: rollback bolani ajratgan — endi qo'shiladi.
+      const late = await this.orderService.mergeDetachedElchiChild(
+        childOrder.id,
+      );
+      if (late.merged) {
+        return {
+          status: 'success',
+          message: `${label} asl posilkaga qo'shildi — Rizo'da ham asl buyurtmaga qo'shildi`,
+          child,
+        };
+      }
       const reason =
         `Elchi qolgan qismni (Elchi #${remainingId}) asl posilkaga qo'shdi, ` +
         `Rizo'da esa bola buyurtma #${childOrder.order_number ?? childOrder.id} ` +
-        `(${childOrder.status}) alohida qoldi — qo'lda tekshiring`;
+        `(${childOrder.status}) alohida qoldi (${late.reason}) — qo'lda tekshiring`;
       await this.flagMismatch(child, reason);
       return { status: 'success', message: `Nomuvofiqlik: ${reason}`, child };
     }
