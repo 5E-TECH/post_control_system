@@ -29,7 +29,11 @@ function matches(row: Child, where: Record<string, unknown>): boolean {
   });
 }
 
-function buildRunner(children: Child[], parentItems: Partial<OrderItemEntity>[]) {
+function buildRunner(
+  children: Child[],
+  parentItems: Partial<OrderItemEntity>[],
+  elchiRows: Array<{ order_id: string; elchi_status: string | null }> = [],
+) {
   const updates: Array<{ ids: unknown; patch: Record<string, unknown> }> = [];
   const softDeleted: string[] = [];
   const manager = {
@@ -57,7 +61,10 @@ function buildRunner(children: Child[], parentItems: Partial<OrderItemEntity>[])
       softDeleted.push(crit.id);
     }),
   };
-  return { runner: { manager } as any, updates, softDeleted };
+  const query = jest.fn(async (_sql: string, params: [string[]]) =>
+    elchiRows.filter((r) => params[0].includes(r.order_id)),
+  );
+  return { runner: { manager, query } as any, updates, softDeleted, query };
 }
 
 const svc: any = Object.create(OrderService.prototype);
@@ -104,20 +111,24 @@ describe('mergePartialChildrenBack — qo’shilmagan bola summasi ayiriladi', (
       product_quantity: 2,
       partial_detached_at: null,
     };
-    const items = [{ id: 'i-1', orderId: 'p-1', productId: 'pr-1', quantity: 1 }];
+    const items = [
+      { id: 'i-1', orderId: 'p-1', productId: 'pr-1', quantity: 1 },
+    ];
     const { runner, softDeleted } = buildRunner([child], items);
     // bola qatorlari
-    runner.manager.find.mockImplementation(async (entity: unknown, opts: any) => {
-      if (entity === OrderEntity) {
-        return [child].filter(
-          (c) => !softDeleted.includes(c.id) && matches(c, opts.where),
-        );
-      }
-      if (opts.where.orderId === 'c-1') {
-        return [{ productId: 'pr-1', quantity: 2, orderId: 'c-1' }];
-      }
-      return items;
-    });
+    runner.manager.find.mockImplementation(
+      async (entity: unknown, opts: any) => {
+        if (entity === OrderEntity) {
+          return [child].filter(
+            (c) => !softDeleted.includes(c.id) && matches(c, opts.where),
+          );
+        }
+        if (opts.where.orderId === 'c-1') {
+          return [{ productId: 'pr-1', quantity: 2, orderId: 'c-1' }];
+        }
+        return items;
+      },
+    );
     const order = parent();
 
     const merged = await svc.mergePartialChildrenBack(runner, order);
@@ -146,9 +157,10 @@ describe('mergePartialChildrenBack — qo’shilmagan bola summasi ayiriladi', (
       product_quantity: 1,
       partial_detached_at: null,
     };
-    const { runner } = buildRunner([a, b], [
-      { id: 'i-1', orderId: 'p-1', productId: 'pr-1', quantity: 1 },
-    ]);
+    const { runner } = buildRunner(
+      [a, b],
+      [{ id: 'i-1', orderId: 'p-1', productId: 'pr-1', quantity: 1 }],
+    );
     const order = parent({ total_price: 50000, original_total_price: 300000 });
 
     await svc.mergePartialChildrenBack(runner, order);
@@ -195,5 +207,203 @@ describe('mergePartialChildrenBack — qo’shilmagan bola summasi ayiriladi', (
 
     expect(order.total_price).toBe(100000);
     expect(child.partial_detached_at).not.toBeNull();
+  });
+});
+
+describe('mergePartialChildrenBack — Elchi boshqaruvida qo’shilish `merged` signali bo’yicha', () => {
+  const cancelledChild = (id: string, total: number, qty: number): Child => ({
+    id,
+    parent_order_id: 'p-1',
+    status: Order_status.CANCELLED,
+    total_price: total,
+    product_quantity: qty,
+    partial_detached_at: null,
+  });
+
+  it('Elchi qo’shgan (`merged`) kuryerdagi bola -> qo’shiladi', async () => {
+    const child = cancelledChild('c-1', 200000, 2);
+    const { runner, softDeleted } = buildRunner(
+      [child],
+      [],
+      [{ order_id: 'c-1', elchi_status: 'merged' }],
+    );
+    const order = parent({ control_owner: 'elchi' });
+
+    expect(await svc.mergePartialChildrenBack(runner, order)).toBe(1);
+    expect(softDeleted).toEqual(['c-1']);
+    expect(order.total_price).toBe(300000);
+    expect(order.product_quantity).toBe(3);
+  });
+
+  it('Elchi qo’shMAgan (pochtaga solingan, jo’natilmagan) kuryerdagi bola -> ajratiladi, summasi ayiriladi', async () => {
+    const child = cancelledChild('c-1', 200000, 2);
+    const { runner, softDeleted } = buildRunner(
+      [child],
+      [],
+      [{ order_id: 'c-1', elchi_status: 'cancelled' }],
+    );
+    const order = parent({ control_owner: 'elchi' });
+
+    expect(await svc.mergePartialChildrenBack(runner, order)).toBe(0);
+    expect(softDeleted).toEqual([]);
+    expect(order.total_price).toBe(100000); // Elchi bilan bir xil
+    expect(order.product_quantity).toBe(1);
+    expect(typeof child.partial_detached_at).toBe('number');
+  });
+
+  it('aralash: signalli bola qo’shiladi, signalsizi ajratiladi', async () => {
+    const a = cancelledChild('c-1', 100000, 1);
+    const b = cancelledChild('c-2', 100000, 1);
+    const { runner, softDeleted } = buildRunner(
+      [a, b],
+      [],
+      [
+        { order_id: 'c-1', elchi_status: 'merged' },
+        { order_id: 'c-2', elchi_status: 'cancelled' },
+      ],
+    );
+    const order = parent({ control_owner: 'elchi' });
+
+    expect(await svc.mergePartialChildrenBack(runner, order)).toBe(1);
+    expect(softDeleted).toEqual(['c-1']);
+    expect(order.total_price).toBe(200000);
+    expect(order.product_quantity).toBe(2);
+    expect(a.partial_detached_at).toBeNull();
+    expect(typeof b.partial_detached_at).toBe('number');
+  });
+
+  it('Elchi qolgan qismi bo’lmagan bola (Elchi yozuvi yo’q) -> avvalgidek qo’shiladi', async () => {
+    const child = cancelledChild('c-1', 200000, 2);
+    const { runner, softDeleted } = buildRunner([child], [], []);
+    const order = parent({ control_owner: 'elchi' });
+
+    expect(await svc.mergePartialChildrenBack(runner, order)).toBe(1);
+    expect(softDeleted).toEqual(['c-1']);
+  });
+
+  it('boshqaruv Rizo’da (o’z qisman sotuvi) -> signal so’ralmaydi, kuryerdagi bola qo’shiladi', async () => {
+    const child = cancelledChild('c-1', 200000, 2);
+    const { runner, softDeleted, query } = buildRunner(
+      [child],
+      [],
+      [{ order_id: 'c-1', elchi_status: 'cancelled' }],
+    );
+    const order = parent({ control_owner: null });
+
+    expect(await svc.mergePartialChildrenBack(runner, order)).toBe(1);
+    expect(softDeleted).toEqual(['c-1']);
+    expect(query).not.toHaveBeenCalled();
+  });
+});
+
+describe('mergeDetachedElchiChild — kechikkan `merged`', () => {
+  function build(opts: {
+    child: Partial<OrderEntity>;
+    parent: Partial<OrderEntity> | null;
+    parentItems?: Array<Partial<OrderItemEntity>>;
+    childItems?: Array<Partial<OrderItemEntity>>;
+  }) {
+    const updates: any[] = [];
+    const softDeleted: string[] = [];
+    const created: any[] = [];
+    const m = {
+      findOne: jest.fn(async (_e: unknown, { where }: any) => {
+        if (where.id === 'c-1') return { id: 'c-1', ...opts.child };
+        if (where.id === 'p-1')
+          return opts.parent ? { id: 'p-1', ...opts.parent } : null;
+        return null;
+      }),
+      find: jest.fn(async (_e: unknown, { where }: any) =>
+        where.orderId === 'p-1'
+          ? (opts.parentItems ?? [])
+          : (opts.childItems ?? []),
+      ),
+      save: jest.fn(async (row: any) => row),
+      create: jest.fn((_e: unknown, row: any) => {
+        created.push(row);
+        return row;
+      }),
+      update: jest.fn(async (_e: unknown, crit: any, patch: any) => {
+        updates.push({ crit, patch });
+      }),
+      softDelete: jest.fn(async (_e: unknown, crit: any) => {
+        softDeleted.push(crit.id);
+      }),
+    };
+    const s: any = Object.create(OrderService.prototype);
+    s.dataSource = { transaction: jest.fn(async (cb: any) => cb(m)) };
+    s.logger = { log: jest.fn(), warn: jest.fn(), error: jest.fn() };
+    return { s, m, updates, softDeleted, created };
+  }
+
+  const detachedChild = {
+    parent_order_id: 'p-1',
+    status: Order_status.CANCELLED,
+    partial_detached_at: 1765500000000,
+    total_price: 100000,
+    product_quantity: 1,
+  };
+
+  it('bola kuryerda va ajratilgan, asl buyurtma kutilmoqda -> qo’shiladi', async () => {
+    const { s, updates, softDeleted, created } = build({
+      child: detachedChild,
+      parent: {
+        status: Order_status.WAITING,
+        total_price: 200000,
+        product_quantity: 2,
+      },
+      parentItems: [{ id: 'i-1', productId: 'A', quantity: 2, orderId: 'p-1' }],
+      childItems: [{ id: 'i-2', productId: 'B', quantity: 1, orderId: 'c-1' }],
+    });
+
+    expect(await s.mergeDetachedElchiChild('c-1')).toEqual({ merged: true });
+    expect(updates).toEqual([
+      {
+        crit: { id: 'p-1' },
+        patch: { total_price: 300000, product_quantity: 3 },
+      },
+    ]);
+    expect(created).toEqual([
+      expect.objectContaining({ productId: 'B', quantity: 1, orderId: 'p-1' }),
+    ]);
+    expect(softDeleted).toEqual(['c-1']);
+  });
+
+  it('asl buyurtma yana sotilgan -> qo’shilmaydi, sabab qaytadi', async () => {
+    const { s, updates, softDeleted } = build({
+      child: detachedChild,
+      parent: {
+        status: Order_status.SOLD,
+        total_price: 200000,
+        product_quantity: 2,
+      },
+    });
+    const res = await s.mergeDetachedElchiChild('c-1');
+    expect(res).toEqual({ merged: false, reason: 'asl buyurtma holati: sold' });
+    expect(updates).toEqual([]);
+    expect(softDeleted).toEqual([]);
+  });
+
+  it('bola qaytish yo’lida (CANCELLED_SENT) -> qo’shilmaydi', async () => {
+    const { s, softDeleted } = build({
+      child: { ...detachedChild, status: Order_status.CANCELLED_SENT },
+      parent: { status: Order_status.WAITING },
+    });
+    const res = await s.mergeDetachedElchiChild('c-1');
+    expect(res.merged).toBe(false);
+    expect(softDeleted).toEqual([]);
+  });
+
+  it('bola ajratilmagan -> qo’shilmaydi (ikki marta qo’shilmasin)', async () => {
+    const { s, softDeleted } = build({
+      child: { ...detachedChild, partial_detached_at: null },
+      parent: { status: Order_status.WAITING },
+    });
+    const res = await s.mergeDetachedElchiChild('c-1');
+    expect(res).toEqual({
+      merged: false,
+      reason: 'bola buyurtma ajratilmagan',
+    });
+    expect(softDeleted).toEqual([]);
   });
 });

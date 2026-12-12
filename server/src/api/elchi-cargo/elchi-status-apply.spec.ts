@@ -459,6 +459,8 @@ function buildReconcile(over: {
   svc.shipmentRepo = {
     createQueryBuilder: jest.fn(() => qb),
     findOne: jest.fn().mockResolvedValue(over.shipments[0] ?? null),
+    // Rizo bilgan qolgan qismlar (`reconcileMergedRemainders`) — bu sinovlarda yo'q.
+    find: jest.fn().mockResolvedValue([]),
     update: jest.fn().mockResolvedValue({ affected: 1 }),
   };
   svc.orderRepo = {

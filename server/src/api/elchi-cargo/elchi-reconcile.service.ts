@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, IsNull, Not, Repository } from 'typeorm';
 import { Cron } from '@nestjs/schedule';
 import { ElchiConfigEntity } from 'src/core/entity/elchi-config.entity';
 import { ElchiShipmentEntity } from 'src/core/entity/elchi-shipment.entity';
@@ -19,6 +19,8 @@ import { ElchiWebhookService } from './elchi-webhook.service';
 import {
   elchiReapplyAction,
   elchiStatusHasNoSale,
+  isElchiRollbackTarget,
+  isElchiSaleStatus,
   isOrderElchiExtraCostChargeable,
   normalizeElchiStatus,
   type ElchiTerminalAction,
@@ -28,6 +30,7 @@ import {
   ElchiShipmentStatusResponse,
 } from './dto/elchi-api.dto';
 import {
+  ELCHI_RECONCILE_CLOCK_MARGIN_MS,
   elchiPayloadFromRemote,
   elchiRemainderPayloadFromRemote,
 } from './utils/elchi-remote-payload';
@@ -658,6 +661,103 @@ export class ElchiReconcileService {
       else if (res.status === 'success' && outcome === null) {
         outcome = 'applied';
       }
+    }
+    const merged = await this.reconcileMergedRemainders(
+      config,
+      shipment,
+      remote,
+      fetchedAt,
+    );
+    return outcome ?? merged;
+  }
+
+  /**
+   * «QO'SHILDI» SIGNALINI TIKLASH — webhook yo'qolgan rollback.
+   *
+   * Rollbackda Rizo Elchi qolgan qismini faqat `merged` signali bo'yicha
+   * qo'shadi (`OrderService.elchiUnmergedChildren`). Webhooklar yo'qolsa
+   * signal kelmaydi va kuryerdagi bola noto'g'ri ajratiladi. Shuning uchun
+   * asl posilka Elchi'da rollback qilingan bo'lsa, Rizo bilgan va hali
+   * kuryerdagi (`CANCELLED`) har bir qolgan qism uchun — Rizo'da asl buyurtma
+   * hali sotilgan bo'lsa ajratilmagan bolalar (rollback shu tikda keladi),
+   * allaqachon `WAITING` bo'lsa ajratilgan bolalar (`waiting` webhooki kelgan,
+   * `merged` yo'qolgan — `mergeDetachedElchiChild` kechikib qo'shadi):
+   *   - `remainders[]` kelgan va unda YO'Q — Elchi uni qo'shgan (kontrakt:
+   *     qo'shilgan qolgan qism ro'yxatdan chiqadi) → `merged` qo'llanadi;
+   *   - `remainders[]` da BOR — tirik, qo'shilmagan → tegilmaydi;
+   *   - `remainders` maydoni umuman kelmagan — Elchi barcha qolgan qismlar
+   *     qo'shilganda ham, o'qiy olmaganda ham maydonni bermaydi. Bu ikkisini
+   *     ajratib bo'lmaydi, shuning uchun avvalgi qoida: kuryerdagi bola
+   *     qo'shilgan deb olinadi (eng ko'p uchraydigan holat).
+   */
+  private async reconcileMergedRemainders(
+    config: ElchiConfigEntity,
+    shipment: ElchiShipmentEntity,
+    remote: ElchiShipmentStatusResponse | null | undefined,
+    fetchedAt: number,
+  ): Promise<'applied' | null> {
+    if (!isElchiRollbackTarget(remote?.status)) return null;
+    const rootOrder = await this.orderRepo.findOne({
+      where: { id: shipment.order_id },
+      select: ['id', 'status'],
+    });
+    if (!rootOrder) return null;
+    const rolledBack = rootOrder.status === Order_status.WAITING;
+    if (!rolledBack && !isElchiSaleStatus(rootOrder.status)) return null;
+
+    const known = await this.shipmentRepo.find({
+      where: { remainder_of_shipment_id: shipment.id },
+      select: ['id', 'order_id', 'elchi_shipment_id', 'elchi_status'],
+    });
+    const candidates = known.filter(
+      (s) =>
+        String(s.elchi_shipment_id ?? '').trim() &&
+        normalizeElchiStatus(s.elchi_status ?? '') !== 'merged',
+    );
+    if (!candidates.length) return null;
+
+    const atCourier = await this.orderRepo.find({
+      where: {
+        id: In(candidates.map((s) => s.order_id)),
+        status: Order_status.CANCELLED,
+        partial_detached_at: rolledBack ? Not(IsNull()) : IsNull(),
+      },
+      select: ['id'],
+    });
+    const atCourierIds = new Set(atCourier.map((o) => o.id));
+    const listed = Array.isArray(remote?.remainders)
+      ? new Set(
+          remote.remainders.map((r) =>
+            String(r?.remaining_shipment_id ?? '').trim(),
+          ),
+        )
+      : null;
+
+    let outcome: 'applied' | null = null;
+    for (const s of candidates) {
+      const remainingId = String(s.elchi_shipment_id).trim();
+      if (!atCourierIds.has(s.order_id)) continue;
+      if (listed?.has(remainingId)) continue;
+      const res = await this.webhookService.applyStatusUpdate(
+        config,
+        {
+          event: 'shipment.remainder_status_changed',
+          external_order_id: shipment.order_id,
+          shipment_id: shipment.elchi_shipment_id ?? undefined,
+          status: 'merged',
+          remaining_shipment_id: remainingId,
+          occurred_at: new Date(
+            fetchedAt - ELCHI_RECONCILE_CLOCK_MARGIN_MS,
+          ).toISOString(),
+        },
+        { confirmedByElchi: true },
+      );
+      this.logger.log(
+        `Elchi solishtirish (qo'shilgan qolgan qism): order=${shipment.order_id} ` +
+          `qolgan=${remainingId} ${listed ? "ro'yxatda yo'q" : "ro'yxat kelmadi"}: ` +
+          `${res.message}`,
+      );
+      if (res.status === 'success') outcome = 'applied';
     }
     return outcome;
   }

@@ -168,6 +168,10 @@ function buildRemainder(
   };
   svc.orderService = {
     markReturnedByElchi: jest.fn().mockResolvedValue({ kind: 'applied' }),
+    mergeDetachedElchiChild: jest.fn().mockResolvedValue({
+      merged: false,
+      reason: 'bola buyurtma holati: cancelled (sent)',
+    }),
   };
   svc.logger = { log: jest.fn(), warn: jest.fn(), error: jest.fn() };
   return { svc, m, saved, updates, getChild: () => child };
@@ -566,6 +570,50 @@ describe('applyRemainderEvent — `shipment.remainder_status_changed`', () => {
       { id: 'cs-1' },
       expect.objectContaining({
         mismatch_reason: expect.stringMatching(/alohida qoldi/),
+      }),
+    );
+  });
+
+  it('`merged` rollbackdan KEYIN keldi, bola kuryerda va ajratilgan -> Rizo’da ham qo‘shiladi, nomuvofiqlik yo‘q', async () => {
+    const { svc } = buildRemainder({
+      existingChild: { ...CHILD_WITH_QR },
+      parentOrderStatus: Order_status.WAITING,
+      childOrder: { status: Order_status.CANCELLED, order_number: 100_022 },
+    });
+    svc.orderService.mergeDetachedElchiChild.mockResolvedValue({
+      merged: true,
+    });
+    const res = await svc.applyRemainderEvent(
+      CONFIG,
+      remainderEvent({ status: 'merged' }),
+    );
+    expect(svc.orderService.mergeDetachedElchiChild).toHaveBeenCalledWith(
+      'child-order',
+    );
+    expect(res.status).toBe('success');
+    expect(res.message).toMatch(/Rizo'da ham asl buyurtmaga qo'shildi/);
+    expect(svc.shipmentRepo.update).not.toHaveBeenCalled();
+  });
+
+  it('`merged` rollbackdan keyin, lekin qo‘shib bo‘lmaydi -> sabab bilan nomuvofiqlik', async () => {
+    const { svc } = buildRemainder({
+      existingChild: { ...CHILD_WITH_QR },
+      parentOrderStatus: Order_status.WAITING,
+      childOrder: { status: Order_status.CANCELLED, order_number: 100_022 },
+    });
+    svc.orderService.mergeDetachedElchiChild.mockResolvedValue({
+      merged: false,
+      reason: 'asl buyurtma holati: sold',
+    });
+    const res = await svc.applyRemainderEvent(
+      CONFIG,
+      remainderEvent({ status: 'merged' }),
+    );
+    expect(res.message).toMatch(/Nomuvofiqlik/);
+    expect(svc.shipmentRepo.update).toHaveBeenCalledWith(
+      { id: 'cs-1' },
+      expect.objectContaining({
+        mismatch_reason: expect.stringMatching(/asl buyurtma holati: sold/),
       }),
     );
   });
