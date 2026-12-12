@@ -156,6 +156,21 @@ export class OrderEntity extends BaseEntity {
   @Column({ type: 'uuid', nullable: true })
   parent_order_id: string;
 
+  /**
+   * Qisman sotuv BOLA buyurtmasi uchun: ota buyurtma sotuvi qaytarilganda
+   * (rollback) bu bola ota buyurtmaga QO'SHILMAGAN (qaytish pochtasida,
+   * markazda yoki yopilgan) va uning summasi ota buyurtmaning tiklangan
+   * narxidan ayirilgan vaqt (epoch ms). Belgi keyingi sotuv-rollback
+   * siklida shu summa ikkinchi marta ayirilmasligi uchun kerak
+   * (`mergePartialChildrenBack`). Oddiy buyurtmalarda NULL.
+   */
+  @Column({
+    type: 'bigint',
+    nullable: true,
+    transformer: bigintTransformerNullable,
+  })
+  partial_detached_at: number | null;
+
   @Column({ type: 'uuid' })
   customer_id: string;
 
