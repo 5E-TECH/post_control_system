@@ -636,6 +636,36 @@ describe('findOpenShipments — kuryerdagi qolgan qism asl posilkani ochiq tutad
     expect(open.sql).toMatch(/deleted_at" IS NULL/);
     expect(open.params).toMatchObject({ remainderOpen: 'cancelled' });
   });
+
+  it('qaytish yo‘lidagi bola ham — Elchi uni marketga topshirmaguncha asl posilka so‘raladi', async () => {
+    const svc: any = Object.create(ElchiReconcileService.prototype);
+    const calls: any[] = [];
+    const qb: any = {
+      innerJoin: jest.fn(() => qb),
+      addSelect: jest.fn(() => qb),
+      where: jest.fn(() => qb),
+      andWhere: jest.fn((sql: string, params?: unknown) => {
+        calls.push({ sql, params });
+        return qb;
+      }),
+      orderBy: jest.fn(() => qb),
+      limit: jest.fn(() => qb),
+      getMany: jest.fn(async () => []),
+    };
+    svc.shipmentRepo = { createQueryBuilder: jest.fn(() => qb) };
+
+    await svc.findOpenShipments(10);
+
+    const open = calls.find((c) => /EXISTS/.test(c.sql));
+    expect(open.sql).toMatch(/ro\."status" = :remainderReturning/);
+    expect(open.sql).toMatch(
+      /LOWER\(rc\."elchi_status"\) NOT IN \(:\.\.\.remainderQuiet\)/,
+    );
+    expect(open.params).toMatchObject({
+      remainderReturning: 'cancelled (sent)',
+      remainderQuiet: ['returned_to_market', 'closed', 'merged'],
+    });
+  });
 });
 
 describe('reconcileMergedRemainders — webhook yo‘qolgan rollbackda `merged` signali tiklanadi', () => {
@@ -839,6 +869,21 @@ describe('reconcileMergedRemainders — webhook yo‘qolgan rollbackda `merged` 
     const { svc, applied } = build({ remote });
     await svc.reconcileMergedRemainders(CONFIG, root, remote, FETCHED);
     expect(applied.map((p) => p.remaining_shipment_id)).toEqual(['561']);
+  });
+
+  it('Elchi ro‘yxati 50 taga to‘lgan (kesilgan bo‘lishi mumkin) -> xulosa yo‘q', async () => {
+    const remote = {
+      status: 'waiting',
+      remainders: Array.from({ length: 50 }, (_, i) => ({
+        ...REMAINDER,
+        remaining_shipment_id: String(1000 + i),
+      })),
+    };
+    const { svc, applied } = build({ remote });
+    expect(
+      await svc.reconcileMergedRemainders(CONFIG, root, remote, FETCHED),
+    ).toBeNull();
+    expect(applied).toEqual([]);
   });
 
   it('Rizo’da asl buyurtma sotilgan: faqat ajratilMAgan bolalar qaraladi', async () => {
