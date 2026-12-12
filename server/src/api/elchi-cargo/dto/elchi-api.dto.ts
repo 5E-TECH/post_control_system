@@ -5,6 +5,7 @@
  * `{ statusCode, message, data }` qobig'ida qaytaradi; qobiqni ochish
  * `elchi-api.service.ts` ichida (himoyalangan usulda) bajariladi.
  */
+import type { ElchiRemainderItem } from './elchi-webhook.dto';
 
 /** `GET /partner/ping` — kalit tekshiruvi. */
 export interface ElchiPingResponse {
@@ -183,6 +184,56 @@ export interface ElchiShipmentStatusResponse {
    */
   extra_cost?: number;
   tracking?: string | null;
+
+  /**
+   * ===== Qisman sotuv va qolgan qismlar (Elchi-Backend PR #918) =====
+   *
+   * Faqat QO'SHIMCHA maydonlar, JORIY holat bo'yicha. To'liq sotilgan /
+   * qisman sotilmagan posilkada umuman kelmaydi.
+   *
+   * ⚠️ FAIL-SOFT: Elchi qolgan qismni vaqtincha o'qiy olmasa javob shu
+   * maydonlarsiz keladi. «Maydon yo'q» ≠ «qolgan qism yo'q» — hech narsa
+   * o'chirilmaydi/qo'shilmaydi, keyingi solishtiruvda keladi.
+   *
+   * Posilka `sold`/`paid`/`partly_paid` va qisman sotilgan bo'lsa (webhook
+   * sotuv hodisasidagidek): `remaining_items` va `remaining_total_price` —
+   * BARCHA qolgan qismlar bo'yicha; `remaining_shipment_id` — eng so'nggi
+   * to'g'ridan-to'g'ri qolgan qism (narx tushirib sotuvda `null`).
+   */
+  partial_sale?: boolean;
+  original_total_price?: number | null;
+  sold_items?: ElchiRemainderItem[] | null;
+  remaining_items?: ElchiRemainderItem[] | null;
+  remaining_total_price?: number | null;
+  remaining_shipment_id?: string | number | null;
+  /**
+   * Posilkadan ajralgan, hali TIRIK qolgan qismlar (bola va nabira, ajralish
+   * tartibida, ≤50) — posilka holatidan qat'i nazar (masalan rollbackdan
+   * keyin `waiting`, qolgan qism qaytish pochtasida). Asl posilkaga qayta
+   * qo'shilgan (`merged`) qolgan qism ro'yxatdan CHIQADI.
+   *
+   * ⚠️ `remaining_shipment_id` bilan `GET` ataylab 404 — qolgan qism faqat
+   * shu ro'yxat orqali o'qiladi.
+   */
+  remainders?: ElchiRemainderSnapshot[] | null;
+}
+
+/**
+ * `remainders[]` elementi — `shipment.remainder_status_changed` tanasi kabi,
+ * hodisa maydonlarisiz (`event`, `event_id`, `occurred_at` yo'q).
+ */
+export interface ElchiRemainderSnapshot {
+  remaining_shipment_id: string | number;
+  status: string;
+  cod_collected?: number | null;
+  market_paid_amount?: number | null;
+  collected_from_customer?: number | null;
+  elchi_fee?: number | null;
+  market_amount?: number | null;
+  total_price?: number | null;
+  extra_cost?: number | null;
+  remaining_items?: ElchiRemainderItem[] | null;
+  remaining_qr_code_token?: string | null;
 }
 
 /**

@@ -12,7 +12,7 @@ import {
   type ElchiSaleMoneyPrior,
 } from './utils/elchi-money-check';
 import { UserEntity } from 'src/core/entity/users.entity';
-import { Where_deliver } from 'src/common/enums';
+import { Order_status, Where_deliver } from 'src/common/enums';
 import { ElchiApiService } from './elchi-api.service';
 import { isElchiCancelExtraCostEnabled } from './utils/elchi-flags';
 import { ElchiWebhookService } from './elchi-webhook.service';
@@ -23,8 +23,14 @@ import {
   normalizeElchiStatus,
   type ElchiTerminalAction,
 } from './utils/elchi-status.mapper';
-import { ElchiShipmentStatusResponse } from './dto/elchi-api.dto';
-import { elchiPayloadFromRemote } from './utils/elchi-remote-payload';
+import {
+  ElchiRemainderSnapshot,
+  ElchiShipmentStatusResponse,
+} from './dto/elchi-api.dto';
+import {
+  elchiPayloadFromRemote,
+  elchiRemainderPayloadFromRemote,
+} from './utils/elchi-remote-payload';
 
 /**
  * Elchi tomonda BOSHQA O'ZGARMAYDIGAN statuslar — bunday posilkalar
@@ -88,8 +94,45 @@ const STATUS_CHUNK = 100;
  */
 const RECONCILE_FALLBACK_LIMIT = 40;
 
+/** Elchi `remainders[]` chegarasi (kontrakt: ≤50). */
+const MAX_REMAINDERS = 50;
+
 /** Ko'chirildi: `utils/elchi-money-check` (webhook ham ishlatadi). */
 export { moneyDiffers };
+
+/**
+ * Elchi'dagi qolgan qism Rizo'dagi bola posilka qatoridan farq qiladimi:
+ * holat (normalizatsiya bilan), Elchi yorlig'i yoki qo'shimcha xarajat.
+ * Farq yo'q bo'lsa solishtiruv uni qayta qo'llamaydi.
+ */
+export function remainderSnapshotChanged(
+  child: Pick<
+    ElchiShipmentEntity,
+    'elchi_status' | 'qr_code_token' | 'extra_cost_reported'
+  >,
+  remainder: ElchiRemainderSnapshot,
+): boolean {
+  if (
+    normalizeElchiStatus(String(remainder.status ?? '')) !==
+    normalizeElchiStatus(String(child.elchi_status ?? ''))
+  ) {
+    return true;
+  }
+  const token = String(remainder.remaining_qr_code_token ?? '').trim();
+  if (token && token !== String(child.qr_code_token ?? '').trim()) return true;
+  if (remainder.extra_cost !== undefined) {
+    const remote =
+      remainder.extra_cost === null
+        ? null
+        : Math.trunc(Number(remainder.extra_cost) || 0);
+    const ours =
+      child.extra_cost_reported == null
+        ? null
+        : Math.trunc(Number(child.extra_cost_reported) || 0);
+    if ((remote ?? 0) !== (ours ?? 0)) return true;
+  }
+  return false;
+}
 
 export interface ElchiReconcileResult {
   checked: number;
@@ -200,6 +243,8 @@ export class ElchiReconcileService {
     let fallbackUsed = 0;
     for (let i = 0; i < shipments.length; i += STATUS_CHUNK) {
       const chunk = shipments.slice(i, i + STATUS_CHUNK);
+      // So'rov YUBORILGAN payt: javob shu paytdan keyingi holatni bermaydi.
+      const batchFetchedAt = Date.now();
       const batch = await this.fetchStatusBatch(chunk);
 
       for (const shipment of chunk) {
@@ -230,6 +275,7 @@ export class ElchiReconcileService {
             config,
             shipment,
             prefetched,
+            prefetched ? batchFetchedAt : undefined,
           );
           if (outcome === 'applied') result.applied += 1;
           else if (outcome === 'mismatch') result.mismatched += 1;
@@ -315,8 +361,26 @@ export class ElchiReconcileService {
             'OR s.elchi_pending_action IS NOT NULL ' +
             // pul-1: yechilmay qolgan xarajat farqi (terminal bo'lsa ham).
             'OR (s.extra_cost_settled IS NOT NULL AND s.mismatch_at IS NULL ' +
-            'AND COALESCE(s.extra_cost_reported, 0) > s.extra_cost_settled))',
-          { terminal: TERMINAL_ELCHI_STATUSES },
+            'AND COALESCE(s.extra_cost_reported, 0) > s.extra_cost_settled) ' +
+            /**
+             * QOLGAN QISM HALI KURYERDA (Elchi #918). Asl posilka sotilgach
+             * terminal bo'ladi va boshqa so'ralmasdi — qolgan qism holati
+             * (`cancelled` → `cancelled (sent)`) faqat webhook bilan kelardi.
+             * U yo'qolsa bola Rizo'da `cancelled` qolib, omborda skanerda
+             * qabul qilinmasdi. Bola Rizo'da hali BEKOR (qaytish kutilmoqda),
+             * o'chirilmagan va nomuvofiqliksiz ekan — asl posilka so'raladi
+             * (`remainders[]` uning javobida keladi).
+             */
+            'OR EXISTS (SELECT 1 FROM "elchi_shipment" rc ' +
+            'INNER JOIN "order" ro ON ro."id" = rc."order_id" ' +
+            'WHERE rc."remainder_of_shipment_id" = s.id ' +
+            'AND rc."mismatch_at" IS NULL ' +
+            'AND ro."deleted_at" IS NULL ' +
+            'AND ro."status" = :remainderOpen))',
+          {
+            terminal: TERMINAL_ELCHI_STATUSES,
+            remainderOpen: Order_status.CANCELLED,
+          },
         )
         .orderBy('s.last_synced_at', 'ASC', 'NULLS FIRST')
         .limit(limit)
@@ -333,7 +397,14 @@ export class ElchiReconcileService {
     shipment: ElchiShipmentEntity,
     /** Batch so'rovdan allaqachon olingan holat (bo'lmasa — alohida `GET`). */
     prefetched?: ElchiShipmentStatusResponse,
+    /**
+     * Holat so'ralgan payt — qolgan qism yozuviga `occurred_at` bo'lib
+     * o'tadi (undan keyin kelgan webhook ustidan yozilmasin). Partiyada
+     * 100 posilka ketma-ket qo'llanadi, shuning uchun so'rov payti beriladi.
+     */
+    fetchedAtArg?: number,
   ): Promise<'applied' | 'unchanged' | 'mismatch'> {
+    const fetchedAt = fetchedAtArg ?? Date.now();
     const remote =
       prefetched ?? (await this.api.getShipment(shipment.elchi_shipment_id!));
     const remoteStatus = String(remote?.status ?? '').trim();
@@ -342,6 +413,19 @@ export class ElchiReconcileService {
       await this.touchSynced(shipment.id);
       return 'unchanged';
     }
+
+    /**
+     * QOLGAN QISMLAR (Elchi #918) — asl posilka statusidan OLDIN: sotuv shu
+     * tikda qo'llanadigan bo'lsa, bolalar o'z mahsulotlari bilan allaqachon
+     * ochilgan bo'ladi (webhookda ham qolgan qism hodisasi sotuvdan oldin
+     * kelishi mumkin — `ensureRemainder` idempotent).
+     */
+    const remainderOutcome = await this.reconcileRemainders(
+      config,
+      shipment,
+      remote,
+      fetchedAt,
+    );
 
     // Status o'zgarmagan — odatda faqat "tekshirildi" belgisini yangilaymiz.
     //
@@ -411,7 +495,7 @@ export class ElchiReconcileService {
 
     if (statusSame && !needsMoneyBackfill && !reapply && !needsExtraCost) {
       await this.touchSynced(shipment.id);
-      return 'unchanged';
+      return remainderOutcome ?? 'unchanged';
     }
 
     if (reapply) {
@@ -477,6 +561,7 @@ export class ElchiReconcileService {
     }
 
     if (outcome.note && /nomuvofiq/i.test(outcome.message)) return 'mismatch';
+    if (remainderOutcome === 'mismatch') return 'mismatch';
 
     /**
      * ⚠️ YOLG'ON 'unchanged' YO'Q (JdOAAthq).
@@ -491,6 +576,75 @@ export class ElchiReconcileService {
      * reconcile "hech narsa o'zgarmadi" deb yolg'on hisobot berardi.
      */
     return 'applied';
+  }
+
+  /**
+   * QOLGAN QISMLAR (Elchi #918, `remainders[]`) — webhook yo'qolgan bo'lsa
+   * ham bola buyurtma ochiladi va holati yangilanadi. Qo'llash webhook bilan
+   * AYNI yo'l (`shipment.remainder_status_changed` → `ElchiRemainderService`,
+   * keyin bola bekor xarajati).
+   *
+   * Faqat O'ZGARGAN qolgan qism qo'llanadi (holat, yorliq yoki xarajat) —
+   * har tikda bir xil yozuv va nomuvofiqlik takrorlanmasin.
+   *
+   * ⚠️ FAIL-SOFT: ro'yxat kelmasa yoki bo'sh bo'lsa hech narsa qilinmaydi.
+   * Ro'yxatda YO'Q bola o'chirilmaydi va «qo'shilgan» deb hisoblanmaydi:
+   * rollbackda qo'shilgan bola Rizo'ning o'z rollbackida (asl posilka
+   * `waiting`) birlashtiriladi.
+   */
+  private async reconcileRemainders(
+    config: ElchiConfigEntity,
+    shipment: ElchiShipmentEntity,
+    remote: ElchiShipmentStatusResponse | null | undefined,
+    fetchedAt: number,
+  ): Promise<'applied' | 'mismatch' | null> {
+    const list = Array.isArray(remote?.remainders) ? remote.remainders : [];
+    let outcome: 'applied' | 'mismatch' | null = null;
+    for (const remainder of list.slice(0, MAX_REMAINDERS)) {
+      const remainingId = String(remainder?.remaining_shipment_id ?? '').trim();
+      if (!remainingId || !String(remainder?.status ?? '').trim()) continue;
+
+      const child = await this.shipmentRepo.findOne({
+        where: { elchi_shipment_id: remainingId },
+      });
+      if (child && !remainderSnapshotChanged(child, remainder)) continue;
+
+      /**
+       * ⚠️ NABIRA HIMOYASI. `remainders[]` bola va nabirani (qolgan qismning
+       * qisman sotuvidan qolgan qism) ajratmaydi, qolgan qism yozuvi esa
+       * ASL buyurtmadan mahsulot ayiradi. Rizo'da yo'q qolgan qism faqat
+       * shu sotuvning to'g'ridan-to'g'ri bolasi (`remaining_shipment_id`)
+       * bo'lsa ochiladi; boshqasi ota buyurtmaning sotilgan mahsulotini
+       * noto'g'ri kamaytirardi — nomuvofiqlik, qo'lda tekshiriladi.
+       */
+      if (
+        !child &&
+        remainingId !== String(remote?.remaining_shipment_id ?? '').trim()
+      ) {
+        const reason =
+          `Elchi'da qolgan qism (Elchi #${remainingId}, «${remainder.status}») ` +
+          `bor, Rizo'da esa bola buyurtma yo'q va u qaysi buyurtmadan ` +
+          `ajralgani noma'lum — avtomatik ochilmadi, qo'lda tekshiring`;
+        if (await this.flagMismatch(shipment.id, reason)) outcome = 'mismatch';
+        continue;
+      }
+
+      const res = await this.webhookService.applyStatusUpdate(
+        config,
+        elchiRemainderPayloadFromRemote(shipment, remainder, fetchedAt),
+        { confirmedByElchi: true },
+      );
+      this.logger.log(
+        `Elchi solishtirish (qolgan qism): order=${shipment.order_id} ` +
+          `qolgan=${remainingId} ${child?.elchi_status ?? 'yangi'} -> ` +
+          `${remainder.status}: ${res.message}`,
+      );
+      if (/nomuvofiq/i.test(res.message)) outcome = 'mismatch';
+      else if (res.status === 'success' && outcome === null) {
+        outcome = 'applied';
+      }
+    }
+    return outcome;
   }
 
   /**
@@ -604,13 +758,13 @@ export class ElchiReconcileService {
   private async flagMismatch(
     shipmentId: string,
     reason: string,
-  ): Promise<void> {
+  ): Promise<boolean> {
     const fresh = await this.shipmentRepo.findOne({
       where: { id: shipmentId },
       select: ['id', 'mismatch_reason'],
     });
     const prev = String(fresh?.mismatch_reason ?? '').trim();
-    if (prev.includes(reason)) return;
+    if (prev.includes(reason)) return false;
     await this.shipmentRepo.update(
       { id: shipmentId },
       {
@@ -618,6 +772,7 @@ export class ElchiReconcileService {
         mismatch_reason: prev ? `${prev} | ${reason}` : reason,
       },
     );
+    return true;
   }
 
   /**

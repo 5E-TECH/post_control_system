@@ -1428,7 +1428,8 @@ export class ElchiWebhookService {
 /**
  * Sotuv hodisasidagi qisman sotuv belgisi (E6). Kelmasa `null` — buyurtma
  * xizmati narx pasayishini o'zi tekshiradi (qolgan qism bolasi bo'lsa ham
- * qisman sotuv deb taniydi: solishtiruv `GET` bu maydonlarni bermaydi).
+ * qisman sotuv deb taniydi: Elchi #918 gacha solishtiruv `GET` bu
+ * maydonlarni bermasdi, hozir ham fail-soft holatda kelmasligi mumkin).
  */
 function partialSaleInfo(
   payload: ElchiWebhookPayload,

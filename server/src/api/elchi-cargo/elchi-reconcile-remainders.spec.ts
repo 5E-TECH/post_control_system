@@ -1,0 +1,465 @@
+/// <reference types="jest" />
+/* eslint-disable @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-argument, @typescript-eslint/require-await */
+import {
+  ElchiReconcileService,
+  remainderSnapshotChanged,
+} from './elchi-reconcile.service';
+import {
+  elchiPayloadFromRemote,
+  elchiRemainderPayloadFromRemote,
+} from './utils/elchi-remote-payload';
+
+/**
+ * QISMAN SOTUV VA QOLGAN QISMLAR SOLISHTIRUVDA (Elchi-Backend PR #918).
+ *
+ * Elchi `GET /partner/shipments/:id` va `POST /partner/shipments/status`
+ * javobiga qisman sotuv maydonlari va `remainders[]` ni qo'shdi. Webhook
+ * yo'qolsa ham:
+ *   - qisman sotuv «narx pasaydi» nomuvofiqligi bo'lmaydi (`partial_sale`);
+ *   - qolgan qism bola buyurtmasi ochiladi va holati yangilanadi;
+ *   - maydonlar kelmasa (fail-soft) hech narsa o'zgarmaydi.
+ */
+
+const REMAINDER = {
+  remaining_shipment_id: '561',
+  status: 'cancelled',
+  cod_collected: 0,
+  market_paid_amount: 0,
+  collected_from_customer: null,
+  elchi_fee: null,
+  market_amount: null,
+  total_price: 150000,
+  extra_cost: 0,
+  remaining_items: [
+    { external_product_id: 'SKU-1', name: 'Quloqchin', quantity: 1 },
+  ],
+  remaining_qr_code_token: 'CANCEL-1765445401235-k3j9x2',
+};
+
+const PARTIAL_REMOTE = {
+  shipment_id: '558',
+  status: 'sold',
+  total_price: 300000,
+  collected_from_customer: 300000,
+  elchi_fee: 30000,
+  partial_sale: true,
+  original_total_price: 450000,
+  sold_items: [
+    { external_product_id: 'SKU-1', name: 'Quloqchin', quantity: 2 },
+  ],
+  remaining_items: [
+    { external_product_id: 'SKU-1', name: 'Quloqchin', quantity: 1 },
+  ],
+  remaining_total_price: 150000,
+  remaining_shipment_id: '561',
+  remainders: [REMAINDER],
+};
+
+const parent = (over: Record<string, unknown> = {}) => ({
+  id: 's-1',
+  order_id: '0b7a2c1e-0000-4000-8000-000000000001',
+  elchi_shipment_id: '558',
+  elchi_status: 'on the road',
+  ...over,
+});
+
+function buildSvc(opts: {
+  remote: Record<string, unknown>;
+  children?: Record<string, Record<string, unknown>>;
+  applyImpl?: (payload: any) => {
+    status: string;
+    message: string;
+    note?: string;
+  };
+}) {
+  const svc: any = Object.create(ElchiReconcileService.prototype);
+  const applyCalls: any[] = [];
+  svc.shipmentRepo = {
+    findOne: jest.fn(
+      async ({ where }: any) =>
+        opts.children?.[String(where.elchi_shipment_id)] ?? null,
+    ),
+    update: jest.fn(async () => ({ affected: 1 })),
+  };
+  svc.orderRepo = {
+    findOne: jest.fn(async () => ({
+      id: 'o',
+      status: 'sold',
+      total_price: 300000,
+    })),
+  };
+  svc.userRepo = { findOne: jest.fn(async () => null) };
+  svc.api = { getShipment: jest.fn(async () => opts.remote) };
+  svc.webhookService = {
+    applyStatusUpdate: jest.fn(async (_cfg: unknown, payload: any) => {
+      applyCalls.push(payload);
+      return (
+        opts.applyImpl?.(payload) ?? {
+          status: 'success',
+          message: 'qo‘llanildi',
+        }
+      );
+    }),
+  };
+  svc.logger = { log: jest.fn(), warn: jest.fn(), error: jest.fn() };
+  // pul tekshiruvi bu sinov mavzusi emas
+  svc.verifyMoney = jest.fn(async () => null);
+  return { svc, applyCalls };
+}
+
+const CONFIG = { id: 'cfg', elchi_courier_user_id: 'c-1' };
+
+describe('elchiPayloadFromRemote — qisman sotuv maydonlari (#918)', () => {
+  it('qisman sotuv webhook shaklida uzatiladi, bola o‘z mahsuloti va yorlig‘i bilan', () => {
+    const p = elchiPayloadFromRemote(parent(), PARTIAL_REMOTE as any);
+    expect(p).toMatchObject({
+      status: 'sold',
+      partial_sale: true,
+      original_total_price: 450000,
+      remaining_shipment_id: '561',
+      remaining_total_price: 150000,
+      remaining_qr_code_token: 'CANCEL-1765445401235-k3j9x2',
+    });
+    expect(p.remaining_items).toEqual(REMAINDER.remaining_items);
+  });
+
+  it('bir nechta qolgan qism: bolaga faqat O‘ZINIKI (yig‘indi emas)', () => {
+    const p = elchiPayloadFromRemote(parent(), {
+      ...PARTIAL_REMOTE,
+      remaining_items: [{ external_product_id: 'SKU-1', quantity: 3 }],
+      remaining_total_price: 400000,
+      remaining_shipment_id: '563',
+      remainders: [
+        REMAINDER,
+        {
+          ...REMAINDER,
+          remaining_shipment_id: '563',
+          total_price: 250000,
+          remaining_items: [{ external_product_id: 'SKU-1', quantity: 2 }],
+          remaining_qr_code_token: 'CANCEL-2',
+        },
+      ],
+    } as any);
+    expect(p.remaining_items).toEqual([
+      { external_product_id: 'SKU-1', quantity: 2 },
+    ]);
+    expect(p.remaining_total_price).toBe(250000);
+    expect(p.remaining_qr_code_token).toBe('CANCEL-2');
+  });
+
+  it('narx tushirib sotuv: bola yo‘q, remaining_shipment_id null', () => {
+    const p = elchiPayloadFromRemote(parent(), {
+      shipment_id: '558',
+      status: 'sold',
+      total_price: 120000,
+      partial_sale: true,
+      original_total_price: 150000,
+      sold_items: [{ external_product_id: 'SKU-1', quantity: 1 }],
+      remaining_items: [],
+      remaining_total_price: 0,
+      remaining_shipment_id: null,
+    } as any);
+    expect(p.partial_sale).toBe(true);
+    expect(p.remaining_shipment_id).toBeNull();
+    expect(p.remaining_items).toEqual([]);
+  });
+
+  it('to‘liq sotuv / maydonlarsiz javob: qisman kalitlar umuman qo‘shilmaydi', () => {
+    const p = elchiPayloadFromRemote(parent(), {
+      shipment_id: '558',
+      status: 'sold',
+      total_price: 300000,
+    } as any);
+    expect('partial_sale' in p).toBe(false);
+    expect('remaining_shipment_id' in p).toBe(false);
+  });
+
+  it('qolgan qism hodisasi: asl posilka bilan bog‘lanadi, occurred_at = olingan payt', () => {
+    const at = Date.parse('2026-12-12T10:00:00Z');
+    const p = elchiRemainderPayloadFromRemote(parent(), REMAINDER as any, at);
+    expect(p).toMatchObject({
+      event: 'shipment.remainder_status_changed',
+      external_order_id: parent().order_id,
+      shipment_id: '558',
+      remaining_shipment_id: '561',
+      status: 'cancelled',
+      total_price: 150000,
+      extra_cost: 0,
+      remaining_qr_code_token: 'CANCEL-1765445401235-k3j9x2',
+      occurred_at: '2026-12-12T10:00:00.000Z',
+    });
+  });
+});
+
+describe('remainderSnapshotChanged', () => {
+  const child = {
+    elchi_status: 'cancelled',
+    qr_code_token: 'CANCEL-1765445401235-k3j9x2',
+    extra_cost_reported: '0.00',
+  } as any;
+
+  it('hammasi teng -> false', () => {
+    expect(remainderSnapshotChanged(child, REMAINDER as any)).toBe(false);
+  });
+  it('holat o‘zgardi (normalizatsiya bilan) -> true', () => {
+    expect(
+      remainderSnapshotChanged(child, {
+        ...REMAINDER,
+        status: 'Cancelled (sent)',
+      } as any),
+    ).toBe(true);
+    expect(
+      remainderSnapshotChanged(child, {
+        ...REMAINDER,
+        status: ' CANCELLED ',
+      } as any),
+    ).toBe(false);
+  });
+  it('xarajat o‘zgardi -> true; null va 0 teng', () => {
+    expect(
+      remainderSnapshotChanged(child, {
+        ...REMAINDER,
+        extra_cost: 20000,
+      } as any),
+    ).toBe(true);
+    expect(
+      remainderSnapshotChanged(child, {
+        ...REMAINDER,
+        extra_cost: null,
+      } as any),
+    ).toBe(false);
+  });
+  it('yorliq keyin kelgan -> true', () => {
+    expect(
+      remainderSnapshotChanged(
+        { ...child, qr_code_token: null },
+        REMAINDER as any,
+      ),
+    ).toBe(true);
+  });
+});
+
+describe('ElchiReconcileService — qolgan qismlar (#918)', () => {
+  it('webhook yo‘qolgan qisman sotuv: avval bola, keyin sotuv (qisman maydonlar bilan)', async () => {
+    const { svc, applyCalls } = buildSvc({ remote: PARTIAL_REMOTE });
+
+    const res = await svc.reconcileShipment(CONFIG, parent());
+
+    expect(res).toBe('applied');
+    expect(applyCalls).toHaveLength(2);
+    expect(applyCalls[0]).toMatchObject({
+      event: 'shipment.remainder_status_changed',
+      remaining_shipment_id: '561',
+      status: 'cancelled',
+    });
+    expect(applyCalls[1]).toMatchObject({
+      status: 'sold',
+      partial_sale: true,
+      remaining_shipment_id: '561',
+    });
+  });
+
+  it('asl posilka o‘zgarmagan, qolgan qism «cancelled (sent)» bo‘ldi -> qo‘llanadi', async () => {
+    const { svc, applyCalls } = buildSvc({
+      remote: {
+        ...PARTIAL_REMOTE,
+        remainders: [{ ...REMAINDER, status: 'cancelled (sent)' }],
+      },
+      children: {
+        '561': {
+          id: 'child-s',
+          elchi_status: 'cancelled',
+          qr_code_token: REMAINDER.remaining_qr_code_token,
+          extra_cost_reported: '0.00',
+        },
+      },
+    });
+
+    const res = await svc.reconcileShipment(
+      CONFIG,
+      parent({
+        elchi_status: 'sold',
+        collected_from_customer_reported: '300000',
+        elchi_fee_reported: '30000',
+      }),
+    );
+
+    expect(res).toBe('applied');
+    expect(applyCalls).toHaveLength(1);
+    expect(applyCalls[0]).toMatchObject({
+      event: 'shipment.remainder_status_changed',
+      status: 'cancelled (sent)',
+    });
+  });
+
+  it('qolgan qism o‘zgarmagan -> qayta qo‘llanmaydi', async () => {
+    const { svc, applyCalls } = buildSvc({
+      remote: PARTIAL_REMOTE,
+      children: {
+        '561': {
+          id: 'child-s',
+          elchi_status: 'cancelled',
+          qr_code_token: REMAINDER.remaining_qr_code_token,
+          extra_cost_reported: '0.00',
+        },
+      },
+    });
+
+    const res = await svc.reconcileShipment(
+      CONFIG,
+      parent({
+        elchi_status: 'sold',
+        collected_from_customer_reported: '300000',
+        elchi_fee_reported: '30000',
+      }),
+    );
+
+    expect(res).toBe('unchanged');
+    expect(applyCalls).toHaveLength(0);
+  });
+
+  it('fail-soft: remainders kelmasa hech narsa qilinmaydi', async () => {
+    const { svc, applyCalls } = buildSvc({
+      remote: {
+        shipment_id: '558',
+        status: 'sold',
+        collected_from_customer: 300000,
+        elchi_fee: 30000,
+      },
+    });
+
+    const res = await svc.reconcileShipment(
+      CONFIG,
+      parent({
+        elchi_status: 'sold',
+        collected_from_customer_reported: '300000',
+        elchi_fee_reported: '30000',
+      }),
+    );
+
+    expect(res).toBe('unchanged');
+    expect(applyCalls).toHaveLength(0);
+    expect(svc.shipmentRepo.findOne).not.toHaveBeenCalled();
+  });
+
+  it('qolgan qism nomuvofiqligi solishtiruv natijasida ko‘rinadi', async () => {
+    const { svc } = buildSvc({
+      remote: {
+        ...PARTIAL_REMOTE,
+        remainders: [{ ...REMAINDER, status: 'waiting' }],
+      },
+      children: {
+        '561': {
+          id: 'child-s',
+          elchi_status: 'cancelled',
+          qr_code_token: REMAINDER.remaining_qr_code_token,
+          extra_cost_reported: '0.00',
+        },
+      },
+      applyImpl: (p) =>
+        p.event === 'shipment.remainder_status_changed'
+          ? { status: 'success', message: 'Nomuvofiqlik: qayta ochildi' }
+          : { status: 'success', message: 'ok' },
+    });
+
+    const res = await svc.reconcileShipment(
+      CONFIG,
+      parent({
+        elchi_status: 'sold',
+        collected_from_customer_reported: '300000',
+        elchi_fee_reported: '30000',
+      }),
+    );
+
+    expect(res).toBe('mismatch');
+  });
+});
+
+describe('ElchiReconcileService — nabira himoyasi va vaqt belgisi', () => {
+  it('Rizo’da yo‘q, lekin shu sotuvning bolasi EMAS -> ochilmaydi, nomuvofiqlik BIR marta', async () => {
+    const { svc, applyCalls } = buildSvc({
+      remote: {
+        ...PARTIAL_REMOTE,
+        remainders: [
+          REMAINDER,
+          { ...REMAINDER, remaining_shipment_id: '777', status: 'cancelled' },
+        ],
+      },
+      children: {
+        '561': {
+          id: 'child-s',
+          elchi_status: 'cancelled',
+          qr_code_token: REMAINDER.remaining_qr_code_token,
+          extra_cost_reported: '0.00',
+        },
+      },
+    });
+    let reason = '';
+    svc.shipmentRepo.findOne = jest.fn(async ({ where }: any) => {
+      if (where.id) return { id: where.id, mismatch_reason: reason };
+      return where.elchi_shipment_id === '561'
+        ? {
+            id: 'child-s',
+            elchi_status: 'cancelled',
+            qr_code_token: REMAINDER.remaining_qr_code_token,
+            extra_cost_reported: '0.00',
+          }
+        : null;
+    });
+    svc.shipmentRepo.update = jest.fn(async (_w: any, patch: any) => {
+      if (patch.mismatch_reason) reason = patch.mismatch_reason;
+      return { affected: 1 };
+    });
+    const sold = parent({
+      elchi_status: 'sold',
+      collected_from_customer_reported: '300000',
+      elchi_fee_reported: '30000',
+    });
+
+    expect(await svc.reconcileShipment(CONFIG, sold)).toBe('mismatch');
+    expect(applyCalls).toHaveLength(0);
+    expect(reason).toMatch(/Elchi #777/);
+
+    // keyingi aylanish: sabab takrorlanmaydi, natija `unchanged`
+    expect(await svc.reconcileShipment(CONFIG, sold)).toBe('unchanged');
+    expect(reason.match(/Elchi #777/g)).toHaveLength(1);
+  });
+
+  it('partiya: occurred_at = so‘rov YUBORILGAN payt (qo‘llash payti emas)', async () => {
+    const { svc, applyCalls } = buildSvc({ remote: PARTIAL_REMOTE });
+    const at = Date.parse('2026-12-12T08:00:00Z');
+
+    await svc.reconcileShipment(CONFIG, parent(), PARTIAL_REMOTE, at);
+
+    expect(svc.api.getShipment).not.toHaveBeenCalled();
+    expect(applyCalls[0].occurred_at).toBe('2026-12-12T08:00:00.000Z');
+  });
+});
+
+describe('findOpenShipments — kuryerdagi qolgan qism asl posilkani ochiq tutadi', () => {
+  it('so‘rovda EXISTS sharti va `cancelled` parametri bor', async () => {
+    const svc: any = Object.create(ElchiReconcileService.prototype);
+    const calls: any[] = [];
+    const qb: any = {
+      innerJoin: jest.fn(() => qb),
+      addSelect: jest.fn(() => qb),
+      where: jest.fn(() => qb),
+      andWhere: jest.fn((sql: string, params?: unknown) => {
+        calls.push({ sql, params });
+        return qb;
+      }),
+      orderBy: jest.fn(() => qb),
+      limit: jest.fn(() => qb),
+      getMany: jest.fn(async () => []),
+    };
+    svc.shipmentRepo = { createQueryBuilder: jest.fn(() => qb) };
+
+    await svc.findOpenShipments(10);
+
+    const open = calls.find((c) => /EXISTS/.test(c.sql));
+    expect(open).toBeDefined();
+    expect(open.sql).toMatch(/remainder_of_shipment_id" = s\.id/);
+    expect(open.sql).toMatch(/deleted_at" IS NULL/);
+    expect(open.params).toMatchObject({ remainderOpen: 'cancelled' });
+  });
+});

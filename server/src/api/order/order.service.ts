@@ -22,7 +22,14 @@ import {
   MARKET_BLOCKED_MESSAGE,
 } from 'src/common/utils/market-gate.util';
 import { OrderRepository } from 'src/core/repository/order.repository';
-import { DataSource, EntityManager, In, IsNull, QueryRunner } from 'typeorm';
+import {
+  DataSource,
+  EntityManager,
+  In,
+  IsNull,
+  Not,
+  QueryRunner,
+} from 'typeorm';
 import { OrderItemEntity } from 'src/core/entity/order-item.entity';
 import { OrderItemRepository } from 'src/core/repository/order-item.repository';
 import {
@@ -5000,7 +5007,8 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
    * XAVFSIZLIK:
    *  - Faqat status hali CANCELLED bo'lgan bolalar birlashtiriladi. Agar bola
    *    allaqachon pochtaga yuborilgan (CANCELLED_SENT)/yopilgan (CLOSED) bo'lsa —
-   *    tegmaymiz (boshqa oqimni buzmaslik uchun).
+   *    tegmaymiz (boshqa oqimni buzmaslik uchun), faqat uning summasi ota
+   *    buyurtmaning tiklangan narxidan ayiriladi (`partial_detached_at`).
    *  - Bola HARD delete emas, SOFT delete qilinadi (audit izi saqlanadi,
    *    barcha so'rovlardan avtomatik chiqib ketadi). Item rivojiga tegmaymiz
    *    (ularni hech bir agregatsiya order'siz sanamaydi — tekshirildi).
@@ -5063,14 +5071,54 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
       }
     }
 
-    // 2) Narxni tiklash:
+    /**
+     * 2) QO'SHILMAGAN bolalar — shu sotuvdan ajralgan, lekin endi
+     *    `cancelled` emas: qaytish pochtasida / markazda (`cancelled (sent)`),
+     *    sotuvchiga topshirilgan (`closed`) yoki alohida qayta ochilgan. Ular
+     *    jismonan ota buyurtmada YO'Q — summasi ham unga qaytmasligi kerak.
+     *
+     *    ⚠️ Ilgari `original_total_price` (sotuvdan OLDINGI to'liq summa —
+     *    bolalar ulushi bilan) shundayligicha tiklanardi: 3 donali 300 000 lik
+     *    buyurtmadan 2 donasi (200 000) qaytib ketgan bo'lsa ham ota
+     *    buyurtma 1 dona bilan 300 000 bo'lib qolardi (Elchi esa 100 000 —
+     *    e2e 2026-12-12, №590). Endi ular ayiriladi.
+     *
+     *    `partial_detached_at` — oldingi rollbackda allaqachon ayirilganlar:
+     *    keyingi siklning `original_total_price` i ularsiz yozilgan, ikkinchi
+     *    marta ayirilmaydi. Soft-delete qilinganlar (`find`) kirmaydi.
+     */
+    const detached = await queryRunner.manager.find(OrderEntity, {
+      where: {
+        parent_order_id: order.id,
+        status: Not(Order_status.CANCELLED),
+        partial_detached_at: IsNull(),
+      },
+    });
+    const detachedPrice = detached.reduce(
+      (sum, child) => sum + (Number(child.total_price) || 0),
+      0,
+    );
+    if (detached.length) {
+      await queryRunner.manager.update(
+        OrderEntity,
+        { id: In(detached.map((child) => child.id)) },
+        { partial_detached_at: Date.now() },
+      );
+    }
+
+    // 3) Narxni tiklash:
     //    - original_total_price MAVJUD bo'lsa (yangi buyurtmalar) — undan aniq
-    //      tiklaymiz. Bu HAR IKKI holatni qoplaydi: dona kamaytirilgan ham,
-    //      faqat narx tushirilgan ham ("bola"siz discount).
+    //      tiklaymiz (qo'shilmagan bolalar ulushi ayirilib). Bu HAR IKKI
+    //      holatni qoplaydi: dona kamaytirilgan ham, faqat narx tushirilgan
+    //      ham ("bola"siz discount).
     //    - Aks holda (bu tuzatishdan OLDIN qisman sotilgan eski buyurtma) —
-    //      faqat dona kamaytirilgan bo'lsa "bola" summasidan fallback qilamiz.
+    //      faqat dona kamaytirilgan bo'lsa "bola" summasidan fallback qilamiz
+    //      (u yerda qo'shilmagan bola summasi narxga hech qachon kirmagan).
     if (order.original_total_price != null) {
-      order.total_price = Number(order.original_total_price);
+      order.total_price = Math.max(
+        0,
+        Number(order.original_total_price) - detachedPrice,
+      );
     } else if (children.length) {
       order.total_price = (Number(order.total_price) || 0) + restoredChildPrice;
     }
@@ -8284,7 +8332,9 @@ export class OrderService extends BaseService<CreateOrderDto, OrderEntity> {
              JOIN "order" o ON o."id" = s."order_id"
             WHERE o."parent_order_id" = $1
               AND o."deleted_at" IS NULL
+              AND o."partial_detached_at" IS NULL
               AND s."remainder_of_shipment_id" IS NOT NULL
+            ORDER BY o."created_at" DESC
             LIMIT 1`,
           [orderId],
         );
