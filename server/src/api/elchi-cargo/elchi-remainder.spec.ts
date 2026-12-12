@@ -108,6 +108,10 @@ function buildRemainder(
     parentOrderStatus?: string;
     parentFound?: boolean;
     childExistsInTx?: boolean;
+    /** Asl posilkaning Rizo'dagi boshqa qolgan qismlari (nabira himoyasi). */
+    siblings?: Array<Record<string, unknown>>;
+    /** Ulardan qo'shilmagan va ajratilmagan (tirik) bola buyurtmalar. */
+    liveOrders?: Array<Record<string, unknown>>;
   } = {},
 ) {
   const { m, saved, updates } = buildManager({
@@ -126,6 +130,7 @@ function buildRemainder(
       }
       return null;
     }),
+    find: jest.fn(async () => over.siblings ?? []),
     save: jest.fn(async (x: any) => {
       child = { ...x };
       return x;
@@ -133,6 +138,7 @@ function buildRemainder(
     update: jest.fn(async () => undefined),
   };
   svc.orderRepo = {
+    find: jest.fn(async () => over.liveOrders ?? []),
     manager: {
       transaction: jest.fn(async (cb: (mm: unknown) => unknown) => {
         const res: any = await cb(m);
@@ -588,6 +594,119 @@ describe('applyRemainderEvent — `shipment.remainder_status_changed`', () => {
     );
     expect(res.message).toMatch(/Nomuvofiqlik/);
     expect(svc.orderService.markReturnedByElchi).not.toHaveBeenCalled();
+  });
+
+  // ── NABIRA HIMOYASI: Rizo'da yo'q qolgan qism asl posilkaning bolasimi ──
+  describe('nabira himoyasi (qolgan qismning qolgan qismi)', () => {
+    const flagged = (svc: any) =>
+      (svc.shipmentRepo.update as jest.Mock).mock.calls.find(
+        ([where, set]: any[]) => where.id === 'ps-1' && set.mismatch_reason,
+      );
+
+    it('Elchi `parent_shipment_id` = asl posilka -> bola ochiladi', async () => {
+      const { svc, saved } = buildRemainder({
+        siblings: [{ id: 'cs-9', order_id: 'o-9', elchi_status: 'sold' }],
+      });
+      const res = await svc.applyRemainderEvent(
+        CONFIG,
+        remainderEvent({ parent_shipment_id: 558 }),
+      );
+      expect(res.message).toMatch(/qaytish kutilmoqda/);
+      expect(saved.some((x) => x.__entity === OrderEntity)).toBe(true);
+    });
+
+    it('Elchi `parent_shipment_id` = boshqa qolgan qism -> OCHILMAYDI, asl posilkada nomuvofiqlik', async () => {
+      const { svc, saved } = buildRemainder();
+      const res = await svc.applyRemainderEvent(
+        CONFIG,
+        remainderEvent({ parent_shipment_id: '559' }),
+      );
+      expect(res.status).toBe('success');
+      expect(res.message).toMatch(/Nomuvofiqlik.*Elchi #559 qolgan qismidan/);
+      expect(saved).toHaveLength(0);
+      expect(svc.orderRepo.manager.transaction).not.toHaveBeenCalled();
+      expect(flagged(svc)).toBeDefined();
+    });
+
+    it('maydon yo‘q, `shipment_id` asl posilkaniki emas -> ochilmaydi', async () => {
+      const { svc, saved } = buildRemainder();
+      const res = await svc.applyRemainderEvent(
+        CONFIG,
+        remainderEvent({ shipment_id: 559 }),
+      );
+      expect(res.message).toMatch(/boshqa posilkaga \(Elchi #559\)/);
+      expect(saved).toHaveLength(0);
+    });
+
+    it('maydon yo‘q, asl buyurtmaning boshqa qolgan qismi Elchi’da SOTILGAN -> ochilmaydi', async () => {
+      const { svc, saved } = buildRemainder({
+        siblings: [
+          {
+            id: 'cs-9',
+            order_id: 'o-9',
+            elchi_shipment_id: '559',
+            elchi_status: 'sold',
+          },
+        ],
+      });
+      const res = await svc.applyRemainderEvent(CONFIG, remainderEvent());
+      expect(res.message).toMatch(/Elchi #559.*«sold»/);
+      expect(saved).toHaveLength(0);
+    });
+
+    it('maydon yo‘q, shu sotuvning TIRIK bolasi allaqachon bor -> ochilmaydi', async () => {
+      const { svc, saved } = buildRemainder({
+        siblings: [
+          {
+            id: 'cs-9',
+            order_id: 'o-9',
+            elchi_shipment_id: '559',
+            elchi_status: 'cancelled',
+          },
+        ],
+        liveOrders: [{ id: 'o-9', order_number: 100_030 }],
+      });
+      const res = await svc.applyRemainderEvent(CONFIG, remainderEvent());
+      expect(res.message).toMatch(/Elchi #559, Rizo #100030\) allaqachon bor/);
+      expect(saved).toHaveLength(0);
+    });
+
+    it('maydon yo‘q, avvalgi bola rollbackda AJRATILGAN (qaytishda) -> yangi sotuv bolasi ochiladi', async () => {
+      const { svc, saved } = buildRemainder({
+        siblings: [
+          {
+            id: 'cs-9',
+            order_id: 'o-9',
+            elchi_shipment_id: '559',
+            elchi_status: 'cancelled (sent)',
+          },
+        ],
+        liveOrders: [],
+      });
+      const res = await svc.applyRemainderEvent(CONFIG, remainderEvent());
+      expect(res.message).toMatch(/qaytish kutilmoqda/);
+      expect(saved.some((x) => x.__entity === OrderEntity)).toBe(true);
+    });
+
+    it('nomuvofiqlik matni takrorlanmaydi (Elchi qayta yuborsa)', async () => {
+      const { svc } = buildRemainder();
+      const ev = remainderEvent({ parent_shipment_id: '559' });
+      await svc.applyRemainderEvent(CONFIG, ev);
+      const first = (svc.shipmentRepo.update as jest.Mock).mock.calls.length;
+      // `flagMismatch` avvalgi sababni o'qiydi — mock qiymatni qaytaradi
+      svc.shipmentRepo.findOne = jest.fn(async ({ where }: any) =>
+        where.order_id === PARENT_SHIPMENT.order_id
+          ? {
+              ...PARENT_SHIPMENT,
+              mismatch_reason: flagged(svc)[1].mismatch_reason,
+            }
+          : null,
+      );
+      await svc.applyRemainderEvent(CONFIG, ev);
+      expect((svc.shipmentRepo.update as jest.Mock).mock.calls.length).toBe(
+        first,
+      );
+    });
   });
 
   it('bekor xarajati qolgan qism qatoriga yoziladi', async () => {

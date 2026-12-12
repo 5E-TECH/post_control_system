@@ -234,6 +234,8 @@ export interface ElchiRemainderSnapshot {
   extra_cost?: number | null;
   remaining_items?: ElchiRemainderItem[] | null;
   remaining_qr_code_token?: string | null;
+  /** Qolgan qism to'g'ridan-to'g'ri qaysi posilkadan ajralgan (ixtiyoriy). */
+  parent_shipment_id?: string | number | null;
 }
 
 /**

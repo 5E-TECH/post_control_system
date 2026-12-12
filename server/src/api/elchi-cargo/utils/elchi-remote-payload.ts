@@ -140,6 +140,10 @@ export function elchiRemainderPayloadFromRemote(
       ? remainder.remaining_items
       : [],
     remaining_qr_code_token: remainder.remaining_qr_code_token ?? null,
+    ...(remainder.parent_shipment_id != null &&
+    String(remainder.parent_shipment_id).trim()
+      ? { parent_shipment_id: String(remainder.parent_shipment_id).trim() }
+      : {}),
     occurred_at: new Date(fetchedAt).toISOString(),
   };
 }
