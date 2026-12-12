@@ -611,21 +611,32 @@ export class ElchiReconcileService {
       if (child && !remainderSnapshotChanged(child, remainder)) continue;
 
       /**
-       * ⚠️ NABIRA HIMOYASI. `remainders[]` bola va nabirani (qolgan qismning
-       * qisman sotuvidan qolgan qism) ajratmaydi, qolgan qism yozuvi esa
-       * ASL buyurtmadan mahsulot ayiradi. Rizo'da yo'q qolgan qism faqat
-       * shu sotuvning to'g'ridan-to'g'ri bolasi (`remaining_shipment_id`)
-       * bo'lsa ochiladi; boshqasi ota buyurtmaning sotilgan mahsulotini
+       * ⚠️ NABIRA HIMOYASI. Qolgan qism yozuvi ASL buyurtmadan mahsulot
+       * ayiradi, shuning uchun Rizo'da yo'q qolgan qism faqat asl posilkaning
+       * to'g'ridan-to'g'ri bolasi bo'lsa ochiladi; nabira (qolgan qismning
+       * qisman sotuvidan qolgan qism) ota buyurtmaning sotilgan mahsulotini
        * noto'g'ri kamaytirardi — nomuvofiqlik, qo'lda tekshiriladi.
+       *
+       * Bolani qanday bilamiz:
+       *   - Elchi `parent_shipment_id` bersa (Elchi-Backend #921) — shu
+       *     hal qiladi: asl posilka id'si bo'lsa bola (webhook'i yo'qolgan
+       *     oldingi sotuv bolasi ham, narx tushirib sotuvda
+       *     `remaining_shipment_id` null bo'lganda ham ochiladi);
+       *   - bermasa (eski Elchi) — faqat joriy sotuvning bolasi
+       *     (`remaining_shipment_id`), qolgani qo'lda.
        */
-      if (
-        !child &&
-        remainingId !== String(remote?.remaining_shipment_id ?? '').trim()
-      ) {
-        const reason =
-          `Elchi'da qolgan qism (Elchi #${remainingId}, «${remainder.status}») ` +
-          `bor, Rizo'da esa bola buyurtma yo'q va u qaysi buyurtmadan ` +
-          `ajralgani noma'lum — avtomatik ochilmadi, qo'lda tekshiring`;
+      const declaredParent = String(remainder?.parent_shipment_id ?? '').trim();
+      const directChild = declaredParent
+        ? declaredParent === String(shipment.elchi_shipment_id ?? '').trim()
+        : remainingId === String(remote?.remaining_shipment_id ?? '').trim();
+      if (!child && !directChild) {
+        const reason = declaredParent
+          ? `Elchi'da qolgan qism (Elchi #${remainingId}, «${remainder.status}») ` +
+            `asl posilkadan emas, Elchi #${declaredParent} qolgan qismidan ` +
+            `ajralgan — Rizo uni asl buyurtmadan ochmadi, qo'lda tekshiring`
+          : `Elchi'da qolgan qism (Elchi #${remainingId}, «${remainder.status}») ` +
+            `bor, Rizo'da esa bola buyurtma yo'q va u qaysi buyurtmadan ` +
+            `ajralgani noma'lum — avtomatik ochilmadi, qo'lda tekshiring`;
         // Webhook shu nabirani allaqachon yozgan bo'lsa — takrorlanmaydi.
         if (await this.flagMismatch(shipment.id, reason, remainingId)) {
           outcome = 'mismatch';

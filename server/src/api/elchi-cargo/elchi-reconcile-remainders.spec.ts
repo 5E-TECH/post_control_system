@@ -174,7 +174,7 @@ describe('elchiPayloadFromRemote — qisman sotuv maydonlari (#918)', () => {
     expect('remaining_shipment_id' in p).toBe(false);
   });
 
-  it('qolgan qism hodisasi: asl posilka bilan bog‘lanadi, occurred_at = olingan payt', () => {
+  it('qolgan qism hodisasi: asl posilka bilan bog‘lanadi, occurred_at = olingan payt − soat zaxirasi', () => {
     const at = Date.parse('2026-12-12T10:00:00Z');
     const p = elchiRemainderPayloadFromRemote(parent(), REMAINDER as any, at);
     expect(p).toMatchObject({
@@ -186,8 +186,21 @@ describe('elchiPayloadFromRemote — qisman sotuv maydonlari (#918)', () => {
       total_price: 150000,
       extra_cost: 0,
       remaining_qr_code_token: 'CANCEL-1765445401235-k3j9x2',
-      occurred_at: '2026-12-12T10:00:00.000Z',
+      occurred_at: '2026-12-12T09:59:50.000Z',
     });
+  });
+
+  it('Rizo soati 3 s oldinda: so‘rovdan keyingi haqiqiy webhook eskirgan deb tashlanmaydi', () => {
+    // Rizo 10:00:00 deb yozdi, Elchi uchun esa so‘rov 09:59:57 da bo‘lgan.
+    const fetchedAt = Date.parse('2026-12-12T10:00:00Z');
+    const p = elchiRemainderPayloadFromRemote(
+      parent(),
+      REMAINDER as any,
+      fetchedAt,
+    );
+    // So‘rovdan keyin Elchi’da bo‘lgan o‘zgarish (Elchi soati bilan).
+    const laterWebhookAt = Date.parse('2026-12-12T09:59:58Z');
+    expect(Date.parse(p.occurred_at!)).toBeLessThan(laterWebhookAt);
   });
 });
 
@@ -482,6 +495,109 @@ describe('ElchiReconcileService — nabira himoyasi va vaqt belgisi', () => {
     expect(patches).toHaveLength(0);
   });
 
+  describe('`parent_shipment_id` (Elchi-Backend #921) bilan', () => {
+    const sold = () =>
+      parent({
+        elchi_status: 'sold',
+        collected_from_customer_reported: '300000',
+        elchi_fee_reported: '30000',
+      });
+    const flagged = (svc: any) =>
+      (svc.shipmentRepo.update as jest.Mock).mock.calls
+        .map(([, patch]: any[]) => patch)
+        .filter((patch: any) => patch?.mismatch_reason);
+
+    it('webhook’i yo‘qolgan OLDINGI sotuv bolasi (ota = asl posilka) -> ochiladi', async () => {
+      const { svc, applyCalls } = buildSvc({
+        remote: {
+          ...PARTIAL_REMOTE,
+          remainders: [
+            { ...REMAINDER, parent_shipment_id: '558' },
+            {
+              ...REMAINDER,
+              remaining_shipment_id: '540',
+              status: 'cancelled (sent)',
+              parent_shipment_id: 558,
+            },
+          ],
+        },
+      });
+      await svc.reconcileShipment(CONFIG, sold());
+      const opened = applyCalls
+        .filter((p) => p.remaining_shipment_id)
+        .map((p) => p.remaining_shipment_id);
+      expect(opened).toEqual(expect.arrayContaining(['561', '540']));
+      expect(flagged(svc)).toHaveLength(0);
+    });
+
+    it('narx tushirib sotuv (`remaining_shipment_id` null), bola ota = asl posilka -> ochiladi', async () => {
+      const { svc, applyCalls } = buildSvc({
+        remote: {
+          ...PARTIAL_REMOTE,
+          remaining_shipment_id: null,
+          remainders: [{ ...REMAINDER, parent_shipment_id: '558' }],
+        },
+      });
+      await svc.reconcileShipment(CONFIG, sold());
+      expect(applyCalls.some((p) => p.remaining_shipment_id === '561')).toBe(
+        true,
+      );
+      expect(flagged(svc)).toHaveLength(0);
+    });
+
+    it('ota = boshqa qolgan qism (nabira) -> ochilmaydi, aniq sabab bilan belgilanadi', async () => {
+      const { svc, applyCalls } = buildSvc({
+        remote: {
+          ...PARTIAL_REMOTE,
+          remainders: [
+            REMAINDER,
+            {
+              ...REMAINDER,
+              remaining_shipment_id: '777',
+              parent_shipment_id: '561',
+            },
+          ],
+        },
+        children: {
+          '561': {
+            id: 'child-s',
+            elchi_status: 'cancelled',
+            qr_code_token: REMAINDER.remaining_qr_code_token,
+            extra_cost_reported: '0.00',
+          },
+        },
+      });
+      expect(await svc.reconcileShipment(CONFIG, sold())).toBe('mismatch');
+      expect(applyCalls.some((p) => p.remaining_shipment_id === '777')).toBe(
+        false,
+      );
+      const [patch] = flagged(svc);
+      expect(patch.mismatch_reason).toMatch(
+        /Elchi #777.*Elchi #561 qolgan qismidan/,
+      );
+    });
+
+    it('ota = joriy sotuv bolasi bo‘lsa ham `remaining_shipment_id` bilan teng bo‘lmagan nabira ochilmaydi', async () => {
+      const { svc, applyCalls } = buildSvc({
+        remote: {
+          ...PARTIAL_REMOTE,
+          remaining_shipment_id: '777',
+          remainders: [
+            {
+              ...REMAINDER,
+              remaining_shipment_id: '777',
+              parent_shipment_id: '561',
+            },
+          ],
+        },
+      });
+      await svc.reconcileShipment(CONFIG, sold());
+      expect(applyCalls.some((p) => p.remaining_shipment_id === '777')).toBe(
+        false,
+      );
+    });
+  });
+
   it('partiya: occurred_at = so‘rov YUBORILGAN payt (qo‘llash payti emas)', async () => {
     const { svc, applyCalls } = buildSvc({ remote: PARTIAL_REMOTE });
     const at = Date.parse('2026-12-12T08:00:00Z');
@@ -489,7 +605,7 @@ describe('ElchiReconcileService — nabira himoyasi va vaqt belgisi', () => {
     await svc.reconcileShipment(CONFIG, parent(), PARTIAL_REMOTE, at);
 
     expect(svc.api.getShipment).not.toHaveBeenCalled();
-    expect(applyCalls[0].occurred_at).toBe('2026-12-12T08:00:00.000Z');
+    expect(applyCalls[0].occurred_at).toBe('2026-12-12T07:59:50.000Z');
   });
 });
 

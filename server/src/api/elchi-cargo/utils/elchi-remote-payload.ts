@@ -11,6 +11,17 @@ import { ElchiWebhookPayload } from '../dto/elchi-webhook.dto';
 const ELCHI_REMAINDER_EVENT = 'shipment.remainder_status_changed';
 
 /**
+ * Solishtiruv vaqtni RIZO soati bilan yozadi, webhook esa ELCHI soati bilan
+ * keladi. Rizo soati bir necha soniya oldinda bo'lsa, so'rovdan KEYIN bo'lgan
+ * haqiqiy o'zgarish webhooki «eskirgan» deb tashlanardi — qolgan qism
+ * `cancelled` dan chiqqach asl posilka so'rovi to'xtaydi va uni hech kim
+ * tuzatmasdi. Zaxira shu farqni yopadi; teskari xavf (so'rovdan oldingi
+ * 10 soniyadagi eski webhook kechikib kelsa qo'llanishi) keyingi
+ * solishtiruvda tuzaladi.
+ */
+export const ELCHI_RECONCILE_CLOCK_MARGIN_MS = 10_000;
+
+/**
  * Elchi'dan `GET` bilan olingan joriy holatni `applyStatusUpdate` qabul
  * qiladigan payload shakliga o'giradi.
  *
@@ -115,8 +126,9 @@ function partialSaleFromRemote(
  * `remainders[]` elementini `shipment.remainder_status_changed` hodisasiga
  * o'giradi — webhook bilan AYNI yo'l (`ElchiRemainderService`) qo'llaydi.
  *
- * `occurred_at` — Elchi'dan holat OLINGAN payt: undan keyin kelgan eski
- * webhook ustidan yozmaydi, undan oldingi esa (eskirgan) e'tiborsiz.
+ * `occurred_at` — Elchi'dan holat OLINGAN payt (soat farqi zaxirasi
+ * ayirilgan, `ELCHI_RECONCILE_CLOCK_MARGIN_MS`): undan keyin kelgan webhook
+ * qo'llanadi, ancha oldingisi (eskirgan) e'tiborsiz.
  */
 export function elchiRemainderPayloadFromRemote(
   shipment: { order_id: string; elchi_shipment_id?: string | null },
@@ -144,7 +156,9 @@ export function elchiRemainderPayloadFromRemote(
     String(remainder.parent_shipment_id).trim()
       ? { parent_shipment_id: String(remainder.parent_shipment_id).trim() }
       : {}),
-    occurred_at: new Date(fetchedAt).toISOString(),
+    occurred_at: new Date(
+      fetchedAt - ELCHI_RECONCILE_CLOCK_MARGIN_MS,
+    ).toISOString(),
   };
 }
 
