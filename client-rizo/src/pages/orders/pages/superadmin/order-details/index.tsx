@@ -543,6 +543,7 @@ const OrderDetails = () => {
               comment={data?.data?.comment}
               deleveryStatus={data?.data?.where_deliver}
               status={data?.data?.status}
+              elchiLocked={elchiLocked}
             />
 
             {/* QR Code */}

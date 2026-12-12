@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, In, Repository } from 'typeorm';
+import { EntityManager, In, Not, Repository } from 'typeorm';
 import { ElchiConfigEntity } from 'src/core/entity/elchi-config.entity';
 import { ElchiShipmentEntity } from 'src/core/entity/elchi-shipment.entity';
 import { OrderEntity } from 'src/core/entity/order.entity';
@@ -24,6 +24,7 @@ import { BRAND_NAME } from 'src/config/brand';
 import { orderLabelQrValue } from 'src/common/utils/order-label-qr.util';
 import { normalizeElchiStatus } from './utils/elchi-status.mapper';
 import { elchiComment } from './utils/elchi-comment';
+import type { ElchiCreateShipmentRequest } from './dto/elchi-api.dto';
 
 /** Bu provayderning slug'i — `order.control_owner` va `users.external_provider`da. */
 export const ELCHI_PROVIDER = 'elchi';
@@ -874,7 +875,8 @@ export class ElchiShipmentService {
    * ko'rsatardi va "11/12" hisobi ishonchsiz bo'lardi.
    *
    * Pochtadagi buyurtmalar soni to'g'ri zaxira: pochta Elchi kuryeriga
-   * biriktirilgan bo'lsa, undagi HAMMA buyurtma Elchi'ga ketadi.
+   * biriktirilgan bo'lsa, undagi HAMMA buyurtma Elchi'ga ketadi — Rizo
+   * qopdan qaytarib olganlaridan tashqari (`countBagMembers`).
    */
   private async resolveBatchSize(
     postId: string | null | undefined,
@@ -882,10 +884,176 @@ export class ElchiShipmentService {
   ): Promise<number | undefined> {
     if (given && given > 0) return given;
     if (!postId) return undefined;
-    const count = await this.orderRepo.count({
-      where: { post_id: postId },
-    });
+    const count = await this.countBagMembers(postId);
     return count > 0 ? count : undefined;
+  }
+
+  /**
+   * Qopda HOZIR nechta posilka bor (Elchi'ga aytiladigan son).
+   *
+   * Elchi'ga yetmagan buyurtmani Rizo qopdan qaytarib oladi: «Omborga
+   * qaytarish» uni boshqa pochtaga ko'chiradi, «Bekor qilish» esa
+   * `cancelled (sent)` qiladi (pochtada qoladi, lekin jismonan Rizo
+   * omborida). Ikkalasi ham qopda emas — sanalmaydi.
+   */
+  private async countBagMembers(postId: string): Promise<number> {
+    return this.orderRepo.count({
+      where: {
+        post_id: postId,
+        status: Not(In([Order_status.CANCELLED, Order_status.CANCELLED_SENT])),
+      },
+    });
+  }
+
+  /**
+   * Qopdan buyurtma olib qolingach Elchi'dagi QOP HAJMINI yangilaydi.
+   *
+   * ⚠️ MUAMMO (staging e2e, 2026-12-11). Qopda 3 ta buyurtma; 2 tasi
+   * Elchi'ga yetmadi va operator ularni omborga qaytardi. Elchi'ga esa
+   * jo'natishda «qopda 3 ta» deyilgan edi — skaner «1/3, 2 tasi
+   * yetishmaydi» deb ko'rsatib turardi va Elchi operatori yo'q posilkani
+   * qidirardi.
+   *
+   * YECHIM. Qopda qolgan, Elchi hali QABUL QILMAGAN (`new`) posilkalar
+   * yangi son bilan qayta yuboriladi. Elchi `external_order_id` bo'yicha
+   * idempotent: posilka o'zgarmaydi, faqat qop hajmi yangilanadi
+   * (`batch_updated`). Qabul qilingan posilkaning qopini Elchi
+   * o'zgartirmaydi — u holda qop allaqachon skanerlangan, son ahamiyatsiz.
+   *
+   * ⚠️ Bu yerda Rizo'dagi posilka yozuviga TEGILMAYDI (holat, id, xato):
+   * bu faqat ko'rsatkich — xato bo'lsa logga yoziladi, jo'natish holati
+   * buzilmaydi.
+   */
+  async resyncBatchSize(
+    postId: string,
+  ): Promise<{ size: number; updated: number; failed: number }> {
+    const result = { size: 0, updated: 0, failed: 0 };
+    if (!postId) return result;
+
+    let config: ElchiConfigEntity;
+    try {
+      config = await this.assertElchiDispatchEnabled();
+    } catch {
+      return result;
+    }
+    if (this.intakeClosedUntilMs() !== null) return result;
+
+    result.size = await this.countBagMembers(postId);
+    if (result.size <= 0) return result;
+
+    const rows: Array<{ order_id: string; elchi_status: string | null }> =
+      await this.shipmentRepo
+        .createQueryBuilder('s')
+        .innerJoin(OrderEntity, 'o', 'o.id = s.order_id')
+        .select('s.order_id', 'order_id')
+        .addSelect('s.elchi_status', 'elchi_status')
+        .where('o.post_id = :postId', { postId })
+        .andWhere('s.post_id = :postId', { postId })
+        .andWhere('s.elchi_shipment_id IS NOT NULL')
+        .andWhere('o.deleted_at IS NULL')
+        .andWhere('o.status = :onRoad', { onRoad: Order_status.ON_THE_ROAD })
+        .getRawMany();
+
+    const inFlight = this.inFlightOrderIds();
+    for (const row of rows) {
+      const status = normalizeElchiStatus(String(row.elchi_status ?? ''));
+      if (status && status !== 'new') continue;
+      if (inFlight.has(row.order_id)) continue;
+      inFlight.add(row.order_id);
+      try {
+        const outcome = await this.resendBatchFor(
+          row.order_id,
+          postId,
+          config,
+          result.size,
+        );
+        if (outcome === 'updated') result.updated += 1;
+        if (outcome === 'failed') result.failed += 1;
+      } catch (err) {
+        result.failed += 1;
+        this.logger.warn(
+          `Elchi qop hajmi yangilanmadi (order=${row.order_id}): ${
+            err instanceof Error ? err.message : String(err)
+          }`,
+        );
+      } finally {
+        inFlight.delete(row.order_id);
+      }
+    }
+    this.logger.log(
+      `Elchi qop hajmi: post=${postId} hajm=${result.size} ` +
+        `yangilandi=${result.updated} xato=${result.failed}`,
+    );
+    return result;
+  }
+
+  /** `resyncBatchSize` ni fonda ishga tushiradi — xato chaqiruvchiga chiqmaydi. */
+  scheduleBatchResync(postId: string | null | undefined): void {
+    if (!postId) return;
+    void this.resyncBatchSize(postId).catch((err) =>
+      this.logger.warn(
+        `Elchi qop hajmini yangilash xatosi (post=${postId}): ${
+          err instanceof Error ? err.message : String(err)
+        }`,
+      ),
+    );
+  }
+
+  private async resendBatchFor(
+    orderId: string,
+    postId: string,
+    config: ElchiConfigEntity,
+    size: number,
+  ): Promise<'updated' | 'unchanged' | 'failed'> {
+    const order = await this.orderRepo.findOne({
+      where: { id: orderId },
+      relations: ['items', 'items.product', 'customer', 'district', 'post'],
+    });
+    const shipment = await this.shipmentRepo.findOne({
+      where: { order_id: orderId },
+    });
+    const knownId = String(shipment?.elchi_shipment_id ?? '').trim();
+    if (
+      !order ||
+      !knownId ||
+      order.post_id !== postId ||
+      !order.post?.courier_id ||
+      (config.elchi_courier_user_id &&
+        order.post.courier_id !== config.elchi_courier_user_id)
+    ) {
+      return 'unchanged';
+    }
+    const geo = await this.configService.resolveElchiGeo(
+      String(order.district_id ?? ''),
+    );
+    if (!geo) return 'unchanged';
+
+    const response = await this.api.createShipment(
+      this.buildCreateRequest({
+        order,
+        config,
+        geo,
+        cod: Number(order.total_price ?? 0),
+        labelToken: orderLabelQrValue(order),
+        batchRef: String(postId),
+        batchLabelToken:
+          String(order.post.qr_code_token ?? '').trim() || undefined,
+        batchSize: size,
+      }),
+    );
+    const remoteId = String(response?.shipment_id ?? '').trim();
+    if (remoteId !== knownId) {
+      this.logger.warn(
+        `Elchi qop hajmi: order=${orderId} kutilgan posilka №${knownId}, ` +
+          `Elchi №${remoteId || '-'} qaytardi — o'zgartirilmadi`,
+      );
+      return 'failed';
+    }
+    if (response?.batch_mismatch === true) {
+      // Posilka allaqachon qabul qilingan — qop o'zgarmaydi, bu normal.
+      return 'unchanged';
+    }
+    return response?.batch_updated === true ? 'updated' : 'unchanged';
   }
 
   /**
@@ -1138,99 +1306,18 @@ export class ElchiShipmentService {
         );
       }
 
-      const response = await this.api.createShipment({
-        external_order_id: order.id,
-        elchi_market_id: String(config.elchi_market_id),
-        customer: {
-          name: order.customer.name,
-          phone: order.customer.phone_number,
-        },
-        address: order.address ?? null,
-        /**
-         * ⚠️ `region_id` ATAYLAB YUBORILMAYDI (2026-12-08).
-         *
-         * Bizdagi `elchi_region_id` — tumanning GEOGRAFIK viloyati. Elchi
-         * esa posilkani tumanning XIZMAT viloyatiga (`assigned_region`)
-         * yo'naltiradi — ba'zi tumanlarni qo'shni viloyat filiali xizmat
-         * qiladi. Elchi raqamli `region_id` kelsa uni so'zsiz ishlatadi va
-         * `assigned_region` ni chetlab o'tadi: posilka noto'g'ri filialga
-         * tushardi. Berilmasa Elchi viloyatni `district_id` dan o'zi
-         * aniqlaydi (`assigned_region`, bo'lmasa geografik).
-         */
-        district_id: geo.elchi_district_id,
-        where_deliver:
-          order.where_deliver === Where_deliver.CENTER ? 'center' : 'address',
-        /**
-         * `external_product_id` — PCS mahsulot UUID'i.
-         *
-         * Elchi shu id bo'yicha o'z katalogida mahsulotni topadi; yo'q bo'lsa
-         * AVTOMATIK yaratadi, bor bo'lsa qayta ishlatadi. Shu sabab bir xil
-         * mahsulot Elchi'da bir marta yaratiladi va uning hisobotlarida
-         * to'g'ri guruhlanadi.
-         *
-         * Id NOM bilan birga yuboriladi, lekin bog'lanish IDga tayanadi: nom
-         * o'zgarsa (imlo tuzatildi, brend qo'shildi) Elchi tomonida YANGI
-         * mahsulot paydo bo'lmasligi kerak.
-         */
-        items: (order.items ?? [])
-          .map((item) => ({
-            name: String(item.product?.name ?? '').trim(),
-            quantity: Number(item.quantity ?? 1),
-            external_product_id: item.product?.id
-              ? String(item.product.id)
-              : undefined,
-          }))
-          .filter((item) => item.name.length > 0 && item.quantity > 0),
-        cod_amount: cod,
-        // ⚠️ M3: `subtotal` ATAYLAB `cod_amount` bilan TENG yuboriladi.
-        // Elchi'ning sotuv matematikasi `to_be_paid`ni O'QIMAYDI — u
-        // `total_price` ustida ishlaydi. Ikki maydon farq qilsa, pul hisobi biz
-        // kutgandan boshqacha chiqadi (oldindan to'langan buyurtmada esa
-        // umuman xato bo'ladi).
-        subtotal: cod,
-        /**
-         * YORLIQ TOKENI — JISMONIY YORLIQNI ELCHI TOMONIDA SKANERLASH UCHUN.
-         *
-         * ⚠️ NIMA BUZILGAN EDI. Bu maydon YUBORILMASDI. Oqibati: Elchi o'z
-         * tasodifiy `qr_code_token` ini yaratardi, jismoniy yorliqda esa
-         * BIZNING tokenimiz turardi. Elchi'ning "Kiruvchi buyurtmalar"
-         * ekranida operator qopdagi yorliqni skanerlaganda, Elchi uni
-         * o'zining ro'yxatida topa OLMASDI va "topilmadi" deb javob berardi.
-         * Ya'ni posilkalarni skaner bilan qabul qilish UMUMAN ishlamasdi.
-         *
-         * Elchi `label_token` ni olsa, uni buyurtmaning `qr_code_token` i
-         * sifatida saqlaydi — ya'ni bizning yorlig'imiz ularning skanerida
-         * ishlaydi. Mexanizm ularda allaqachon bor edi, biz uzatmagandik.
-         *
-         * ⚠️ AYNI QIYMAT bo'lishi SHART: `order.qr_code_token` — PCS
-         * yorlig'ida chop etiladigan token (`IDX_ORDER_QR_TOKEN` bo'yicha
-         * bizning skanerimiz ham shuni izlaydi). Boshqa qiymat yuborilsa
-         * muammo shunchaki ikkinchi tomonga ko'chardi.
-         *
-         * Elchi tomonda noyoblik tekshiriladi: token boshqa buyurtmada band
-         * bo'lsa 409 qaytadi. PCS tokenlari buyurtma bo'yicha noyob, shu
-         * bois bu holat faqat haqiqiy to'qnashuvda yuz beradi.
-         */
-        label_token: labelToken || undefined,
-        /**
-         * QOP — Elchi kiruvchi ekranida guruhlash va qop yorlig'ini
-         * skanerlash uchun.
-         *
-         * `batch_ref`         — bizdagi pochta id'si (guruhlash kaliti)
-         * `batch_label_token` — POCHTA ustidagi QR (bitta skan, butun qop)
-         * `batch_size`        — shu qopda ketayotgan posilka soni
-         *
-         * ⚠️ `post.qr_code_token` — aynan bizning pochta stikerida chop
-         * etiladigan token. Boshqa qiymat yuborilsa Elchi operatori
-         * skanerlagan yorliq mos kelmasdi.
-         */
-        // Operator izohi — Elchi kuryeri yetkazishda ko'radi (TzuuOKI3).
-        // Elchi 1000 belgidan uzun izohni rad etadi — `elchiComment` qisqartiradi.
-        comment: elchiComment(order.comment),
-        batch_ref: batchRef,
-        batch_label_token: batchLabelToken,
-        batch_size: batchSize,
-      });
+      const response = await this.api.createShipment(
+        this.buildCreateRequest({
+          order,
+          config,
+          geo,
+          cod,
+          labelToken,
+          batchRef,
+          batchLabelToken,
+          batchSize,
+        }),
+      );
 
       const remoteId = String(response?.shipment_id ?? '').trim();
       if (!remoteId) {
@@ -1422,6 +1509,129 @@ export class ElchiShipmentService {
   }
 
   /** Nomuvofiqlik sababini qo'shadi (takrorlamasdan, avvalgisini saqlab). */
+  /**
+   * Elchi'ga posilka yaratish so'rovi (`POST /partner/shipments`).
+   *
+   * Alohida yordamchi, chunki ayni so'rov ikki joyda kerak: odatdagi
+   * jo'natish va qop hajmini yangilash (`resyncBatchSize`). Elchi
+   * `external_order_id` bo'yicha idempotent — takroriy so'rov mavjud
+   * posilkani qaytaradi, faqat qop ma'lumoti (hali `new` bo'lsa) yangilanadi.
+   */
+  private buildCreateRequest(args: {
+    order: OrderEntity;
+    config: ElchiConfigEntity;
+    geo: { elchi_district_id: string };
+    cod: number;
+    labelToken: string | null | undefined;
+    batchRef?: string;
+    batchLabelToken?: string;
+    batchSize?: number;
+  }): ElchiCreateShipmentRequest {
+    const {
+      order,
+      config,
+      geo,
+      cod,
+      labelToken,
+      batchRef,
+      batchLabelToken,
+      batchSize,
+    } = args;
+    return {
+      external_order_id: order.id,
+      elchi_market_id: String(config.elchi_market_id),
+      customer: {
+        name: order.customer.name,
+        phone: order.customer.phone_number,
+      },
+      address: order.address ?? null,
+      /**
+       * ⚠️ `region_id` ATAYLAB YUBORILMAYDI (2026-12-08).
+       *
+       * Bizdagi `elchi_region_id` — tumanning GEOGRAFIK viloyati. Elchi
+       * esa posilkani tumanning XIZMAT viloyatiga (`assigned_region`)
+       * yo'naltiradi — ba'zi tumanlarni qo'shni viloyat filiali xizmat
+       * qiladi. Elchi raqamli `region_id` kelsa uni so'zsiz ishlatadi va
+       * `assigned_region` ni chetlab o'tadi: posilka noto'g'ri filialga
+       * tushardi. Berilmasa Elchi viloyatni `district_id` dan o'zi
+       * aniqlaydi (`assigned_region`, bo'lmasa geografik).
+       */
+      district_id: geo.elchi_district_id,
+      where_deliver:
+        order.where_deliver === Where_deliver.CENTER ? 'center' : 'address',
+      /**
+       * `external_product_id` — PCS mahsulot UUID'i.
+       *
+       * Elchi shu id bo'yicha o'z katalogida mahsulotni topadi; yo'q bo'lsa
+       * AVTOMATIK yaratadi, bor bo'lsa qayta ishlatadi. Shu sabab bir xil
+       * mahsulot Elchi'da bir marta yaratiladi va uning hisobotlarida
+       * to'g'ri guruhlanadi.
+       *
+       * Id NOM bilan birga yuboriladi, lekin bog'lanish IDga tayanadi: nom
+       * o'zgarsa (imlo tuzatildi, brend qo'shildi) Elchi tomonida YANGI
+       * mahsulot paydo bo'lmasligi kerak.
+       */
+      items: (order.items ?? [])
+        .map((item) => ({
+          name: String(item.product?.name ?? '').trim(),
+          quantity: Number(item.quantity ?? 1),
+          external_product_id: item.product?.id
+            ? String(item.product.id)
+            : undefined,
+        }))
+        .filter((item) => item.name.length > 0 && item.quantity > 0),
+      cod_amount: cod,
+      // ⚠️ M3: `subtotal` ATAYLAB `cod_amount` bilan TENG yuboriladi.
+      // Elchi'ning sotuv matematikasi `to_be_paid`ni O'QIMAYDI — u
+      // `total_price` ustida ishlaydi. Ikki maydon farq qilsa, pul hisobi biz
+      // kutgandan boshqacha chiqadi (oldindan to'langan buyurtmada esa
+      // umuman xato bo'ladi).
+      subtotal: cod,
+      /**
+       * YORLIQ TOKENI — JISMONIY YORLIQNI ELCHI TOMONIDA SKANERLASH UCHUN.
+       *
+       * ⚠️ NIMA BUZILGAN EDI. Bu maydon YUBORILMASDI. Oqibati: Elchi o'z
+       * tasodifiy `qr_code_token` ini yaratardi, jismoniy yorliqda esa
+       * BIZNING tokenimiz turardi. Elchi'ning "Kiruvchi buyurtmalar"
+       * ekranida operator qopdagi yorliqni skanerlaganda, Elchi uni
+       * o'zining ro'yxatida topa OLMASDI va "topilmadi" deb javob berardi.
+       * Ya'ni posilkalarni skaner bilan qabul qilish UMUMAN ishlamasdi.
+       *
+       * Elchi `label_token` ni olsa, uni buyurtmaning `qr_code_token` i
+       * sifatida saqlaydi — ya'ni bizning yorlig'imiz ularning skanerida
+       * ishlaydi. Mexanizm ularda allaqachon bor edi, biz uzatmagandik.
+       *
+       * ⚠️ AYNI QIYMAT bo'lishi SHART: `order.qr_code_token` — PCS
+       * yorlig'ida chop etiladigan token (`IDX_ORDER_QR_TOKEN` bo'yicha
+       * bizning skanerimiz ham shuni izlaydi). Boshqa qiymat yuborilsa
+       * muammo shunchaki ikkinchi tomonga ko'chardi.
+       *
+       * Elchi tomonda noyoblik tekshiriladi: token boshqa buyurtmada band
+       * bo'lsa 409 qaytadi. PCS tokenlari buyurtma bo'yicha noyob, shu
+       * bois bu holat faqat haqiqiy to'qnashuvda yuz beradi.
+       */
+      label_token: labelToken || undefined,
+      /**
+       * QOP — Elchi kiruvchi ekranida guruhlash va qop yorlig'ini
+       * skanerlash uchun.
+       *
+       * `batch_ref`         — bizdagi pochta id'si (guruhlash kaliti)
+       * `batch_label_token` — POCHTA ustidagi QR (bitta skan, butun qop)
+       * `batch_size`        — shu qopda ketayotgan posilka soni
+       *
+       * ⚠️ `post.qr_code_token` — aynan bizning pochta stikerida chop
+       * etiladigan token. Boshqa qiymat yuborilsa Elchi operatori
+       * skanerlagan yorliq mos kelmasdi.
+       */
+      // Operator izohi — Elchi kuryeri yetkazishda ko'radi (TzuuOKI3).
+      // Elchi 1000 belgidan uzun izohni rad etadi — `elchiComment` qisqartiradi.
+      comment: elchiComment(order.comment),
+      batch_ref: batchRef,
+      batch_label_token: batchLabelToken,
+      batch_size: batchSize,
+    };
+  }
+
   private appendMismatch(shipment: ElchiShipmentEntity, reason: string): void {
     const prev = shipment.mismatch_reason ?? '';
     shipment.mismatch_at = Date.now();

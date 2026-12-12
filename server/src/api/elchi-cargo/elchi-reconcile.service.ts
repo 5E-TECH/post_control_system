@@ -31,6 +31,7 @@ import {
   elchiPayloadFromRemote,
   elchiRemainderPayloadFromRemote,
 } from './utils/elchi-remote-payload';
+import { mentionsElchiShipment } from './utils/elchi-mismatch-text';
 
 /**
  * Elchi tomonda BOSHQA O'ZGARMAYDIGAN statuslar — bunday posilkalar
@@ -625,7 +626,10 @@ export class ElchiReconcileService {
           `Elchi'da qolgan qism (Elchi #${remainingId}, «${remainder.status}») ` +
           `bor, Rizo'da esa bola buyurtma yo'q va u qaysi buyurtmadan ` +
           `ajralgani noma'lum — avtomatik ochilmadi, qo'lda tekshiring`;
-        if (await this.flagMismatch(shipment.id, reason)) outcome = 'mismatch';
+        // Webhook shu nabirani allaqachon yozgan bo'lsa — takrorlanmaydi.
+        if (await this.flagMismatch(shipment.id, reason, remainingId)) {
+          outcome = 'mismatch';
+        }
         continue;
       }
 
@@ -755,9 +759,15 @@ export class ElchiReconcileService {
    * nomuvofiqlik (masalan «narx pasaydi») pul tekshiruvi matni bilan
    * o'chib ketardi. Ayni matn takror qo'shilmaydi.
    */
+  /**
+   * `aboutElchiId` — sabab shu Elchi posilkasi haqida bo'lsa: matnda u
+   * allaqachon tilga olingan bo'lsa (masalan webhook yozgan) qayta
+   * yozilmaydi.
+   */
   private async flagMismatch(
     shipmentId: string,
     reason: string,
+    aboutElchiId?: string,
   ): Promise<boolean> {
     const fresh = await this.shipmentRepo.findOne({
       where: { id: shipmentId },
@@ -765,6 +775,7 @@ export class ElchiReconcileService {
     });
     const prev = String(fresh?.mismatch_reason ?? '').trim();
     if (prev.includes(reason)) return false;
+    if (aboutElchiId && mentionsElchiShipment(prev, aboutElchiId)) return false;
     await this.shipmentRepo.update(
       { id: shipmentId },
       {

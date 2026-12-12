@@ -443,6 +443,45 @@ describe('ElchiReconcileService — nabira himoyasi va vaqt belgisi', () => {
     expect(reason.match(/Elchi #777/g)).toHaveLength(1);
   });
 
+  it('webhook shu nabirani boshqa so‘zlar bilan yozgan -> solishtiruv ikkinchi izoh qo‘shmaydi', async () => {
+    const { svc, applyCalls } = buildSvc({
+      remote: {
+        ...PARTIAL_REMOTE,
+        remainders: [
+          REMAINDER,
+          { ...REMAINDER, remaining_shipment_id: '777', status: 'cancelled' },
+        ],
+      },
+    });
+    const webhookReason =
+      'Elchi qolgan qismni (Elchi #777) boshqa posilkaga (Elchi #561) ' +
+      "bog'ladi — avtomatik ochilmadi";
+    svc.shipmentRepo.findOne = jest.fn(async ({ where }: any) => {
+      if (where.id) return { id: where.id, mismatch_reason: webhookReason };
+      return where.elchi_shipment_id === '561'
+        ? {
+            id: 'child-s',
+            elchi_status: 'cancelled',
+            qr_code_token: REMAINDER.remaining_qr_code_token,
+            extra_cost_reported: '0.00',
+          }
+        : null;
+    });
+    svc.shipmentRepo.update = jest.fn(async () => ({ affected: 1 }));
+    const sold = parent({
+      elchi_status: 'sold',
+      collected_from_customer_reported: '300000',
+      elchi_fee_reported: '30000',
+    });
+
+    await svc.reconcileShipment(CONFIG, sold);
+    expect(applyCalls).toHaveLength(0);
+    const patches = (svc.shipmentRepo.update as jest.Mock).mock.calls
+      .map(([, patch]: any[]) => patch)
+      .filter((patch: any) => patch?.mismatch_reason);
+    expect(patches).toHaveLength(0);
+  });
+
   it('partiya: occurred_at = so‘rov YUBORILGAN payt (qo‘llash payti emas)', async () => {
     const { svc, applyCalls } = buildSvc({ remote: PARTIAL_REMOTE });
     const at = Date.parse('2026-12-12T08:00:00Z');

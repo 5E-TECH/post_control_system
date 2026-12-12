@@ -40,6 +40,7 @@ function buildRecovery(opts: {
   shipmentSvc.readElchiStatus = jest
     .fn()
     .mockResolvedValue(opts.liveStatus ?? null);
+  shipmentSvc.scheduleBatchResync = jest.fn();
   const orderService = {
     returnElchiUndeliveredToWarehouse: jest.fn().mockResolvedValue({
       status: Order_status.RECEIVED,
@@ -156,6 +157,26 @@ describe('ElchiOrderRecoveryService — Elchi tomonidan tekshiruv', () => {
       /yuborilmoqda/,
     );
     expect(orderService.returnElchiUndeliveredToWarehouse).not.toHaveBeenCalled();
+  });
+
+  it("omborga qaytarilgach — ESKI qopning Elchi'dagi hajmi yangilanadi", async () => {
+    const { svc, shipmentSvc } = buildRecovery({ liveStatus: 'cancelled' });
+    await svc.returnToWarehouse('o-1', admin);
+    expect(shipmentSvc.scheduleBatchResync).toHaveBeenCalledWith('p-elchi');
+  });
+
+  it("bekor qilingach — qopning Elchi'dagi hajmi yangilanadi", async () => {
+    const { svc, shipmentSvc } = buildRecovery({ liveStatus: 'cancelled' });
+    await svc.cancel('o-1', admin);
+    expect(shipmentSvc.scheduleBatchResync).toHaveBeenCalledWith('p-elchi');
+  });
+
+  it('amal rad etilsa — qop hajmiga tegilmaydi', async () => {
+    const { svc, shipmentSvc } = buildRecovery({
+      order: stuckOrder({ status: Order_status.SOLD }),
+    });
+    await expect(svc.cancel('o-1', admin)).rejects.toThrow();
+    expect(shipmentSvc.scheduleBatchResync).not.toHaveBeenCalled();
   });
 });
 

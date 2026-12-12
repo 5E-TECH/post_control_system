@@ -29,6 +29,7 @@ import {
   Check,
 } from "../../../../shared/ui/icons";
 import { Button } from "../../../../shared/ui/bp";
+import { canEditOrderContents } from "../../../../shared/lib/orderEdit";
 
 interface IProps {
   items: any[];
@@ -50,6 +51,8 @@ interface IProps {
   comment: string;
   deleveryStatus: string;
   status?: string;
+  /** Buyurtma Elchi boshqaruvida — tahrir yopiq (server ham rad etadi). */
+  elchiLocked?: boolean;
 }
 
 const Details: FC<IProps> = ({
@@ -62,6 +65,7 @@ const Details: FC<IProps> = ({
   comment,
   deleveryStatus,
   status,
+  elchiLocked = false,
 }) => {
   const { t } = useTranslation("orderList");
   const { id } = useParams();
@@ -163,7 +167,7 @@ const Details: FC<IProps> = ({
               </p>
             </div>
           </div>
-          {status === "new" && role !== "courier" && (
+          {canEditOrderContents({ status, role, elchiLocked }) && (
             <button
               onClick={() => setIsModalOpen(true)}
               className="bp-focus flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-bp-ctl bg-bp-brand-soft px-3.5 text-sm font-semibold text-bp-brand-ink transition-colors hover:bg-bp-brand-press max-md:h-10"

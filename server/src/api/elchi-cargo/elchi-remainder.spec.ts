@@ -707,6 +707,40 @@ describe('applyRemainderEvent — `shipment.remainder_status_changed`', () => {
         first,
       );
     });
+
+    it('solishtiruv shu qolgan qismni boshqa so‘zlar bilan yozgan -> ikkinchi izoh qo‘shilmaydi', async () => {
+      const { svc } = buildRemainder();
+      const prior =
+        "Elchi'da qolgan qism (Elchi #561, «cancelled») bor, Rizo'da esa " +
+        "bola buyurtma yo'q — avtomatik ochilmadi, qo'lda tekshiring";
+      svc.shipmentRepo.findOne = jest.fn(async ({ where }: any) =>
+        where.order_id === PARENT_SHIPMENT.order_id
+          ? { ...PARENT_SHIPMENT, mismatch_reason: prior }
+          : null,
+      );
+      const res = await svc.applyRemainderEvent(
+        CONFIG,
+        remainderEvent({ parent_shipment_id: '559' }),
+      );
+      expect(res.message).toMatch(/Nomuvofiqlik/);
+      expect(flagged(svc)).toBeUndefined();
+    });
+
+    it('boshqa qolgan qism haqidagi izoh bor (#56 ≠ #561) -> yangi izoh qo‘shiladi', async () => {
+      const { svc } = buildRemainder();
+      svc.shipmentRepo.findOne = jest.fn(async ({ where }: any) =>
+        where.order_id === PARENT_SHIPMENT.order_id
+          ? { ...PARENT_SHIPMENT, mismatch_reason: 'Elchi #56 — eski izoh' }
+          : null,
+      );
+      await svc.applyRemainderEvent(
+        CONFIG,
+        remainderEvent({ parent_shipment_id: '559' }),
+      );
+      expect(flagged(svc)[1].mismatch_reason).toMatch(
+        /^Elchi #56 — eski izoh \| /,
+      );
+    });
   });
 
   it('bekor xarajati qolgan qism qatoriga yoziladi', async () => {

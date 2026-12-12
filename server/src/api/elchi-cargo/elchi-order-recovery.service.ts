@@ -68,6 +68,8 @@ export class ElchiOrderRecoveryService {
     elchiCourierUserId: string;
     shipment: ElchiShipmentEntity | null;
     elchiStatus: string | null;
+    /** Buyurtma hozir turgan (Elchi kuryeriga jo'natilgan) pochta. */
+    postId: string | null;
   }> {
     const config = await this.configRepo.findOne({
       where: {},
@@ -127,7 +129,12 @@ export class ElchiOrderRecoveryService {
         );
       }
     }
-    return { elchiCourierUserId, shipment, elchiStatus };
+    return {
+      elchiCourierUserId,
+      shipment,
+      elchiStatus,
+      postId: order.post_id ?? null,
+    };
   }
 
   /**
@@ -152,28 +159,34 @@ export class ElchiOrderRecoveryService {
   /** Omborga qaytarish — buyurtma «Qabul qilingan», yangi pochtada. */
   async returnToWarehouse(orderId: string, actor: JwtPayload) {
     return this.shipmentService.runExclusive(orderId, async () => {
-      const { elchiCourierUserId, shipment } =
+      const { elchiCourierUserId, shipment, postId } =
         await this.assertClosableInRizo(orderId);
-      return this.orderService.returnElchiUndeliveredToWarehouse(
+      const res = await this.orderService.returnElchiUndeliveredToWarehouse(
         orderId,
         elchiCourierUserId,
         actor,
         { inTransaction: this.dropUnsentShipmentRow(shipment) },
       );
+      // Buyurtma qopdan chiqdi — Elchi'dagi qop hajmi kamayadi.
+      this.shipmentService.scheduleBatchResync(postId);
+      return res;
     });
   }
 
   /** Bekor qilish — omborda, skanerdan keyin marketga qaytadi. */
   async cancel(orderId: string, actor: JwtPayload) {
     return this.shipmentService.runExclusive(orderId, async () => {
-      const { elchiCourierUserId, shipment } =
+      const { elchiCourierUserId, shipment, postId } =
         await this.assertClosableInRizo(orderId);
-      return this.orderService.cancelElchiUndelivered(
+      const res = await this.orderService.cancelElchiUndelivered(
         orderId,
         elchiCourierUserId,
         actor,
         { inTransaction: this.dropUnsentShipmentRow(shipment) },
       );
+      // Buyurtma qopdan chiqdi — Elchi'dagi qop hajmi kamayadi.
+      this.shipmentService.scheduleBatchResync(postId);
+      return res;
     });
   }
 }
